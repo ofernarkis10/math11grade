@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>רשימת מעקב · תוכנית הלימודים כיתה י״א · 5 יחידות — עם הסברים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a reference page on graph-paper ground; one chapter card per subject domain, each grade a labelled block of topics */
+:root{
+  --bg:#f3f5f7; --paper:#ffffff; --ink:#1c2633; --muted:#5b6878; --line:#d9dfe6;
+  --accent:#1f6f8b; --accent-soft:#e3f0f5; --mark:#b4561e; --mark-soft:#fbeee5; --grid:rgba(31,111,139,.06);
+  --f-display:"Frank Ruhl Libre", "David", Georgia, serif;
+  --f-body:"Assistant", "Arial Hebrew", Arial, sans-serif;
+  --f-math:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12171d; --paper:#1a2129; --ink:#e4e9ef; --muted:#9aa7b6; --line:#2c3642;
+  --accent:#6cbcd6; --accent-soft:#1b313b; --mark:#f0a46f; --mark-soft:#3a2a1f; --grid:rgba(108,188,214,.05); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12171d; --paper:#1a2129; --ink:#e4e9ef; --muted:#9aa7b6; --line:#2c3642;
+  --accent:#6cbcd6; --accent-soft:#1b313b; --mark:#f0a46f; --mark-soft:#3a2a1f; --grid:rgba(108,188,214,.05); color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.7;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px}
+.wrap{max-width:860px;margin:0 auto;padding-inline:16px;padding-block:32px 64px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.25;margin:0}
+h1{font-size:2.4rem}
+h2{font-size:1.75rem;color:var(--accent)}
+h3{font-size:1.2rem}
+p{margin:0}
+.m{font-family:var(--f-math);direction:ltr;unicode-bidi:isolate;font-size:.92em}
+.lead{color:var(--muted);max-width:65ch}
+header{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:.8rem;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.back{color:var(--accent);font-weight:600;text-decoration:none;font-size:.95rem;width:fit-content}
+.back:hover,.back:focus-visible{text-decoration:underline}
+nav{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 20px}
+nav ol{margin:6px 0 0;padding-inline-start:22px;columns:2;column-gap:32px}
+nav a{color:var(--accent);text-decoration:none;font-weight:600}
+nav a:hover,nav a:focus-visible{text-decoration:underline}
+@media (max-width:560px){nav ol{columns:1}}
+.tablebox{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:420px;font-size:.95rem}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{background:var(--accent-soft);font-weight:700}
+td:nth-child(n+2),th:nth-child(n+2){text-align:center;width:6.5rem}
+tr:last-child td{border-bottom:0}
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:24px 24px 28px;display:flex;flex-direction:column;gap:14px;scroll-margin-top:16px}
+.num{font-family:var(--f-math);color:var(--muted);font-size:.85rem}
+.note{background:var(--mark-soft);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.grade{display:flex;flex-direction:column;gap:10px;border-inline-start:4px solid var(--accent);padding-inline-start:16px}
+.grade.g11{border-inline-start-color:var(--mark)}
+.grade h3 small{font-family:var(--f-body);font-size:.82rem;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:2px 10px;margin-inline-start:8px;white-space:nowrap}
+.grade.g11 h3 small{color:var(--mark);background:var(--mark-soft)}
+ul.topics{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:10px}
+ul.topics li::marker{color:var(--accent)}
+.grade.g11 ul.topics li::marker{color:var(--mark)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;background:var(--accent)}
+.legend span.l11::before{background:var(--mark)}
+footer{color:var(--muted);font-size:.9rem;text-align:center}
+a.inline{color:var(--accent);font-weight:600}
+@media (max-width:480px){h1{font-size:1.9rem} section.ch{padding:18px 16px 22px}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+</style>
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.tile b{display:block;font-family:var(--f-display);font-size:1.9rem;line-height:1.2;color:var(--accent)}
+.tile span{color:var(--muted);font-size:.9rem}
+.overall{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 20px;display:flex;flex-direction:column;gap:10px;position:sticky;top:0;z-index:5;box-shadow:0 6px 10px -8px rgba(0,0,0,.25)}
+.overall .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.overall strong{font-family:var(--f-display);font-size:1.15rem}
+.bar{height:8px;border-radius:99px;background:var(--accent-soft);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .2s}
+button{font:inherit;font-size:.9rem;font-weight:600;color:var(--accent);background:var(--paper);border:1px solid var(--accent);border-radius:8px;padding:4px 14px;cursor:pointer}
+button:hover,button:focus-visible{background:var(--accent-soft);outline:none}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.ch-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.meta{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:.82rem;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:2px 12px;white-space:nowrap}
+.chip.prog{color:var(--mark);background:var(--mark-soft)}
+ul.check{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+ul.check label{display:flex;gap:12px;align-items:flex-start;padding:8px 10px;border-radius:8px;cursor:pointer}
+ul.check label:hover{background:var(--accent-soft)}
+ul.check input{flex:none;width:22px;height:22px;margin:3px 0 0;accent-color:var(--accent);cursor:pointer}
+ul.check input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+ul.check input:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+.ch.complete{border-color:var(--accent)}
+.ch.complete .chip.prog{color:var(--accent);background:var(--accent-soft)}
+@media print{
+  body{background:#fff;font-size:12.5pt;background-image:none}
+  .overall,.actions,nav,.back{display:none!important}
+  section.ch{break-inside:avoid;border-color:#999;box-shadow:none}
+  .bar{display:none}
+  ul.check input{width:16px;height:16px}
+  ul.check input:checked + span{text-decoration:none;color:inherit}
+}
+</style>
+<style>
+/* exam-required marking (שאלון 571, תשפ״ז) */
+:root{--ex:#5b3fb0;--ex-soft:#eee9fa}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ex:#b7a0f2;--ex-soft:#2a2340}}
+.exlegend{background:var(--ex-soft);border:1px solid var(--ex);border-radius:12px;padding:14px 18px;display:flex;flex-direction:column;gap:8px;font-size:.95rem}
+.exlegend strong{color:var(--ex);font-family:var(--f-display);font-size:1.1rem}
+.exlegend ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.exlegend p{margin:0;color:var(--muted);font-size:.88rem}
+em.xt{font-style:normal;font-size:.76rem;font-weight:700;white-space:nowrap;border-radius:6px;padding:1px 8px;margin-inline-start:6px;vertical-align:1px;color:var(--ex);background:var(--ex-soft);border:1px solid var(--ex)}
+li.ex{border-inline-start:4px solid var(--ex);padding-inline-start:10px;background:linear-gradient(90deg,transparent,var(--ex-soft))}
+li.ex.part em.xt{background:transparent;border-style:dashed}
+li.ex.no{border-inline-start:4px dashed var(--line);background:none;opacity:.82}
+li.ex.no em.xt{color:var(--muted);background:transparent;border-color:var(--muted);border-style:dashed}
+small.xn{display:block;color:var(--muted);font-size:.84rem;line-height:1.45;margin-top:2px}
+ul.check li.ex label{align-items:flex-start}
+@media print{em.xt,li.ex{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<style>
+.rw{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:8px}
+.rw input{flex:none;width:22px;height:22px;margin:8px 0 0;accent-color:var(--accent);cursor:pointer}
+button.q{flex:1;display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;text-align:start;font:inherit;font-weight:400;color:inherit;background:none;border:0;border-radius:8px;padding:6px 8px;cursor:pointer;position:relative;padding-inline-end:34px}
+button.q:hover,button.q:focus-visible{background:var(--accent-soft);outline:none}
+button.q:focus-visible{outline:2px solid var(--mark)}
+button.q .tx{flex:1 1 60%}
+.chev{position:absolute;inset-inline-end:10px;top:8px;font-style:normal;color:var(--accent);transition:transform .2s}
+button.q[aria-expanded=true] .chev{transform:rotate(180deg)}
+.rw input:checked + .q .tx{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.exd{margin:2px 42px 10px 8px;padding:10px 14px;background:var(--accent-soft);border-inline-start:3px solid var(--accent);border-radius:8px;font-size:.95rem;line-height:1.65}
+.exd[hidden]{display:none}
+.exd b{color:var(--accent)}
+ul.check li.ex{padding-inline-start:6px}
+@media print{.exd[hidden]{display:block!important}.chev{display:none}.rw input:checked + .q .tx{text-decoration:none;color:inherit}}
+</style>
+</head>
+<body>
+<div class="wrap" dir="rtl" lang="he">
+<a class="back" href="index.html#curriculum">→ חזרה לנושא: תוכנית הלימודים</a>
+<header><span class="eyebrow">מתמטיקה · 5 יחידות · כיתה י״א · רשימת מעקב</span><h1>רשימת מעקב: תוכנית הלימודים — עם הסברים</h1><p class="lead">לכל נושא ראשי יש רשימה של מה שהתלמיד צריך לדעת ולעשות. מסמנים סעיף כשהוא נלמד ונתרגל. התלמידים וההורים יכולים לראות כאן מה ההיקף הנדרש בשנה ומה כבר בוצע.</p></header>
+
+<div class="tiles">
+<div class="tile"><b>7</b><span>נושאים ראשיים</span></div>
+<div class="tile"><b>55</b><span>סעיפים לביצוע</span></div>
+</div>
+
+<div class="overall" role="status" aria-live="polite">
+<div class="row"><strong>ההתקדמות הכללית: <span id="o-pct">0%</span></strong><span><span id="o-done">0</span> מתוך 55 סעיפים</span></div>
+<div class="bar"><i id="o-bar"></i></div>
+<div class="actions"><button type="button" id="print">הדפסה</button><button type="button" id="toggleall">פתיחת כל ההסברים</button><button type="button" id="reset">ניקוי כל הסימונים</button></div>
+</div>
+
+<nav aria-label="נושאים"><strong>נושאים</strong><ol>
+<li><a href="#c1">אינדוקציה מתמטית וסדרות</a></li>
+<li><a href="#c2">השתנות קצב השינוי של הפונקציה</a></li>
+<li><a href="#c3">פונקציות עם שורשים ריבועיים</a></li>
+<li><a href="#c4">זהויות טריגונומטריות ויישומן בגאומטריה</a></li>
+<li><a href="#c5">חשבון אינטגרלי</a></li>
+<li><a href="#c6">הסתברות</a></li>
+<li><a href="#c7">פונקציות טריגונומטריות: נגזרות וחקירה</a></li>
+</ol></nav>
+
+<div class="note"><strong>הסברים:</strong> לחיצה על שורה פותחת הסבר קצר על החומר, ולחיצה נוספת סוגרת אותו. סימון ״בוצע״ נעשה בתיבה שבצד השורה. <br><strong>איך משתמשים:</strong> הסימונים נשמרים בדפדפן הזה בלבד, ולכן בטלפון ובמחשב אחר הרשימה תתחיל ריקה. אפשר להדפיס את הדף ולסמן על הנייר. סדר הלימוד בפועל נקבע על ידי המורה.</div>
+
+<div class="exlegend" role="note"><strong>סימון חומר הבחינה — שאלון 571 (בגרות, תשפ״ז)</strong>
+<ul>
+<li class="ex"><em class="xt">📝 בבחינה</em> חומר שנדרש בבחינה (51 מתוך 55 סעיפים; 4 סעיפים לא נבחנים השנה)</li>
+<li class="ex part"><em class="xt">📝 בבחינה · חלקית</em> נדרש בבחינה, חוץ מהמפורט בהערה שמתחת לסעיף</li>
+<li class="ex no"><em class="xt">לא בבחינת תשפ״ז</em> לא נדרש בבחינה השנה — נשאר ברשימה כי התוכנית רב־שנתית</li>
+</ul>
+<p>מקור: הודעת הפיקוח על הוראת המתמטיקה — "נושאים שלא ילמדו ולא ייבחנו בתשפ״ז" (חורף וקיץ). מתשפ״ח כל הנושאים נבחנים. בכיתה י׳ לפי המסמך הרשמי כל הנושאים נלמדים; הנושאים המוחרגים בגאומטריה ובבעיות קיצון מסומנים בסעיפים המתאימים. מומלץ לאמת מול חוזר המפמ״ר העדכני.</p></div>
+
+<section class="ch" id="c1" data-ch="c1">
+<div class="ch-head"><div><span class="num">01</span><h2>אינדוקציה מתמטית וסדרות</h2></div>
+<div class="meta"><span class="chip prog"><b class="done">0</b> מתוך 12</span></div></div>
+<div class="bar"><i></i></div>
+<ul class="check">
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c1-1" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c1-1"><span class="tx">מגדירים סדרה כפונקציה על המספרים הטבעיים ומציגים אותה במילים, בנוסחה לפי מקום, בנוסחת נסיגה, בגרף ובטבלה</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c1-1" hidden><b>הסבר:</b> סדרה היא פונקציה שהתחום שלה הוא המספרים הטבעיים: לכל מקום n יש איבר aₙ. אפשר לתאר אותה במילים, בנוסחה לפי מקום (aₙ = 3n + 1), בנוסחת נסיגה (aₙ₊₁ = aₙ + 3 עם איבר ראשון), בגרף של נקודות מבודדות ובטבלה.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c1-2" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c1-2"><span class="tx">מזהים סדרה עולה, יורדת, מחזורית או בעלת סימן מתחלף</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c1-2" hidden><b>הסבר:</b> סדרה עולה אם כל איבר גדול מקודמו, יורדת אם קטן ממנו. מחזורית — האיברים חוזרים באותו סדר (1, −1, 1, −1…), ובעלת סימן מתחלף — האיברים מתחלפים בין חיובי לשלילי, כמו (−1)ⁿ.</div></li>
+<li class="ex no"><div class="rw"><input type="checkbox" data-id="c1-3" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c1-3"><span class="tx">סדרה חשבונית: כותבים איבר כללי ונוסחת נסיגה ועוברים בין שתי ההגדרות<small class="xn">לא נדרש בבחינה בתשפ״ז; נשאר ברשימה כחלק מהתוכנית הרב־שנתית.</small></span><em class="xt">לא בבחינת תשפ״ז</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c1-3" hidden><b>הסבר:</b> בסדרה חשבונית ההפרש d קבוע. איבר כללי: aₙ = a₁ + (n − 1)d; נוסחת נסיגה: aₙ₊₁ = aₙ + d. צריך לדעת לעבור בין שתי הצורות.</div></li>
+<li class="ex no"><div class="rw"><input type="checkbox" data-id="c1-4" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c1-4"><span class="tx">מוכיחים ומשתמשים בנוסחת סכום האיברים הראשונים בסדרה חשבונית<small class="xn">לא נדרש בבחינה בתשפ״ז; נשאר ברשימה כחלק מהתוכנית הרב־שנתית.</small></span><em class="xt">לא בבחינת תשפ״ז</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c1-4" hidden><b>הסבר:</b> סכום n האיברים הראשונים: Sₙ = n(a₁ + aₙ)/2 = n(2a₁ + (n − 1)d)/2. ההוכחה: כותבים את הסכום פעם מההתחלה ופעם מהסוף ומחברים זוגות — כל זוג נותן אותו סכום.</div></li>
+<li class="ex no"><div class="rw"><input type="checkbox" data-id="c1-5" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c1-5"><span class="tx">פותרים בעיות עם סדרות חשבוניות (שתי משוואות, לכל היותר אחת ריבועית) ובעיות מילוליות<small class="xn">לא נדרש בבחינה בתשפ״ז; נשאר ברשימה כחלק מהתוכנית הרב־שנתית.</small></span><em class="xt">לא בבחינת תשפ״ז</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c1-5" hidden><b>הסבר:</b> מתרגמים נתונים (איברים, סכום, הפרש) למשוואות באיבר הראשון ובהפרש ופותרים מערכת של שתי משוואות, לכל היותר אחת ריבועית. כולל בעיות מילוליות.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c1-6" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c1-6"><span class="tx">סדרה הנדסית: איבר כללי, נוסחת נסיגה וחוקי חזקות, כולל מעריך שלם שלילי</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c1-6" hidden><b>הסבר:</b> בסדרה הנדסית המנה q קבועה: aₙ = a₁·qⁿ⁻¹ ונוסחת נסיגה aₙ₊₁ = aₙ·q. משתמשים בחוקי חזקות, כולל מעריך שלם שלילי (q⁻² = 1/q²).</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c1-7" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c1-7"><span class="tx">מתארים סדרות הנדסיות בגרף ומשווים את קצב הגדילה שלהן לסדרה חשבונית</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c1-7" hidden><b>הסבר:</b> סדרה הנדסית עם q > 1 גדלה אקספוננציאלית, ובטווח ארוך גדלה מהר יותר מסדרה חשבונית (שגדלה בקצב קבוע). בגרף של נקודות רואים את ההבדל: עקומה מול קו ישר.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c1-8" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c1-8"><span class="tx">מחשבים סכום סופי וסכום אינסופי של סדרה הנדסית מתכנסת (<span class="m">|q| &lt; 1</span>), כולל הצגת שבר מחזורי כסכום אינסופי</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c1-8" hidden><b>הסבר:</b> סכום סופי: Sₙ = a₁(qⁿ − 1)/(q − 1). כש־|q| < 1 הסדרה מתכנסת והסכום האינסופי הוא S = a₁/(1 − q). שבר עשרוני מחזורי (0.333…) הוא סכום אינסופי כזה.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c1-9" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c1-9"><span class="tx">פותרים בעיות יישומיות: ריבית בנקאית, גדילה ודעיכה, ספירה בינארית</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c1-9" hidden><b>הסבר:</b> מיישמים סדרות הנדסיות במצבים אמיתיים: ריבית דריבית (q = 1 + אחוז הריבית), גדילה ודעיכה באחוזים קבועים, וספירה בינארית.</div></li>
+<li class="ex part"><div class="rw"><input type="checkbox" data-id="c1-10" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c1-10"><span class="tx">מוכיחים באינדוקציה (שלב הבסיס ושלב הצעד) נוסחאות סכום וטענות על התחלקות<small class="xn">לא נדרשות בעיות התחלקות ולא הוכחת טענות המיוצגות באופן ויזואלי.</small></span><em class="xt">📝 בבחינה · חלקית</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c1-10" hidden><b>הסבר:</b> הוכחה באינדוקציה: (1) בסיס — בודקים שהטענה נכונה ל־n = 1; (2) הנחה — נניח שנכונה ל־k; (3) צעד — מוכיחים שאז נכונה ל־k + 1. כך מוכיחים נוסחאות סכום כמו 1 + 2 + … + n = n(n + 1)/2.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c1-11" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c1-11"><span class="tx">מזהים הוכחה באינדוקציה שגויה, למשל כשחסר שלב הבסיס</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c1-11" hidden><b>הסבר:</b> בודקים הוכחה נתונה ומאתרים את הפגם — למשל כשחסר שלב הבסיס, ואז "הוכחה" של טענה שגויה נראית תקינה. מראים שבלי בסיס השרשרת לא מתחילה.</div></li>
+<li class="ex part"><div class="rw"><input type="checkbox" data-id="c1-12" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c1-12"><span class="tx">מוכיחים באינדוקציה שנוסחת נסיגה ונוסחה לפי מקום שקולות בסדרה חשבונית ובסדרה הנדסית<small class="xn">החלק על סדרה חשבונית אינו נדרש; סדרה הנדסית נדרשת.</small></span><em class="xt">📝 בבחינה · חלקית</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c1-12" hidden><b>הסבר:</b> מראים באינדוקציה שהגדרה בנסיגה (aₙ₊₁ = aₙ + d או aₙ₊₁ = aₙ·q) שקולה לנוסחה לפי מקום (aₙ = a₁ + (n−1)d או aₙ = a₁qⁿ⁻¹).</div></li>
+</ul></section>
+<section class="ch" id="c2" data-ch="c2">
+<div class="ch-head"><div><span class="num">02</span><h2>השתנות קצב השינוי של הפונקציה</h2></div>
+<div class="meta"><span class="chip prog"><b class="done">0</b> מתוך 8</span></div></div>
+<div class="bar"><i></i></div>
+<ul class="check">
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c2-1" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c2-1"><span class="tx">מסבירים שהנגזרת הראשונה היא קצב השינוי של הפונקציה והנגזרת השנייה היא קצב השינוי של הנגזרת</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c2-1" hidden><b>הסבר:</b> הנגזרת f′ היא קצב השינוי של f, והנגזרת השנייה f″ היא קצב השינוי של f′. למשל: דרך → מהירות (נגזרת ראשונה) → תאוצה (נגזרת שנייה).</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c2-2" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c2-2"><span class="tx">מזהים קעירות כלפי מעלה או מטה לפי סימן הנגזרת השנייה <span class="m">f″</span></span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c2-2" hidden><b>הסבר:</b> אם f″ > 0 בקטע — הפונקציה קעורה כלפי מעלה (∪, השיפוע גדל); אם f″ < 0 — קעורה כלפי מטה (∩, השיפוע קטן).</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c2-3" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c2-3"><span class="tx">מוצאים נקודות פיתול ומזהים את סוגן (אופקית, משופעת, אנכית)</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c2-3" hidden><b>הסבר:</b> נקודת פיתול היא נקודה בתחום ההגדרה שבה הקעירות מתחלפת. מחפשים איפה f″ = 0 או לא מוגדרת, ובודקים שסימן f″ משתנה. הסוג: אופקית (f′ = 0), משופעת, או אנכית (משיק אנכי).</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c2-4" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c2-4"><span class="tx">קובעים סוג נקודת קיצון בכמה דרכים: טבלת נגזרת, גרף הנגזרת ונגזרת שנייה</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c2-4" hidden><b>הסבר:</b> שלוש דרכים לסווג מקסימום/מינימום: טבלת סימני הנגזרת הראשונה, גרף הנגזרת (חיתוך הציר) והנגזרת השנייה (f″ < 0 מקסימום, f″ > 0 מינימום).</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c2-5" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c2-5"><span class="tx">יודעים מתי הנגזרת השנייה אינה מכריעה (<span class="m">f″ = 0</span>)</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c2-5" hidden><b>הסבר:</b> כאשר f″ = 0 בנקודה חשודה, מבחן הנגזרת השנייה לא מכריע — היא יכולה להיות מקסימום, מינימום או פיתול (למשל x⁴ ו־x³ ב־x = 0), ולכן חוזרים לטבלת הנגזרת הראשונה.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c2-6" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c2-6"><span class="tx">חוקרים פונקציה שלמה: תחום הגדרה, חיתוך עם הצירים, עלייה וירידה, קיצון, פיתול, קעירות, אסימפטוטות וסרטוט</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c2-6" hidden><b>הסבר:</b> חקירה מלאה: תחום הגדרה, חיתוך עם הצירים, תחומי עלייה וירידה, קיצון, נקודות פיתול וקעירות, אסימפטוטות — ובסוף סרטוט הגרף.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c2-7" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c2-7"><span class="tx">פותרים בעיות מציאותיות על השתנות קצב שינוי (דרך, מהירות ותאוצה)</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c2-7" hidden><b>הסבר:</b> פותרים בעיות תנועה ושינוי: נתונה פונקציית דרך — גוזרים למהירות ושוב לתאוצה; מפרשים מה משמעות הסימן והערך בהקשר.</div></li>
+<li class="ex part"><div class="rw"><input type="checkbox" data-id="c2-8" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c2-8"><span class="tx">פותרים בעיות קיצון בתחום פתוח ובתחום סגור: נפח וגופים, תנועה וכלכלה<small class="xn">לא נדרשות בעיות קיצון בהקשרים מספריים, כלכליים, פיזיקליים (כגון תנועה) וגאומטריים במרחב (גופים).</small></span><em class="xt">📝 בבחינה · חלקית</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c2-8" hidden><b>הסבר:</b> מנסחים פונקציה של הגודל שרוצים להביא למקסימום/מינימום, מגדירים את תחום ההגדרה (פתוח או סגור), גוזרים, ובודקים גם את הקצוות בתחום סגור. (בתשפ״ז לא נדרשים הקשרים מספריים, כלכליים, פיזיקליים וגאומטריים במרחב.)</div></li>
+</ul></section>
+<section class="ch" id="c3" data-ch="c3">
+<div class="ch-head"><div><span class="num">03</span><h2>פונקציות עם שורשים ריבועיים</h2></div>
+<div class="meta"><span class="chip prog"><b class="done">0</b> מתוך 7</span></div></div>
+<div class="bar"><i></i></div>
+<ul class="check">
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c3-1" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c3-1"><span class="tx">מוצאים תחום הגדרה של פונקציה עם שורש ריבועי</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c3-1" hidden><b>הסבר:</b> התנאי לשורש ריבועי: הביטוי שבתוכו ≥ 0. פותרים אי־שוויון כדי למצוא את תחום ההגדרה של √f(x).</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c3-2" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c3-2"><span class="tx">חוקרים ומסרטטים פונקציה מהצורה <span class="m">√f(x)</span> בהינתן הגרף של <span class="m">f(x)</span></span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c3-2" hidden><b>הסבר:</b> נתון הגרף של f: איפה f < 0 הפונקציה √f לא קיימת; איפה f = 0 — הגרף על הציר; איפה f = 1 — אותו ערך; ובכל מקום אחר מסרטטים את שורש הגובה. הגרף נשאר מעל הציר.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c3-3" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c3-3"><span class="tx">מוצאים נקודות קיצון בקצה תחום ההגדרה</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c3-3" hidden><b>הסבר:</b> לפונקציית שורש יכול להיות קיצון בקצה תחום ההגדרה, למשל √x מקבלת מינימום ב־x = 0, בלי שהנגזרת מתאפסת שם.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c3-4" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c3-4"><span class="tx">מוצאים אסימפטוטות אופקיות שונות ב־<span class="m">∞</span> וב־<span class="m">−∞</span></span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c3-4" hidden><b>הסבר:</b> לפונקציה עם שורש ריבועי יכולות להיות אסימפטוטות אופקיות שונות ב־∞ וב־−∞, כי √(x²) = |x|. למשל x/√(x² + 1) → 1 ב־∞ ו־−1 ב־−∞.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c3-5" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c3-5"><span class="tx">מבחינים בין <span class="m">√(x²) = |x|</span> לבין <span class="m">x</span></span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c3-5" hidden><b>הסבר:</b> √(x²) = |x| ולא x: לכל x שלילי התוצאה חיובית. הטעות הנפוצה היא לצמצם ישר ל־x.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c3-6" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c3-6"><span class="tx">יודעים שב־<span class="m">x = 0</span> יש לפונקציה <span class="m">√x</span> משיק אנכי והנגזרת אינה מוגדרת</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c3-6" hidden><b>הסבר:</b> ב־x = 0 הגרף של √x מגיע אנכית לציר y: המשיק אנכי, השיפוע "אינסופי" והנגזרת 1/(2√x) אינה מוגדרת שם.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c3-7" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c3-7"><span class="tx">פותרים משוואות עם שורש ובודקים כל פתרון בהצבה במשוואה המקורית</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c3-7" hidden><b>הסבר:</b> כדי לפתור משוואה עם שורש מבודדים אותו ומעלים בריבוע. ההעלאה בריבוע עלולה להוסיף פתרונות מדומים, ולכן חובה להציב כל פתרון במשוואה המקורית.</div></li>
+</ul></section>
+<section class="ch" id="c4" data-ch="c4">
+<div class="ch-head"><div><span class="num">04</span><h2>זהויות טריגונומטריות ויישומן בגאומטריה</h2></div>
+<div class="meta"><span class="chip prog"><b class="done">0</b> מתוך 6</span></div></div>
+<div class="bar"><i></i></div>
+<ul class="check">
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c4-1" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c4-1"><span class="tx">מכירים את הזהויות <span class="m">sin(α ± β)</span>, <span class="m">cos(α ± β)</span>, <span class="m">sin 2α</span> ו־<span class="m">cos 2α</span></span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c4-1" hidden><b>הסבר:</b> זהויות הסכום וההפרש: sin(α ± β) = sinα cosβ ± cosα sinβ; cos(α ± β) = cosα cosβ ∓ sinα sinβ. מהן מקבלים זווית כפולה: sin 2α = 2 sinα cosα, cos 2α = cos²α − sin²α.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c4-2" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c4-2"><span class="tx">מכירים את הזהויות לסכום והפרש של סינוסים וקוסינוסים: <span class="m">sin α ± sin β</span> ו־<span class="m">cos α ± cos β</span></span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c4-2" hidden><b>הסבר:</b> הופכים סכום או הפרש של סינוסים וקוסינוסים למכפלה, למשל sin α + sin β = 2 sin((α+β)/2) cos((α−β)/2). שימושי לפירוק לגורמים ולפתרון משוואות.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c4-3" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c4-3"><span class="tx">מוכיחים אחת מארבע זהויות הסכום וההפרש ומסיקים ממנה את האחרות</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c4-3" hidden><b>הסבר:</b> מוכיחים אחת מזהויות הסכום וההפרש (למשל cos(α − β) בעזרת מעגל היחידה או מרחק בין נקודות), ומסיקים ממנה את שלוש האחרות בהצבות כמו β → −β ו־α → π/2 − α.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c4-4" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c4-4"><span class="tx">פותרים משוואות טריגונומטריות בעזרת זהויות</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c4-4" hidden><b>הסבר:</b> מפשטים משוואה טריגונומטרית בעזרת זהויות (זווית כפולה, סכום, מכפלה) לצורה פשוטה כמו sin x = a, ופותרים עם פתרון כללי ובתחום נתון.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c4-5" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c4-5"><span class="tx">משתמשים בזהויות ובמשפטי הסינוסים והקוסינוסים בהוכחות ובחישובים בגאומטריה</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c4-5" hidden><b>הסבר:</b> משלבים זהויות עם משפט הסינוסים והקוסינוסים כדי להוכיח טענות ולחשב צלעות, זוויות ושטחים במשולשים ובמצולעים.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c4-6" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c4-6"><span class="tx">מחשבים אורכים, שטחים ונפחים של גופים פשוטים: כדור, מנסרה ישרה, פירמידה ישרה, גליל וחרוט ישרים</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c4-6" hidden><b>הסבר:</b> שימוש בגאומטריה במרחב ובטריגונומטריה: מחשבים אורכים, שטחי פנים ונפחים של כדור, מנסרה ישרה, פירמידה ישרה, גליל וחרוט ישרים, לרוב דרך משולש מתאים בתוך הגוף.</div></li>
+</ul></section>
+<section class="ch" id="c5" data-ch="c5">
+<div class="ch-head"><div><span class="num">05</span><h2>חשבון אינטגרלי</h2></div>
+<div class="meta"><span class="chip prog"><b class="done">0</b> מתוך 11</span></div></div>
+<div class="bar"><i></i></div>
+<ul class="check">
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c5-1" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c5-1"><span class="tx">מסבירים אינטגרל כהצטברות: פונקציה קבועה ופונקציית מדרגות (למשל מהירות והעתק)</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c5-1" hidden><b>הסבר:</b> אינטגרל הוא הצטברות: כשהקצב קבוע, ההצטברות היא שטח מלבן (מהירות × זמן = העתק); כשהקצב מדרגות — סכום שטחי מלבנים.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c5-2" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c5-2"><span class="tx">מקרבים הצטברות בעזרת מלבנים ומסבירים מה קורה כשמספר הקטעים גדל</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c5-2" hidden><b>הסבר:</b> מקרבים שטח מתחת לגרף בעזרת מלבנים. ככל שמספר הקטעים גדל הקירוב משתפר, והגבול הוא האינטגרל המסוים.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c5-3" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c5-3"><span class="tx">מגדירים פונקציית הצטברות <span class="m">F(x) = ∫ₐˣ f(u)du</span> ומתארים את תכונותיה</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c5-3" hidden><b>הסבר:</b> F(x) = ∫ₐˣ f(u)du היא ההצטברות של f מנקודה a עד x. התכונות: F(a) = 0, ו־F עולה איפה ש־f חיובית ויורדת איפה ש־f שלילית.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c5-4" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c5-4"><span class="tx">מנסחים ומסבירים את המשפט היסודי: <span class="m">F′(x) = f(x)</span> ו־<span class="m">∫ₐᵇ f = F(b) − F(a)</span></span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c5-4" hidden><b>הסבר:</b> המשפט היסודי: נגזרת פונקציית ההצטברות היא הפונקציה עצמה, F′(x) = f(x), ולכן ∫ₐᵇ f = F(b) − F(a) לכל פונקציה קדומה F.</div></li>
+<li class="ex part"><div class="rw"><input type="checkbox" data-id="c5-5" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c5-5"><span class="tx">מוצאים פונקציה קדומה לפולינום, ל־<span class="m">xⁿ</span>, ל־<span class="m">1/x</span>, ל־<span class="m">1/(2√x)</span> ולפונקציות טריגונומטריות<small class="xn">אינטגרל של פונקציות עם שורש (למשל 1/(2√x)) אינו נדרש.</small></span><em class="xt">📝 בבחינה · חלקית</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c5-5" hidden><b>הסבר:</b> פונקציה קדומה היא פונקציה שנגזרתה היא הנתונה: לפולינום ול־xⁿ מעלים את החזקה ומחלקים בה (xⁿ⁺¹/(n+1)); ל־1/x זה ln|x|; ל־1/(2√x) זה √x; ובטריגונומטריה sin ↔ −cos. (אינטגרל עם שורש לא נדרש בתשפ״ז.)</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c5-6" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c5-6"><span class="tx">משתמשים בכללי האינטגרציה: כפל בקבוע, סכום והפרש, ופונקציה מורכבת שהפנימית בה לינארית</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c5-6" hidden><b>הסבר:</b> כללי האינטגרציה: קבוע יוצא החוצה, אינטגרל של סכום הוא סכום האינטגרלים, ופונקציה מורכבת f(ax + b) מתאימה לחלוקה ב־a.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c5-7" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c5-7"><span class="tx">מחשבים שטח בין גרף לציר x ושטח בין שני גרפים, כולל פונקציה שמשנה סימן</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c5-7" hidden><b>הסבר:</b> שטח בין גרף לציר x הוא האינטגרל של |f|: מפצלים לקטעים לפי נקודות חיתוך כשהפונקציה משנה סימן. שטח בין שני גרפים: ∫(עליונה − תחתונה).</div></li>
+<li class="ex no"><div class="rw"><input type="checkbox" data-id="c5-8" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c5-8"><span class="tx">מחשבים נפח של גוף סיבוב סביב ציר x<small class="xn">לא נדרש בבחינה בתשפ״ז; נשאר ברשימה כחלק מהתוכנית הרב־שנתית.</small></span><em class="xt">לא בבחינת תשפ״ז</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c5-8" hidden><b>הסבר:</b> נפח גוף שנוצר מסיבוב גרף סביב ציר x: V = π∫f(x)²dx. (לא נדרש בבחינה בתשפ״ז, אך נשאר בתוכנית.)</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c5-9" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c5-9"><span class="tx">מחשבים ערך ממוצע של פונקציה</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c5-9" hidden><b>הסבר:</b> ערך ממוצע של f בקטע [a, b]: (1/(b − a))·∫ₐᵇ f(x)dx — הגובה של מלבן ששטחו שווה לשטח מתחת לגרף.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c5-10" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c5-10"><span class="tx">מוצאים פונקציה לפי נגזרתה ונקודה שעליה</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c5-10" hidden><b>הסבר:</b> נתונה הנגזרת f′ ונקודה על הגרף: מוצאים פונקציה קדומה כללית (עם קבוע C) ומציבים את הנקודה כדי לקבוע את C.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c5-11" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c5-11"><span class="tx">פותרים בעיות הצטברות יישומיות: תנועה, מים בבריכה ותזרים כספי</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c5-11" hidden><b>הסבר:</b> בעיות הצטברות: אינטגרל של קצב (ליטר לדקה, מהירות, הכנסה לחודש) נותן כמות כוללת (נפח מים, מרחק, כסף). חשוב לפרש את התוצאה ביחידות.</div></li>
+</ul></section>
+<section class="ch" id="c6" data-ch="c6">
+<div class="ch-head"><div><span class="num">06</span><h2>הסתברות</h2></div>
+<div class="meta"><span class="chip prog"><b class="done">0</b> מתוך 5</span></div></div>
+<div class="bar"><i></i></div>
+<ul class="check">
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c6-1" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c6-1"><span class="tx">מגדירים מרחב מדגם ומאורעות ומשתמשים בחוקי ההסתברות הבסיסיים</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c6-1" hidden><b>הסבר:</b> מרחב מדגם הוא קבוצת כל התוצאות האפשריות, ומאורע — תת־קבוצה שלו. חוקים: P(A ∪ B) = P(A) + P(B) − P(A ∩ B), P(Aᶜ) = 1 − P(A).</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c6-2" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c6-2"><span class="tx">מבחינים בין מאורעות תלויים לבלתי תלויים</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c6-2" hidden><b>הסבר:</b> מאורעות בלתי תלויים אם P(A ∩ B) = P(A)·P(B), כלומר ידיעת A לא משנה את ההסתברות של B. בודקים זאת בחישוב ולא לפי תחושה.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c6-3" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c6-3"><span class="tx">מחשבים הסתברות מותנית</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c6-3" hidden><b>הסבר:</b> הסתברות מותנית: P(A|B) = P(A ∩ B)/P(B) — ההסתברות ל־A כשידוע ש־B קרה. משתמשים בה בטבלאות, בעצים ובנוסחת ההסתברות השלמה.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c6-4" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c6-4"><span class="tx">פותרים ניסויים רב-שלביים בעזרת טבלאות ועצי הסתברות</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c6-4" hidden><b>הסבר:</b> ניסוי רב־שלבי (למשל הוצאת כדורים בלי החזרה) מציגים בעץ: כופלים לאורך ענף, מחברים בין ענפים של אותו מאורע. טבלה עוזרת כשיש שני משתנים.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c6-5" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c6-5"><span class="tx">משתמשים בנוסחת הבינום ביישומים</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c6-5" hidden><b>הסבר:</b> נוסחת הבינום: (a + b)ⁿ = Σ C(n,k)·aⁿ⁻ᵏbᵏ. ביישומים — הסתברות להצלחות בדיוק k בניסויים בלתי תלויים: C(n,k)·pᵏ(1−p)ⁿ⁻ᵏ.</div></li>
+</ul></section>
+<section class="ch" id="c7" data-ch="c7">
+<div class="ch-head"><div><span class="num">07</span><h2>פונקציות טריגונומטריות: נגזרות וחקירה</h2></div>
+<div class="meta"><span class="chip prog"><b class="done">0</b> מתוך 6</span></div></div>
+<div class="bar"><i></i></div>
+<ul class="check">
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c7-1" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c7-1"><span class="tx">משתמשים במחזוריות ובסימטריה כדי לחקור פונקציה בתחום מצומצם</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c7-1" hidden><b>הסבר:</b> לפונקציות טריגונומטריות יש מחזור וסימטריה, ולכן מספיק לחקור קטע אחד (למשל מחזור אחד) ולהרחיב לשאר התחום.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c7-2" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c7-2"><span class="tx">חוקרים פונקציה מהצורה <span class="m">a·sin(b(x − c)) + d</span> ומסבירים את תפקיד הפרמטרים</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c7-2" hidden><b>הסבר:</b> בפונקציה a·sin(b(x − c)) + d: |a| — אמפליטודה, b קובע את המחזור 2π/|b|, c — הזזה אופקית, d — הזזה אנכית (קו האמצע).</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c7-3" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c7-3"><span class="tx">מוצאים את הנגזרת של <span class="m">sin x</span> (ברדיאנים) ומבינים את תפקיד הגבול <span class="m">lim sin x / x = 1</span></span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c7-3" hidden><b>הסבר:</b> (sin x)′ = cos x כש־x ברדיאנים בלבד. ההוכחה נשענת על הגבול המיוחד lim sin x / x = 1 כש־x → 0.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c7-4" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c7-4"><span class="tx">מוצאים נגזרות של קוסינוס וטנגנס</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c7-4" hidden><b>הסבר:</b> (cos x)′ = −sin x, ו־(tan x)′ = 1/cos²x (נגזרת מנה של sin/cos). משתמשים בכלל השרשרת כשהזווית מורכבת.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c7-5" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c7-5"><span class="tx">חוקרים פונקציות טריגונומטריות מורכבות: סכום, מכפלה, מנה והרכבה עם פולינום או שורש</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c7-5" hidden><b>הסבר:</b> חוקרים סכום, מכפלה, מנה והרכבה של טריגונומטריה עם פולינום או שורש: גוזרים, מוצאים נקודות חשודות בתחום נתון, קובעים קיצון ומסרטטים.</div></li>
+<li class="ex"><div class="rw"><input type="checkbox" data-id="c7-6" aria-label="סימון: בוצע"><button type="button" class="q" aria-expanded="false" aria-controls="e-c7-6"><span class="tx">פותרים בעיות קיצון עם פונקציות טריגונומטריות</span><em class="xt">📝 בבחינה</em><i class="chev" aria-hidden="true">▾</i></button></div><div class="exd" id="e-c7-6" hidden><b>הסבר:</b> כמו בעיות קיצון רגילות — בונים פונקציה טריגונומטרית של הגודל המבוקש (לרוב כפונקציה של זווית), גוזרים, מוצאים קיצון ובודקים קצוות התחום.</div></li>
+</ul></section>
+
+<footer>מקור: פירוט תוכנית הלימודים של משרד החינוך, מתמטיקה 5 יח״ל, כיתה י״א. פירוט תכני ההסתברות לא אומת מול המסמך הרשמי. לפירוט מלא של שתי השנים ראו <a class="inline" href="curriculum-5units-grade10-11.html">תוכנית הלימודים: כיתות י׳–י״א</a>.</footer>
+</div>
+<script>
+(function(){
+  var KEY='math11-curriculum-checklist-v1', saved={};
+  try{ saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ saved={}; }
+  var boxes=[].slice.call(document.querySelectorAll('input[type=checkbox][data-id]'));
+  function persist(){
+    var o={};
+    try{ o=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ o={}; }
+    boxes.forEach(function(b){ if(b.checked) o[b.dataset.id]=1; else delete o[b.dataset.id]; });
+    try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){}
+  }
+  function update(){
+    var all=0, done=0;
+    [].forEach.call(document.querySelectorAll('section.ch'),function(s){
+      var bs=s.querySelectorAll('input[type=checkbox]'), d=0;
+      [].forEach.call(bs,function(b){ if(b.checked) d++; });
+      s.querySelector('.done').textContent=d;
+      s.querySelector('.bar i').style.width=(100*d/bs.length)+'%';
+      s.classList.toggle('complete', d===bs.length);
+      all+=bs.length; done+=d;
+    });
+    document.getElementById('o-done').textContent=done;
+    document.getElementById('o-pct').textContent=Math.round(100*done/all)+'%';
+    document.getElementById('o-bar').style.width=(100*done/all)+'%';
+  }
+  boxes.forEach(function(b){
+    if(saved[b.dataset.id]) b.checked=true;
+    b.addEventListener('change',function(){ persist(); update(); });
+  });
+  document.getElementById('reset').addEventListener('click',function(){
+    if(confirm('לנקות את כל הסימונים?')){ boxes.forEach(function(b){ b.checked=false; }); persist(); update(); }
+  });
+  document.getElementById('print').addEventListener('click',function(){ window.print(); });
+  update();
+})();
+</script>
+<script>
+(function(){
+  var qs=[].slice.call(document.querySelectorAll('button.q'));
+  function set(q,open){q.setAttribute('aria-expanded',open?'true':'false');document.getElementById(q.getAttribute('aria-controls')).hidden=!open;}
+  qs.forEach(function(q){q.addEventListener('click',function(){set(q,q.getAttribute('aria-expanded')!=='true');});});
+  var t=document.getElementById('toggleall'),open=false;
+  t.addEventListener('click',function(){open=!open;qs.forEach(function(q){set(q,open);});t.textContent=open?'סגירת כל ההסברים':'פתיחת כל ההסברים';});
+})();
+</script>
+</body>
+</html>
