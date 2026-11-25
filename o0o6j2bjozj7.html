@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>מבחן: גדילה ודעיכה, נגזרת של מנה, תנועה על גלגל</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],macros:{'\\blank':'\\underline{\\hspace{2.6em}}'},throwOnError:false})"></script>
+<style>
+:root{--bg:#fbfaf6;--ink:#1f2328;--muted:#5b6470;--accent:#1d5fa8;--mark:#fff4c2;--line:#d9d4c7;--card:#ffffff;--ok:#1f7a46}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Assistant",system-ui,sans-serif;font-size:17px;line-height:1.7}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 60px}
+nav.top{font-size:15px;margin-bottom:10px}nav.top a{color:var(--accent);text-decoration:none}
+.course{color:var(--muted);font-size:15px}
+h1{font-family:"Frank Ruhl Libre",serif;font-size:30px;margin:4px 0 8px}
+h2{font-family:"Frank Ruhl Libre",serif;font-size:23px;margin:0 0 6px;border-bottom:2px solid var(--line);padding-bottom:4px}
+.fields{display:flex;gap:24px;flex-wrap:wrap;margin:12px 0 16px}
+.fields span{flex:1;min-width:180px;border-bottom:1px solid var(--ink);padding-bottom:2px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 18px;margin:12px 0}
+.box ul{margin:4px 0;padding-inline-start:22px}
+table.pts{border-collapse:collapse;width:100%;margin:8px 0}
+table.pts th,table.pts td{border:1px solid var(--line);padding:4px 8px;text-align:center}
+table.pts th{background:#f0ede4}
+section.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:22px 0}
+.qmeta{color:var(--muted);font-size:15px;margin-bottom:8px}
+.qtext div{margin:0}
+.qtext{margin-bottom:10px}
+.parts{margin:8px 0 12px;padding-inline-start:26px}
+.parts li{margin:4px 0}
+.parts li div{margin:0}
+.ml{direction:ltr;text-align:left;margin:6px 0}
+.ml-m{margin:3px 0;padding-left:8px}
+.think{background:#eef5fd;border-inline-start:4px solid var(--accent);border-radius:6px;padding:8px 14px;margin:10px 0}
+.think-h{font-weight:700;color:var(--accent)}
+.tpl-h{font-weight:700;margin:12px 0 4px}
+ol.st{list-style:none;padding:0;margin:0;counter-reset:st}
+ol.st>li{counter-increment:st;border-top:1px dashed var(--line);padding:8px 0}
+.lab{font-weight:700;display:block}
+.lab::before{content:"שלב " counter(st) ": ";color:var(--accent)}
+details.step>summary{cursor:pointer;list-style:none}
+details.step>summary::-webkit-details-marker{display:none}
+details.step>summary .lab::after{content:" ▾";color:var(--muted);font-weight:400}
+details.step:not([open])>summary .lab::after{content:" ◂"}
+.kind{display:inline-block;font-size:13px;font-weight:600;border-radius:20px;padding:0 10px;margin-inline-start:6px;background:#eceff3;color:#333}
+.k-ang{background:#ffe9d6}.k-pos{background:#dff3e4}.k-conv{background:#efe4fb}.k-dist{background:#dceaf9}.k-alg{background:#f3f0d8}
+.expl{color:#333;margin:4px 0 2px}
+.ans{background:var(--mark);border-radius:8px;padding:8px 14px;margin:10px 0 4px;font-weight:600}
+.chk{border:1px dashed var(--ok);border-radius:8px;padding:6px 14px;margin:8px 0;color:var(--ok)}
+.blank{display:inline-block;min-width:4.5em;border-bottom:1px solid var(--ink)}
+table.sign{border-collapse:collapse;margin:8px auto;direction:rtl}
+table.sign th,table.sign td{border:1px solid #999;padding:4px 8px;text-align:center;min-width:52px;height:32px}
+table.sign th{background:#f0ede4;font-weight:600}
+.tools{position:fixed;bottom:12px;left:12px;display:flex;gap:6px}
+.tools button{font-family:inherit;font-size:14px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;cursor:pointer}
+.katex{direction:ltr;unicode-bidi:isolate}
+footer{color:var(--muted);font-size:14px;text-align:center;margin-top:30px}
+@media print{
+ @page{size:A4;margin:14mm 14mm}
+ body{background:#fff;font-size:14.5px}
+ nav.top,.tools{display:none}
+ .wrap{padding:0;max-width:none}
+ section.q{border:none;padding:0;margin:0;break-before:page}
+ .box+section.q{break-before:auto;margin-top:6mm}
+ ol.st>li,.ans,.chk,.think{break-inside:avoid}
+ .tpl-h{break-after:avoid}
+ ol.st>li{padding:4px 0} .ml{margin:3px 0} .ml-m{margin:1px 0} .think{margin:6px 0;padding:5px 12px} .chk,.ans{margin:5px 0}
+ .think{background:#f4f8fc}
+ details.step>summary .lab::after{content:""}
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="tests.html">→ חזרה לרשימת המבחנים</a></nav>
+<div class="course">מתמטיקה · 5 יחידות · כיתה יא׳</div>
+<h1>מבחן: גדילה ודעיכה, נגזרת של מנה, תנועה על גלגל</h1>
+
+<div class="fields"><span>שם:</span><span>כיתה:</span><span>תאריך:</span></div>
+
+<div class="box">
+<strong>הוראות</strong>
+<ul>
+<li>משך המבחן: 80 דקות.</li>
+<li>במבחן 4 שאלות חובה (100 נקודות) ושאלת בונוס (20 נקודות).</li>
+<li>שאלת הבונוס מוסיפה עד 20 נקודות, כך שהציון יכול להגיע עד 120.</li>
+<li>מותר להשתמש במחשבון.</li>
+<li>בכל שאלה יש תבנית לפתרון: השלבים והנוסחאות כתובים, ואתם משלימים את הערכים.</li>
+<li>כתבו קודם את הנוסחה הכללית, ורק אחר כך הציבו בה.</li>
+<li>כל ביטוי בשורה משלו. עגלו רק את התוצאה הסופית, לשתי ספרות אחרי הנקודה.</li>
+</ul>
+</div>
+
+<!-- ============ שאלה 1 ============ -->
+<section class="q">
+<h2>שאלה 1 (25 נקודות)</h2>
+<div class="qmeta">פונקציות גדילה ודעיכה · שני מאגרים</div>
+<div class="qtext">
+<div>בעיר יש שני מאגרי מים, מאגר א׳ ומאגר ב׳.</div>
+<div>בתחילת החורף היו במאגר א׳ 2,000 מ״ק מים.</div>
+<div>בזכות הגשמים, כמות המים במאגר א׳ גדלה ב־50% בכל חודש.</div>
+<div>באותו זמן היו במאגר ב׳ 16,000 מ״ק מים.</div>
+<div>ממאגר ב׳ שואבים מים לעיר, ולכן הכמות בו קטנה באחוז קבוע בכל חודש.</div>
+<div>אחרי 3 חודשים בדיוק, הכמות בשני המאגרים הייתה שווה.</div>
+<div>\(t\) הוא מספר החודשים מתחילת החורף.</div>
+</div>
+<ol class="parts" type="א">
+<li>כתבו את הפונקציה \(A(t)\) של מאגר א׳, וחשבו כמה מים היו בו אחרי 3 חודשים.</li>
+<li>מצאו את הבסיס של הפונקציה \(B(t)\) של מאגר ב׳.<div>בכמה אחוזים קטנה הכמות במאגר ב׳ בכל חודש?</div></li>
+<li>כמה מים יהיו בכל מאגר אחרי 5 חודשים?<div>מה ההפרש בין שני המאגרים אז?</div></li>
+</ol>
+<div class="think"><span class="think-h">איך חושבים? </span><div>כותבים פונקציה לכל מאגר.</div><div>בזמן ההשתוות שתי הפונקציות שוות, ולכן משווים ביניהן.</div><div>הנעלם הוא הבסיס של מאגר ב׳, והוא מופיע בחזקת 3: מוציאים שורש שלישי.</div></div>
+<div class="tpl-h">תבנית לפתרון</div>
+<ol class="st">
+<li><span class="lab">רושמים את נתוני מאגר א׳ והופכים את אחוז הגדילה לבסיס</span>
+<div class="ml"><div class="ml-m">\(a_A=\blank\)</div><div class="ml-m">\(p_A=\blank\,\%\)</div><div class="ml-m">\(b=1+\dfrac{p}{100}\)</div><div class="ml-m">\(b_A=1+\dfrac{\blank}{100}=\blank\)</div></div></li>
+<li><span class="lab">כותבים את הפונקציה של מאגר א׳</span>
+<div class="ml"><div class="ml-m">\(f(t)=a\cdot b^{t}\)</div><div class="ml-m">\(A(t)=\blank\cdot\blank^{\,t}\)</div></div></li>
+<li><span class="lab">מציבים t=3 כדי למצוא את הכמות במאגר א׳ בזמן ההשתוות</span>
+<div class="ml"><div class="ml-m">\(A(3)=\blank\cdot\blank^{3}\)</div><div class="ml-m">\(A(3)=\blank\)</div></div></li>
+<li><span class="lab">כותבים את הפונקציה של מאגר ב׳ עם בסיס לא ידוע ומשווים בזמן t=3</span>
+<div class="ml"><div class="ml-m">\(B(t)=a_B\cdot b_B^{\,t}\)</div><div class="ml-m">\(B(3)=A(3)\)</div><div class="ml-m">\(\blank\cdot b_B^{\,3}=\blank\)</div></div></li>
+<li><span class="lab">מבודדים את החזקה ומוציאים שורש שלישי כדי למצוא את הבסיס</span>
+<div class="ml"><div class="ml-m">\(b_B^{\,3}=\dfrac{\blank}{\blank}\)</div><div class="ml-m">\(b_B^{\,3}=\blank\)</div><div class="ml-m">\(b_B=\sqrt[3]{\blank}\)</div><div class="ml-m">\(b_B=\blank\)</div></div></li>
+<li><span class="lab">מתרגמים את הבסיס לאחוז הדעיכה בכל חודש</span>
+<div class="ml"><div class="ml-m">\(p=(1-b)\cdot 100\)</div><div class="ml-m">\(p_B=(1-\blank)\cdot 100=\blank\,\%\)</div></div></li>
+<li><span class="lab">מציבים t=5 בשתי הפונקציות ומחשבים את ההפרש</span>
+<div class="ml"><div class="ml-m">\(A(5)=\blank\cdot\blank^{5}=\blank\)</div><div class="ml-m">\(B(5)=\blank\cdot\blank^{5}=\blank\)</div><div class="ml-m">\(A(5)-B(5)=\blank\)</div></div></li>
+</ol>
+<div class="ans">תשובה: א. \(A(3)=\blank\) מ״ק &nbsp; ב. \(b_B=\blank\), ירידה של \(\blank\,\%\) &nbsp; ג. הפרש של \(\blank\) מ״ק</div>
+<div class="chk">בדיקה: הציבו את \(b_B\) שמצאתם ב־\(B(3)\), וודאו שמתקבל אותו ערך כמו \(A(3)\).</div>
+</section>
+
+<!-- ============ שאלה 2 ============ -->
+<section class="q">
+<h2>שאלה 2 (25 נקודות)</h2>
+<div class="qmeta">פונקציות גדילה ודעיכה · מאגר שמתחיל מאוחר יותר</div>
+<div class="qtext">
+<div>במעבדה מגדלים חיידקים בשתי צלחות.</div>
+<div>בצלחת א׳ שמו 250 חיידקים, ומספרם מוכפל פי 2 בכל שעה.</div>
+<div>שעתיים אחרי זה, שמו בצלחת ב׳ 640 חיידקים מסוג אחר.</div>
+<div>גם בצלחת ב׳ מספר החיידקים גדל באחוז קבוע בכל שעה.</div>
+<div>4 שעות אחרי שהתחילו את צלחת א׳, היה בשתי הצלחות אותו מספר חיידקים.</div>
+<div>\(t\) הוא מספר השעות מהרגע שהתחילו את צלחת א׳.</div>
+</div>
+<ol class="parts" type="א">
+<li>כתבו את הפונקציה \(A(t)\) של צלחת א׳, וחשבו כמה חיידקים היו בה כעבור 4 שעות.</li>
+<li>מצאו את הבסיס של הפונקציה של צלחת ב׳.<div>בכמה אחוזים גדל מספר החיידקים בצלחת ב׳ בכל שעה?</div></li>
+<li>באיזו צלחת יהיו יותר חיידקים כעבור 6 שעות (מתחילת צלחת א׳)?<div>בכמה חיידקים יותר?</div></li>
+</ol>
+<div class="think"><span class="think-h">איך חושבים? </span><div>צלחת ב׳ התחילה שעתיים מאוחר יותר.</div><div>לכן בזמן \(t\) היא גדלה רק \(t-2\) שעות, וזו החזקה בפונקציה שלה.</div></div>
+<div class="tpl-h">תבנית לפתרון</div>
+<ol class="st">
+<li><span class="lab">רושמים את נתוני צלחת א׳ וכותבים את הפונקציה שלה</span>
+<div class="ml"><div class="ml-m">\(a_A=\blank\)</div><div class="ml-m">\(b_A=\blank\)</div><div class="ml-m">\(f(t)=a\cdot b^{t}\)</div><div class="ml-m">\(A(t)=\blank\cdot\blank^{\,t}\)</div></div></li>
+<li><span class="lab">מציבים t=4 כדי למצוא את מספר החיידקים בצלחת א׳ בזמן ההשתוות</span>
+<div class="ml"><div class="ml-m">\(A(4)=\blank\cdot\blank^{4}\)</div><div class="ml-m">\(A(4)=\blank\)</div></div></li>
+<li><span class="lab">כותבים את הפונקציה של צלחת ב׳, שגדלה רק t−2 שעות</span>
+<div class="ml"><div class="ml-m">\(B(t)=a_B\cdot b_B^{\,t-2}\)</div><div class="ml-m">\(B(t)=\blank\cdot b_B^{\,t-2}\)</div></div></li>
+<li><span class="lab">משווים את שתי הצלחות בזמן t=4 ומבודדים את החזקה</span>
+<div class="ml"><div class="ml-m">\(B(4)=A(4)\)</div><div class="ml-m">\(\blank\cdot b_B^{\,\blank}=\blank\)</div><div class="ml-m">\(b_B^{\,\blank}=\dfrac{\blank}{\blank}=\blank\)</div></div></li>
+<li><span class="lab">מוציאים שורש כדי למצוא את הבסיס (בסיס הוא תמיד חיובי)</span>
+<div class="ml"><div class="ml-m">\(b_B=\sqrt{\blank}\)</div><div class="ml-m">\(b_B=\blank\)</div></div></li>
+<li><span class="lab">מתרגמים את הבסיס לאחוז הגדילה בכל שעה</span>
+<div class="ml"><div class="ml-m">\(p=(b-1)\cdot 100\)</div><div class="ml-m">\(p_B=(\blank-1)\cdot 100=\blank\,\%\)</div></div></li>
+<li><span class="lab">מציבים t=6 בשתי הפונקציות ומשווים ביניהן</span>
+<div class="ml"><div class="ml-m">\(A(6)=\blank\cdot\blank^{6}=\blank\)</div><div class="ml-m">\(B(6)=\blank\cdot\blank^{\,6-2}=\blank\)</div><div class="ml-m">\(\blank-\blank=\blank\)</div></div></li>
+</ol>
+<div class="ans">תשובה: א. \(A(4)=\blank\) &nbsp; ב. \(b_B=\blank\), גדילה של \(\blank\,\%\) &nbsp; ג. בצלחת <span class="blank"></span> יש יותר, ב־\(\blank\) חיידקים</div>
+<div class="chk">בדיקה: הציבו את \(b_B\) ב־\(B(4)\), וודאו שמתקבל אותו מספר כמו \(A(4)\).</div>
+</section>
+
+<!-- ============ שאלה 3 ============ -->
+<section class="q">
+<h2>שאלה 3 (25 נקודות)</h2>
+<div class="qmeta">חשבון דיפרנציאלי · נגזרת של מנה</div>
+<div class="qtext">
+<div>נתונה הפונקציה:</div>
+<div class="ml"><div class="ml-m">\(f(x)=\dfrac{(x-4)^{2}}{x-6}\)</div></div>
+</div>
+<ol class="parts" type="א">
+<li>מצאו את תחום ההגדרה של הפונקציה.</li>
+<li>מצאו את הנקודות שבהן הנגזרת מתאפסת.<div>לכל נקודה מצאו גם את ערך ה־y שלה.</div></li>
+</ol>
+<div class="think"><span class="think-h">איך חושבים? </span><div>המונה הוא \(g(x)\) והמכנה הוא \(h(x)\).</div><div>אחרי הצבה בנוסחת הנגזרת של מנה, שימו לב ש־\((x-4)\) מופיע בשני המחוברים במונה: הוציאו אותו כגורם משותף.</div><div>אין כאן שום דבר קשה, רק ארוך. עבדו לאט ובדייקנות.</div></div>
+<div class="tpl-h">תבנית לפתרון</div>
+<ol class="st">
+<li><span class="lab">מוצאים את תחום ההגדרה: המכנה לא יכול להיות אפס</span>
+<div class="ml"><div class="ml-m">\(\blank\neq 0\)</div><div class="ml-m">\(x\neq\blank\)</div></div></li>
+<li><span class="lab">מסמנים את המונה ואת המכנה וגוזרים כל אחד מהם</span>
+<div class="ml"><div class="ml-m">\(g(x)=(x-4)^{2}\)</div><div class="ml-m">\(g'(x)=\blank\)</div><div class="ml-m">\(h(x)=x-6\)</div><div class="ml-m">\(h'(x)=\blank\)</div></div></li>
+<li><span class="lab">מציבים בנוסחת הנגזרת של מנה</span>
+<div class="ml"><div class="ml-m">\(f'(x)=\dfrac{g'(x)\cdot h(x)-g(x)\cdot h'(x)}{h(x)^{2}}\)</div><div class="ml-m">\(f'(x)=\dfrac{\blank\cdot\blank-\blank\cdot\blank}{(\blank)^{2}}\)</div></div></li>
+<li><span class="lab">מוציאים את (x−4) כגורם משותף במונה ומכנסים את הסוגריים</span>
+<div class="ml"><div class="ml-m">\(f'(x)=\dfrac{(x-4)\cdot\big[\blank-\blank\big]}{(x-6)^{2}}\)</div><div class="ml-m">\(f'(x)=\dfrac{(x-4)(\blank)}{(x-6)^{2}}\)</div></div></li>
+<li><span class="lab">משווים את הנגזרת לאפס כדי למצוא את ערכי x שבהם היא מתאפסת</span>
+<div class="ml"><div class="ml-m">\(f'(x)=0\)</div><div class="ml-m">\((x-4)(\blank)=0\)</div><div class="ml-m">\(x_1=\blank\)</div><div class="ml-m">\(x_2=\blank\)</div></div></li>
+<li><span class="lab">מציבים את ערכי x בפונקציה המקורית כדי למצוא את שיעורי y</span>
+<div class="ml"><div class="ml-m">\(f(\blank)=\dfrac{(\blank-4)^{2}}{\blank-6}=\blank\)</div><div class="ml-m">\(f(\blank)=\dfrac{(\blank-4)^{2}}{\blank-6}=\blank\)</div></div></li>
+</ol>
+<div class="ans">תשובה: א. \(x\neq\blank\) &nbsp; ב. \((\blank,\blank)\), \((\blank,\blank)\)</div>
+</section>
+
+<!-- ============ שאלה 4 ============ -->
+<section class="q">
+<h2>שאלה 4 (25 נקודות)</h2>
+<div class="qmeta">חשבון דיפרנציאלי · נגזרת של מנה</div>
+<div class="qtext">
+<div>נתונה הפונקציה:</div>
+<div class="ml"><div class="ml-m">\(f(x)=\dfrac{x^{2}-15x+54}{x-5}\)</div></div>
+</div>
+<ol class="parts" type="א">
+<li>מצאו את תחום ההגדרה של הפונקציה.</li>
+<li>מצאו את הנקודות שבהן הנגזרת מתאפסת.<div>לכל נקודה מצאו גם את ערך ה־y שלה.</div></li>
+</ol>
+<div class="think"><span class="think-h">איך חושבים? </span>
+<div>המונה הוא \(g(x)\) והמכנה הוא \(h(x)\).</div>
+<div>קודם מפרקים את המונה לגורמים.</div>
+<div>משתמשים בצורה המפורקת בכל החישובים: בנגזרת ובהצבות. כך החישובים מתקצרים.</div>
+</div>
+<div class="tpl-h">תבנית לפתרון</div>
+<ol class="st">
+<li><span class="lab">מוצאים את תחום ההגדרה: המכנה לא יכול להיות אפס</span>
+<div class="ml"><div class="ml-m">\(\blank\neq 0\)</div><div class="ml-m">\(x\neq\blank\)</div></div></li>
+<li><span class="lab">מפרקים את המונה לגורמים</span>
+<div class="ml"><div class="ml-m">\(x^{2}-15x+54=(x-\blank)(x-\blank)\)</div><div class="ml-m">\(f(x)=\dfrac{(x-\blank)(x-\blank)}{x-5}\)</div></div></li>
+<li><span class="lab">מסמנים את המונה ואת המכנה וגוזרים כל אחד מהם</span>
+<div class="ml"><div class="ml-m">\(g(x)=(x-\blank)(x-\blank)\)</div><div class="ml-m">\(g'(x)=(\blank)+(\blank)=\blank\)</div><div class="ml-m">\(h(x)=x-5\)</div><div class="ml-m">\(h'(x)=\blank\)</div></div></li>
+<li><span class="lab">מציבים בנוסחת הנגזרת של מנה</span>
+<div class="ml"><div class="ml-m">\(f'(x)=\dfrac{g'(x)\cdot h(x)-g(x)\cdot h'(x)}{h(x)^{2}}\)</div><div class="ml-m">\(f'(x)=\dfrac{(\blank)(\blank)-(x-\blank)(x-\blank)\cdot\blank}{(\blank)^{2}}\)</div></div></li>
+<li><span class="lab">פותחים את הסוגריים במונה ומכנסים איברים דומים</span>
+<div class="ml"><div class="ml-m">\(f'(x)=\dfrac{\big(\blank\big)-\big(\blank\big)}{(x-5)^{2}}\)</div><div class="ml-m">\(f'(x)=\dfrac{x^{2}\ \blank\ x\ \blank}{(x-5)^{2}}\)</div></div></li>
+<li><span class="lab">מפרקים את המונה לגורמים ומשווים את הנגזרת לאפס</span>
+<div class="ml"><div class="ml-m">\(f'(x)=\dfrac{(x-\blank)(x-\blank)}{(x-5)^{2}}\)</div><div class="ml-m">\(f'(x)=0\)</div><div class="ml-m">\(x_1=\blank\)</div><div class="ml-m">\(x_2=\blank\)</div></div></li>
+<li><span class="lab">מציבים את ערכי x בפונקציה המקורית כדי למצוא את שיעורי y</span>
+<div class="ml"><div class="ml-m">\(f(\blank)=\dfrac{(\blank-\blank)(\blank-\blank)}{\blank-5}=\blank\)</div><div class="ml-m">\(f(\blank)=\dfrac{(\blank-\blank)(\blank-\blank)}{\blank-5}=\blank\)</div></div></li>
+</ol>
+<div class="ans">תשובה: א. \(x\neq\blank\) &nbsp; ב. \((\blank,\blank)\), \((\blank,\blank)\)</div>
+</section>
+
+<!-- ============ שאלת בונוס ============ -->
+<section class="q">
+<h2>שאלת בונוס (20 נקודות)</h2>
+<div class="qmeta">תנועה על גלגל</div>
+<div class="qtext">
+<div>בלונה פארק יש גלגל ענק.</div>
+<div>מרכז הגלגל \(C\) נמצא בגובה 18 מטר, והרדיוס שלו 15 מטר.</div>
+<div>הגלגל משלים סיבוב שלם בכל 4 דקות, נגד כיוון השעון.</div>
+<div>תא נמצא בנקודה \(A\), בצד ימין של הגלגל, בגובה המרכז.</div>
+<div>כלומר זווית ההתחלה שלו היא \(\theta_A=0^\circ\).</div>
+<div>אחרי 100 שניות התא מגיע לנקודה \(B\).</div>
+</div>
+<ol class="parts" type="א">
+<li>מצאו את המהירות הזוויתית \(\omega\) של הגלגל, במעלות לשנייה.</li>
+<li>מה הגובה של התא בנקודה \(B\)?</li>
+<li>חשבו את היקף הגלגל \(L\).<div>איזה מרחק עבר התא על הגלגל מ־\(A\) עד \(B\)?</div></li>
+</ol>
+<div class="think"><span class="think-h">איך חושבים? </span><div>קודם ממירים את זמן הסיבוב לשניות.</div><div>סעיף ב׳ הוא שאלת מיקום: מוצאים את הזווית של התא ומציבים בנוסחת הגובה.</div><div>סעיף ג׳ הוא שאלת מרחק: החלק מההיקף שהתא עבר שווה לחלק מ־360° שהוא סובב.</div></div>
+<div class="tpl-h">תבנית לפתרון</div>
+<ol class="st">
+<li><span class="lab">רושמים את הנתונים וממירים את זמן הסיבוב לשניות</span><span class="kind k-conv">המרה</span>
+<div class="ml"><div class="ml-m">\(y_C=\blank\)</div><div class="ml-m">\(R=\blank\)</div><div class="ml-m">\(\theta_A=\blank\)</div><div class="ml-m">\(T=\blank\cdot 60=\blank\ \text{s}\)</div></div></li>
+<li><span class="lab">מחלקים 360° בזמן הסיבוב כדי למצוא את המהירות הזוויתית</span><span class="kind k-ang">זווית</span>
+<div class="ml"><div class="ml-m">\(\omega=\dfrac{360^\circ}{T}\)</div><div class="ml-m">\(\omega=\dfrac{360^\circ}{\blank}=\blank\ ^\circ/\text{s}\)</div></div></li>
+<li><span class="lab">מחשבים את הזווית שהתא סובב ואת הזווית שלו בנקודה B</span><span class="kind k-ang">זווית</span>
+<div class="ml"><div class="ml-m">\(\alpha=\omega\cdot t_B\)</div><div class="ml-m">\(\alpha=\blank\cdot\blank=\blank^\circ\)</div><div class="ml-m">\(\theta_B=\theta_A+\alpha\)</div><div class="ml-m">\(\theta_B=\blank+\blank=\blank^\circ\)</div></div></li>
+<li><span class="lab">מציבים את הזווית בנוסחת הגובה כדי למצוא את מיקום התא</span><span class="kind k-pos">מיקום</span>
+<div class="ml"><div class="ml-m">\(y_B=y_C+R\sin\theta_B\)</div><div class="ml-m">\(y_B=\blank+\blank\cdot\sin\blank^\circ\)</div><div class="ml-m">\(y_B=\blank\ \text{m}\)</div></div></li>
+<li><span class="lab">מחשבים את היקף הגלגל</span><span class="kind k-dist">מרחק</span>
+<div class="ml"><div class="ml-m">\(L=2\pi R\)</div><div class="ml-m">\(L=2\pi\cdot\blank\approx\blank\ \text{m}\)</div></div></li>
+<li><span class="lab">לוקחים מההיקף את החלק שמתאים לזווית שהתא סובב</span><span class="kind k-dist">מרחק</span>
+<div class="ml"><div class="ml-m">\(s=L\cdot\dfrac{\alpha}{360^\circ}\)</div><div class="ml-m">\(s=\blank\cdot\dfrac{\blank}{360}\approx\blank\ \text{m}\)</div></div></li>
+</ol>
+<div class="ans">תשובה: א. \(\omega=\blank\ ^\circ/\text{s}\) &nbsp; ב. \(y_B=\blank\) מ׳ &nbsp; ג. \(L\approx\blank\) מ׳, \(s\approx\blank\) מ׳</div>
+</section>
+
+<footer>בהצלחה! · מבחן · מתמטיקה 5 יחידות, כיתה יא׳</footer>
+</div>
+</body>
+</html>
