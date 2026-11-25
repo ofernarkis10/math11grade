@@ -110,6 +110,23 @@ nav li.gtitle ol{columns:1;margin:2px 0 8px;padding-inline-start:44px;font-weigh
 .overall .gline{display:flex;gap:18px;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
 @media print{h2.gtitle{break-after:avoid}}
 </style>
+<style>
+/* exam-required marking (שאלון 571, תשפ״ז) */
+:root{--ex:#5b3fb0;--ex-soft:#eee9fa}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ex:#b7a0f2;--ex-soft:#2a2340}}
+.exlegend{background:var(--ex-soft);border:1px solid var(--ex);border-radius:12px;padding:14px 18px;display:flex;flex-direction:column;gap:8px;font-size:.95rem}
+.exlegend strong{color:var(--ex);font-family:var(--f-display);font-size:1.1rem}
+.exlegend ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.exlegend p{margin:0;color:var(--muted);font-size:.88rem}
+em.xt{font-style:normal;font-size:.76rem;font-weight:700;white-space:nowrap;border-radius:6px;padding:1px 8px;margin-inline-start:6px;vertical-align:1px;color:var(--ex);background:var(--ex-soft);border:1px solid var(--ex)}
+li.ex{border-inline-start:4px solid var(--ex);padding-inline-start:10px;background:linear-gradient(90deg,transparent,var(--ex-soft))}
+li.ex.part em.xt{background:transparent;border-style:dashed}
+li.ex.no{border-inline-start:4px dashed var(--line);background:none;opacity:.82}
+li.ex.no em.xt{color:var(--muted);background:transparent;border-color:var(--muted);border-style:dashed}
+small.xn{display:block;color:var(--muted);font-size:.84rem;line-height:1.45;margin-top:2px}
+ul.check li.ex label{align-items:flex-start}
+@media print{em.xt,li.ex{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
 </head>
 <body>
 <div class="wrap" dir="rtl" lang="he">
@@ -157,103 +174,103 @@ nav li.gtitle ol{columns:1;margin:2px 0 8px;padding-inline-start:44px;font-weigh
 <div class="meta"><span class="chip prog"><b class="done">0</b> מתוך 6</span></div></div>
 <div class="bar"><i></i></div>
 <ul class="check">
-<li><label><input type="checkbox" data-id="g10-1-1"><span>כותבים משוואת ישר לפי שתי נקודות ולפי שיפוע ונקודה</span></label></li>
-<li><label><input type="checkbox" data-id="g10-1-2"><span>משתמשים בתנאי הקבלה וניצבות, ומוצאים אמצע קטע ומרחק בין שתי נקודות</span></label></li>
-<li><label><input type="checkbox" data-id="g10-1-3"><span>מבחינים בין גרף של פונקציה לקבוצת נקודות שאינה גרף, למשל <span class="m">x = k</span></span></label></li>
-<li><label><input type="checkbox" data-id="g10-1-4"><span>פותרים מערכת משוואות לינאריות, גם בעזרת גרף ופרמטרים</span></label></li>
-<li><label><input type="checkbox" data-id="g10-1-5"><span>פותרים מערכת של משוואה ריבועית ומשוואה לינארית</span></label></li>
-<li><label><input type="checkbox" data-id="g10-1-6"><span>כותבים משוואת מעגל שמרכזו בראשית, ומעגל שהוזז ממנה</span></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-1-1"><span>כותבים משוואת ישר לפי שתי נקודות ולפי שיפוע ונקודה</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-1-2"><span>משתמשים בתנאי הקבלה וניצבות, ומוצאים אמצע קטע ומרחק בין שתי נקודות</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-1-3"><span>מבחינים בין גרף של פונקציה לקבוצת נקודות שאינה גרף, למשל <span class="m">x = k</span></span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-1-4"><span>פותרים מערכת משוואות לינאריות, גם בעזרת גרף ופרמטרים</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-1-5"><span>פותרים מערכת של משוואה ריבועית ומשוואה לינארית</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-1-6"><span>כותבים משוואת מעגל שמרכזו בראשית, ומעגל שהוזז ממנה</span><em class="xt">📝 בבחינה</em></label></li>
 </ul></section>
 <section class="ch g10" id="g10-2" data-grade="g10">
 <div class="ch-head"><div><span class="num">י׳ · 02</span><h3>מבוא לאנליזה: פונקציות</h3></div>
 <div class="meta"><span class="chip prog"><b class="done">0</b> מתוך 7</span></div></div>
 <div class="bar"><i></i></div>
 <ul class="check">
-<li><label><input type="checkbox" data-id="g10-2-1"><span>מכירים פונקציות חזקה <span class="m">xⁿ</span>: זוגיות ואי-זוגיות והשפעת הריבוי של שורש על הגרף</span></label></li>
-<li><label><input type="checkbox" data-id="g10-2-2"><span>חוקרים פולינום איכותנית: גורמים לינאריים וריבועיים, חיוביות ושליליות, התנהגות באינסוף ומספר נקודות קיצון</span></label></li>
-<li><label><input type="checkbox" data-id="g10-2-3"><span>מכירים את הפונקציות <span class="m">|x|</span>, <span class="m">√x</span>, <span class="m">1/x</span> ו־<span class="m">1/x²</span></span></label></li>
-<li><label><input type="checkbox" data-id="g10-2-4"><span>מסרטטים שיקוף, הזזה ומתיחה של פונקציה</span></label></li>
-<li><label><input type="checkbox" data-id="g10-2-5"><span>מבצעים סכום, הפרש, מכפלה ומנה של פונקציות, ומסרטטים את <span class="m">1/f</span> לפי הגרף של <span class="m">f</span></span></label></li>
-<li><label><input type="checkbox" data-id="g10-2-6"><span>מרכיבים פונקציות (<span class="m">|f|</span>, <span class="m">f²</span>, <span class="m">√f</span>) ומוצאים פונקציה הפוכה ותנאי לקיומה</span></label></li>
-<li><label><input type="checkbox" data-id="g10-2-7"><span>מסבירים למה <span class="m">√x</span> היא ההפוכה של <span class="m">x²</span> ומה הקשר הגרפי ביניהן (סימטריה ביחס ל־<span class="m">y = x</span>)</span></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-2-1"><span>מכירים פונקציות חזקה <span class="m">xⁿ</span>: זוגיות ואי-זוגיות והשפעת הריבוי של שורש על הגרף</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-2-2"><span>חוקרים פולינום איכותנית: גורמים לינאריים וריבועיים, חיוביות ושליליות, התנהגות באינסוף ומספר נקודות קיצון</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-2-3"><span>מכירים את הפונקציות <span class="m">|x|</span>, <span class="m">√x</span>, <span class="m">1/x</span> ו־<span class="m">1/x²</span></span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-2-4"><span>מסרטטים שיקוף, הזזה ומתיחה של פונקציה</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-2-5"><span>מבצעים סכום, הפרש, מכפלה ומנה של פונקציות, ומסרטטים את <span class="m">1/f</span> לפי הגרף של <span class="m">f</span></span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-2-6"><span>מרכיבים פונקציות (<span class="m">|f|</span>, <span class="m">f²</span>, <span class="m">√f</span>) ומוצאים פונקציה הפוכה ותנאי לקיומה</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-2-7"><span>מסבירים למה <span class="m">√x</span> היא ההפוכה של <span class="m">x²</span> ומה הקשר הגרפי ביניהן (סימטריה ביחס ל־<span class="m">y = x</span>)</span><em class="xt">📝 בבחינה</em></label></li>
 </ul></section>
 <section class="ch g10" id="g10-3" data-grade="g10">
 <div class="ch-head"><div><span class="num">י׳ · 03</span><h3>חשבון דיפרנציאלי: יסודות</h3></div>
 <div class="meta"><span class="chip prog"><b class="done">0</b> מתוך 10</span></div></div>
 <div class="bar"><i></i></div>
 <ul class="check">
-<li><label><input type="checkbox" data-id="g10-3-1"><span>מסבירים קצב שינוי אחיד ומשתנה, בעזרת מדרגות ו־ΔY/ΔX</span></label></li>
-<li><label><input type="checkbox" data-id="g10-3-2"><span>מסבירים את המשיק כקירוב לינארי ואת שיפועו כערך הנגזרת</span></label></li>
-<li><label><input type="checkbox" data-id="g10-3-3"><span>מגדירים נגזרת כגבול: <span class="m">f′(x₀) = lim [f(x₀+Δx) − f(x₀)] / Δx</span></span></label></li>
-<li><label><input type="checkbox" data-id="g10-3-4"><span>מוכיחים ומפעילים כללי גזירה: כפל בקבוע, סכום והפרש, מכפלה ופונקציה מורכבת</span></label></li>
-<li><label><input type="checkbox" data-id="g10-3-5"><span>חוקרים פונקציה פולינומיאלית: תחומי עלייה וירידה, קיצון, זוגיות, חיתוך עם הצירים וסרטוט</span></label></li>
-<li><label><input type="checkbox" data-id="g10-3-6"><span>כותבים משוואת משיק בנקודה על הגרף וחוקרים בתחום סגור</span></label></li>
-<li><label><input type="checkbox" data-id="g10-3-7"><span>מוצאים פונקציה קדומה של פולינום</span></label></li>
-<li><label><input type="checkbox" data-id="g10-3-8"><span>פותרים בעיות קיצון בתחום פתוח וסגור, בגאומטריה, בפיזיקה ובכלכלה</span></label></li>
-<li><label><input type="checkbox" data-id="g10-3-9"><span>חוקרים פונקציות רציונליות: אסימפטוטות אנכיות ואופקיות, נקודת אי-רציפות סליקה ונגזרת של מנה</span></label></li>
-<li><label><input type="checkbox" data-id="g10-3-10"><span>גוזרים את <span class="m">√x</span> וחוקרים פונקציית שורש של פונקציה לינארית</span></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-3-1"><span>מסבירים קצב שינוי אחיד ומשתנה, בעזרת מדרגות ו־ΔY/ΔX</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-3-2"><span>מסבירים את המשיק כקירוב לינארי ואת שיפועו כערך הנגזרת</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-3-3"><span>מגדירים נגזרת כגבול: <span class="m">f′(x₀) = lim [f(x₀+Δx) − f(x₀)] / Δx</span></span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-3-4"><span>מוכיחים ומפעילים כללי גזירה: כפל בקבוע, סכום והפרש, מכפלה ופונקציה מורכבת</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-3-5"><span>חוקרים פונקציה פולינומיאלית: תחומי עלייה וירידה, קיצון, זוגיות, חיתוך עם הצירים וסרטוט</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-3-6"><span>כותבים משוואת משיק בנקודה על הגרף וחוקרים בתחום סגור</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-3-7"><span>מוצאים פונקציה קדומה של פולינום</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex part"><label><input type="checkbox" data-id="g10-3-8"><span>פותרים בעיות קיצון בתחום פתוח וסגור, בגאומטריה, בפיזיקה ובכלכלה<small class="xn">לא נדרשות בעיות קיצון בהקשרים כלכליים, פיזיקליים (תנועה) וגאומטריים במרחב.</small></span><em class="xt">📝 בבחינה · חלקית</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-3-9"><span>חוקרים פונקציות רציונליות: אסימפטוטות אנכיות ואופקיות, נקודת אי-רציפות סליקה ונגזרת של מנה</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-3-10"><span>גוזרים את <span class="m">√x</span> וחוקרים פונקציית שורש של פונקציה לינארית</span><em class="xt">📝 בבחינה</em></label></li>
 </ul></section>
 <section class="ch g10" id="g10-4" data-grade="g10">
 <div class="ch-head"><div><span class="num">י׳ · 04</span><h3>מקומות גאומטריים ונקודות מיוחדות במשולש</h3></div>
 <div class="meta"><span class="chip prog"><b class="done">0</b> מתוך 7</span></div></div>
 <div class="bar"><i></i></div>
 <ul class="check">
-<li><label><input type="checkbox" data-id="g10-4-1"><span>מגדירים מקום גאומטרי (מעגל, אנך אמצעי, חוצה זווית) ומוכיחים בשני כיוונים</span></label></li>
-<li><label><input type="checkbox" data-id="g10-4-2"><span>מוכיחים שהאנכים האמצעיים נפגשים במרכז המעגל החוסם</span></label></li>
-<li><label><input type="checkbox" data-id="g10-4-3"><span>מוכיחים שחוצי הזוויות נפגשים במרכז המעגל החסום</span></label></li>
-<li><label><input type="checkbox" data-id="g10-4-4"><span>מוכיחים שהתיכונים נפגשים במרכז הכובד ומתחלקים ביחס 2:1</span></label></li>
-<li><label><input type="checkbox" data-id="g10-4-5"><span>מכירים שהגבהים נפגשים בנקודה אחת</span></label></li>
-<li><label><input type="checkbox" data-id="g10-4-6"><span>מנסחים ומשתמשים במשפט חפיפה רביעי, ומכירים את המקרה שבו אין חפיפה</span></label></li>
-<li><label><input type="checkbox" data-id="g10-4-7"><span>מכירים את משפט פיתגורס ההפוך</span></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-4-1"><span>מגדירים מקום גאומטרי (מעגל, אנך אמצעי, חוצה זווית) ומוכיחים בשני כיוונים</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-4-2"><span>מוכיחים שהאנכים האמצעיים נפגשים במרכז המעגל החוסם</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-4-3"><span>מוכיחים שחוצי הזוויות נפגשים במרכז המעגל החסום</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-4-4"><span>מוכיחים שהתיכונים נפגשים במרכז הכובד ומתחלקים ביחס 2:1</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-4-5"><span>מכירים שהגבהים נפגשים בנקודה אחת</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-4-6"><span>מנסחים ומשתמשים במשפט חפיפה רביעי, ומכירים את המקרה שבו אין חפיפה</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-4-7"><span>מכירים את משפט פיתגורס ההפוך</span><em class="xt">📝 בבחינה</em></label></li>
 </ul></section>
 <section class="ch g10" id="g10-5" data-grade="g10">
 <div class="ch-head"><div><span class="num">י׳ · 05</span><h3>המעגל</h3></div>
 <div class="meta"><span class="chip prog"><b class="done">0</b> מתוך 7</span></div></div>
 <div class="bar"><i></i></div>
 <ul class="check">
-<li><label><input type="checkbox" data-id="g10-5-1"><span>מגדירים רדיוס, מיתר, קוטר, קשת, זווית מרכזית וזווית היקפית</span></label></li>
-<li><label><input type="checkbox" data-id="g10-5-2"><span>מוכיחים משפטים על קשתות, זוויות ומיתרים, כולל אנך ממרכז המעגל למיתר</span></label></li>
-<li><label><input type="checkbox" data-id="g10-5-3"><span>מוכיחים שזווית היקפית שווה למחצית הזווית המרכזית, ומסיקים על זווית הנשענת על קוטר</span></label></li>
-<li><label><input type="checkbox" data-id="g10-5-4"><span>מוכיחים משפטים על מרובע חסום במעגל ועל ההפוך לו</span></label></li>
-<li><label><input type="checkbox" data-id="g10-5-5"><span>משתמשים במשיק למעגל: ניצבות לרדיוס ושני משיקים מאותה נקודה</span></label></li>
-<li><label><input type="checkbox" data-id="g10-5-6"><span>משתמשים בזווית שבין משיק למיתר</span></label></li>
-<li><label><input type="checkbox" data-id="g10-5-7"><span>מבצעים בניות: מציאת מרכז מעגל והעברת משיק מנקודה על המעגל ומחוצה לו</span></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-5-1"><span>מגדירים רדיוס, מיתר, קוטר, קשת, זווית מרכזית וזווית היקפית</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-5-2"><span>מוכיחים משפטים על קשתות, זוויות ומיתרים, כולל אנך ממרכז המעגל למיתר</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-5-3"><span>מוכיחים שזווית היקפית שווה למחצית הזווית המרכזית, ומסיקים על זווית הנשענת על קוטר</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex no"><label><input type="checkbox" data-id="g10-5-4"><span>מוכיחים משפטים על מרובע חסום במעגל ועל ההפוך לו<small class="xn">לא נדרש בבחינה בתשפ״ז; נשאר ברשימה כחלק מהתוכנית הרב־שנתית.</small></span><em class="xt">לא בבחינת תשפ״ז</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-5-5"><span>משתמשים במשיק למעגל: ניצבות לרדיוס ושני משיקים מאותה נקודה</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-5-6"><span>משתמשים בזווית שבין משיק למיתר</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-5-7"><span>מבצעים בניות: מציאת מרכז מעגל והעברת משיק מנקודה על המעגל ומחוצה לו</span><em class="xt">📝 בבחינה</em></label></li>
 </ul></section>
 <section class="ch g10" id="g10-6" data-grade="g10">
 <div class="ch-head"><div><span class="num">י׳ · 06</span><h3>פרופורציה ודמיון משולשים</h3></div>
 <div class="meta"><span class="chip prog"><b class="done">0</b> מתוך 7</span></div></div>
 <div class="bar"><i></i></div>
 <ul class="check">
-<li><label><input type="checkbox" data-id="g10-6-1"><span>מנסחים ומשתמשים במשפט תאלס ובמשפט ההפוך לו</span></label></li>
-<li><label><input type="checkbox" data-id="g10-6-2"><span>מזהים משולשים דומים לפי משפטי הדמיון ומוכיחים דמיון</span></label></li>
-<li><label><input type="checkbox" data-id="g10-6-3"><span>משתמשים ביחס הדמיון עבור היקפים, תיכונים, חוצי זווית, גבהים ורדיוסי מעגלים חוסמים וחסומים</span></label></li>
-<li><label><input type="checkbox" data-id="g10-6-4"><span>מחשבים יחס שטחים ויחס היקפים במצולעים דומים</span></label></li>
-<li><label><input type="checkbox" data-id="g10-6-5"><span>משתמשים במשפט חוצה הזווית הפנימית</span></label></li>
-<li><label><input type="checkbox" data-id="g10-6-6"><span>משתמשים בדמיון במעגל: מיתרים נחתכים, משיק וחותך, שני חותכים</span></label></li>
-<li><label><input type="checkbox" data-id="g10-6-7"><span>מבצעים בניות: חלוקת קטע ל־n חלקים שווים ולפי יחס נתון</span></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-6-1"><span>מנסחים ומשתמשים במשפט תאלס ובמשפט ההפוך לו</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-6-2"><span>מזהים משולשים דומים לפי משפטי הדמיון ומוכיחים דמיון</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex no"><label><input type="checkbox" data-id="g10-6-3"><span>משתמשים ביחס הדמיון עבור היקפים, תיכונים, חוצי זווית, גבהים ורדיוסי מעגלים חוסמים וחסומים<small class="xn">לא נדרש בבחינה בתשפ״ז; נשאר ברשימה כחלק מהתוכנית הרב־שנתית.</small></span><em class="xt">לא בבחינת תשפ״ז</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-6-4"><span>מחשבים יחס שטחים ויחס היקפים במצולעים דומים</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-6-5"><span>משתמשים במשפט חוצה הזווית הפנימית</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-6-6"><span>משתמשים בדמיון במעגל: מיתרים נחתכים, משיק וחותך, שני חותכים</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-6-7"><span>מבצעים בניות: חלוקת קטע ל־n חלקים שווים ולפי יחס נתון</span><em class="xt">📝 בבחינה</em></label></li>
 </ul></section>
 <section class="ch g10" id="g10-7" data-grade="g10">
 <div class="ch-head"><div><span class="num">י׳ · 07</span><h3>פונקציות טריגונומטריות</h3></div>
 <div class="meta"><span class="chip prog"><b class="done">0</b> מתוך 6</span></div></div>
 <div class="bar"><i></i></div>
 <ul class="check">
-<li><label><input type="checkbox" data-id="g10-7-1"><span>מתאימים לכל מספר ממשי נקודה על מעגל היחידה לפי אורך קשת</span></label></li>
-<li><label><input type="checkbox" data-id="g10-7-2"><span>מגדירים <span class="m">sin</span> ו־<span class="m">cos</span> על מעגל היחידה ו־<span class="m">tan</span> בעזרת המשיק בנקודה <span class="m">(1,0)</span></span></label></li>
-<li><label><input type="checkbox" data-id="g10-7-3"><span>גוזרים מחזוריות וסימטריה מההגדרות, ומסרטטים גרפים עם הזזות ומתיחות</span></label></li>
-<li><label><input type="checkbox" data-id="g10-7-4"><span>מוכיחים ומשתמשים בזהויות <span class="m">sin²x + cos²x = 1</span> ו־<span class="m">tan x = sin x / cos x</span></span></label></li>
-<li><label><input type="checkbox" data-id="g10-7-5"><span>מכירים ערכים של <span class="m">π/6</span>, <span class="m">π/3</span> ו־<span class="m">π/2</span></span></label></li>
-<li><label><input type="checkbox" data-id="g10-7-6"><span>פותרים משוואות טריגונומטריות מהצורה <span class="m">a·sin(x+b)+c = 0</span>, כולל פתרון כללי ופתרון בתחום חלקי</span></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-7-1"><span>מתאימים לכל מספר ממשי נקודה על מעגל היחידה לפי אורך קשת</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-7-2"><span>מגדירים <span class="m">sin</span> ו־<span class="m">cos</span> על מעגל היחידה ו־<span class="m">tan</span> בעזרת המשיק בנקודה <span class="m">(1,0)</span></span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-7-3"><span>גוזרים מחזוריות וסימטריה מההגדרות, ומסרטטים גרפים עם הזזות ומתיחות</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-7-4"><span>מוכיחים ומשתמשים בזהויות <span class="m">sin²x + cos²x = 1</span> ו־<span class="m">tan x = sin x / cos x</span></span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-7-5"><span>מכירים ערכים של <span class="m">π/6</span>, <span class="m">π/3</span> ו־<span class="m">π/2</span></span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-7-6"><span>פותרים משוואות טריגונומטריות מהצורה <span class="m">a·sin(x+b)+c = 0</span>, כולל פתרון כללי ופתרון בתחום חלקי</span><em class="xt">📝 בבחינה</em></label></li>
 </ul></section>
 <section class="ch g10" id="g10-8" data-grade="g10">
 <div class="ch-head"><div><span class="num">י׳ · 08</span><h3>טריגונומטריה במישור</h3></div>
 <div class="meta"><span class="chip prog"><b class="done">0</b> מתוך 5</span></div></div>
 <div class="bar"><i></i></div>
 <ul class="check">
-<li><label><input type="checkbox" data-id="g10-8-1"><span>מוכיחים ומשתמשים בנוסחת שטח משולש <span class="m">S = ½·a·b·sin C</span></span></label></li>
-<li><label><input type="checkbox" data-id="g10-8-2"><span>מנסחים ומשתמשים במשפט הסינוסים, כולל הקשר לרדיוס המעגל החוסם <span class="m">2R</span></span></label></li>
-<li><label><input type="checkbox" data-id="g10-8-3"><span>מנסחים ומשתמשים במשפט הקוסינוסים</span></label></li>
-<li><label><input type="checkbox" data-id="g10-8-4"><span>משתמשים במשפטים להוכחות ולחישוב גדלים בגאומטריה</span></label></li>
-<li><label><input type="checkbox" data-id="g10-8-5"><span>בודקים ממדים ויחידות ומבחינים בין חישוב מקורב להוכחה</span></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-8-1"><span>מוכיחים ומשתמשים בנוסחת שטח משולש <span class="m">S = ½·a·b·sin C</span></span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-8-2"><span>מנסחים ומשתמשים במשפט הסינוסים, כולל הקשר לרדיוס המעגל החוסם <span class="m">2R</span></span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-8-3"><span>מנסחים ומשתמשים במשפט הקוסינוסים</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-8-4"><span>משתמשים במשפטים להוכחות ולחישוב גדלים בגאומטריה</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="g10-8-5"><span>בודקים ממדים ויחידות ומבחינים בין חישוב מקורב להוכחה</span><em class="xt">📝 בבחינה</em></label></li>
 </ul></section>
 <h2 class="gtitle g11" id="g11">כיתה י״א <span class="chip prog gprog" data-g="g11"><b class="gd">0</b> מתוך <span class="gt">0</span></span></h2>
 <section class="ch g11" id="c1" data-grade="g11">
@@ -261,97 +278,97 @@ nav li.gtitle ol{columns:1;margin:2px 0 8px;padding-inline-start:44px;font-weigh
 <div class="meta"><span class="chip prog"><b class="done">0</b> מתוך 12</span></div></div>
 <div class="bar"><i></i></div>
 <ul class="check">
-<li><label><input type="checkbox" data-id="c1-1"><span>מגדירים סדרה כפונקציה על המספרים הטבעיים ומציגים אותה במילים, בנוסחה לפי מקום, בנוסחת נסיגה, בגרף ובטבלה</span></label></li>
-<li><label><input type="checkbox" data-id="c1-2"><span>מזהים סדרה עולה, יורדת, מחזורית או בעלת סימן מתחלף</span></label></li>
-<li><label><input type="checkbox" data-id="c1-3"><span>סדרה חשבונית: כותבים איבר כללי ונוסחת נסיגה ועוברים בין שתי ההגדרות</span></label></li>
-<li><label><input type="checkbox" data-id="c1-4"><span>מוכיחים ומשתמשים בנוסחת סכום האיברים הראשונים בסדרה חשבונית</span></label></li>
-<li><label><input type="checkbox" data-id="c1-5"><span>פותרים בעיות עם סדרות חשבוניות (שתי משוואות, לכל היותר אחת ריבועית) ובעיות מילוליות</span></label></li>
-<li><label><input type="checkbox" data-id="c1-6"><span>סדרה הנדסית: איבר כללי, נוסחת נסיגה וחוקי חזקות, כולל מעריך שלם שלילי</span></label></li>
-<li><label><input type="checkbox" data-id="c1-7"><span>מתארים סדרות הנדסיות בגרף ומשווים את קצב הגדילה שלהן לסדרה חשבונית</span></label></li>
-<li><label><input type="checkbox" data-id="c1-8"><span>מחשבים סכום סופי וסכום אינסופי של סדרה הנדסית מתכנסת (<span class="m">|q| &lt; 1</span>), כולל הצגת שבר מחזורי כסכום אינסופי</span></label></li>
-<li><label><input type="checkbox" data-id="c1-9"><span>פותרים בעיות יישומיות: ריבית בנקאית, גדילה ודעיכה, ספירה בינארית</span></label></li>
-<li><label><input type="checkbox" data-id="c1-10"><span>מוכיחים באינדוקציה (שלב הבסיס ושלב הצעד) נוסחאות סכום וטענות על התחלקות</span></label></li>
-<li><label><input type="checkbox" data-id="c1-11"><span>מזהים הוכחה באינדוקציה שגויה, למשל כשחסר שלב הבסיס</span></label></li>
-<li><label><input type="checkbox" data-id="c1-12"><span>מוכיחים באינדוקציה שנוסחת נסיגה ונוסחה לפי מקום שקולות בסדרה חשבונית ובסדרה הנדסית</span></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c1-1"><span>מגדירים סדרה כפונקציה על המספרים הטבעיים ומציגים אותה במילים, בנוסחה לפי מקום, בנוסחת נסיגה, בגרף ובטבלה</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c1-2"><span>מזהים סדרה עולה, יורדת, מחזורית או בעלת סימן מתחלף</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex no"><label><input type="checkbox" data-id="c1-3"><span>סדרה חשבונית: כותבים איבר כללי ונוסחת נסיגה ועוברים בין שתי ההגדרות<small class="xn">לא נדרש בבחינה בתשפ״ז; נשאר ברשימה כחלק מהתוכנית הרב־שנתית.</small></span><em class="xt">לא בבחינת תשפ״ז</em></label></li>
+<li class="ex no"><label><input type="checkbox" data-id="c1-4"><span>מוכיחים ומשתמשים בנוסחת סכום האיברים הראשונים בסדרה חשבונית<small class="xn">לא נדרש בבחינה בתשפ״ז; נשאר ברשימה כחלק מהתוכנית הרב־שנתית.</small></span><em class="xt">לא בבחינת תשפ״ז</em></label></li>
+<li class="ex no"><label><input type="checkbox" data-id="c1-5"><span>פותרים בעיות עם סדרות חשבוניות (שתי משוואות, לכל היותר אחת ריבועית) ובעיות מילוליות<small class="xn">לא נדרש בבחינה בתשפ״ז; נשאר ברשימה כחלק מהתוכנית הרב־שנתית.</small></span><em class="xt">לא בבחינת תשפ״ז</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c1-6"><span>סדרה הנדסית: איבר כללי, נוסחת נסיגה וחוקי חזקות, כולל מעריך שלם שלילי</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c1-7"><span>מתארים סדרות הנדסיות בגרף ומשווים את קצב הגדילה שלהן לסדרה חשבונית</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c1-8"><span>מחשבים סכום סופי וסכום אינסופי של סדרה הנדסית מתכנסת (<span class="m">|q| &lt; 1</span>), כולל הצגת שבר מחזורי כסכום אינסופי</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c1-9"><span>פותרים בעיות יישומיות: ריבית בנקאית, גדילה ודעיכה, ספירה בינארית</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex part"><label><input type="checkbox" data-id="c1-10"><span>מוכיחים באינדוקציה (שלב הבסיס ושלב הצעד) נוסחאות סכום וטענות על התחלקות<small class="xn">לא נדרשות בעיות התחלקות ולא הוכחת טענות המיוצגות באופן ויזואלי.</small></span><em class="xt">📝 בבחינה · חלקית</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c1-11"><span>מזהים הוכחה באינדוקציה שגויה, למשל כשחסר שלב הבסיס</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex part"><label><input type="checkbox" data-id="c1-12"><span>מוכיחים באינדוקציה שנוסחת נסיגה ונוסחה לפי מקום שקולות בסדרה חשבונית ובסדרה הנדסית<small class="xn">החלק על סדרה חשבונית אינו נדרש; סדרה הנדסית נדרשת.</small></span><em class="xt">📝 בבחינה · חלקית</em></label></li>
 </ul></section>
 <section class="ch g11" id="c2" data-grade="g11">
 <div class="ch-head"><div><span class="num">י״א · 02</span><h3>השתנות קצב השינוי של הפונקציה</h3></div>
 <div class="meta"><span class="chip prog"><b class="done">0</b> מתוך 8</span></div></div>
 <div class="bar"><i></i></div>
 <ul class="check">
-<li><label><input type="checkbox" data-id="c2-1"><span>מסבירים שהנגזרת הראשונה היא קצב השינוי של הפונקציה והנגזרת השנייה היא קצב השינוי של הנגזרת</span></label></li>
-<li><label><input type="checkbox" data-id="c2-2"><span>מזהים קעירות כלפי מעלה או מטה לפי סימן הנגזרת השנייה <span class="m">f″</span></span></label></li>
-<li><label><input type="checkbox" data-id="c2-3"><span>מוצאים נקודות פיתול ומזהים את סוגן (אופקית, משופעת, אנכית)</span></label></li>
-<li><label><input type="checkbox" data-id="c2-4"><span>קובעים סוג נקודת קיצון בכמה דרכים: טבלת נגזרת, גרף הנגזרת ונגזרת שנייה</span></label></li>
-<li><label><input type="checkbox" data-id="c2-5"><span>יודעים מתי הנגזרת השנייה אינה מכריעה (<span class="m">f″ = 0</span>)</span></label></li>
-<li><label><input type="checkbox" data-id="c2-6"><span>חוקרים פונקציה שלמה: תחום הגדרה, חיתוך עם הצירים, עלייה וירידה, קיצון, פיתול, קעירות, אסימפטוטות וסרטוט</span></label></li>
-<li><label><input type="checkbox" data-id="c2-7"><span>פותרים בעיות מציאותיות על השתנות קצב שינוי (דרך, מהירות ותאוצה)</span></label></li>
-<li><label><input type="checkbox" data-id="c2-8"><span>פותרים בעיות קיצון בתחום פתוח ובתחום סגור: נפח וגופים, תנועה וכלכלה</span></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c2-1"><span>מסבירים שהנגזרת הראשונה היא קצב השינוי של הפונקציה והנגזרת השנייה היא קצב השינוי של הנגזרת</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c2-2"><span>מזהים קעירות כלפי מעלה או מטה לפי סימן הנגזרת השנייה <span class="m">f″</span></span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c2-3"><span>מוצאים נקודות פיתול ומזהים את סוגן (אופקית, משופעת, אנכית)</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c2-4"><span>קובעים סוג נקודת קיצון בכמה דרכים: טבלת נגזרת, גרף הנגזרת ונגזרת שנייה</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c2-5"><span>יודעים מתי הנגזרת השנייה אינה מכריעה (<span class="m">f″ = 0</span>)</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c2-6"><span>חוקרים פונקציה שלמה: תחום הגדרה, חיתוך עם הצירים, עלייה וירידה, קיצון, פיתול, קעירות, אסימפטוטות וסרטוט</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c2-7"><span>פותרים בעיות מציאותיות על השתנות קצב שינוי (דרך, מהירות ותאוצה)</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex part"><label><input type="checkbox" data-id="c2-8"><span>פותרים בעיות קיצון בתחום פתוח ובתחום סגור: נפח וגופים, תנועה וכלכלה<small class="xn">לא נדרשות בעיות קיצון בהקשרים מספריים, כלכליים, פיזיקליים (כגון תנועה) וגאומטריים במרחב (גופים).</small></span><em class="xt">📝 בבחינה · חלקית</em></label></li>
 </ul></section>
 <section class="ch g11" id="c3" data-grade="g11">
 <div class="ch-head"><div><span class="num">י״א · 03</span><h3>פונקציות עם שורשים ריבועיים</h3></div>
 <div class="meta"><span class="chip prog"><b class="done">0</b> מתוך 7</span></div></div>
 <div class="bar"><i></i></div>
 <ul class="check">
-<li><label><input type="checkbox" data-id="c3-1"><span>מוצאים תחום הגדרה של פונקציה עם שורש ריבועי</span></label></li>
-<li><label><input type="checkbox" data-id="c3-2"><span>חוקרים ומסרטטים פונקציה מהצורה <span class="m">√f(x)</span> בהינתן הגרף של <span class="m">f(x)</span></span></label></li>
-<li><label><input type="checkbox" data-id="c3-3"><span>מוצאים נקודות קיצון בקצה תחום ההגדרה</span></label></li>
-<li><label><input type="checkbox" data-id="c3-4"><span>מוצאים אסימפטוטות אופקיות שונות ב־<span class="m">∞</span> וב־<span class="m">−∞</span></span></label></li>
-<li><label><input type="checkbox" data-id="c3-5"><span>מבחינים בין <span class="m">√(x²) = |x|</span> לבין <span class="m">x</span></span></label></li>
-<li><label><input type="checkbox" data-id="c3-6"><span>יודעים שב־<span class="m">x = 0</span> יש לפונקציה <span class="m">√x</span> משיק אנכי והנגזרת אינה מוגדרת</span></label></li>
-<li><label><input type="checkbox" data-id="c3-7"><span>פותרים משוואות עם שורש ובודקים כל פתרון בהצבה במשוואה המקורית</span></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c3-1"><span>מוצאים תחום הגדרה של פונקציה עם שורש ריבועי</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c3-2"><span>חוקרים ומסרטטים פונקציה מהצורה <span class="m">√f(x)</span> בהינתן הגרף של <span class="m">f(x)</span></span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c3-3"><span>מוצאים נקודות קיצון בקצה תחום ההגדרה</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c3-4"><span>מוצאים אסימפטוטות אופקיות שונות ב־<span class="m">∞</span> וב־<span class="m">−∞</span></span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c3-5"><span>מבחינים בין <span class="m">√(x²) = |x|</span> לבין <span class="m">x</span></span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c3-6"><span>יודעים שב־<span class="m">x = 0</span> יש לפונקציה <span class="m">√x</span> משיק אנכי והנגזרת אינה מוגדרת</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c3-7"><span>פותרים משוואות עם שורש ובודקים כל פתרון בהצבה במשוואה המקורית</span><em class="xt">📝 בבחינה</em></label></li>
 </ul></section>
 <section class="ch g11" id="c4" data-grade="g11">
 <div class="ch-head"><div><span class="num">י״א · 04</span><h3>זהויות טריגונומטריות ויישומן בגאומטריה</h3></div>
 <div class="meta"><span class="chip prog"><b class="done">0</b> מתוך 6</span></div></div>
 <div class="bar"><i></i></div>
 <ul class="check">
-<li><label><input type="checkbox" data-id="c4-1"><span>מכירים את הזהויות <span class="m">sin(α ± β)</span>, <span class="m">cos(α ± β)</span>, <span class="m">sin 2α</span> ו־<span class="m">cos 2α</span></span></label></li>
-<li><label><input type="checkbox" data-id="c4-2"><span>מכירים את הזהויות לסכום והפרש של סינוסים וקוסינוסים: <span class="m">sin α ± sin β</span> ו־<span class="m">cos α ± cos β</span></span></label></li>
-<li><label><input type="checkbox" data-id="c4-3"><span>מוכיחים אחת מארבע זהויות הסכום וההפרש ומסיקים ממנה את האחרות</span></label></li>
-<li><label><input type="checkbox" data-id="c4-4"><span>פותרים משוואות טריגונומטריות בעזרת זהויות</span></label></li>
-<li><label><input type="checkbox" data-id="c4-5"><span>משתמשים בזהויות ובמשפטי הסינוסים והקוסינוסים בהוכחות ובחישובים בגאומטריה</span></label></li>
-<li><label><input type="checkbox" data-id="c4-6"><span>מחשבים אורכים, שטחים ונפחים של גופים פשוטים: כדור, מנסרה ישרה, פירמידה ישרה, גליל וחרוט ישרים</span></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c4-1"><span>מכירים את הזהויות <span class="m">sin(α ± β)</span>, <span class="m">cos(α ± β)</span>, <span class="m">sin 2α</span> ו־<span class="m">cos 2α</span></span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c4-2"><span>מכירים את הזהויות לסכום והפרש של סינוסים וקוסינוסים: <span class="m">sin α ± sin β</span> ו־<span class="m">cos α ± cos β</span></span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c4-3"><span>מוכיחים אחת מארבע זהויות הסכום וההפרש ומסיקים ממנה את האחרות</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c4-4"><span>פותרים משוואות טריגונומטריות בעזרת זהויות</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c4-5"><span>משתמשים בזהויות ובמשפטי הסינוסים והקוסינוסים בהוכחות ובחישובים בגאומטריה</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c4-6"><span>מחשבים אורכים, שטחים ונפחים של גופים פשוטים: כדור, מנסרה ישרה, פירמידה ישרה, גליל וחרוט ישרים</span><em class="xt">📝 בבחינה</em></label></li>
 </ul></section>
 <section class="ch g11" id="c5" data-grade="g11">
 <div class="ch-head"><div><span class="num">י״א · 05</span><h3>חשבון אינטגרלי</h3></div>
 <div class="meta"><span class="chip prog"><b class="done">0</b> מתוך 11</span></div></div>
 <div class="bar"><i></i></div>
 <ul class="check">
-<li><label><input type="checkbox" data-id="c5-1"><span>מסבירים אינטגרל כהצטברות: פונקציה קבועה ופונקציית מדרגות (למשל מהירות והעתק)</span></label></li>
-<li><label><input type="checkbox" data-id="c5-2"><span>מקרבים הצטברות בעזרת מלבנים ומסבירים מה קורה כשמספר הקטעים גדל</span></label></li>
-<li><label><input type="checkbox" data-id="c5-3"><span>מגדירים פונקציית הצטברות <span class="m">F(x) = ∫ₐˣ f(u)du</span> ומתארים את תכונותיה</span></label></li>
-<li><label><input type="checkbox" data-id="c5-4"><span>מנסחים ומסבירים את המשפט היסודי: <span class="m">F′(x) = f(x)</span> ו־<span class="m">∫ₐᵇ f = F(b) − F(a)</span></span></label></li>
-<li><label><input type="checkbox" data-id="c5-5"><span>מוצאים פונקציה קדומה לפולינום, ל־<span class="m">xⁿ</span>, ל־<span class="m">1/x</span>, ל־<span class="m">1/(2√x)</span> ולפונקציות טריגונומטריות</span></label></li>
-<li><label><input type="checkbox" data-id="c5-6"><span>משתמשים בכללי האינטגרציה: כפל בקבוע, סכום והפרש, ופונקציה מורכבת שהפנימית בה לינארית</span></label></li>
-<li><label><input type="checkbox" data-id="c5-7"><span>מחשבים שטח בין גרף לציר x ושטח בין שני גרפים, כולל פונקציה שמשנה סימן</span></label></li>
-<li><label><input type="checkbox" data-id="c5-8"><span>מחשבים נפח של גוף סיבוב סביב ציר x</span></label></li>
-<li><label><input type="checkbox" data-id="c5-9"><span>מחשבים ערך ממוצע של פונקציה</span></label></li>
-<li><label><input type="checkbox" data-id="c5-10"><span>מוצאים פונקציה לפי נגזרתה ונקודה שעליה</span></label></li>
-<li><label><input type="checkbox" data-id="c5-11"><span>פותרים בעיות הצטברות יישומיות: תנועה, מים בבריכה ותזרים כספי</span></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c5-1"><span>מסבירים אינטגרל כהצטברות: פונקציה קבועה ופונקציית מדרגות (למשל מהירות והעתק)</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c5-2"><span>מקרבים הצטברות בעזרת מלבנים ומסבירים מה קורה כשמספר הקטעים גדל</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c5-3"><span>מגדירים פונקציית הצטברות <span class="m">F(x) = ∫ₐˣ f(u)du</span> ומתארים את תכונותיה</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c5-4"><span>מנסחים ומסבירים את המשפט היסודי: <span class="m">F′(x) = f(x)</span> ו־<span class="m">∫ₐᵇ f = F(b) − F(a)</span></span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex part"><label><input type="checkbox" data-id="c5-5"><span>מוצאים פונקציה קדומה לפולינום, ל־<span class="m">xⁿ</span>, ל־<span class="m">1/x</span>, ל־<span class="m">1/(2√x)</span> ולפונקציות טריגונומטריות<small class="xn">אינטגרל של פונקציות עם שורש (למשל 1/(2√x)) אינו נדרש.</small></span><em class="xt">📝 בבחינה · חלקית</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c5-6"><span>משתמשים בכללי האינטגרציה: כפל בקבוע, סכום והפרש, ופונקציה מורכבת שהפנימית בה לינארית</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c5-7"><span>מחשבים שטח בין גרף לציר x ושטח בין שני גרפים, כולל פונקציה שמשנה סימן</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex no"><label><input type="checkbox" data-id="c5-8"><span>מחשבים נפח של גוף סיבוב סביב ציר x<small class="xn">לא נדרש בבחינה בתשפ״ז; נשאר ברשימה כחלק מהתוכנית הרב־שנתית.</small></span><em class="xt">לא בבחינת תשפ״ז</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c5-9"><span>מחשבים ערך ממוצע של פונקציה</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c5-10"><span>מוצאים פונקציה לפי נגזרתה ונקודה שעליה</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c5-11"><span>פותרים בעיות הצטברות יישומיות: תנועה, מים בבריכה ותזרים כספי</span><em class="xt">📝 בבחינה</em></label></li>
 </ul></section>
 <section class="ch g11" id="c6" data-grade="g11">
 <div class="ch-head"><div><span class="num">י״א · 06</span><h3>הסתברות</h3></div>
 <div class="meta"><span class="chip prog"><b class="done">0</b> מתוך 5</span></div></div>
 <div class="bar"><i></i></div>
 <ul class="check">
-<li><label><input type="checkbox" data-id="c6-1"><span>מגדירים מרחב מדגם ומאורעות ומשתמשים בחוקי ההסתברות הבסיסיים</span></label></li>
-<li><label><input type="checkbox" data-id="c6-2"><span>מבחינים בין מאורעות תלויים לבלתי תלויים</span></label></li>
-<li><label><input type="checkbox" data-id="c6-3"><span>מחשבים הסתברות מותנית</span></label></li>
-<li><label><input type="checkbox" data-id="c6-4"><span>פותרים ניסויים רב-שלביים בעזרת טבלאות ועצי הסתברות</span></label></li>
-<li><label><input type="checkbox" data-id="c6-5"><span>משתמשים בנוסחת הבינום ביישומים</span></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c6-1"><span>מגדירים מרחב מדגם ומאורעות ומשתמשים בחוקי ההסתברות הבסיסיים</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c6-2"><span>מבחינים בין מאורעות תלויים לבלתי תלויים</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c6-3"><span>מחשבים הסתברות מותנית</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c6-4"><span>פותרים ניסויים רב-שלביים בעזרת טבלאות ועצי הסתברות</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c6-5"><span>משתמשים בנוסחת הבינום ביישומים</span><em class="xt">📝 בבחינה</em></label></li>
 </ul></section>
 <section class="ch g11" id="c7" data-grade="g11">
 <div class="ch-head"><div><span class="num">י״א · 07</span><h3>פונקציות טריגונומטריות: נגזרות וחקירה</h3></div>
 <div class="meta"><span class="chip prog"><b class="done">0</b> מתוך 6</span></div></div>
 <div class="bar"><i></i></div>
 <ul class="check">
-<li><label><input type="checkbox" data-id="c7-1"><span>משתמשים במחזוריות ובסימטריה כדי לחקור פונקציה בתחום מצומצם</span></label></li>
-<li><label><input type="checkbox" data-id="c7-2"><span>חוקרים פונקציה מהצורה <span class="m">a·sin(b(x − c)) + d</span> ומסבירים את תפקיד הפרמטרים</span></label></li>
-<li><label><input type="checkbox" data-id="c7-3"><span>מוצאים את הנגזרת של <span class="m">sin x</span> (ברדיאנים) ומבינים את תפקיד הגבול <span class="m">lim sin x / x = 1</span></span></label></li>
-<li><label><input type="checkbox" data-id="c7-4"><span>מוצאים נגזרות של קוסינוס וטנגנס</span></label></li>
-<li><label><input type="checkbox" data-id="c7-5"><span>חוקרים פונקציות טריגונומטריות מורכבות: סכום, מכפלה, מנה והרכבה עם פולינום או שורש</span></label></li>
-<li><label><input type="checkbox" data-id="c7-6"><span>פותרים בעיות קיצון עם פונקציות טריגונומטריות</span></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c7-1"><span>משתמשים במחזוריות ובסימטריה כדי לחקור פונקציה בתחום מצומצם</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c7-2"><span>חוקרים פונקציה מהצורה <span class="m">a·sin(b(x − c)) + d</span> ומסבירים את תפקיד הפרמטרים</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c7-3"><span>מוצאים את הנגזרת של <span class="m">sin x</span> (ברדיאנים) ומבינים את תפקיד הגבול <span class="m">lim sin x / x = 1</span></span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c7-4"><span>מוצאים נגזרות של קוסינוס וטנגנס</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c7-5"><span>חוקרים פונקציות טריגונומטריות מורכבות: סכום, מכפלה, מנה והרכבה עם פולינום או שורש</span><em class="xt">📝 בבחינה</em></label></li>
+<li class="ex"><label><input type="checkbox" data-id="c7-6"><span>פותרים בעיות קיצון עם פונקציות טריגונומטריות</span><em class="xt">📝 בבחינה</em></label></li>
 </ul></section>
 
 <footer>מקור: פירוט תוכנית הלימודים של משרד החינוך, מתמטיקה 5 יח״ל, כיתה י׳ וכיתה י״א. פירוט תכני ההסתברות לא אומת מול המסמך הרשמי. לפירוט מלא ראו <a class="inline" href="curriculum-5units-grade10-11.html">תוכנית הלימודים: כיתות י׳–י״א</a>.</footer>

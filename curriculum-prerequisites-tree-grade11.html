@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>עץ תנאי קדם · חומר כיתה י״א</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a reference page on graph-paper ground; one chapter card per subject domain, each grade a labelled block of topics */
+:root{
+  --bg:#f3f5f7; --paper:#ffffff; --ink:#1c2633; --muted:#5b6878; --line:#d9dfe6;
+  --accent:#1f6f8b; --accent-soft:#e3f0f5; --mark:#b4561e; --mark-soft:#fbeee5; --grid:rgba(31,111,139,.06);
+  --f-display:"Frank Ruhl Libre", "David", Georgia, serif;
+  --f-body:"Assistant", "Arial Hebrew", Arial, sans-serif;
+  --f-math:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12171d; --paper:#1a2129; --ink:#e4e9ef; --muted:#9aa7b6; --line:#2c3642;
+  --accent:#6cbcd6; --accent-soft:#1b313b; --mark:#f0a46f; --mark-soft:#3a2a1f; --grid:rgba(108,188,214,.05); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12171d; --paper:#1a2129; --ink:#e4e9ef; --muted:#9aa7b6; --line:#2c3642;
+  --accent:#6cbcd6; --accent-soft:#1b313b; --mark:#f0a46f; --mark-soft:#3a2a1f; --grid:rgba(108,188,214,.05); color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.7;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px}
+.wrap{max-width:860px;margin:0 auto;padding-inline:16px;padding-block:32px 64px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.25;margin:0}
+h1{font-size:2.4rem}
+h2{font-size:1.75rem;color:var(--accent)}
+h3{font-size:1.2rem}
+p{margin:0}
+.m{font-family:var(--f-math);direction:ltr;unicode-bidi:isolate;font-size:.92em}
+.lead{color:var(--muted);max-width:65ch}
+header{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:.8rem;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.back{color:var(--accent);font-weight:600;text-decoration:none;font-size:.95rem;width:fit-content}
+.back:hover,.back:focus-visible{text-decoration:underline}
+nav{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 20px}
+nav ol{margin:6px 0 0;padding-inline-start:22px;columns:2;column-gap:32px}
+nav a{color:var(--accent);text-decoration:none;font-weight:600}
+nav a:hover,nav a:focus-visible{text-decoration:underline}
+@media (max-width:560px){nav ol{columns:1}}
+.tablebox{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:420px;font-size:.95rem}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{background:var(--accent-soft);font-weight:700}
+td:nth-child(n+2),th:nth-child(n+2){text-align:center;width:6.5rem}
+tr:last-child td{border-bottom:0}
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:24px 24px 28px;display:flex;flex-direction:column;gap:14px;scroll-margin-top:16px}
+.num{font-family:var(--f-math);color:var(--muted);font-size:.85rem}
+.note{background:var(--mark-soft);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.grade{display:flex;flex-direction:column;gap:10px;border-inline-start:4px solid var(--accent);padding-inline-start:16px}
+.grade.g11{border-inline-start-color:var(--mark)}
+.grade h3 small{font-family:var(--f-body);font-size:.82rem;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:2px 10px;margin-inline-start:8px;white-space:nowrap}
+.grade.g11 h3 small{color:var(--mark);background:var(--mark-soft)}
+ul.topics{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:10px}
+ul.topics li::marker{color:var(--accent)}
+.grade.g11 ul.topics li::marker{color:var(--mark)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;background:var(--accent)}
+.legend span.l11::before{background:var(--mark)}
+footer{color:var(--muted);font-size:.9rem;text-align:center}
+a.inline{color:var(--accent);font-weight:600}
+@media (max-width:480px){h1{font-size:1.9rem} section.ch{padding:18px 16px 22px}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+</style>
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.tile b{display:block;font-family:var(--f-display);font-size:1.9rem;line-height:1.2;color:var(--accent)}
+.tile span{color:var(--muted);font-size:.9rem}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tools button{font:inherit;font-weight:600;color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent);border-radius:8px;padding:6px 14px;cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--accent);color:var(--paper)}
+.tools .sep{color:var(--muted);font-size:.9rem}
+em.o{font-style:normal;font-size:.75rem;font-weight:700;border-radius:99px;padding:1px 9px;white-space:nowrap;margin-inline-start:8px;vertical-align:1px}
+em.o.h{color:var(--muted);background:var(--line)}
+em.o.t{color:var(--accent);background:var(--accent-soft)}
+em.o.e{color:var(--mark);background:var(--mark-soft)}
+.tree{display:flex;flex-direction:column;gap:0}
+.root{background:var(--paper);border:2px solid var(--mark);border-radius:14px;padding:18px 22px;display:flex;flex-direction:column;gap:4px}
+.root h2{color:var(--mark)}
+.branches{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px;padding-inline-start:26px;border-inline-start:3px solid var(--mark);margin-inline-start:28px;padding-block:18px 4px}
+.branches>li{position:relative}
+.branches>li::before{content:"";position:absolute;inset-inline-start:-26px;top:26px;width:22px;border-top:3px solid var(--mark)}
+details{background:var(--paper);border:1px solid var(--line);border-radius:12px}
+details.chap{border-color:var(--accent)}
+summary{cursor:pointer;list-style:none;padding:14px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:700}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"◂";color:var(--accent);transition:transform .15s;display:inline-block}
+details[open]>summary::before{transform:rotate(-90deg)}
+summary:hover,summary:focus-visible{background:var(--accent-soft);outline:none;border-radius:12px}
+.chap>summary{font-family:var(--f-display);font-size:1.2rem;color:var(--accent)}
+.cnt{font-family:var(--f-body);font-size:.8rem;font-weight:600;color:var(--muted);margin-inline-start:auto}
+.clp{margin:0;padding:0 18px 10px}
+.cl{font-family:var(--f-body);font-size:.85rem;font-weight:600;color:var(--accent)}
+.leaves{margin:0;padding:4px 14px 16px;list-style:none;display:flex;flex-direction:column;gap:10px;padding-inline-start:30px;border-inline-start:3px solid var(--accent);margin-inline-start:22px}
+details.leaf{background:var(--bg);border-color:var(--line)}
+details.leaf>summary{font-size:1.02rem;padding:10px 14px}
+.why{display:block;width:100%;font-weight:400;color:var(--muted);font-size:.9rem;margin-top:-2px;padding-inline-start:20px}
+.subs{margin:0;padding:2px 14px 14px;padding-inline-start:44px;display:flex;flex-direction:column;gap:6px}
+.subs li::marker{color:var(--accent)}
+[data-f] [data-o]{transition:opacity .15s}
+[data-f="h"] [data-o]:not([data-o="h"]),[data-f="t"] [data-o]:not([data-o="t"]),[data-f="e"] [data-o]:not([data-o="e"]){opacity:.28}
+@media print{.tools{display:none}details>*:not(summary){display:block!important}details[open]>summary::before{content:"◂"}.tree{break-inside:auto}details{break-inside:avoid}}
+@media (max-width:560px){.branches{padding-inline-start:14px;margin-inline-start:10px}.leaves{padding-inline-start:16px;margin-inline-start:8px}.subs{padding-inline-start:30px}}
+</style>
+</head>
+<body>
+<div class="wrap" dir="rtl" lang="he">
+<a class="back" href="index.html#curriculum">→ חזרה לנושא: תוכנית הלימודים</a>
+<header><span class="eyebrow">מתמטיקה · 5 יחידות · כיתה י״א · תנאי קדם</span><h1>עץ תנאי קדם לחומר של כיתה י״א</h1>
+<p class="lead">שורש העץ הוא החומר של כיתה י״א. מתחת לכל נושא רשומים הנושאים שצריך לדעת כדי להצליח בו, ומתחת לכל אחד מהם רשומים הסעיפים שהוא נשען עליהם.<br>
+כך אפשר לראות מה עלול לחסום תלמיד שמתקשה בנושא, ומאיפה כדאי להתחיל לחזק.</p></header>
+<div class="tiles">
+<div class="tile"><b>7</b><span>נושאים של כיתה י״א</span></div>
+<div class="tile"><b>50</b><span>תנאי קדם</span></div>
+<div class="tile"><b>157</b><span>סעיפי משנה</span></div>
+</div>
+<div class="note"><strong>איך קוראים:</strong> לוחצים על נושא או על תנאי קדם כדי לפתוח אותו. הצבע בצד כל סעיף מראה איפה למדו אותו: <em class="o h">חטיבה</em> <em class="o t">כיתה י׳</em> <em class="o e">כיתה י״א</em> (נושא אחר באותה שנה). אפשר להדגיש רק מקור אחד.</div>
+<div class="tools" role="group" aria-label="כלי תצוגה"><button type="button" id="openall">פתיחת הכול</button><button type="button" id="closeall">סגירת הכול</button><span class="sep">הדגשה לפי מקור:</span><button type="button" data-f="t" aria-pressed="false">כיתה י׳</button><button type="button" data-f="h" aria-pressed="false">חטיבה</button><button type="button" data-f="e" aria-pressed="false">כיתה י״א</button></div>
+<div class="tree" id="tree">
+<div class="root"><span class="eyebrow">שורש העץ</span><h2>חומר כיתה י״א · 5 יחידות</h2><span class="lead">שבעת הנושאים של תוכנית כיתה י״א</span></div>
+<ul class="branches">
+<li><details class="chap" id="c1"><summary><span>אינדוקציה מתמטית וסדרות</span><span class="cnt">8 תנאי קדם</span></summary>
+<p class="clp"><a class="cl" href="curriculum-checklist-grade11.html#c1">לסעיפי הנושא ברשימת המעקב ←</a></p>
+<ul class="leaves">
+<li data-o="t"><details class="leaf"><summary><span>הצבה בנוסחה ופונקציה של מספר טבעי</span><em class="o t">כיתה י׳</em><span class="why">איבר בסדרה הוא פונקציה של המקום n</span></summary>
+<ul class="subs">
+<li data-o="h">חישוב ערך של ביטוי בהצבה<em class="o h">חטיבה</em></li>
+<li data-o="h">סדר פעולות חשבון<em class="o h">חטיבה</em></li>
+<li data-o="t">מושג הפונקציה: משתנה, ערך, תחום<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>חוקי חזקות ושורשים</span><em class="o t">כיתה י׳</em><span class="why">בסיס לסדרה הנדסית ולנוסחאות סכום</span></summary>
+<ul class="subs">
+<li data-o="h">כפל וחילוק חזקות עם אותו בסיס<em class="o h">חטיבה</em></li>
+<li data-o="t">חזקה עם מעריך אפס ומעריך שלם שלילי<em class="o t">כיתה י׳</em></li>
+<li data-o="t">חזקה של חזקה וחזקה של מכפלה<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>אלגברה: פתיחת סוגריים ופירוק לגורמים</span><em class="o t">כיתה י׳</em><span class="why">נדרש בכל הוכחה באינדוקציה ובפישוט נוסחאות סכום</span></summary>
+<ul class="subs">
+<li data-o="h">פתיחת סוגריים וכפל פולינומים<em class="o h">חטיבה</em></li>
+<li data-o="t">נוסחאות הכפל המקוצר<em class="o t">כיתה י׳</em></li>
+<li data-o="h">הוצאת גורם משותף<em class="o h">חטיבה</em></li>
+<li data-o="t">פעולות בשברים אלגבריים<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>משוואות ומערכות משוואות</span><em class="o t">כיתה י׳</em><span class="why">למציאת איבר ראשון, הפרש ומנה מנתונים</span></summary>
+<ul class="subs">
+<li data-o="h">משוואה לינארית<em class="o h">חטיבה</em></li>
+<li data-o="t">משוואה ריבועית ונוסחת השורשים<em class="o t">כיתה י׳</em></li>
+<li data-o="t">מערכת של שתי משוואות עם שני נעלמים<em class="o t">כיתה י׳</em></li>
+<li data-o="t">תרגום בעיה מילולית למשוואה<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>אי־שוויונות</span><em class="o t">כיתה י׳</em><span class="why">לבדיקת עלייה, ירידה ותחום ערכים של סדרה</span></summary>
+<ul class="subs">
+<li data-o="h">אי־שוויון לינארי<em class="o h">חטיבה</em></li>
+<li data-o="t">אי־שוויון ריבועי וטבלת סימנים<em class="o t">כיתה י׳</em></li>
+<li data-o="t">השוואה בין שני ביטויים בעזרת הפרש<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>אחוזים וגדילה ודעיכה</span><em class="o t">כיתה י׳</em><span class="why">ריבית דריבית ושינוי באחוזים קבועים</span></summary>
+<ul class="subs">
+<li data-o="h">אחוז כשבר ומקדם שינוי<em class="o h">חטיבה</em></li>
+<li data-o="t">פונקציית גדילה ודעיכה<em class="o t">כיתה י׳</em></li>
+<li data-o="t">חישוב אחוזי שינוי עוקבים<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="h"><details class="leaf"><summary><span>סכום מספרים וסימון סיגמא</span><em class="o h">חטיבה</em><span class="why">נוסחאות הסכום והוכחתן</span></summary>
+<ul class="subs">
+<li data-o="h">סכום של מספרים עוקבים<em class="o h">חטיבה</em></li>
+<li data-o="e">סימון סכום Σ וקריאתו<em class="o e">כיתה י״א</em></li>
+<li data-o="e">מושג הגבול והתכנסות (לסכום אינסופי)<em class="o e">כיתה י״א</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>נימוק והוכחה מתמטית</span><em class="o t">כיתה י׳</em><span class="why">ההבנה שמאחורי שלבי האינדוקציה</span></summary>
+<ul class="subs">
+<li data-o="t">טענה, הנחה ומסקנה<em class="o t">כיתה י׳</em></li>
+<li data-o="t">הוכחה ישירה ודוגמה נגדית<em class="o t">כיתה י׳</em></li>
+<li data-o="t">כתיבת מהלך הוכחה בשלבים<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+</ul></details></li>
+<li><details class="chap" id="c2"><summary><span>השתנות קצב השינוי של הפונקציה</span><span class="cnt">8 תנאי קדם</span></summary>
+<p class="clp"><a class="cl" href="curriculum-checklist-grade11.html#c2">לסעיפי הנושא ברשימת המעקב ←</a></p>
+<ul class="leaves">
+<li data-o="t"><details class="leaf"><summary><span>נגזרת וכללי גזירה</span><em class="o t">כיתה י׳</em><span class="why">הנגזרת השנייה היא נגזרת של הנגזרת</span></summary>
+<ul class="subs">
+<li data-o="t">נגזרת של חזקה וסכום פונקציות<em class="o t">כיתה י׳</em></li>
+<li data-o="t">נגזרת של מכפלה ושל מנה<em class="o t">כיתה י׳</em></li>
+<li data-o="t">נגזרת של פונקציה מורכבת (כלל השרשרת)<em class="o t">כיתה י׳</em></li>
+<li data-o="t">הגדרת הנגזרת כגבול של מנת הפרשים<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>משמעות הנגזרת: שיפוע וקצב שינוי</span><em class="o t">כיתה י׳</em><span class="why">קעירות היא השינוי בשיפוע</span></summary>
+<ul class="subs">
+<li data-o="t">שיפוע ישר ומשוואת ישר<em class="o t">כיתה י׳</em></li>
+<li data-o="t">משוואת משיק לגרף<em class="o t">כיתה י׳</em></li>
+<li data-o="t">קצב שינוי ממוצע ורגעי<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>חקירת פונקציה: עלייה, ירידה וקיצון</span><em class="o t">כיתה י׳</em><span class="why">בסיס לחקירה עם נגזרת שנייה</span></summary>
+<ul class="subs">
+<li data-o="t">טבלת סימני הנגזרת<em class="o t">כיתה י׳</em></li>
+<li data-o="t">פתרון המשוואה f′(x) = 0<em class="o t">כיתה י׳</em></li>
+<li data-o="t">תחום הגדרה של פונקציה<em class="o t">כיתה י׳</em></li>
+<li data-o="t">סוגי נקודות קיצון, מקומי וקיצון בקצה<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>פולינומים ופתרון משוואות ממעלה גבוהה</span><em class="o t">כיתה י׳</em><span class="why">למציאת נקודות חשודות כשהנגזרת היא פולינום</span></summary>
+<ul class="subs">
+<li data-o="t">פירוק פולינום לגורמים<em class="o t">כיתה י׳</em></li>
+<li data-o="t">פירוק טרינום ונוסחת השורשים<em class="o t">כיתה י׳</em></li>
+<li data-o="t">חילוק פולינומים וקביעת שורש<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>פונקציות רציונליות ואסימפטוטות</span><em class="o t">כיתה י׳</em><span class="why">חקירה של פונקציות מנה</span></summary>
+<ul class="subs">
+<li data-o="t">תחום הגדרה: מכנה שונה מאפס<em class="o t">כיתה י׳</em></li>
+<li data-o="t">אסימפטוטה אנכית<em class="o t">כיתה י׳</em></li>
+<li data-o="t">אסימפטוטה אופקית וגבול באינסוף<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>סימן של ביטוי וטבלת סימנים</span><em class="o t">כיתה י׳</em><span class="why">קביעת קעירות לפי סימן הנגזרת השנייה</span></summary>
+<ul class="subs">
+<li data-o="t">שורשים של ביטוי כנקודות מפנה<em class="o t">כיתה י׳</em></li>
+<li data-o="t">פתרון אי־שוויון בעזרת טבלה<em class="o t">כיתה י׳</em></li>
+<li data-o="t">שורש כפול ושורש פשוט<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>בעיות מילוליות וניסוח פונקציה</span><em class="o t">כיתה י׳</em><span class="why">בעיות קיצון ויישומים</span></summary>
+<ul class="subs">
+<li data-o="t">נוסחאות שטח, היקף ונפח<em class="o t">כיתה י׳</em></li>
+<li data-o="t">ביטוי נעלם אחד באמצעות אחר<em class="o t">כיתה י׳</em></li>
+<li data-o="t">תחום ההגדרה לפי ההקשר<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>סרטוט גרפים</span><em class="o t">כיתה י׳</em><span class="why">מסכמים את החקירה בגרף</span></summary>
+<ul class="subs">
+<li data-o="h">טבלת ערכים וחיתוך עם הצירים<em class="o h">חטיבה</em></li>
+<li data-o="t">הגרף של פרבולה והזזות<em class="o t">כיתה י׳</em></li>
+<li data-o="t">קשר בין גרף הפונקציה לגרף הנגזרת<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+</ul></details></li>
+<li><details class="chap" id="c3"><summary><span>פונקציות עם שורשים ריבועיים</span><span class="cnt">7 תנאי קדם</span></summary>
+<p class="clp"><a class="cl" href="curriculum-checklist-grade11.html#c3">לסעיפי הנושא ברשימת המעקב ←</a></p>
+<ul class="leaves">
+<li data-o="t"><details class="leaf"><summary><span>שורש ריבועי וחוקי שורשים</span><em class="o t">כיתה י׳</em><span class="why">הגדרת השורש היא תנאי לתחום ההגדרה</span></summary>
+<ul class="subs">
+<li data-o="h">השורש כמספר אי־שלילי<em class="o h">חטיבה</em></li>
+<li data-o="t">√(a²) = |a|<em class="o t">כיתה י׳</em></li>
+<li data-o="t">כפל וחילוק שורשים, הכנסה והוצאה מתחת לשורש<em class="o t">כיתה י׳</em></li>
+<li data-o="h">העלאה בריבוע וחילוץ שורש<em class="o h">חטיבה</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>אי־שוויונות לתחום הגדרה</span><em class="o t">כיתה י׳</em><span class="why">הביטוי שבתוך השורש צריך להיות אי־שלילי</span></summary>
+<ul class="subs">
+<li data-o="h">אי־שוויון לינארי<em class="o h">חטיבה</em></li>
+<li data-o="t">אי־שוויון ריבועי וטבלת סימנים<em class="o t">כיתה י׳</em></li>
+<li data-o="t">חיתוך של כמה תנאים<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>משוואות עם שורש</span><em class="o t">כיתה י׳</em><span class="why">פתרון משוואות וחיתוך גרפים</span></summary>
+<ul class="subs">
+<li data-o="t">בידוד השורש והעלאה בריבוע<em class="o t">כיתה י׳</em></li>
+<li data-o="t">פתרון משוואה ריבועית<em class="o t">כיתה י׳</em></li>
+<li data-o="t">בדיקת פתרונות והצבה במשוואה המקורית<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>גרף של √x והזזות ומתיחות</span><em class="o t">כיתה י׳</em><span class="why">סרטוט הגרף וקריאתו</span></summary>
+<ul class="subs">
+<li data-o="t">גרף של פרבולה<em class="o t">כיתה י׳</em></li>
+<li data-o="t">הזזה אופקית ואנכית של גרף<em class="o t">כיתה י׳</em></li>
+<li data-o="t">פונקציה הפוכה וקשר בין √x ל־x²<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>ערך מוחלט</span><em class="o t">כיתה י׳</em><span class="why">√(x²) = |x| ושימוש בהתנהגות באינסוף</span></summary>
+<ul class="subs">
+<li data-o="t">הגדרת ערך מוחלט<em class="o t">כיתה י׳</em></li>
+<li data-o="t">פתרון משוואות עם ערך מוחלט<em class="o t">כיתה י׳</em></li>
+<li data-o="t">הגרף של |x|<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>נגזרת ושיפוע בפונקציות שורש</span><em class="o t">כיתה י׳</em><span class="why">חקירה והמשיק האנכי</span></summary>
+<ul class="subs">
+<li data-o="t">נגזרת של חזקה, גם עם מעריך שבר<em class="o t">כיתה י׳</em></li>
+<li data-o="t">נגזרת של פונקציה מורכבת<em class="o t">כיתה י׳</em></li>
+<li data-o="t">קיצון בקצה תחום ההגדרה<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>גבולות ואסימפטוטות באינסוף</span><em class="o t">כיתה י׳</em><span class="why">התנהגות של √(x²+…) ב־∞ וב־−∞</span></summary>
+<ul class="subs">
+<li data-o="t">חילוק המונה והמכנה בחזקה הגבוהה<em class="o t">כיתה י׳</em></li>
+<li data-o="t">אסימפטוטה אופקית<em class="o t">כיתה י׳</em></li>
+<li data-o="t">גבול של שבר כש־x שואף לאינסוף<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+</ul></details></li>
+<li><details class="chap" id="c4"><summary><span>זהויות טריגונומטריות ויישומן בגאומטריה</span><span class="cnt">7 תנאי קדם</span></summary>
+<p class="clp"><a class="cl" href="curriculum-checklist-grade11.html#c4">לסעיפי הנושא ברשימת המעקב ←</a></p>
+<ul class="leaves">
+<li data-o="t"><details class="leaf"><summary><span>מעגל היחידה וערכי sin, cos ו־tan</span><em class="o t">כיתה י׳</em><span class="why">הזהויות נבנות על הגדרת הפונקציות במעגל</span></summary>
+<ul class="subs">
+<li data-o="t">הגדרת sin ו־cos כקואורדינטות על מעגל היחידה<em class="o t">כיתה י׳</em></li>
+<li data-o="t">ערכים לזוויות מיוחדות (30°, 45°, 60°)<em class="o t">כיתה י׳</em></li>
+<li data-o="t">סימנים לפי הרביע<em class="o t">כיתה י׳</em></li>
+<li data-o="t">רדיאנים והמרה ממעלות<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>זהות היסוד והקשרים בין הפונקציות</span><em class="o t">כיתה י׳</em><span class="why">סימון ופישוט ביטויים</span></summary>
+<ul class="subs">
+<li data-o="t">sin²x + cos²x = 1<em class="o t">כיתה י׳</em></li>
+<li data-o="t">tan x = sin x / cos x<em class="o t">כיתה י׳</em></li>
+<li data-o="t">זוויות משלימות ומשלימות ל־π<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>טריגונומטריה במשולש</span><em class="o t">כיתה י׳</em><span class="why">יישום הזהויות בגאומטריה</span></summary>
+<ul class="subs">
+<li data-o="t">משפט הסינוסים<em class="o t">כיתה י׳</em></li>
+<li data-o="t">משפט הקוסינוסים<em class="o t">כיתה י׳</em></li>
+<li data-o="t">שטח משולש בעזרת סינוס<em class="o t">כיתה י׳</em></li>
+<li data-o="h">יחסים במשולש ישר זווית<em class="o h">חטיבה</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>אלגברה: פירוק ושברים אלגבריים</span><em class="o t">כיתה י׳</em><span class="why">פישוט ביטויים והוכחת זהויות</span></summary>
+<ul class="subs">
+<li data-o="t">נוסחאות הכפל המקוצר<em class="o t">כיתה י׳</em></li>
+<li data-o="t">פעולות בשברים אלגבריים<em class="o t">כיתה י׳</em></li>
+<li data-o="t">פתרון משוואה ריבועית<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>משוואות טריגונומטריות</span><em class="o t">כיתה י׳</em><span class="why">פתרון בעזרת הזהויות</span></summary>
+<ul class="subs">
+<li data-o="t">פתרון sin x = a וצורת הפתרון הכללי<em class="o t">כיתה י׳</em></li>
+<li data-o="t">מחזוריות והתאמה לתחום נתון<em class="o t">כיתה י׳</em></li>
+<li data-o="t">פתרון משוואה ריבועית בנעלם sin x<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="h"><details class="leaf"><summary><span>גאומטריה במרחב</span><em class="o h">חטיבה</em><span class="why">שימוש בטריגונומטריה בגופים</span></summary>
+<ul class="subs">
+<li data-o="h">נפח ושטח פנים של מנסרה וגליל<em class="o h">חטיבה</em></li>
+<li data-o="t">פירמידה, חרוט וכדור<em class="o t">כיתה י׳</em></li>
+<li data-o="t">משפט פיתגורס במרחב וזווית בין ישר למישור<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>הוכחה בגאומטריה</span><em class="o t">כיתה י׳</em><span class="why">יישום זהויות בהוכחות</span></summary>
+<ul class="subs">
+<li data-o="t">דמיון משולשים וחפיפה<em class="o t">כיתה י׳</em></li>
+<li data-o="t">תכונות של מצולעים ומעגל<em class="o t">כיתה י׳</em></li>
+<li data-o="t">כתיבת הוכחה ונימוק<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+</ul></details></li>
+<li><details class="chap" id="c5"><summary><span>חשבון אינטגרלי</span><span class="cnt">7 תנאי קדם</span></summary>
+<p class="clp"><a class="cl" href="curriculum-checklist-grade11.html#c5">לסעיפי הנושא ברשימת המעקב ←</a></p>
+<ul class="leaves">
+<li data-o="t"><details class="leaf"><summary><span>נגזרת וכללי גזירה</span><em class="o t">כיתה י׳</em><span class="why">אינטגרל הוא פעולה הפוכה לגזירה</span></summary>
+<ul class="subs">
+<li data-o="t">נגזרת של חזקה ושל סכום<em class="o t">כיתה י׳</em></li>
+<li data-o="t">נגזרת של פונקציה מורכבת<em class="o t">כיתה י׳</em></li>
+<li data-o="e">נגזרות של sin ו־cos (פרק 7 בכיתה י״א)<em class="o e">כיתה י״א</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>חזקות, שורשים ושברים</span><em class="o t">כיתה י׳</em><span class="why">הכנת פונקציה לפני מציאת פונקציה קדומה</span></summary>
+<ul class="subs">
+<li data-o="t">חוקי חזקות, מעריך שלם שלילי ושבר<em class="o t">כיתה י׳</em></li>
+<li data-o="t">הצגת שורש כחזקה<em class="o t">כיתה י׳</em></li>
+<li data-o="t">פירוק שבר לסכום שברים<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="h"><details class="leaf"><summary><span>שטחים בסיסיים</span><em class="o h">חטיבה</em><span class="why">תפיסת האינטגרל כשטח מתחת לגרף</span></summary>
+<ul class="subs">
+<li data-o="h">שטח מלבן, משולש וטרפז<em class="o h">חטיבה</em></li>
+<li data-o="t">קריאת שטח מגרף של פונקציה<em class="o t">כיתה י׳</em></li>
+<li data-o="t">מהירות × זמן = דרך<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="e"><details class="leaf"><summary><span>סכומים וקירוב שטח במלבנים</span><em class="o e">כיתה י״א</em><span class="why">הרעיון שמוביל להגדרת האינטגרל המסוים</span></summary>
+<ul class="subs">
+<li data-o="e">סימון סיגמא<em class="o e">כיתה י״א</em></li>
+<li data-o="e">סדרה חשבונית וסכומה (פרק 1 בכיתה י״א)<em class="o e">כיתה י״א</em></li>
+<li data-o="e">מושג הגבול<em class="o e">כיתה י״א</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>משוואות ואי־שוויונות</span><em class="o t">כיתה י׳</em><span class="why">נקודות חיתוך וגבולות אינטגרציה</span></summary>
+<ul class="subs">
+<li data-o="t">משוואה ריבועית<em class="o t">כיתה י׳</em></li>
+<li data-o="t">חיתוך של שני גרפים<em class="o t">כיתה י׳</em></li>
+<li data-o="t">מערכת משוואות<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>חקירה וסרטוט פונקציות</span><em class="o t">כיתה י׳</em><span class="why">שטח בין גרפים והסימן של הפונקציה</span></summary>
+<ul class="subs">
+<li data-o="t">סימן פונקציה בקטעים<em class="o t">כיתה י׳</em></li>
+<li data-o="t">נקודות חיתוך עם הצירים<em class="o t">כיתה י׳</em></li>
+<li data-o="t">סרטוט גרף של פולינום ושל פונקציה רציונלית<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>קצב ויחידות</span><em class="o t">כיתה י׳</em><span class="why">בעיות הצטברות</span></summary>
+<ul class="subs">
+<li data-o="t">קצב שינוי והצטברות<em class="o t">כיתה י׳</em></li>
+<li data-o="t">יחידות מידה והמרה ביניהן<em class="o t">כיתה י׳</em></li>
+<li data-o="t">פונקציה של הזמן, t כמשתנה<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+</ul></details></li>
+<li><details class="chap" id="c6"><summary><span>הסתברות</span><span class="cnt">6 תנאי קדם</span></summary>
+<p class="clp"><a class="cl" href="curriculum-checklist-grade11.html#c6">לסעיפי הנושא ברשימת המעקב ←</a></p>
+<ul class="leaves">
+<li data-o="h"><details class="leaf"><summary><span>אחוזים, שברים ויחס</span><em class="o h">חטיבה</em><span class="why">ההסתברות כשבר, כאחוז וכמספר עשרוני</span></summary>
+<ul class="subs">
+<li data-o="h">המרה בין שבר, עשרוני ואחוז<em class="o h">חטיבה</em></li>
+<li data-o="h">חיבור, חיסור וכפל שברים<em class="o h">חטיבה</em></li>
+<li data-o="h">יחס וחלק מהשלם<em class="o h">חטיבה</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>קבוצות ומאורעות</span><em class="o t">כיתה י׳</em><span class="why">שפת ההסתברות</span></summary>
+<ul class="subs">
+<li data-o="t">איחוד, חיתוך ומשלים<em class="o t">כיתה י׳</em></li>
+<li data-o="t">דיאגרמת ון<em class="o t">כיתה י׳</em></li>
+<li data-o="t">מאורעות זרים<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>עקרונות ספירה</span><em class="o t">כיתה י׳</em><span class="why">חישוב מספר התוצאות האפשריות</span></summary>
+<ul class="subs">
+<li data-o="t">עקרון הכפל<em class="o t">כיתה י׳</em></li>
+<li data-o="t">סידורים וסדר ללא חשיבות<em class="o t">כיתה י׳</em></li>
+<li data-o="e">צירופים C(n,k) ובינום<em class="o e">כיתה י״א</em></li>
+</ul></details></li>
+<li data-o="h"><details class="leaf"><summary><span>קריאת טבלאות ועצי הסתברות</span><em class="o h">חטיבה</em><span class="why">ארגון הנתונים בבעיות מותנות</span></summary>
+<ul class="subs">
+<li data-o="h">טבלה דו־ממדית של שכיחויות<em class="o h">חטיבה</em></li>
+<li data-o="h">עץ של ניסוי בכמה שלבים<em class="o h">חטיבה</em></li>
+<li data-o="h">אחוזים מתוך קבוצה<em class="o h">חטיבה</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>אלגברה בסיסית</span><em class="o t">כיתה י׳</em><span class="why">ניסוח משוואות הסתברות</span></summary>
+<ul class="subs">
+<li data-o="h">בידוד נעלם<em class="o h">חטיבה</em></li>
+<li data-o="t">משוואה ריבועית<em class="o t">כיתה י׳</em></li>
+<li data-o="t">מערכת משוואות<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>חזקות ובינום</span><em class="o t">כיתה י׳</em><span class="why">הסתברות בינומית</span></summary>
+<ul class="subs">
+<li data-o="h">חזקה שלמה חיובית<em class="o h">חטיבה</em></li>
+<li data-o="e">הרחבת (a + b)ⁿ<em class="o e">כיתה י״א</em></li>
+<li data-o="t">חוקי חזקות<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+</ul></details></li>
+<li><details class="chap" id="c7"><summary><span>פונקציות טריגונומטריות: נגזרות וחקירה</span><span class="cnt">7 תנאי קדם</span></summary>
+<p class="clp"><a class="cl" href="curriculum-checklist-grade11.html#c7">לסעיפי הנושא ברשימת המעקב ←</a></p>
+<ul class="leaves">
+<li data-o="t"><details class="leaf"><summary><span>פונקציות טריגונומטריות ומעגל היחידה</span><em class="o t">כיתה י׳</em><span class="why">הגדרות, ערכים ומחזוריות</span></summary>
+<ul class="subs">
+<li data-o="t">sin ו־cos על מעגל היחידה<em class="o t">כיתה י׳</em></li>
+<li data-o="t">רדיאנים והמרה<em class="o t">כיתה י׳</em></li>
+<li data-o="t">מחזוריות, זוגיות ואי־זוגיות<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>גרפים וטרנספורמציות</span><em class="o t">כיתה י׳</em><span class="why">סרטוט וקריאת פרמטרים של a·sin(bx + c) + d</span></summary>
+<ul class="subs">
+<li data-o="t">גרפים של sin, cos ו־tan<em class="o t">כיתה י׳</em></li>
+<li data-o="t">הזזה ומתיחה של גרף פונקציה<em class="o t">כיתה י׳</em></li>
+<li data-o="t">אמפליטודה, מחזור וקו אמצע<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="e"><details class="leaf"><summary><span>גבול וגבול מיוחד</span><em class="o e">כיתה י״א</em><span class="why">sin x / x → 1 מבסס את נגזרת הסינוס</span></summary>
+<ul class="subs">
+<li data-o="e">מושג הגבול<em class="o e">כיתה י״א</em></li>
+<li data-o="t">גבולות של מנות כש־x שואף לאפס<em class="o t">כיתה י׳</em></li>
+<li data-o="t">גאומטריה של שטחים ושל אורך קשת במעגל<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>כללי גזירה</span><em class="o t">כיתה י׳</em><span class="why">שילוב טריגונומטריה עם פולינום ושורש</span></summary>
+<ul class="subs">
+<li data-o="t">נגזרת של מכפלה ושל מנה<em class="o t">כיתה י׳</em></li>
+<li data-o="t">נגזרת של פונקציה מורכבת<em class="o t">כיתה י׳</em></li>
+<li data-o="e">נגזרת של חזקה ושל שורש (פרק 3 בכיתה י״א)<em class="o e">כיתה י״א</em></li>
+</ul></details></li>
+<li data-o="e"><details class="leaf"><summary><span>זהויות טריגונומטריות</span><em class="o e">כיתה י״א</em><span class="why">פישוט לפני גזירה ופתרון משוואות</span></summary>
+<ul class="subs">
+<li data-o="t">זהות היסוד<em class="o t">כיתה י׳</em></li>
+<li data-o="e">זהויות סכום וזווית כפולה (פרק 4 בכיתה י״א)<em class="o e">כיתה י״א</em></li>
+<li data-o="e">הפיכת סכום למכפלה<em class="o e">כיתה י״א</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>חקירת פונקציה</span><em class="o t">כיתה י׳</em><span class="why">קיצון, פיתול וקעירות בתחום נתון</span></summary>
+<ul class="subs">
+<li data-o="t">טבלת סימנים ונגזרת ראשונה<em class="o t">כיתה י׳</em></li>
+<li data-o="e">נקודות קיצון ופיתול (פרק 2 בכיתה י״א)<em class="o e">כיתה י״א</em></li>
+<li data-o="t">הגבלת התחום ובדיקת קצוות<em class="o t">כיתה י׳</em></li>
+</ul></details></li>
+<li data-o="t"><details class="leaf"><summary><span>משוואות טריגונומטריות</span><em class="o t">כיתה י׳</em><span class="why">מציאת נקודות חשודות בתחום</span></summary>
+<ul class="subs">
+<li data-o="t">פתרון sin x = a<em class="o t">כיתה י׳</em></li>
+<li data-o="t">פתרון כללי ופתרונות בתחום<em class="o t">כיתה י׳</em></li>
+<li data-o="e">משוואה עם זווית כפולה<em class="o e">כיתה י״א</em></li>
+</ul></details></li>
+</ul></details></li>
+</ul>
+</div>
+<footer>הרשימה משקפת הערכה של המורה לתנאי הקדם העיקריים, ולא רשימה רשמית של משרד החינוך.</footer>
+</div>
+<script>
+(function(){
+  var tree=document.getElementById('tree');
+  var ds=[].slice.call(document.querySelectorAll('details'));
+  document.getElementById('openall').addEventListener('click',function(){ds.forEach(function(d){d.open=true;});});
+  document.getElementById('closeall').addEventListener('click',function(){ds.forEach(function(d){d.open=false;});});
+  var fb=[].slice.call(document.querySelectorAll('button[data-f]'));
+  fb.forEach(function(b){b.addEventListener('click',function(){
+    var on=b.getAttribute('aria-pressed')==='true';
+    fb.forEach(function(x){x.setAttribute('aria-pressed','false');});
+    if(on){tree.removeAttribute('data-f');}else{b.setAttribute('aria-pressed','true');tree.setAttribute('data-f',b.getAttribute('data-f'));ds.forEach(function(d){d.open=true;});}
+  });});
+  window.addEventListener('beforeprint',function(){ds.forEach(function(d){d.open=true;});});
+})();
+</script>
+</body>
+</html>

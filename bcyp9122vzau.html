@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>פתרון מבחן אבחון: חומר כיתה י׳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: same worksheet style as the rest of the site (copied from composite-derivatives-02-exercises.html) */
+:root{
+  --bg:#f3f5f7; --paper:#ffffff; --ink:#1c2633; --muted:#5b6878; --line:#d9dfe6;
+  --accent:#1f6f8b; --accent-soft:#e3f0f5; --mark:#b4561e; --mark-soft:#fbeee5; --grid:rgba(31,111,139,.06);
+  --f-display:"Frank Ruhl Libre", "David", Georgia, serif;
+  --f-body:"Assistant", "Arial Hebrew", Arial, sans-serif;
+  --f-math:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12171d; --paper:#1a2129; --ink:#e4e9ef; --muted:#9aa7b6; --line:#2c3642;
+  --accent:#6cbcd6; --accent-soft:#1b313b; --mark:#f0a46f; --mark-soft:#3a2a1f; --grid:rgba(108,188,214,.05); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12171d; --paper:#1a2129; --ink:#e4e9ef; --muted:#9aa7b6; --line:#2c3642;
+  --accent:#6cbcd6; --accent-soft:#1b313b; --mark:#f0a46f; --mark-soft:#3a2a1f; --grid:rgba(108,188,214,.05); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.7;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;}
+.wrap{max-width:860px;margin:0 auto;padding-inline:16px;padding-block:32px 64px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.25;margin:0}
+h1{font-size:2.4rem}
+h2{font-size:1.75rem;color:var(--accent)}
+h3{font-size:1.2rem;margin-top:6px}
+p{margin:0}
+.m{font-family:var(--f-math);direction:ltr;unicode-bidi:isolate;font-size:.92em;white-space:nowrap}
+.lead{color:var(--muted);max-width:65ch}
+header{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:.8rem;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.back{color:var(--accent);font-weight:600;text-decoration:none;font-size:.95rem;width:fit-content}
+.back:hover,.back:focus-visible{text-decoration:underline}
+
+nav{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 20px}
+nav ol{margin:6px 0 0;padding-inline-start:22px;columns:2;column-gap:32px}
+nav a{color:var(--accent);text-decoration:none;font-weight:600}
+nav a:hover,nav a:focus-visible{text-decoration:underline}
+@media (max-width:560px){nav ol{columns:1}}
+
+.tablebox{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.95rem}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+th{background:var(--accent-soft);font-weight:700}
+tr:last-child td{border-bottom:0}
+td .m{font-size:1rem}
+
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:24px 24px 28px;display:flex;flex-direction:column;gap:14px;scroll-margin-top:16px}
+.meaning{max-width:68ch;display:flex;flex-direction:column;gap:10px}
+.formulas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.f{background:var(--accent-soft);border-radius:8px;padding:10px 14px;min-width:0}
+.f b{display:block;font-size:.85rem;color:var(--muted);font-weight:600}
+.f .m{font-size:1.02rem;white-space:normal}
+.big{background:var(--accent-soft);border-radius:10px;padding:16px 18px;text-align:center;display:flex;flex-direction:column;gap:6px}
+.big .m{font-size:1.25rem;font-weight:600;white-space:normal}
+.big small{color:var(--muted);font-size:.92rem}
+.example{border:1px dashed var(--accent);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.example .tag{font-size:.78rem;letter-spacing:.06em;font-weight:700;color:var(--accent)}
+.note{background:var(--mark-soft);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.note strong{color:var(--mark)}
+ul.mistakes{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px}
+ol.exercises{margin:0;padding-inline-start:24px;display:flex;flex-direction:column;gap:14px}
+ol.exercises li::marker{font-weight:700;color:var(--accent)}
+details{margin-top:6px}
+summary{cursor:pointer;color:var(--mark);font-weight:600;font-size:.92rem;width:fit-content}
+summary:focus-visible{outline:2px solid var(--mark);outline-offset:3px;border-radius:4px}
+details .sol{margin-top:6px;padding:10px 14px;border-inline-start:3px solid var(--mark);background:var(--mark-soft);border-radius:0 6px 6px 0}
+.steps{display:flex;flex-direction:column;gap:4px}
+.steps .m{white-space:normal}
+.level h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.level h2 small{font-family:var(--f-body);font-size:.9rem;color:var(--muted);font-weight:600}
+
+/* inner/outer machine diagram, drawn left-to-right like the formula */
+.machine{direction:ltr;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:14px 8px;font-family:var(--f-math);font-size:.95rem}
+.machine .box{border:2px solid var(--accent);border-radius:8px;padding:8px 12px;text-align:center;line-height:1.3;background:var(--paper)}
+.machine .box.out{border-color:var(--mark)}
+.machine .box small{display:block;font-family:var(--f-body);font-size:.75rem;color:var(--muted)}
+.machine .val{padding:6px 10px;background:var(--accent-soft);border-radius:99px}
+.machine .arr{color:var(--muted)}
+.inner{color:var(--accent);font-weight:600}
+.outer{color:var(--mark);font-weight:600}
+
+footer{color:var(--muted);font-size:.9rem;text-align:center}
+@media (max-width:480px){h1{font-size:1.9rem} section.ch{padding:18px 16px 22px}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+@media print{body{background:#fff} details{display:block} details .sol{display:block} summary{display:none} nav{display:none}}
+.lead a{color:var(--accent);font-weight:600}
+/* Every solution: "דרך החשיבה" (how to recognise the structure and choose the rule), numbered steps, and the answer */
+.think{background:var(--paper);border:1px solid var(--line);border-inline-start:3px solid var(--accent);border-radius:0 8px 8px 0;padding:10px 14px;display:flex;flex-direction:column;gap:4px}
+.think-h{font-size:.78rem;letter-spacing:.06em;font-weight:700;color:var(--accent)}
+.think p{margin:0}
+ol.st{margin:6px 0 0;padding-inline-start:24px;display:flex;flex-direction:column;gap:6px}
+ol.st li::marker{font-weight:700;color:var(--mark)}
+ol.st b{color:var(--mark)}
+.sol .ans{font-weight:700;border-top:1px dashed var(--line);padding-top:8px;margin-top:4px}
+</style>
+<!-- KaTeX: renders the LaTeX inside \( ... \) in every span.m (pinned version with integrity hashes) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false})"></script>
+<style>
+/* KaTeX inside the site's math spans: a bit larger than the old monospace, kept left-to-right inside Hebrew text */
+.m .katex{font-size:1.14em;position:relative}
+/* long formulas may wrap at = and operators on narrow screens */
+.m:has(.katex){white-space:normal}
+/* rows that hold a full-size fraction get extra line height */
+*:has(> .m .mfrac){line-height:2.15}
+td .m .katex{font-size:1.2em}
+</style>
+<style>
+/* wheel-motion topic additions */
+.fig{display:flex;justify-content:center}
+.fig svg{max-width:440px;width:100%;height:auto}
+.sol .fig{margin:8px 0}
+.sol .fig svg{min-width:300px}
+.fig svg text{font-family:var(--f-body);fill:var(--ink)}
+.cap{color:var(--muted);font-size:.9rem;text-align:center}
+.blue{color:var(--accent);font-weight:700}
+.orange{color:var(--mark);font-weight:700}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.toolbar button{font-family:var(--f-body);font-size:.95rem;border:1px solid var(--accent);background:var(--paper);color:var(--accent);padding:6px 14px;border-radius:8px;cursor:pointer}
+.toolbar button:hover{background:var(--accent-soft)}
+body.nosol details{display:none}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pager a{color:var(--accent);font-weight:600;text-decoration:none}
+.pager a:hover{text-decoration:underline}
+ol.method{margin:0;padding-inline-start:24px;display:flex;flex-direction:column;gap:4px}
+ol.method li::marker{font-weight:700;color:var(--accent)}
+.sol .chk{color:var(--muted);font-size:.95rem}
+.blank td{height:2.2em}
+</style>
+<script src="font-size.js"></script>
+<style>
+/* solution layout: heading on the right, each expression on its own line on the left */
+ol.st > li > .lab{display:block;font-weight:700;color:var(--mark)}
+.ml{display:flex;flex-direction:column;gap:3px;margin:2px 0 4px}
+.ml-m{direction:ltr;text-align:left;unicode-bidi:isolate}
+.ml-m .m{white-space:normal}
+.ml-m .u{direction:rtl;unicode-bidi:isolate;margin-left:.35em;color:var(--muted)}
+.ml-t{text-align:right}
+.sol p.ans,.sol p.chk{display:block}
+.sol .ans .lab,.sol .chk .lab{display:block;font-weight:700}
+
+ol.st > li > .lab .kind{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 8px;border-radius:99px;margin-inline-start:8px;vertical-align:middle}
+.kind.k-dist{background:var(--accent-soft);color:var(--accent)}
+.kind.k-ang{background:var(--accent-soft);color:var(--accent);border:1px dashed var(--accent)}
+.kind.k-pos{background:var(--mark-soft);color:var(--mark)}
+.kind.k-conv{background:var(--line);color:var(--muted)}
+</style>
+<style>
+/* Answer template under each question: headings and formulas are printed, every value is a blank to fill in */
+.tpl{border:1px dashed var(--accent);border-radius:10px;padding:12px 14px;margin-top:10px;background:var(--paper)}
+.ptag{display:block;font-size:.85rem;color:var(--accent);margin-bottom:4px}
+.blank{display:inline-block;min-width:2.6em;border-bottom:1.2px solid var(--ink);margin:0 3px;vertical-align:baseline}
+.tpl-h{font-size:.8rem;font-weight:700;color:var(--accent);margin-bottom:6px}
+.tpl .ml-m{line-height:2.4}
+.tpl .katex .underline .underline-line{border-bottom-width:1.2px!important}
+ol.exercises > li{margin-bottom:28px}
+@media print{.tpl{break-inside:auto;border-color:#999}.tpl .ml-m{line-height:2.8}ol.exercises > li{break-before:page}ol.exercises > li:first-child{break-before:auto}}
+</style>
+<style>
+/* test page */
+.fields{display:grid;grid-template-columns:2fr 1fr 1fr;gap:18px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 20px}
+.fields div{display:flex;gap:8px;align-items:flex-end;font-weight:700}
+.fields span{flex:1;border-bottom:1.2px solid var(--ink);min-height:1.6em}
+.meta{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-weight:600}
+.key .kv{color:#b4561e;direction:ltr;unicode-bidi:isolate}
+.key{border-color:#b4561e}
+.keybadge{display:inline-block;background:#b4561e;color:#fff;border-radius:6px;padding:2px 10px;font-size:.85rem;font-weight:700}
+/* tighter line spacing */
+.tpl .ml-m{line-height:1.75}
+.ml{gap:0;margin:0 0 2px}
+ol.st{gap:2px}
+.think{padding:6px 12px}
+.sol .ans,.sol .chk{margin-top:2px;padding-top:4px}
+@page{size:A4;margin:10mm 12mm}
+@media print{.tpl-h{display:none}.think{padding:3px 10px;gap:0}.tpl{padding:8px 10px}.ml{margin:0}ol.st{margin-top:2px}.tpl .ml-m{line-height:1.85}body{font-size:16.0px;line-height:1.3}.think{font-size:15.0px}h1{font-size:1.8rem}.kind{font-size:.65rem!important}footer{display:none}.wrap{padding:0;gap:12px}ol.exercises > li{margin-bottom:0}ol.exercises{gap:0}.tpl{margin-top:6px}.noprint{display:none}.fields{break-inside:avoid}ol.exercises > li{break-before:page}ol.exercises > li:first-child{break-before:auto}section.ch{border:0;padding:0}}
+</style>
+<style>
+/* scoring proposal (answer page only) */
+.pts-chip{display:inline-block;background:#1f6f8b;color:#fff;border-radius:99px;padding:0 9px;font-size:.78rem;font-weight:700;margin-inline-start:8px;vertical-align:middle}
+.pts-note{display:block;font-size:.85rem;font-weight:600;color:#1f6f8b;margin:0 0 2px}
+.pts-q{display:flex;justify-content:space-between;align-items:center;background:#e3f0f5;color:#1f6f8b;border-radius:8px;padding:4px 12px;font-weight:700;margin:4px 0}
+.pts-table{border-collapse:collapse;width:100%;background:var(--paper);direction:rtl}
+.pts-table th,.pts-table td{border:1px solid var(--line);padding:6px 10px;text-align:right}
+.pts-table th{background:#e3f0f5}
+.pts-table tr.tot td{font-weight:700;background:#f3f5f7}
+.pts-box{background:var(--paper);border:1px solid #1f6f8b;border-radius:10px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.pts-box h2{font-size:1.3rem;margin:0;color:#1f6f8b}
+.pts-box p{margin:0}
+@media print{.pts-box{break-inside:avoid}}
+</style>
+</head>
+<style>.ml-m:has(.mfrac){padding:6px 0}</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back noprint" href="tests.html">→ לרשימת המבחנים</a>
+<header><span class="eyebrow">מתמטיקה · 5 יחידות · מבחן אבחון · חומר כיתה י׳</span>
+<h1>פתרון מבחן אבחון: חומר כיתה י׳ <span class="keybadge">דף תשובות</span></h1>
+<p class="lead">הפתרון המלא של כל שאלה, באותה תבנית שקיבלו התלמידים. הערכים שהתלמידים צריכים להשלים מסומנים בכתום.</p>
+</header>
+<section class="pts-box"><h2>סיכום ניקוד לפי נושא</h2>
+<p>המבחן אבחוני וכל שאלה שווה 5 נקודות. הנושאים הם שמונת הפרקים של תוכנית כיתה י׳, ובכל פרק לפחות שתי שאלות: מומלץ לסכם את הנקודות לכל נושא בנפרד כדי לזהות פערים.</p>
+<div class="tablebox"><table class="pts-table"><tr><th>פרק</th><th>נושא</th><th>שאלות</th><th>ניקוד</th></tr><tr><td>1</td><td>הנדסה אנליטית</td><td>1, 2, 3</td><td>15</td></tr><tr><td>2</td><td>מבוא לאנליזה: פונקציות</td><td>4, 5, 6</td><td>15</td></tr><tr><td>3</td><td>חשבון דיפרנציאלי</td><td>7, 8, 9, 10</td><td>20</td></tr><tr><td>4</td><td>מקומות גאומטריים ונקודות מיוחדות במשולש</td><td>11, 12</td><td>10</td></tr><tr><td>5</td><td>המעגל</td><td>13, 14</td><td>10</td></tr><tr><td>6</td><td>דמיון משולשים</td><td>15, 16</td><td>10</td></tr><tr><td>7</td><td>פונקציות טריגונומטריות</td><td>17, 18</td><td>10</td></tr><tr><td>8</td><td>טריגונומטריה במישור</td><td>19, 20</td><td>10</td></tr><tr class="tot"><td>סך הכול</td><td></td><td>20</td><td>100</td></tr></table></div>
+</section>
+<section class="ch"><ol class="exercises" start="1">
+<li><span class="eyebrow" style="display:block">הנדסה אנליטית</span>דנה רוצה לגדר גינה בצורת מלבן.<br>היקף הגינה הוא 28 מטרים, ושטחה הוא 48 מטרים רבועים.<br>נסמן ב־<span class="m">\(a\)</span> ו־<span class="m">\(b\)</span> את אורכי שתי הצלעות של המלבן.<br>מצאו את אורכי הצלעות של הגינה.<br>(רמז: מנוסחת ההיקף אפשר להביע את b בעזרת a, ואז להציב בנוסחת השטח.)
+<div class="sol steps tpl key">
+<div class="tpl-h">פתרון מלא: הערכים מסומנים בצבע</div><div class="pts-q"><span>ניקוד השאלה</span><span>5 נקודות</span></div>
+<div class="think"><span class="think-h">דרך החשיבה</span><p>כותבים שתי משוואות לפי הנתונים, מבטאים נעלם אחד מהמשוואה הפשוטה, ומציבים בשנייה. מתקבלת משוואה ריבועית, שפותרים בנוסחת השורשים.</p></div><ol class="st">
+<li><span class="lab">כותבים את שתי המשוואות לפי נוסחאות ההיקף והשטח</span><div class="ml"><div class="ml-m"><span class="m">\(P = 2(a + b)\)</span></div><div class="ml-m"><span class="m">\(2(a + b) = \textcolor{#b4561e}{28} \;\Rightarrow\; a + b = \textcolor{#b4561e}{14}\)</span></div><div class="ml-m"><span class="m">\(S = a \cdot b\)</span></div><div class="ml-m"><span class="m">\(a \cdot b = \textcolor{#b4561e}{48}\)</span></div></div></li>
+<li><span class="lab">מבטאים את b מהמשוואה הפשוטה ומציבים בנוסחת השטח</span><div class="ml"><div class="ml-m"><span class="m">\(b = \textcolor{#b4561e}{14 - a}\)</span></div><div class="ml-m"><span class="m">\(a\,(\textcolor{#b4561e}{14 - a}) = 48 \;\Rightarrow\; a^2 - 14a + \textcolor{#b4561e}{48} = 0\)</span></div></div></li>
+<li><span class="lab">פותרים את המשוואה הריבועית בנוסחת השורשים</span><div class="ml"><div class="ml-m"><span class="m">\(a_{1,2} = \dfrac{-B \pm \sqrt{B^2 - 4AC}}{2A}\)</span></div><div class="ml-m"><span class="m">\(a_{1,2} = \left(\textcolor{#b4561e}{14} \pm \sqrt{\textcolor{#b4561e}{196} - \textcolor{#b4561e}{192}}\right)\,/\,2 = \left(14 \pm \textcolor{#b4561e}{2}\right)\,/\,2\)</span></div><div class="ml-m"><span class="m">\(a_1 = \textcolor{#b4561e}{8},\quad a_2 = \textcolor{#b4561e}{6}\)</span></div></div></li>
+<li><span class="lab">מוצאים את הצלע השנייה לכל פתרון</span><div class="ml"><div class="ml-m"><span class="m">\(b = 14 - a\)</span></div><div class="ml-m"><span class="m">\(a = 8 \;\Rightarrow\; b = \textcolor{#b4561e}{6}\)</span></div><div class="ml-m"><span class="m">\(a = 6 \;\Rightarrow\; b = \textcolor{#b4561e}{8}\)</span></div></div></li>
+</ol>
+<div class="ans"><span class="lab">תשובה:</span><div class="ml"><div class="ml-t">צלעות הגינה במטרים: <span class="m">\(\textcolor{#b4561e}{6},\ \textcolor{#b4561e}{8}\)</span></div></div></div>
+<div class="chk"><span class="lab">בדיקה:</span><div class="ml"><div class="ml-t">בודקים את ההיקף והשטח:</div><div class="ml-m"><span class="m">\(2(6 + 8) = \textcolor{#b4561e}{28},\qquad 6 \cdot 8 = \textcolor{#b4561e}{48}\ \checkmark\)</span></div></div></div>
+</div></li>
+<li><span class="eyebrow" style="display:block">הנדסה אנליטית</span>נתונות שתי נקודות: <span class="m">\(A(1,\,2)\)</span> ו־<span class="m">\(B(5,\,10)\)</span>.<br>א. מצאו את אמצע הקטע AB ואת אורכו.<br>ב. כתבו את משוואת הישר העובר דרך A ו־B.<br>ג. כתבו את משוואת הישר המאונך ל־AB ועובר דרך אמצע הקטע.<br>(רמז: שני ישרים מאונכים אם מכפלת השיפועים שלהם שווה ל־<span class="m">\(-1\)</span>.)
+<div class="sol steps tpl key">
+<div class="tpl-h">פתרון מלא: הערכים מסומנים בצבע</div><div class="pts-q"><span>ניקוד השאלה</span><span>5 נקודות</span></div>
+<div class="think"><span class="think-h">דרך החשיבה</span><p>משתמשים בנוסחת האמצע, בנוסחת המרחק ובנוסחת השיפוע. ישר מאונך מקבלים משיפוע הפוך ונגדי.</p></div><ol class="st">
+<li><span class="lab">מחשבים את אמצע הקטע AB</span><div class="ml"><div class="ml-m"><span class="m">\(x_M = \dfrac{x_A + x_B}{2} = \left(\textcolor{#b4561e}{1} + \textcolor{#b4561e}{5}\right)\,/\,2 = \textcolor{#b4561e}{3}\)</span></div><div class="ml-m"><span class="m">\(y_M = \dfrac{y_A + y_B}{2} = \left(\textcolor{#b4561e}{2} + \textcolor{#b4561e}{10}\right)\,/\,2 = \textcolor{#b4561e}{6}\)</span></div></div></li>
+<li><span class="lab">מחשבים את אורך הקטע AB בנוסחת המרחק</span><div class="ml"><div class="ml-m"><span class="m">\(AB = \sqrt{(x_B - x_A)^2 + (y_B - y_A)^2}\)</span></div><div class="ml-m"><span class="m">\(AB = \sqrt{(\textcolor{#b4561e}{4})^2 + (\textcolor{#b4561e}{8})^2} = \sqrt{\textcolor{#b4561e}{80}} = \textcolor{#b4561e}{4\sqrt{5}}\)</span></div></div></li>
+<li><span class="lab">מחשבים את השיפוע ורושמים את משוואת הישר AB</span><div class="ml"><div class="ml-m"><span class="m">\(m = \dfrac{y_B - y_A}{x_B - x_A} = \textcolor{#b4561e}{8}\,/\,\textcolor{#b4561e}{4} = \textcolor{#b4561e}{2}\)</span></div><div class="ml-m"><span class="m">\(y - y_A = m(x - x_A)\)</span></div><div class="ml-m"><span class="m">\(y - \textcolor{#b4561e}{2} = \textcolor{#b4561e}{2}(x - \textcolor{#b4561e}{1}) \;\Rightarrow\; y = \textcolor{#b4561e}{2x}\)</span></div></div></li>
+<li><span class="lab">מוצאים את השיפוע המאונך ורושמים משוואה דרך M</span><div class="ml"><div class="ml-m"><span class="m">\(m_1 \cdot m_2 = -1 \;\Rightarrow\; m_2 = \textcolor{#b4561e}{-\tfrac{1}{2}}\)</span></div><div class="ml-m"><span class="m">\(y - y_M = m_2(x - x_M)\)</span></div><div class="ml-m"><span class="m">\(y - \textcolor{#b4561e}{6} = \textcolor{#b4561e}{-\tfrac12}(x - \textcolor{#b4561e}{3}) \;\Rightarrow\; y = \textcolor{#b4561e}{-\tfrac12 x + 7.5}\)</span></div></div></li>
+</ol>
+<div class="ans"><span class="lab">תשובה:</span><div class="ml"><div class="ml-m"><span class="m">\(M(\textcolor{#b4561e}{3},\textcolor{#b4561e}{6}),\quad AB = \textcolor{#b4561e}{4\sqrt{5}}\)</span></div><div class="ml-m"><span class="m">\(AB:\ y = \textcolor{#b4561e}{2x}\)</span></div><div class="ml-t">הישר המאונך: <span class="m">\(y = \textcolor{#b4561e}{-\tfrac12 x + 7.5}\)</span></div></div></div>
+<div class="chk"><span class="lab">בדיקה:</span><div class="ml"><div class="ml-t">בודקים ש־M נמצאת על שני הישרים:</div><div class="ml-m"><span class="m">\(2 \cdot 3 = \textcolor{#b4561e}{6}\ \checkmark,\qquad -\tfrac12 \cdot 3 + 7.5 = \textcolor{#b4561e}{6}\ \checkmark\)</span></div></div></div>
+</div></li>
+<li><span class="eyebrow" style="display:block">הנדסה אנליטית</span>נתון מעגל שמרכזו <span class="m">\(C(3,\,-2)\)</span> ורדיוסו 5.<br>א. כתבו את משוואת המעגל.<br>ב. הוכיחו שהנקודה <span class="m">\(P(7,\,1)\)</span> נמצאת על המעגל.<br>ג. כתבו את משוואת המשיק למעגל בנקודה P.<br>(רמז: המשיק למעגל מאונך לרדיוס בנקודת ההשקה.)
+<div class="sol steps tpl key">
+<div class="tpl-h">פתרון מלא: הערכים מסומנים בצבע</div><div class="pts-q"><span>ניקוד השאלה</span><span>5 נקודות</span></div>
+<div class="think"><span class="think-h">דרך החשיבה</span><p>כותבים משוואת מעגל לפי מרכז ורדיוס, מציבים את P כדי לבדוק, ומוצאים את שיפוע הרדיוס CP. שיפוע המשיק הוא הפוך ונגדי לשיפוע הרדיוס.</p></div><ol class="st">
+<li><span class="lab">כותבים את משוואת המעגל לפי המרכז והרדיוס</span><div class="ml"><div class="ml-m"><span class="m">\((x - x_C)^2 + (y - y_C)^2 = R^2\)</span></div><div class="ml-m"><span class="m">\((x - \textcolor{#b4561e}{3})^2 + (y + \textcolor{#b4561e}{2})^2 = \textcolor{#b4561e}{25}\)</span></div></div></li>
+<li><span class="lab">מציבים את P במשוואה כדי לבדוק שהיא מתקיימת</span><div class="ml"><div class="ml-m"><span class="m">\((\textcolor{#b4561e}{7} - 3)^2 + (\textcolor{#b4561e}{1} + 2)^2 = \textcolor{#b4561e}{16} + \textcolor{#b4561e}{9} = \textcolor{#b4561e}{25}\ \checkmark\)</span></div></div></li>
+<li><span class="lab">מחשבים את שיפוע הרדיוס CP</span><div class="ml"><div class="ml-m"><span class="m">\(m_{CP} = \dfrac{y_P - y_C}{x_P - x_C} = \left(\textcolor{#b4561e}{1} - (\textcolor{#b4561e}{-2})\right)\,/\,\left(\textcolor{#b4561e}{7} - \textcolor{#b4561e}{3}\right) = \textcolor{#b4561e}{\tfrac34}\)</span></div></div></li>
+<li><span class="lab">מוצאים את שיפוע המשיק ורושמים את משוואתו דרך P</span><div class="ml"><div class="ml-m"><span class="m">\(m_t = -\dfrac{1}{m_{CP}} = \textcolor{#b4561e}{-\tfrac43}\)</span></div><div class="ml-m"><span class="m">\(y - y_P = m_t(x - x_P)\)</span></div><div class="ml-m"><span class="m">\(y - \textcolor{#b4561e}{1} = \textcolor{#b4561e}{-\tfrac43}(x - \textcolor{#b4561e}{7}) \;\Rightarrow\; y = \textcolor{#b4561e}{-\tfrac43 x + \tfrac{31}{3}}\)</span></div></div></li>
+</ol>
+<div class="ans"><span class="lab">תשובה:</span><div class="ml"><div class="ml-m"><span class="m">\((x - 3)^2 + (y + 2)^2 = \textcolor{#b4561e}{25}\)</span></div><div class="ml-t">משוואת המשיק: <span class="m">\(y = \textcolor{#b4561e}{-\tfrac43 x + \tfrac{31}{3}}\)</span></div></div></div>
+<div class="chk"><span class="lab">בדיקה:</span><div class="ml"><div class="ml-t">בודקים ש־P נמצאת על המשיק:</div><div class="ml-m"><span class="m">\(-\tfrac43 \cdot 7 + \tfrac{31}{3} = \textcolor{#b4561e}{1}\ \checkmark\)</span></div></div></div>
+</div></li>
+<li><span class="eyebrow" style="display:block">מבוא לאנליזה: פונקציות</span>נתונה הפונקציה <span class="m">\(g(x) = -(x-2)^2 + 4\)</span>.<br>הגרף שלה הוא פרבולה.<br>א. מצאו את קודקוד הפרבולה ואמרו לאיזה כיוון היא פתוחה.<br>ב. מצאו את נקודות החיתוך של הגרף עם ציר ה־<span class="m">\(y\)</span> ועם ציר ה־<span class="m">\(x\)</span>.<br>(רמז: הפונקציה כתובה בצורת קודקוד <span class="m">\(a(x-p)^2+q\)</span>, ולכן אפשר לקרוא ממנה את הקודקוד ישירות.)
+<div class="sol steps tpl key">
+<div class="tpl-h">פתרון מלא: הערכים מסומנים בצבע</div><div class="pts-q"><span>ניקוד השאלה</span><span>5 נקודות</span></div>
+<div class="think"><span class="think-h">דרך החשיבה</span><p>קוראים את הקודקוד מצורת הקודקוד, מציבים x = 0 לחיתוך עם ציר y, ופותרים g(x) = 0 לחיתוך עם ציר x.</p></div><ol class="st">
+<li><span class="lab">קוראים את הקודקוד מצורת הקודקוד ובודקים את כיוון הפתיחה</span><div class="ml"><div class="ml-m"><span class="m">\(g(x) = a(x - p)^2 + q\)</span></div><div class="ml-m"><span class="m">\(a = \textcolor{#b4561e}{-1},\quad p = \textcolor{#b4561e}{2},\quad q = \textcolor{#b4561e}{4}\)</span></div><div class="ml-t">קודקוד: <span class="m">\((\textcolor{#b4561e}{2},\ \textcolor{#b4561e}{4})\)</span></div></div></li>
+<li><span class="lab">מציבים x = 0 כדי למצוא את החיתוך עם ציר y</span><div class="ml"><div class="ml-m"><span class="m">\(g(0) = -(0 - 2)^2 + 4 = -\textcolor{#b4561e}{4} + 4 = \textcolor{#b4561e}{0}\)</span></div></div></li>
+<li><span class="lab">משווים את g(x) לאפס כדי למצוא חיתוך עם ציר x</span><div class="ml"><div class="ml-m"><span class="m">\(-(x - 2)^2 + 4 = 0 \;\Rightarrow\; (x - 2)^2 = \textcolor{#b4561e}{4}\)</span></div><div class="ml-m"><span class="m">\(x - 2 = \pm \textcolor{#b4561e}{2}\)</span></div><div class="ml-m"><span class="m">\(x_1 = \textcolor{#b4561e}{4},\quad x_2 = \textcolor{#b4561e}{0}\)</span></div></div></li>
+</ol>
+<div class="ans"><span class="lab">תשובה:</span><div class="ml"><div class="ml-t">קודקוד הפרבולה: <span class="m">\((\textcolor{#b4561e}{2},\textcolor{#b4561e}{4})\)</span></div><div class="ml-t">הפרבולה פתוחה כלפי <span class="m">\(\textcolor{#b4561e}{\text{מטה}}\)</span></div><div class="ml-t">נקודות החיתוך עם הצירים: <span class="m">\((\textcolor{#b4561e}{0},\textcolor{#b4561e}{0}),\ (\textcolor{#b4561e}{4},\textcolor{#b4561e}{0})\)</span></div></div></div>
+<div class="chk"><span class="lab">בדיקה:</span><div class="ml"><div class="ml-t">הנקודה (0,0) מופיעה בשני החיתוכים, וזה נכון כי גם x = 0 וגם g(0) = 0.</div></div></div>
+</div></li>
+<li><span class="eyebrow" style="display:block">מבוא לאנליזה: פונקציות</span>נתונות שתי פונקציות: <span class="m">\(f(x) = 2x + 1\)</span> ו־<span class="m">\(g(x) = x^2\)</span>.<br>א. חשבו את ההרכבות <span class="m">\(f(g(x))\)</span> ו־<span class="m">\(g(f(x))\)</span>.<br>ב. מצאו את הפונקציה ההפוכה של <span class="m">\(f\)</span>.<br>(רמז: בהרכבה f(g(x)) מציבים את g(x) במקום x בפונקציה f. כדי למצוא פונקציה הפוכה מחליפים בין x ל־y ומבודדים את y.)
+<div class="sol steps tpl key">
+<div class="tpl-h">פתרון מלא: הערכים מסומנים בצבע</div><div class="pts-q"><span>ניקוד השאלה</span><span>5 נקודות</span></div>
+<div class="think"><span class="think-h">דרך החשיבה</span><p>הרכבה היא הצבה של פונקציה אחת בתוך האחרת, והסדר משנה את התוצאה. הפונקציה ההפוכה מבטלת את הפעולה של f.</p></div><ol class="st">
+<li><span class="lab">מציבים את g(x) בתוך f</span><div class="ml"><div class="ml-m"><span class="m">\(f(g(x)) = 2\,g(x) + 1\)</span></div><div class="ml-m"><span class="m">\(f(g(x)) = 2 \cdot \textcolor{#b4561e}{x^2} + 1 = \textcolor{#b4561e}{2x^2 + 1}\)</span></div></div></li>
+<li><span class="lab">מציבים את f(x) בתוך g</span><div class="ml"><div class="ml-m"><span class="m">\(g(f(x)) = (f(x))^2\)</span></div><div class="ml-m"><span class="m">\(g(f(x)) = (\textcolor{#b4561e}{2x + 1})^2 = \textcolor{#b4561e}{4x^2 + 4x + 1}\)</span></div></div></li>
+<li><span class="lab">מחליפים בין x ל־y ומבודדים את y</span><div class="ml"><div class="ml-m"><span class="m">\(y = 2x + 1\)</span></div><div class="ml-m"><span class="m">\(x = 2y + 1 \;\Rightarrow\; 2y = \textcolor{#b4561e}{x - 1}\)</span></div><div class="ml-m"><span class="m">\(f^{-1}(x) = \textcolor{#b4561e}{\dfrac{x - 1}{2}}\)</span></div></div></li>
+</ol>
+<div class="ans"><span class="lab">תשובה:</span><div class="ml"><div class="ml-m"><span class="m">\(f(g(x)) = \textcolor{#b4561e}{2x^2 + 1}\)</span></div><div class="ml-m"><span class="m">\(g(f(x)) = \textcolor{#b4561e}{4x^2 + 4x + 1}\)</span></div><div class="ml-m"><span class="m">\(f^{-1}(x) = \textcolor{#b4561e}{\dfrac{x - 1}{2}}\)</span></div></div></div>
+<div class="chk"><span class="lab">בדיקה:</span><div class="ml"><div class="ml-t">בודקים שהפעלת f על ההפוכה שלה מחזירה את x:</div><div class="ml-m"><span class="m">\(f\left(f^{-1}(x)\right) = 2 \cdot \dfrac{x - 1}{2} + 1 = \textcolor{#b4561e}{x}\ \checkmark\)</span></div></div></div>
+</div></li>
+<li><span class="eyebrow" style="display:block">מבוא לאנליזה: פונקציות</span>נתונה הפונקציה <span class="m">\(p(x) = x(x-2)^2(x+1)\)</span>.<br>א. מצאו את נקודות החיתוך של הגרף עם ציר ה־<span class="m">\(x\)</span>, וקבעו באיזו נקודה הגרף רק נוגע בציר ולא חותך אותו.<br>ב. קבעו באילו תחומים הפונקציה חיובית ובאילו שלילית.<br>ג. מה קורה לערכי הפונקציה כש־<span class="m">\(x\)</span> שואף ל־<span class="m">\(\infty\)</span> וכש־<span class="m">\(x\)</span> שואף ל־<span class="m">\(-\infty\)</span>?<br>(רמז: שורש כפול נוגע בציר x ואינו חותך אותו, ולכן הסימן של הפונקציה לא משתנה בו.)
+<div class="sol steps tpl key">
+<div class="tpl-h">פתרון מלא: הערכים מסומנים בצבע</div><div class="pts-q"><span>ניקוד השאלה</span><span>5 נקודות</span></div>
+<div class="think"><span class="think-h">דרך החשיבה</span><p>משווים כל גורם לאפס, בודקים את הסימן בכל תחום בין השורשים, ולמציאת ההתנהגות באינסוף מסתכלים רק על החזקה הגבוהה ביותר.</p></div><ol class="st">
+<li><span class="lab">משווים כל גורם לאפס וקוראים את השורשים</span><div class="ml"><div class="ml-m"><span class="m">\(p(x) = 0 \;\Rightarrow\; x = \textcolor{#b4561e}{0},\quad x = \textcolor{#b4561e}{2},\quad x = \textcolor{#b4561e}{-1}\)</span></div><div class="ml-t">שורש כפול, הגרף נוגע בציר ולא חותך אותו: <span class="m">\(x = \textcolor{#b4561e}{2}\)</span></div></div></li>
+<li><span class="lab">קובעים את סימן הפונקציה בכל תחום בין השורשים</span><div class="ml"><div class="ml-m"><span class="m">\(x < -1:\ \ \textcolor{#b4561e}{+}\)</span></div><div class="ml-m"><span class="m">\(-1 < x < 0:\ \ \textcolor{#b4561e}{-}\)</span></div><div class="ml-m"><span class="m">\(0 < x < 2:\ \ \textcolor{#b4561e}{+}\)</span></div><div class="ml-m"><span class="m">\(x > 2:\ \ \textcolor{#b4561e}{+}\)</span></div><div class="ml-t">בשורש הכפול x = 2 הסימן לא משתנה, ובשורשים הפשוטים הסימן מתחלף.</div></div></li>
+<li><span class="lab">קובעים את ההתנהגות באינסוף לפי החזקה הגבוהה</span><div class="ml"><div class="ml-m"><span class="m">\(p(x) \approx x \cdot x^2 \cdot x = x^4\)</span></div><div class="ml-m"><span class="m">\(x \to \infty:\ \ p(x) \to \textcolor{#b4561e}{+\infty}\)</span></div><div class="ml-m"><span class="m">\(x \to -\infty:\ \ p(x) \to \textcolor{#b4561e}{+\infty}\)</span></div></div></li>
+</ol>
+<div class="ans"><span class="lab">תשובה:</span><div class="ml"><div class="ml-t">חיתוך או נגיעה בציר x: <span class="m">\(x = \textcolor{#b4561e}{-1},\ \textcolor{#b4561e}{0},\ \textcolor{#b4561e}{2}\)</span></div><div class="ml-m"><span class="m">\(p(x) > 0:\ \textcolor{#b4561e}{x<-1},\ \textcolor{#b4561e}{0<x<2},\ \textcolor{#b4561e}{x>2}\)</span></div><div class="ml-m"><span class="m">\(p(x) < 0:\ \textcolor{#b4561e}{-1<x<0}\)</span></div></div></div>
+<div class="chk"><span class="lab">בדיקה:</span><div class="ml"><div class="ml-t">מציבים נקודה בתחום שנקבע כחיובי, x = 1:</div><div class="ml-m"><span class="m">\(p(1) = 1 \cdot 1 \cdot 2 = \textcolor{#b4561e}{2} > 0\ \checkmark\)</span></div></div></div>
+</div></li>
+<li><span class="eyebrow" style="display:block">חשבון דיפרנציאלי</span>נתונה הפונקציה <span class="m">\(f(x) = x^3 - 6x^2 + 9x + 1\)</span>.<br>א. מצאו את נקודות הקיצון של הפונקציה.<br>ב. קבעו איזו נקודה היא מקסימום ואיזו מינימום.<br>(רמז: בנקודת קיצון הנגזרת שווה לאפס. לקביעת הסוג בדקו את סימן הנגזרת משני צידי הנקודה.)
+<div class="sol steps tpl key">
+<div class="tpl-h">פתרון מלא: הערכים מסומנים בצבע</div><div class="pts-q"><span>ניקוד השאלה</span><span>5 נקודות</span></div>
+<div class="think"><span class="think-h">דרך החשיבה</span><p>גוזרים, משווים את הנגזרת לאפס, מוצאים את ערכי הפונקציה בנקודות החשודות, ובודקים בטבלה את סימן הנגזרת.</p></div><ol class="st">
+<li><span class="lab">גוזרים את הפונקציה בעזרת נוסחת הגזירה של חזקה</span><div class="ml"><div class="ml-m"><span class="m">\((x^n)^{\prime} = n x^{n-1}\)</span></div><div class="ml-m"><span class="m">\(f^{\prime}(x) = \textcolor{#b4561e}{3x^2 - 12x + 9}\)</span></div></div></li>
+<li><span class="lab">משווים את הנגזרת לאפס ופותרים</span><div class="ml"><div class="ml-m"><span class="m">\(3x^2 - 12x + 9 = 0 \;\Rightarrow\; x^2 - \textcolor{#b4561e}{4}x + \textcolor{#b4561e}{3} = 0\)</span></div><div class="ml-m"><span class="m">\(x_1 = \textcolor{#b4561e}{1},\quad x_2 = \textcolor{#b4561e}{3}\)</span></div></div></li>
+<li><span class="lab">מחשבים את ערך הפונקציה בכל נקודה חשודה</span><div class="ml"><div class="ml-m"><span class="m">\(f(1) = 1 - 6 + 9 + 1 = \textcolor{#b4561e}{5}\)</span></div><div class="ml-m"><span class="m">\(f(3) = 27 - 54 + 27 + 1 = \textcolor{#b4561e}{1}\)</span></div></div></li>
+<li><span class="lab">קובעים את הסוג לפי סימן הנגזרת</span><div class="ml"><div class="ml-m"><span class="m">\(x < 1:\ f^{\prime}(x) \textcolor{#b4561e}{>0},\quad 1 < x < 3:\ f^{\prime}(x) \textcolor{#b4561e}{<0},\quad x > 3:\ f^{\prime}(x) \textcolor{#b4561e}{>0}\)</span></div></div></li>
+</ol>
+<div class="ans"><span class="lab">תשובה:</span><div class="ml"><div class="ml-t">מקסימום: <span class="m">\((\textcolor{#b4561e}{1},\textcolor{#b4561e}{5})\)</span></div><div class="ml-t">מינימום: <span class="m">\((\textcolor{#b4561e}{3},\textcolor{#b4561e}{1})\)</span></div></div></div>
+<div class="chk"><span class="lab">בדיקה:</span><div class="ml"><div class="ml-t">הפונקציה עולה, אחר כך יורדת, ושוב עולה, ולכן הנקודה הראשונה היא מקסימום והשנייה מינימום.</div></div></div>
+</div></li>
+<li><span class="eyebrow" style="display:block">חשבון דיפרנציאלי</span>נתונה הפונקציה <span class="m">\(g(x) = x^2 - 4x + 7\)</span>.<br>א. כתבו את משוואת המשיק לגרף הפונקציה בנקודה שבה <span class="m">\(x = 3\)</span>.<br>ב. מצאו באיזו נקודה המשיק לגרף אופקי.<br>(רמז: שיפוע המשיק בנקודה הוא ערך הנגזרת באותה נקודה. משיק אופקי הוא משיק ששיפועו אפס.)
+<div class="sol steps tpl key">
+<div class="tpl-h">פתרון מלא: הערכים מסומנים בצבע</div><div class="pts-q"><span>ניקוד השאלה</span><span>5 נקודות</span></div>
+<div class="think"><span class="think-h">דרך החשיבה</span><p>מחשבים את ערך הפונקציה ואת ערך הנגזרת ב־x = 3, ומציבים בנוסחת ישר דרך נקודה ובשיפוע. למשיק אופקי משווים את הנגזרת לאפס.</p></div><ol class="st">
+<li><span class="lab">מחשבים את ערך הפונקציה בנקודת ההשקה</span><div class="ml"><div class="ml-m"><span class="m">\(g(3) = 3^2 - 4 \cdot 3 + 7 = \textcolor{#b4561e}{4}\)</span></div></div></li>
+<li><span class="lab">גוזרים ומחשבים את שיפוע המשיק בנקודה</span><div class="ml"><div class="ml-m"><span class="m">\(g^{\prime}(x) = \textcolor{#b4561e}{2x - 4}\)</span></div><div class="ml-m"><span class="m">\(m = g^{\prime}(3) = 2 \cdot \textcolor{#b4561e}{3} - 4 = \textcolor{#b4561e}{2}\)</span></div></div></li>
+<li><span class="lab">רושמים את משוואת המשיק</span><div class="ml"><div class="ml-m"><span class="m">\(y - y_0 = m(x - x_0)\)</span></div><div class="ml-m"><span class="m">\(y - \textcolor{#b4561e}{4} = \textcolor{#b4561e}{2}(x - \textcolor{#b4561e}{3}) \;\Rightarrow\; y = \textcolor{#b4561e}{2x - 2}\)</span></div></div></li>
+<li><span class="lab">משווים את הנגזרת לאפס כדי למצוא משיק אופקי</span><div class="ml"><div class="ml-m"><span class="m">\(g^{\prime}(x) = 0 \;\Rightarrow\; 2x - 4 = 0 \;\Rightarrow\; x = \textcolor{#b4561e}{2}\)</span></div><div class="ml-m"><span class="m">\(g(2) = 4 - 8 + 7 = \textcolor{#b4561e}{3}\)</span></div></div></li>
+</ol>
+<div class="ans"><span class="lab">תשובה:</span><div class="ml"><div class="ml-t">משיק בנקודה שבה x = 3: <span class="m">\(y = \textcolor{#b4561e}{2x - 2}\)</span></div><div class="ml-t">משיק אופקי בנקודה: <span class="m">\((\textcolor{#b4561e}{2},\textcolor{#b4561e}{3})\)</span></div></div></div>
+<div class="chk"><span class="lab">בדיקה:</span><div class="ml"><div class="ml-t">המשיק עובר דרך נקודת ההשקה:</div><div class="ml-m"><span class="m">\(2 \cdot 3 - 2 = \textcolor{#b4561e}{4} = g(3)\ \checkmark\)</span></div></div></div>
+</div></li>
+<li><span class="eyebrow" style="display:block">חשבון דיפרנציאלי</span>נתונה הפונקציה <span class="m">\(f(x) = x^2\)</span>.<br>א. חשבו את <span class="m">\(f'(3)\)</span> לפי הגדרת הנגזרת כגבול, בלי להשתמש בכללי הגזירה.<br>ב. בדקו את התוצאה בעזרת כלל הגזירה של חזקה.<br>(רמז: פותחים את הסוגריים (3 + Δx)² ומצמצמים את Δx לפני שמציבים Δx = 0.)
+<div class="sol steps tpl key">
+<div class="tpl-h">פתרון מלא: הערכים מסומנים בצבע</div><div class="pts-q"><span>ניקוד השאלה</span><span>5 נקודות</span></div>
+<div class="think"><span class="think-h">דרך החשיבה</span><p>כותבים את הגדרת הנגזרת כגבול של מנה, מחשבים את ההפרש f(3 + Δx) − f(3), מצמצמים את Δx, ורק אז מציבים אפס.</p></div><ol class="st">
+<li><span class="lab">כותבים את הגדרת הנגזרת ומחשבים את f(3 + Δx) ואת f(3)</span><div class="ml"><div class="ml-m"><span class="m">\(f^{\prime}(x_0) = \lim_{\Delta x \to 0} \dfrac{f(x_0 + \Delta x) - f(x_0)}{\Delta x}\)</span></div><div class="ml-m"><span class="m">\(f(3 + \Delta x) = (3 + \Delta x)^2 = \textcolor{#b4561e}{9 + 6\Delta x + \Delta x^2}\)</span></div><div class="ml-m"><span class="m">\(f(3) = \textcolor{#b4561e}{9}\)</span></div></div></li>
+<li><span class="lab">מציבים בהגדרה ומצמצמים את Δx</span><div class="ml"><div class="ml-m"><span class="m">\(\dfrac{f(3 + \Delta x) - f(3)}{\Delta x} = \textcolor{#b4561e}{6\Delta x + \Delta x^2}\,/\,\left(\Delta x\right) = \textcolor{#b4561e}{6 + \Delta x}\)</span></div></div></li>
+<li><span class="lab">לוקחים את הגבול כש־Δx שואף לאפס</span><div class="ml"><div class="ml-m"><span class="m">\(f^{\prime}(3) = \lim_{\Delta x \to 0} (6 + \Delta x) = \textcolor{#b4561e}{6}\)</span></div></div></li>
+<li><span class="lab">בודקים בעזרת כלל הגזירה של חזקה</span><div class="ml"><div class="ml-m"><span class="m">\((x^n)^{\prime} = n x^{n-1}\)</span></div><div class="ml-m"><span class="m">\(f^{\prime}(x) = \textcolor{#b4561e}{2x},\quad f^{\prime}(3) = \textcolor{#b4561e}{6}\)</span></div></div></li>
+</ol>
+<div class="ans"><span class="lab">תשובה:</span><div class="ml"><div class="ml-m"><span class="m">\(f^{\prime}(3) = \textcolor{#b4561e}{6}\)</span></div></div></div>
+<div class="chk"><span class="lab">בדיקה:</span><div class="ml"><div class="ml-t">שתי הדרכים נותנות אותו ערך:</div><div class="ml-m"><span class="m">\(\textcolor{#b4561e}{6} = \textcolor{#b4561e}{6}\ \checkmark\)</span></div></div></div>
+</div></li>
+<li><span class="eyebrow" style="display:block">חשבון דיפרנציאלי</span>נתונה הפונקציה <span class="m">\(f(x) = \dfrac{x+1}{x-2}\)</span>.<br>א. מצאו את תחום ההגדרה ואת האסימפטוטות של הפונקציה, האנכית והאופקית.<br>ב. גזרו את הפונקציה בעזרת כלל הנגזרת של מנה, וקבעו אם יש לה נקודות קיצון.<br>(רמז: אסימפטוטה אנכית נמצאת איפה שהמכנה מתאפס והמונה לא. לאסימפטוטה אופקית מחלקים את המונה והמכנה ב־x ובודקים מה קורה כש־x גדול מאוד.)
+<div class="sol steps tpl key">
+<div class="tpl-h">פתרון מלא: הערכים מסומנים בצבע</div><div class="pts-q"><span>ניקוד השאלה</span><span>5 נקודות</span></div>
+<div class="think"><span class="think-h">דרך החשיבה</span><p>מסמנים את המונה ב־g ואת המכנה ב־h, גוזרים לפי כלל המנה, ובודקים אם הנגזרת יכולה להתאפס.</p></div><ol class="st">
+<li><span class="lab">מוצאים איפה המכנה מתאפס</span><div class="ml"><div class="ml-m"><span class="m">\(x - 2 = 0 \;\Rightarrow\; x = \textcolor{#b4561e}{2}\)</span></div><div class="ml-t">תחום ההגדרה: <span class="m">\(x \neq \textcolor{#b4561e}{2}\)</span></div><div class="ml-t">אסימפטוטה אנכית: <span class="m">\(x = \textcolor{#b4561e}{2}\)</span></div></div></li>
+<li><span class="lab">מחשבים את הגבול באינסוף כדי למצוא אסימפטוטה אופקית</span><div class="ml"><div class="ml-m"><span class="m">\(\lim_{x \to \infty} \dfrac{x + 1}{x - 2} = \lim_{x \to \infty} \dfrac{1 + \frac{1}{x}}{1 - \frac{2}{x}} = \textcolor{#b4561e}{1}\)</span></div><div class="ml-t">אסימפטוטה אופקית: <span class="m">\(y = \textcolor{#b4561e}{1}\)</span></div></div></li>
+<li><span class="lab">מסמנים את המונה g ואת המכנה h וגוזרים בכלל המנה</span><div class="ml"><div class="ml-m"><span class="m">\(g(x) = \textcolor{#b4561e}{x + 1},\quad h(x) = \textcolor{#b4561e}{x - 2}\)</span></div><div class="ml-m"><span class="m">\(g^{\prime}(x) = \textcolor{#b4561e}{1},\quad h^{\prime}(x) = \textcolor{#b4561e}{1}\)</span></div><div class="ml-m"><span class="m">\(f^{\prime}(x) = \dfrac{g^{\prime}\,h - g\,h^{\prime}}{h^2}\)</span></div><div class="ml-m"><span class="m">\(f^{\prime}(x) = \left(\textcolor{#b4561e}{1} \cdot (x - 2) - (x + 1) \cdot \textcolor{#b4561e}{1}\right)\,/\,\left((x-2)^2\right) = \textcolor{#b4561e}{-3}\,/\,\left((x - 2)^2\right)\)</span></div></div></li>
+<li><span class="lab">קובעים את סימן הנגזרת ובודקים אם יש קיצון</span><div class="ml"><div class="ml-t">סימן הנגזרת בכל תחום ההגדרה: <span class="m">\(f^{\prime}(x) \textcolor{#b4561e}{<0}\)</span></div><div class="ml-t">המונה −3 אינו מתאפס, ולכן הנגזרת לא שווה אפס בשום נקודה.</div></div></li>
+</ol>
+<div class="ans"><span class="lab">תשובה:</span><div class="ml"><div class="ml-t">אסימפטוטות: <span class="m">\(x = \textcolor{#b4561e}{2},\ y = \textcolor{#b4561e}{1}\)</span></div><div class="ml-m"><span class="m">\(f^{\prime}(x) = \textcolor{#b4561e}{-3}\,/\,\left((x - 2)^2\right)\)</span></div><div class="ml-t">הפונקציה יורדת בכל תחום, ואין לה נקודות קיצון.</div></div></div>
+<div class="chk"><span class="lab">בדיקה:</span><div class="ml"><div class="ml-t">בודקים את הנגזרת בנקודה, למשל x = 3:</div><div class="ml-m"><span class="m">\(f^{\prime}(3) = \dfrac{-3}{1^2} = \textcolor{#b4561e}{-3} < 0\ \checkmark\)</span></div></div></div>
+</div></li>
+<li><span class="eyebrow" style="display:block">מקומות גאומטריים ונקודות מיוחדות במשולש</span>נתונות הנקודות <span class="m">\(A(2,\,1)\)</span> ו־<span class="m">\(B(6,\,5)\)</span>.<br>א. תארו במילים את המקום הגאומטרי של כל הנקודות שמרחקן מ־A שווה למרחקן מ־B.<br>ב. מצאו את משוואת המקום הגאומטרי הזה.<br>(רמז: הנקודות שנמצאות במרחק שווה משתי נקודות הן האנך האמצעי לקטע שמחבר ביניהן.)
+<div class="sol steps tpl key">
+<div class="tpl-h">פתרון מלא: הערכים מסומנים בצבע</div><div class="pts-q"><span>ניקוד השאלה</span><span>5 נקודות</span></div>
+<div class="think"><span class="think-h">דרך החשיבה</span><p>המקום הגאומטרי הוא האנך האמצעי לקטע AB. מוצאים אותו מאמצע הקטע ומהשיפוע המאונך.</p></div><ol class="st">
+<li><span class="lab">מחשבים את אמצע הקטע AB</span><div class="ml"><div class="ml-m"><span class="m">\(x_M = \dfrac{x_A + x_B}{2} = \left(\textcolor{#b4561e}{2} + \textcolor{#b4561e}{6}\right)\,/\,2 = \textcolor{#b4561e}{4}\)</span></div><div class="ml-m"><span class="m">\(y_M = \dfrac{y_A + y_B}{2} = \left(\textcolor{#b4561e}{1} + \textcolor{#b4561e}{5}\right)\,/\,2 = \textcolor{#b4561e}{3}\)</span></div></div></li>
+<li><span class="lab">מחשבים את שיפוע AB ואת השיפוע המאונך לו</span><div class="ml"><div class="ml-m"><span class="m">\(m_{AB} = \dfrac{y_B - y_A}{x_B - x_A} = \textcolor{#b4561e}{4}\,/\,\textcolor{#b4561e}{4} = \textcolor{#b4561e}{1}\)</span></div><div class="ml-m"><span class="m">\(m_{AB} \cdot m = -1 \;\Rightarrow\; m = \textcolor{#b4561e}{-1}\)</span></div></div></li>
+<li><span class="lab">רושמים את משוואת האנך האמצעי דרך M</span><div class="ml"><div class="ml-m"><span class="m">\(y - y_M = m(x - x_M)\)</span></div><div class="ml-m"><span class="m">\(y - \textcolor{#b4561e}{3} = \textcolor{#b4561e}{-1}(x - \textcolor{#b4561e}{4}) \;\Rightarrow\; y = \textcolor{#b4561e}{-x + 7}\)</span></div></div></li>
+</ol>
+<div class="ans"><span class="lab">תשובה:</span><div class="ml"><div class="ml-t">המקום הגאומטרי הוא האנך האמצעי לקטע AB, והמשוואה שלו:</div><div class="ml-m"><span class="m">\(y = \textcolor{#b4561e}{-x + 7}\)</span></div></div></div>
+<div class="chk"><span class="lab">בדיקה:</span><div class="ml"><div class="ml-t">בודקים נקודה על הישר, P(0, 7), שמרחקה מ־A ומ־B שווה:</div><div class="ml-m"><span class="m">\(PA = \sqrt{\textcolor{#b4561e}{4} + \textcolor{#b4561e}{36}},\quad PB = \sqrt{\textcolor{#b4561e}{36} + \textcolor{#b4561e}{4}}\ \checkmark\)</span></div></div></div>
+</div></li>
+<li><span class="eyebrow" style="display:block">מקומות גאומטריים ונקודות מיוחדות במשולש</span>קודקודי משולש ABC הם <span class="m">\(A(0,\,0)\)</span>, <span class="m">\(B(6,\,0)\)</span> ו־<span class="m">\(C(0,\,8)\)</span>.<br>א. מצאו את מרכז המעגל החוסם את המשולש ואת רדיוסו.<br>ב. מצאו את מרכז הכובד של המשולש, הוא נקודת המפגש של התיכונים.<br>(רמז: מרכז המעגל החוסם נמצא במפגש האנכים האמצעיים לצלעות. במשולש ישר זווית הוא נמצא באמצע היתר. מרכז הכובד הוא הממוצע של קואורדינטות הקודקודים.)
+<div class="sol steps tpl key">
+<div class="tpl-h">פתרון מלא: הערכים מסומנים בצבע</div><div class="pts-q"><span>ניקוד השאלה</span><span>5 נקודות</span></div>
+<div class="think"><span class="think-h">דרך החשיבה</span><p>מזהים שהזווית בקודקוד A ישרה, ולכן מרכז המעגל החוסם הוא אמצע היתר BC והרדיוס הוא חצי מהיתר. מרכז הכובד מחושב כממוצע.</p></div><ol class="st">
+<li><span class="lab">מזהים את הזווית הישרה ואת היתר</span><div class="ml"><div class="ml-t">הזווית הישרה בקודקוד: <span class="m">\(\textcolor{#b4561e}{A}\)</span></div><div class="ml-t">היתר: <span class="m">\(\textcolor{#b4561e}{BC}\)</span></div></div></li>
+<li><span class="lab">מוצאים את מרכז המעגל כאמצע היתר</span><div class="ml"><div class="ml-m"><span class="m">\(x_O = \dfrac{x_B + x_C}{2} = \left(\textcolor{#b4561e}{6} + \textcolor{#b4561e}{0}\right)\,/\,2 = \textcolor{#b4561e}{3}\)</span></div><div class="ml-m"><span class="m">\(y_O = \dfrac{y_B + y_C}{2} = \left(\textcolor{#b4561e}{0} + \textcolor{#b4561e}{8}\right)\,/\,2 = \textcolor{#b4561e}{4}\)</span></div></div></li>
+<li><span class="lab">מחשבים את הרדיוס כחצי מאורך היתר</span><div class="ml"><div class="ml-m"><span class="m">\(BC = \sqrt{(\textcolor{#b4561e}{6})^2 + (\textcolor{#b4561e}{8})^2} = \textcolor{#b4561e}{10}\)</span></div><div class="ml-m"><span class="m">\(R = \dfrac{BC}{2} = \textcolor{#b4561e}{5}\)</span></div></div></li>
+<li><span class="lab">מחשבים את מרכז הכובד כממוצע הקודקודים</span><div class="ml"><div class="ml-m"><span class="m">\(x_G = \dfrac{x_A + x_B + x_C}{3} = \left(\textcolor{#b4561e}{0} + \textcolor{#b4561e}{6} + \textcolor{#b4561e}{0}\right)\,/\,3 = \textcolor{#b4561e}{2}\)</span></div><div class="ml-m"><span class="m">\(y_G = \dfrac{y_A + y_B + y_C}{3} = \left(\textcolor{#b4561e}{0} + \textcolor{#b4561e}{0} + \textcolor{#b4561e}{8}\right)\,/\,3 = \textcolor{#b4561e}{\tfrac83}\)</span></div></div></li>
+</ol>
+<div class="ans"><span class="lab">תשובה:</span><div class="ml"><div class="ml-t">מרכז המעגל החוסם ורדיוסו: <span class="m">\(O(\textcolor{#b4561e}{3},\textcolor{#b4561e}{4}),\ R = \textcolor{#b4561e}{5}\)</span></div><div class="ml-t">מרכז הכובד: <span class="m">\(G(\textcolor{#b4561e}{2},\textcolor{#b4561e}{\tfrac83})\)</span></div></div></div>
+<div class="chk"><span class="lab">בדיקה:</span><div class="ml"><div class="ml-t">בודקים שהמרחק של O מקודקוד A שווה לרדיוס:</div><div class="ml-m"><span class="m">\(OA = \sqrt{\textcolor{#b4561e}{9} + \textcolor{#b4561e}{16}} = \textcolor{#b4561e}{5}\ \checkmark\)</span></div></div></div>
+</div></li>
+<li><span class="eyebrow" style="display:block">המעגל</span>במעגל שמרכזו O נתונה הזווית ההיקפית <span class="m">\(\angle ACB = 40^\circ\)</span>, והיא נשענת על המיתר AB.<br>א. מצאו את הזווית המרכזית <span class="m">\(\angle AOB\)</span>.<br>ב. מצאו את הזווית <span class="m">\(\angle OAB\)</span>.<br>ג. הנקודה D נמצאת על המעגל כך ש־AD הוא קוטר. מצאו את <span class="m">\(\angle ABD\)</span>.<br>(רמז: זווית היקפית שווה למחצית הזווית המרכזית הנשענת על אותה קשת. המשולש AOB שווה שוקיים כי OA ו־OB הם רדיוסים.)
+<div class="sol steps tpl key">
+<div class="tpl-h">פתרון מלא: הערכים מסומנים בצבע</div><div class="pts-q"><span>ניקוד השאלה</span><span>5 נקודות</span></div>
+<div class="think"><span class="think-h">דרך החשיבה</span><p>משתמשים בקשר בין זווית היקפית למרכזית, אחר כך בתכונות של משולש שווה שוקיים, ולבסוף בכך שזווית היקפית הנשענת על קוטר ישרה.</p></div><ol class="st">
+<li><span class="lab">משתמשים בקשר בין הזווית ההיקפית למרכזית</span><div class="ml"><div class="ml-m"><span class="m">\(\angle AOB = 2 \cdot \angle ACB\)</span></div><div class="ml-m"><span class="m">\(\angle AOB = 2 \cdot \textcolor{#b4561e}{40^\circ} = \textcolor{#b4561e}{80^\circ}\)</span></div></div></li>
+<li><span class="lab">מחשבים את זוויות הבסיס של המשולש שווה השוקיים AOB</span><div class="ml"><div class="ml-m"><span class="m">\(OA = OB = R \;\Rightarrow\; \angle OAB = \angle OBA\)</span></div><div class="ml-m"><span class="m">\(\angle OAB = \left(180^\circ - \textcolor{#b4561e}{80^\circ}\right)\,/\,2 = \textcolor{#b4561e}{50^\circ}\)</span></div></div></li>
+<li><span class="lab">משתמשים בכך שזווית היקפית הנשענת על קוטר ישרה</span><div class="ml"><div class="ml-m"><span class="m">\(\angle ABD = \textcolor{#b4561e}{90^\circ}\)</span></div></div></li>
+</ol>
+<div class="ans"><span class="lab">תשובה:</span><div class="ml"><div class="ml-m"><span class="m">\(\angle AOB = \textcolor{#b4561e}{80^\circ}\)</span></div><div class="ml-m"><span class="m">\(\angle OAB = \textcolor{#b4561e}{50^\circ}\)</span></div><div class="ml-m"><span class="m">\(\angle ABD = \textcolor{#b4561e}{90^\circ}\)</span></div></div></div>
+<div class="chk"><span class="lab">בדיקה:</span><div class="ml"><div class="ml-t">בודקים את סכום הזוויות במשולש AOB:</div><div class="ml-m"><span class="m">\(\textcolor{#b4561e}{80^\circ} + \textcolor{#b4561e}{50^\circ} + \textcolor{#b4561e}{50^\circ} = \textcolor{#b4561e}{180^\circ}\ \checkmark\)</span></div></div></div>
+</div></li>
+<li><span class="eyebrow" style="display:block">המעגל</span>המרובע ABCD חסום במעגל. נתון: <span class="m">\(\angle A = 70^\circ\)</span> ו־<span class="m">\(\angle B = 100^\circ\)</span>.<br>א. מצאו את <span class="m">\(\angle C\)</span> ואת <span class="m">\(\angle D\)</span>.<br>ב. בנקודה A יש משיק למעגל. הזווית בין המשיק למיתר AB היא <span class="m">\(35^\circ\)</span>.<br>מצאו את הזווית ההיקפית הנשענת על המיתר AB.<br>(רמז: במרובע חסום במעגל סכום כל שתי זוויות נגדיות הוא 180°. הזווית בין משיק למיתר שווה לזווית ההיקפית הנשענת על אותו מיתר.)
+<div class="sol steps tpl key">
+<div class="tpl-h">פתרון מלא: הערכים מסומנים בצבע</div><div class="pts-q"><span>ניקוד השאלה</span><span>5 נקודות</span></div>
+<div class="think"><span class="think-h">דרך החשיבה</span><p>משתמשים בשתי תכונות של מעגל: זוויות נגדיות במרובע חסום משלימות ל־180°, והזווית בין משיק למיתר שווה להיקפית על אותו מיתר.</p></div><ol class="st">
+<li><span class="lab">משתמשים בכך שזוויות נגדיות במרובע חסום משלימות ל־180°</span><div class="ml"><div class="ml-m"><span class="m">\(\angle A + \angle C = 180^\circ \;\Rightarrow\; \angle C = 180^\circ - \textcolor{#b4561e}{70^\circ} = \textcolor{#b4561e}{110^\circ}\)</span></div><div class="ml-m"><span class="m">\(\angle B + \angle D = 180^\circ \;\Rightarrow\; \angle D = 180^\circ - \textcolor{#b4561e}{100^\circ} = \textcolor{#b4561e}{80^\circ}\)</span></div></div></li>
+<li><span class="lab">משתמשים בתכונת הזווית שבין משיק למיתר</span><div class="ml"><div class="ml-t">הזווית ההיקפית הנשענת על AB שווה לזווית בין המשיק למיתר: <span class="m">\(\textcolor{#b4561e}{35^\circ}\)</span></div></div></li>
+</ol>
+<div class="ans"><span class="lab">תשובה:</span><div class="ml"><div class="ml-m"><span class="m">\(\angle C = \textcolor{#b4561e}{110^\circ},\quad \angle D = \textcolor{#b4561e}{80^\circ}\)</span></div><div class="ml-t">הזווית ההיקפית הנשענת על AB: <span class="m">\(\textcolor{#b4561e}{35^\circ}\)</span></div></div></div>
+<div class="chk"><span class="lab">בדיקה:</span><div class="ml"><div class="ml-t">בודקים שסכום זוויות המרובע הוא 360°:</div><div class="ml-m"><span class="m">\(\textcolor{#b4561e}{70^\circ} + \textcolor{#b4561e}{100^\circ} + \textcolor{#b4561e}{110^\circ} + \textcolor{#b4561e}{80^\circ} = \textcolor{#b4561e}{360^\circ}\ \checkmark\)</span></div></div></div>
+</div></li>
+<li><span class="eyebrow" style="display:block">דמיון משולשים</span>במשולש ABC הנקודה D נמצאת על הצלע AB, והנקודה E נמצאת על הצלע AC.<br>נתון כי <span class="m">\(DE \parallel BC\)</span>.<br>כמו כן נתון: <span class="m">\(AD = 4\)</span>, <span class="m">\(DB = 6\)</span>, <span class="m">\(AE = 5\)</span> ו־<span class="m">\(BC = 15\)</span>.<br>ציירו שרטוט של המשולש.<br>א. חשבו את אורך EC.<br>ב. חשבו את אורך DE.<br>ג. מהו היחס בין שטח המשולש ADE לשטח המשולש ABC?<br>(רמז: ישר המקביל לצלע במשולש יוצר משולש דומה למשולש המקורי. יחס השטחים שווה לריבוע יחס הדמיון.)
+<div class="sol steps tpl key">
+<div class="tpl-h">פתרון מלא: הערכים מסומנים בצבע</div><div class="pts-q"><span>ניקוד השאלה</span><span>5 נקודות</span></div>
+<div class="think"><span class="think-h">דרך החשיבה</span><p>משתמשים במשפט תאלס כדי למצוא את EC, מראים שהמשולשים ADE ו־ABC דומים, ומוצאים את יחס הדמיון. יחס השטחים הוא ריבוע יחס הדמיון.</p></div><ol class="st">
+<li><span class="lab">משתמשים במשפט תאלס ומחשבים את EC</span><div class="ml"><div class="ml-m"><span class="m">\(\dfrac{AD}{DB} = \dfrac{AE}{EC}\)</span></div><div class="ml-m"><span class="m">\(\textcolor{#b4561e}{4}\,/\,\textcolor{#b4561e}{6} = \textcolor{#b4561e}{5}\,/\,\left(EC\right) \;\Rightarrow\; EC = \textcolor{#b4561e}{7.5}\)</span></div></div></li>
+<li><span class="lab">מוצאים את יחס הדמיון בין שני המשולשים</span><div class="ml"><div class="ml-m"><span class="m">\(AB = AD + DB = \textcolor{#b4561e}{4} + \textcolor{#b4561e}{6} = \textcolor{#b4561e}{10}\)</span></div><div class="ml-m"><span class="m">\(k = \dfrac{AD}{AB} = \textcolor{#b4561e}{4}\,/\,\textcolor{#b4561e}{10} = \textcolor{#b4561e}{\tfrac25}\)</span></div></div></li>
+<li><span class="lab">מחשבים את DE לפי יחס הדמיון</span><div class="ml"><div class="ml-m"><span class="m">\(\dfrac{DE}{BC} = k \;\Rightarrow\; DE = \textcolor{#b4561e}{\tfrac25} \cdot \textcolor{#b4561e}{15} = \textcolor{#b4561e}{6}\)</span></div></div></li>
+<li><span class="lab">מחשבים את יחס השטחים כריבוע יחס הדמיון</span><div class="ml"><div class="ml-m"><span class="m">\(\dfrac{S_{ADE}}{S_{ABC}} = k^2 = \left(\textcolor{#b4561e}{\tfrac25}\right)^2 = \textcolor{#b4561e}{\tfrac{4}{25}}\)</span></div></div></li>
+</ol>
+<div class="ans"><span class="lab">תשובה:</span><div class="ml"><div class="ml-m"><span class="m">\(EC = \textcolor{#b4561e}{7.5},\quad DE = \textcolor{#b4561e}{6}\)</span></div><div class="ml-m"><span class="m">\(\dfrac{S_{ADE}}{S_{ABC}} = \textcolor{#b4561e}{\tfrac{4}{25}}\)</span></div></div></div>
+<div class="chk"><span class="lab">בדיקה:</span><div class="ml"><div class="ml-t">בודקים את יחס הדמיון גם בצלע AC:</div><div class="ml-m"><span class="m">\(\dfrac{AE}{AC} = \textcolor{#b4561e}{5}\,/\,\textcolor{#b4561e}{12.5} = \textcolor{#b4561e}{\tfrac25}\ \checkmark\)</span></div></div></div>
+</div></li>
+<li><span class="eyebrow" style="display:block">דמיון משולשים</span>במשולש ABC נתון: <span class="m">\(AB = 6\)</span>, <span class="m">\(AC = 9\)</span> ו־<span class="m">\(BC = 10\)</span>.<br>הקטע AD חוצה את הזווית A, והנקודה D נמצאת על הצלע BC.<br>א. מצאו את אורכי BD ו־DC.<br>ב. במעגל נחתכים שני מיתרים, AB ו־CD, בנקודה P. נתון: <span class="m">\(AP = 4\)</span>, <span class="m">\(PB = 9\)</span> ו־<span class="m">\(CP = 6\)</span>.<br>מצאו את אורך PD.<br>(רמז: חוצה זווית במשולש מחלק את הצלע שמולו ביחס הצלעות הסמוכות. בשני מיתרים נחתכים, מכפלת הקטעים בכל מיתר שווה.)
+<div class="sol steps tpl key">
+<div class="tpl-h">פתרון מלא: הערכים מסומנים בצבע</div><div class="pts-q"><span>ניקוד השאלה</span><span>5 נקודות</span></div>
+<div class="think"><span class="think-h">דרך החשיבה</span><p>משתמשים במשפט חוצה הזווית ובמשפט המיתרים הנחתכים, שניהם נובעים מדמיון משולשים.</p></div><ol class="st">
+<li><span class="lab">משתמשים במשפט חוצה הזווית</span><div class="ml"><div class="ml-m"><span class="m">\(\dfrac{BD}{DC} = \dfrac{AB}{AC} = \textcolor{#b4561e}{6}\,/\,\textcolor{#b4561e}{9} = \textcolor{#b4561e}{\tfrac23}\)</span></div></div></li>
+<li><span class="lab">מסמנים BD = 2k ו־DC = 3k ומשתמשים בכך ש־BC = 10</span><div class="ml"><div class="ml-m"><span class="m">\(BD + DC = BC \;\Rightarrow\; 2k + 3k = \textcolor{#b4561e}{10} \;\Rightarrow\; k = \textcolor{#b4561e}{2}\)</span></div><div class="ml-m"><span class="m">\(BD = \textcolor{#b4561e}{4},\quad DC = \textcolor{#b4561e}{6}\)</span></div></div></li>
+<li><span class="lab">משתמשים במשפט המיתרים הנחתכים</span><div class="ml"><div class="ml-m"><span class="m">\(AP \cdot PB = CP \cdot PD\)</span></div><div class="ml-m"><span class="m">\(\textcolor{#b4561e}{4} \cdot \textcolor{#b4561e}{9} = \textcolor{#b4561e}{6} \cdot PD \;\Rightarrow\; PD = \textcolor{#b4561e}{6}\)</span></div></div></li>
+</ol>
+<div class="ans"><span class="lab">תשובה:</span><div class="ml"><div class="ml-m"><span class="m">\(BD = \textcolor{#b4561e}{4},\quad DC = \textcolor{#b4561e}{6}\)</span></div><div class="ml-m"><span class="m">\(PD = \textcolor{#b4561e}{6}\)</span></div></div></div>
+<div class="chk"><span class="lab">בדיקה:</span><div class="ml"><div class="ml-t">בודקים ש־BD ו־DC מסתכמים ל־BC ושהיחס נשמר:</div><div class="ml-m"><span class="m">\(\textcolor{#b4561e}{4} + \textcolor{#b4561e}{6} = 10,\quad \dfrac{4}{6} = \dfrac{6}{9}\ \checkmark\)</span></div></div></div>
+</div></li>
+<li><span class="eyebrow" style="display:block">פונקציות טריגונומטריות</span>נקודה P נמצאת על מעגל היחידה, והזווית שלה היא <span class="m">\(\alpha = \dfrac{5\pi}{6}\)</span> רדיאנים.<br>א. מצאו את <span class="m">\(\sin\alpha\)</span>, את <span class="m">\(\cos\alpha\)</span> ואת <span class="m">\(\tan\alpha\)</span>.<br>ב. נתון ש־<span class="m">\(\sin\beta = \dfrac35\)</span> והזווית β נמצאת ברביע השני.<br>מצאו את <span class="m">\(\cos\beta\)</span> ואת <span class="m">\(\tan\beta\)</span>.<br>(רמז: 5π/6 נמצאת ברביע השני ומשלימה את π/6 ל־π. בסעיף ב השתמשו בזהות sin²β + cos²β = 1, ושימו לב לסימן של cos ברביע השני.)
+<div class="sol steps tpl key">
+<div class="tpl-h">פתרון מלא: הערכים מסומנים בצבע</div><div class="pts-q"><span>ניקוד השאלה</span><span>5 נקודות</span></div>
+<div class="think"><span class="think-h">דרך החשיבה</span><p>קובעים זווית ייחוס ורביע, וקוראים את הערכים מהנקודה על מעגל היחידה. בסעיף ב מוצאים את cos מזהות היסוד ובוחרים את הסימן לפי הרביע.</p></div><ol class="st">
+<li><span class="lab">מוצאים את זווית הייחוס של α</span><div class="ml"><div class="ml-m"><span class="m">\(\pi - \dfrac{5\pi}{6} = \textcolor{#b4561e}{\tfrac{\pi}{6}}\)</span></div></div></li>
+<li><span class="lab">קוראים את הערכים מהנקודה על מעגל היחידה, ומתאימים סימנים לרביע</span><div class="ml"><div class="ml-m"><span class="m">\(\sin\alpha = \textcolor{#b4561e}{\tfrac12}\)</span></div><div class="ml-m"><span class="m">\(\cos\alpha = \textcolor{#b4561e}{-\tfrac{\sqrt3}{2}}\)</span></div><div class="ml-m"><span class="m">\(\tan\alpha = \dfrac{\sin\alpha}{\cos\alpha} = \textcolor{#b4561e}{-\tfrac{\sqrt3}{3}}\)</span></div></div></li>
+<li><span class="lab">מציבים בזהות היסוד ובוחרים את הסימן לפי הרביע</span><div class="ml"><div class="ml-m"><span class="m">\(\sin^2\beta + \cos^2\beta = 1\)</span></div><div class="ml-m"><span class="m">\(\cos^2\beta = 1 - \left(\tfrac35\right)^2 = \textcolor{#b4561e}{\tfrac{16}{25}}\)</span></div><div class="ml-m"><span class="m">\(\cos\beta = \textcolor{#b4561e}{-\tfrac45}\)</span></div><div class="ml-m"><span class="m">\(\tan\beta = \dfrac{\sin\beta}{\cos\beta} = \textcolor{#b4561e}{-\tfrac34}\)</span></div></div></li>
+</ol>
+<div class="ans"><span class="lab">תשובה:</span><div class="ml"><div class="ml-m"><span class="m">\(\sin\alpha = \textcolor{#b4561e}{\tfrac12},\ \cos\alpha = \textcolor{#b4561e}{-\tfrac{\sqrt3}{2}},\ \tan\alpha = \textcolor{#b4561e}{-\tfrac{\sqrt3}{3}}\)</span></div><div class="ml-m"><span class="m">\(\cos\beta = \textcolor{#b4561e}{-\tfrac45},\ \tan\beta = \textcolor{#b4561e}{-\tfrac34}\)</span></div></div></div>
+<div class="chk"><span class="lab">בדיקה:</span><div class="ml"><div class="ml-t">בודקים את זהות היסוד עבור α:</div><div class="ml-m"><span class="m">\(\left(\tfrac12\right)^2 + \left(\tfrac{\sqrt3}{2}\right)^2 = \tfrac14 + \tfrac34 = \textcolor{#b4561e}{1}\ \checkmark\)</span></div></div></div>
+</div></li>
+<li><span class="eyebrow" style="display:block">פונקציות טריגונומטריות</span>פתרו את המשוואה <span class="m">\(2\sin\left(x + \dfrac{\pi}{6}\right) - 1 = 0\)</span>.<br>א. כתבו את הפתרון הכללי, כאשר <span class="m">\(k\)</span> הוא מספר שלם.<br>ב. מצאו את הפתרונות בתחום <span class="m">\([0,\,2\pi)\)</span>.<br>(רמז: בודדו את הסינוס, כתבו את שני סוגי הפתרונות u ו־π − u, והחזירו את ההזזה π/6 בסוף.)
+<div class="sol steps tpl key">
+<div class="tpl-h">פתרון מלא: הערכים מסומנים בצבע</div><div class="pts-q"><span>ניקוד השאלה</span><span>5 נקודות</span></div>
+<div class="think"><span class="think-h">דרך החשיבה</span><p>מסמנים u = x + π/6, פותרים sin u = 1/2 עם שני סוגי פתרונות בכל סיבוב, ומחזירים את x. את התחום בוחרים לפי k.</p></div><ol class="st">
+<li><span class="lab">מבודדים את הסינוס</span><div class="ml"><div class="ml-m"><span class="m">\(\sin\left(x + \tfrac{\pi}{6}\right) = \textcolor{#b4561e}{\tfrac12}\)</span></div></div></li>
+<li><span class="lab">מסמנים u = x + π/6 וכותבים את שני סוגי הפתרונות</span><div class="ml"><div class="ml-m"><span class="m">\(u = \textcolor{#b4561e}{\tfrac{\pi}{6}} + 2\pi k\)</span></div><div class="ml-m"><span class="m">\(u = \pi - \textcolor{#b4561e}{\tfrac{\pi}{6}} + 2\pi k = \textcolor{#b4561e}{\tfrac{5\pi}{6}} + 2\pi k\)</span></div></div></li>
+<li><span class="lab">מחזירים את x ומבודדים אותו</span><div class="ml"><div class="ml-m"><span class="m">\(x = u - \tfrac{\pi}{6}\)</span></div><div class="ml-m"><span class="m">\(x = \textcolor{#b4561e}{0} + 2\pi k\)</span></div><div class="ml-m"><span class="m">\(x = \textcolor{#b4561e}{\tfrac{5\pi}{6}} - \tfrac{\pi}{6} + 2\pi k = \textcolor{#b4561e}{\tfrac{2\pi}{3}} + 2\pi k\)</span></div></div></li>
+<li><span class="lab">בוחרים את הפתרונות שנמצאים בתחום</span><div class="ml"><div class="ml-m"><span class="m">\(k = 0:\ \ x = \textcolor{#b4561e}{0},\quad x = \textcolor{#b4561e}{\tfrac{2\pi}{3}}\)</span></div></div></li>
+</ol>
+<div class="ans"><span class="lab">תשובה:</span><div class="ml"><div class="ml-m"><span class="m">\(x = \textcolor{#b4561e}{0} + 2\pi k,\quad x = \textcolor{#b4561e}{\tfrac{2\pi}{3}} + 2\pi k\)</span></div><div class="ml-m"><span class="m">\([0,\,2\pi):\ \ x = \textcolor{#b4561e}{0},\ \textcolor{#b4561e}{\tfrac{2\pi}{3}}\)</span></div></div></div>
+<div class="chk"><span class="lab">בדיקה:</span><div class="ml"><div class="ml-t">מציבים x = 2π/3 במשוואה:</div><div class="ml-m"><span class="m">\(2\sin\left(\tfrac{2\pi}{3} + \tfrac{\pi}{6}\right) - 1 = 2\sin\textcolor{#b4561e}{\tfrac{5\pi}{6}} - 1 = 2 \cdot \textcolor{#b4561e}{\tfrac12} - 1 = \textcolor{#b4561e}{0}\ \checkmark\)</span></div></div></div>
+</div></li>
+<li><span class="eyebrow" style="display:block">טריגונומטריה במישור</span>במשולש ABC נתון: <span class="m">\(BC = 7\)</span>, <span class="m">\(AC = 8\)</span> והזווית <span class="m">\(\angle C = 60^\circ\)</span>.<br>ציירו שרטוט של המשולש ורשמו עליו את הנתונים.<br>א. חשבו את אורך הצלע AB בעזרת משפט הקוסינוסים.<br>ב. חשבו את שטח המשולש.<br>(רמז: הצלע AB נמצאת מול הזווית C. בחישוב השטח השתמשו בשתי צלעות ובזווית שביניהן.)
+<div class="sol steps tpl key">
+<div class="tpl-h">פתרון מלא: הערכים מסומנים בצבע</div><div class="pts-q"><span>ניקוד השאלה</span><span>5 נקודות</span></div>
+<div class="think"><span class="think-h">דרך החשיבה</span><p>מסמנים את הצלעות לפי האות של הזווית שמולן: a = BC, b = AC, c = AB. משפט הקוסינוסים נותן את c, ונוסחת השטח עם סינוס נותנת את השטח.</p></div><ol class="st">
+<li><span class="lab">מסמנים את הצלעות לפי הזוויות שמולן</span><div class="ml"><div class="ml-m"><span class="m">\(a = BC = \textcolor{#b4561e}{7},\quad b = AC = \textcolor{#b4561e}{8},\quad C = \textcolor{#b4561e}{60^\circ}\)</span></div></div></li>
+<li><span class="lab">מציבים במשפט הקוסינוסים כדי למצוא את c</span><div class="ml"><div class="ml-m"><span class="m">\(c^2 = a^2 + b^2 - 2ab\cos C\)</span></div><div class="ml-m"><span class="m">\(c^2 = \textcolor{#b4561e}{49} + \textcolor{#b4561e}{64} - 2 \cdot \textcolor{#b4561e}{7} \cdot \textcolor{#b4561e}{8} \cdot \cos \textcolor{#b4561e}{60^\circ} = \textcolor{#b4561e}{57}\)</span></div><div class="ml-m"><span class="m">\(c = AB = \sqrt{\textcolor{#b4561e}{57}} \approx \textcolor{#b4561e}{7.55}\)</span></div></div></li>
+<li><span class="lab">מציבים בנוסחת שטח משולש עם סינוס</span><div class="ml"><div class="ml-m"><span class="m">\(S = \tfrac12 ab\sin C\)</span></div><div class="ml-m"><span class="m">\(S = \tfrac12 \cdot \textcolor{#b4561e}{7} \cdot \textcolor{#b4561e}{8} \cdot \sin \textcolor{#b4561e}{60^\circ} = \textcolor{#b4561e}{14\sqrt{3}} \approx \textcolor{#b4561e}{24.25}\)</span></div></div></li>
+</ol>
+<div class="ans"><span class="lab">תשובה:</span><div class="ml"><div class="ml-m"><span class="m">\(AB = \textcolor{#b4561e}{\sqrt{57}} \approx \textcolor{#b4561e}{7.55}\)</span></div><div class="ml-m"><span class="m">\(S = \textcolor{#b4561e}{14\sqrt{3}} \approx \textcolor{#b4561e}{24.25}\)</span></div></div></div>
+<div class="chk"><span class="lab">בדיקה:</span><div class="ml"><div class="ml-t">הצלע AB גדולה מ־BC ומ־AC פחות מסכומן ויותר מהפרשן:</div><div class="ml-m"><span class="m">\(\textcolor{#b4561e}{1} < 7.55 < \textcolor{#b4561e}{15}\ \checkmark\)</span></div></div></div>
+</div></li>
+<li><span class="eyebrow" style="display:block">טריגונומטריה במישור</span>במשולש ABC נתון: <span class="m">\(\angle A = 45^\circ\)</span>, <span class="m">\(\angle B = 60^\circ\)</span> ו־<span class="m">\(BC = 10\)</span>.<br>א. מצאו את <span class="m">\(\angle C\)</span> ואת אורך הצלע AC.<br>ב. חשבו את רדיוס המעגל החוסם את המשולש.<br>(רמז: במשפט הסינוסים כל צלע מחולקת בסינוס של הזווית שמולה, והיחס הזה שווה ל־2R.)
+<div class="sol steps tpl key">
+<div class="tpl-h">פתרון מלא: הערכים מסומנים בצבע</div><div class="pts-q"><span>ניקוד השאלה</span><span>5 נקודות</span></div>
+<div class="think"><span class="think-h">דרך החשיבה</span><p>מחשבים את הזווית השלישית, מציבים במשפט הסינוסים כדי למצוא את AC, ומשתמשים באותו יחס כדי למצוא את הרדיוס.</p></div><ol class="st">
+<li><span class="lab">מחשבים את הזווית השלישית לפי סכום זוויות המשולש</span><div class="ml"><div class="ml-m"><span class="m">\(C = 180^\circ - \textcolor{#b4561e}{45^\circ} - \textcolor{#b4561e}{60^\circ} = \textcolor{#b4561e}{75^\circ}\)</span></div></div></li>
+<li><span class="lab">מציבים במשפט הסינוסים כדי למצוא את AC</span><div class="ml"><div class="ml-m"><span class="m">\(\dfrac{a}{\sin A} = \dfrac{b}{\sin B} = 2R\)</span></div><div class="ml-m"><span class="m">\(\textcolor{#b4561e}{10}\,/\,\left(\sin \textcolor{#b4561e}{45^\circ}\right) = \left(b\right)\,/\,\left(\sin \textcolor{#b4561e}{60^\circ}\right)\)</span></div><div class="ml-m"><span class="m">\(b = AC = \dfrac{10 \cdot \sin 60^\circ}{\sin 45^\circ} = \textcolor{#b4561e}{5\sqrt{6}} \approx \textcolor{#b4561e}{12.25}\)</span></div></div></li>
+<li><span class="lab">מחשבים את הרדיוס מתוך היחס 2R</span><div class="ml"><div class="ml-m"><span class="m">\(R = \dfrac{a}{2\sin A} = \textcolor{#b4561e}{10}\,/\,\left(2\sin \textcolor{#b4561e}{45^\circ}\right) = \textcolor{#b4561e}{5\sqrt{2}} \approx \textcolor{#b4561e}{7.07}\)</span></div></div></li>
+</ol>
+<div class="ans"><span class="lab">תשובה:</span><div class="ml"><div class="ml-m"><span class="m">\(C = \textcolor{#b4561e}{75^\circ},\quad AC = \textcolor{#b4561e}{5\sqrt6} \approx \textcolor{#b4561e}{12.25}\)</span></div><div class="ml-m"><span class="m">\(R = \textcolor{#b4561e}{5\sqrt2} \approx \textcolor{#b4561e}{7.07}\)</span></div></div></div>
+<div class="chk"><span class="lab">בדיקה:</span><div class="ml"><div class="ml-t">בודקים שהצלע הגדולה יותר נמצאת מול הזווית הגדולה יותר:</div><div class="ml-m"><span class="m">\(\angle B > \angle A \;\Rightarrow\; AC = \textcolor{#b4561e}{12.25} > BC = \textcolor{#b4561e}{10}\ \checkmark\)</span></div></div></div>
+</div></li>
+</ol></section>
+<footer>דף תשובות למבחן אבחון · חומר כיתה י׳</footer>
+</div>
+</body>
+</html>
