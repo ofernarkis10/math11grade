@@ -87,7 +87,7 @@ circle.nd{animation:dot .35s ease both;transform-box:fill-box;transform-origin:c
 </div>
 <script>
 const Q = {
-  tanks: true, dish: true, dotUnit: 250, drawTitle: 'הצלחות: מספר החיידקים בכל שלב', gauge: {max:26000, step:5000, minor:2500, unit:'חיידקים'}, unitN: 'שעות', per: 'בכל שעה', more: 'עוד שעה', tmax: 6,
+  tanks: true, story: {eqT:4, extraStops:[2], preT:2, labels:{A:'מוכפל בכל שעה', B:'מתחילה שעתיים אחרי'}, capPre:'השעון מתחיל עם צלחת א׳. צלחת ב׳ עוד לא קיימת', capRun:'הזמן עובר: בשתי הצלחות החיידקים מתרבים', capEq:'אחרי 4 שעות יש בשתי הצלחות אותו מספר חיידקים', capEnd:'אחרי 6 שעות: באיזו צלחת יש יותר חיידקים, ובכמה?'}, dish: true, dotUnit: 250, drawTitle: 'הצלחות: מספר החיידקים בכל שלב', gauge: {max:26000, step:5000, minor:2500, unit:'חיידקים'}, unitN: 'שעות', per: 'בכל שעה', more: 'עוד שעה', tmax: 6,
   intro: `<div class="qd" style="font-weight:400">
     <b style="color:var(--A)">צלחת א׳:</b> 250 חיידקים, מספרם מוכפל פי 2 בכל שעה.<br>
     <b style="color:var(--B)">צלחת ב׳:</b> שמים בה 640 חיידקים <b>שעתיים אחרי</b> צלחת א׳, והיא גדלה באחוז קבוע.<br>
@@ -102,6 +102,12 @@ const Q = {
     B: {id:'B', title:'צלחת ב׳', short:'צלחת ב׳', label:'צלחת ב׳', what:'חיידקים', a:640, b:2.5, start:2, sym:true}
   },
   steps: [
+    {view:'intro', title:'מה קורה בשאלה?',
+     html:`<p>לפני החישובים, נסתכל על התהליך.</p>
+           <p>צלחת א׳ מתחילה ראשונה. צלחת ב׳ מתחילה רק אחרי שעתיים, עם יותר חיידקים.</p>
+           <p>צלחת ב׳ גדלה מהר יותר, משיגה את צלחת א׳ ואז עוקפת אותה.</p>
+           <p>השאלה: מה הנוסחה של כל צלחת, ומה קורה אחרי 6 שעות?</p>`,
+     panel:{story:true}},
     {view:'intro', title:'שאלה 2 במבחן: צלחת שמתחילה מאוחר יותר',
      html:`<p>נבנה את הטבלה שעה אחרי שעה.</p>
            <p>בכל שורה נספור כמה פעמים כפלנו. זו החזקה.</p>
@@ -447,10 +453,115 @@ function animateTanks(gs){
   ['A','B'].forEach(id=>{ const g = gs.find(x=>x.id===id); prevLv[id] = g ? g.lv : null; });
 }
 
+
+/* ---------- opening slide: the process, without numbers ---------- */
+let storyRAF = null;
+function storySVG(t){
+  const S = Q.story, W = 400, H = 372, T = Q.tmax;
+  const top = 104, bot = 300, tw = Q.dish ? 138 : 116;
+  const maxV = Math.max(...['A','B'].map(id=>{ const F=Q.fns[id]; return Math.max(F.a*pw(F.b,T-F.start), F.a); })) * 1.08;
+  const yv = v => bot - (bot-top) * v / maxV;
+  let s = `<svg class="tl" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="water2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient><radialGradient id="agar2"><stop offset="0" stop-color="#fefce8"/><stop offset="1" stop-color="#ecfccb"/></radialGradient></defs>`;
+  // time line
+  const x0 = 30, x1 = 370, xt = v => x0 + (x1-x0)*v/T;
+  s += `<line x1="${x0}" y1="34" x2="${x1}" y2="34" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>`;
+  s += `<line x1="${x0}" y1="34" x2="${xt(t)}" y2="34" stroke="var(--k)" stroke-width="4" stroke-linecap="round"/>`;
+  for(let i=0;i<=T;i++){
+    s += `<circle cx="${xt(i)}" cy="34" r="${i===S.eqT||i===T?5:3}" fill="${i<=t? 'var(--k)' : '#cbd5e1'}"/>`;
+    s += `<text x="${xt(i)}" y="54" text-anchor="middle" font-size="11" fill="#64748b">${i}</text>`;
+  }
+  s += `<text x="${xt(S.eqT)}" y="20" text-anchor="middle" font-size="11" fill="var(--ok)" font-weight="700" style="direction:rtl;unicode-bidi:embed">שווים</text>`;
+  s += `<text x="${xt(T)}" y="20" text-anchor="middle" font-size="11" fill="var(--B)" font-weight="700">?</text>`;
+  s += `<text x="${W/2}" y="74" text-anchor="middle" font-size="13" fill="#334155" style="direction:rtl;unicode-bidi:embed">${Q.unitN} שעברו: ${Math.floor(t+1e-9)}</text>`;
+  const pos = {A:205, B:6}, lv = {};
+  ['A','B'].forEach(id=>{
+    const F = Q.fns[id], gx = pos[id], tx = gx + 46, cx = tx + tw/2, col = id==='A'?'var(--A)':'var(--B)';
+    const started = t >= F.start - 1e-9, v = started ? F.a * Math.pow(F.b, t - F.start) : null;
+    lv[id] = v;
+    s += `<text x="${cx}" y="${top-12}" text-anchor="middle" font-size="15" font-weight="700" fill="${col}" style="direction:rtl;unicode-bidi:embed">${F.title}</text>`;
+    s += `<text x="${cx}" y="${bot+22}" text-anchor="middle" font-size="12" fill="#475569" style="direction:rtl;unicode-bidi:embed">${S.labels[id]}</text>`;
+    if(!Q.dish){
+      s += `<path d="M${tx},${top} L${tx},${bot-10} Q${tx},${bot} ${tx+10},${bot} L${tx+tw-10},${bot} Q${tx+tw},${bot} ${tx+tw},${bot-10} L${tx+tw},${top}" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/>`;
+      const y = yv(v);
+      s += `<clipPath id="sc${id}"><rect x="${tx+1.5}" y="${top}" width="${tw-3}" height="${bot-top-1.5}" rx="8"/></clipPath>`;
+      s += `<rect x="${tx}" y="${y}" width="${tw}" height="${bot-y}" fill="url(#water2)" clip-path="url(#sc${id})"/>`;
+      s += `<ellipse cx="${cx}" cy="${y}" rx="${tw/2-2}" ry="5" fill="#93c5fd"/>`;
+      const up = F.b > 1;
+      s += `<text x="${tx+tw+14}" y="${(top+bot)/2}" text-anchor="middle" font-size="22" fill="${col}" font-weight="800">${up?'↑':'↓'}</text>`;
+    } else {
+      const dcy = (top+bot)/2 - 6, R = 66;
+      if(!started){
+        s += `<circle cx="${cx}" cy="${dcy}" r="${R}" fill="#fafafa" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+        s += `<text x="${cx}" y="${dcy+5}" text-anchor="middle" font-size="13" fill="#94a3b8" style="direction:rtl;unicode-bidi:embed">עוד לא התחילה</text>`;
+      } else {
+        s += `<circle cx="${cx}" cy="${dcy}" r="${R}" fill="#f0fdf4" stroke="#64748b" stroke-width="3"/><circle cx="${cx}" cy="${dcy}" r="${R-6}" fill="url(#agar2)" stroke="#94a3b8"/>`;
+        const n = Math.min(110, Math.round(v / Q.dotUnit));
+        dotPts(Math.max(1,n), R-12).forEach(p=>{ s += `<circle cx="${(cx+p[0]).toFixed(1)}" cy="${(dcy+p[1]).toFixed(1)}" r="3.4" fill="${col}"/>`; });
+      }
+    }
+  });
+  // equality mark and final question
+  const atEq = t >= S.eqT - 1e-6;
+  if(!Q.dish && atEq && t < S.eqT + 0.6){
+    const y = yv(Q.fns.A.a * Math.pow(Q.fns.A.b, S.eqT));
+    s += `<line x1="${pos.B+40}" y1="${y}" x2="${pos.A+46+tw+6}" y2="${y}" stroke="var(--ok)" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+    s += `<rect x="${W/2-34}" y="${y-13}" width="68" height="24" rx="12" fill="#fff" stroke="var(--ok)"/><text x="${W/2}" y="${y+4}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ok)" style="direction:rtl;unicode-bidi:embed">אותה כמות</text>`;
+  }
+  if(Q.dish && atEq && t < S.eqT + 0.6){
+    s += `<rect x="${W/2-28}" y="${(top+bot)/2-18}" width="56" height="28" rx="14" fill="#fff" stroke="var(--ok)" stroke-width="2"/><text x="${W/2}" y="${(top+bot)/2+1}" text-anchor="middle" font-size="20" font-weight="800" fill="var(--ok)">=</text>`;
+  }
+  if(t >= Q.tmax - 1e-6){
+    if(!Q.dish){
+      const ya = yv(lv.A), yb = yv(lv.B), xm = W/2;
+      s += `<line x1="${pos.B+46+tw}" y1="${yb}" x2="${xm}" y2="${yb}" stroke="var(--B)" stroke-dasharray="4 3"/><line x1="${pos.A+46}" y1="${ya}" x2="${xm}" y2="${ya}" stroke="var(--A)" stroke-dasharray="4 3"/>`;
+      s += `<line x1="${xm}" y1="${ya}" x2="${xm}" y2="${yb}" stroke="var(--k)" stroke-width="2.5" marker-start="url(#ar)" marker-end="url(#ar)"/>`;
+      s += `<circle cx="${xm}" cy="${(ya+yb)/2}" r="15" fill="#fff" stroke="var(--k)" stroke-width="2"/><text x="${xm}" y="${(ya+yb)/2+7}" text-anchor="middle" font-size="20" font-weight="800" fill="var(--k)">?</text>`;
+    } else {
+      s += `<circle cx="${W/2}" cy="${(top+bot)/2-6}" r="17" fill="#fff" stroke="var(--k)" stroke-width="2"/><text x="${W/2}" y="${(top+bot)/2+1}" text-anchor="middle" font-size="22" font-weight="800" fill="var(--k)">?</text>`;
+    }
+  }
+  s += `<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--k)"/></marker></defs></svg>`;
+  return s;
+}
+function storyCaption(t){
+  const S = Q.story;
+  if(t >= Q.tmax - 1e-6) return S.capEnd;
+  if(t >= S.eqT - 1e-6 && t < S.eqT + 0.6) return S.capEq;
+  if(S.capPre && t < (S.preT||0)) return S.capPre;
+  return S.capRun;
+}
+function startStory(){
+  const box = document.getElementById('storybox'), cap = document.getElementById('storycap');
+  let t = 0, hold = 900, lastNow = null;
+  const stops = [Q.story.eqT, Q.tmax].concat(Q.story.extraStops||[]);
+  const frame = now => {
+    if(!document.getElementById('storybox')) return;
+    const dt = lastNow==null ? 0 : now - lastNow; lastNow = now;
+    if(hold > 0){ hold -= dt; }
+    else {
+      const nt = t + dt * 0.0011;
+      const hit = stops.find(s => t < s - 1e-9 && nt >= s - 1e-9);
+      if(hit!=null){ t = hit; hold = (hit===Q.tmax) ? 3200 : 2200; }
+      else if(t >= Q.tmax - 1e-9){ t = 0; hold = 1000; }
+      else t = nt;
+    }
+    box.innerHTML = storySVG(t);
+    cap.innerHTML = pct(storyCaption(t));
+    storyRAF = requestAnimationFrame(frame);
+  };
+  storyRAF = requestAnimationFrame(frame);
+}
+
 function renderPanel(st, changed){
   const p = document.getElementById('panel');
   let h = '';
   const P = st.panel || {};
+  if(storyRAF){ cancelAnimationFrame(storyRAF); storyRAF = null; }
+  if(P.story){
+    p.innerHTML = `<div class="ptitle">התהליך שרוצים לחשב</div><div id="storybox"></div><div id="storycap" style="text-align:center;font-size:16px;font-weight:700;color:#334155;min-height:2.6em;margin-top:6px"></div>`;
+    startStory();
+    return;
+  }
   const F = P.fn ? Q.fns[P.fn] : null;
   let TG = null;
   if(Q.tanks){
