@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מצגת: צלחת שמתחילה מאוחר יותר – החזקה t − 2</title>
+<style>
+:root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f8fafc;--A:#2563eb;--B:#dc2626;--k:#ea580c;--ksoft:#fff1e6;--hl:#fef9c3;--ok:#16a34a}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
+header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 16px;background:#fff;border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0}
+header a{color:var(--A);text-decoration:none;font-size:14px;white-space:nowrap}
+.wrap{flex:1;min-height:0;display:flex;gap:10px;padding:10px}
+.right{flex:0 0 59%;min-width:0;display:flex;flex-direction:column;gap:10px}
+.left{flex:1;min-width:0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;overflow-y:auto}
+@media (max-width:760px){body{overflow:auto;display:block}.wrap{flex-direction:column}.right{flex:none}}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.tbox{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto;flex:none}
+.tcap{padding:8px 12px 4px;font-weight:700;font-size:15px}
+.tcap .fa{color:var(--A)} .tcap .fb{color:var(--B)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 9px;border-top:1px solid var(--line);text-align:center;white-space:nowrap}
+th{background:#f1f5f9;font-size:13px;color:#334155;font-weight:700;white-space:normal}
+td.v{font-weight:700}
+tr.hl td{background:var(--hl)}
+tr.pre td{color:#94a3b8;background:#f8fafc}
+tr.new td{animation:pop .5s ease both}
+tr.eq td{background:#dcfce7}
+.m{position:relative;color:var(--k);font-weight:700;padding:0 1px}
+.m::after{content:attr(data-n);position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:9px;line-height:1;background:var(--k);color:#fff;border-radius:6px;padding:1px 3px;font-weight:700}
+sup.k{color:var(--k);font-weight:800;font-size:.8em}
+.unk{color:#94a3b8}
+.text{flex:1;min-height:0;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 16px;line-height:1.65;font-size:17px}
+.text h2{margin:0 0 4px;font-size:18px;color:var(--k)}
+.text p{margin:4px 0}
+.text .step{font-size:12px;color:var(--muted);font-weight:700}
+.text.new{animation:pop .45s ease both}
+.ptitle{font-size:13px;color:var(--muted);font-weight:700;margin:2px 0 4px}
+.gen{direction:ltr;text-align:center;font-family:"Cambria Math","Times New Roman",serif;font-size:24px;padding:4px 0 2px}
+.gen .ga{color:#0f766e}.gen .gb{color:#7c3aed}.gen .gt{color:var(--k)}
+.legend{display:flex;justify-content:center;gap:12px;font-size:12px;color:var(--muted);flex-wrap:wrap;margin-bottom:6px}
+.legend b.ga{color:#0f766e}.legend b.gb{color:#7c3aed}.legend b.gt{color:var(--k)}
+.sub{direction:ltr;text-align:center;font-family:"Cambria Math","Times New Roman",serif;font-size:22px;padding:6px 4px;border-radius:10px;background:#f8fafc;margin:6px 0}
+.sub .nm{font-weight:700}
+.box{display:inline-block;min-width:1.2em;padding:0 4px;border-radius:6px;background:var(--ksoft);color:var(--k);font-weight:800;border:1.5px solid var(--k)}
+.box.pulse{animation:pulse .7s ease}
+.lines{direction:ltr;text-align:left;font-family:"Cambria Math","Times New Roman",serif;font-size:18px;background:#f8fafc;border-radius:10px;padding:6px 12px;margin-top:6px}
+.lines div{padding:2px 0}
+.lines .ok{color:var(--ok);font-weight:700}
+.lines .bad{color:var(--B);font-weight:700}
+.cnt{text-align:center;font-size:15px;margin:2px 0 4px}
+.cnt b{color:var(--k)}
+svg.tl{width:100%;display:block;direction:ltr}
+.bar{flex:none;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;padding:7px;flex-wrap:wrap}
+.bar button{font:inherit;font-size:16px;border:0;border-radius:10px;padding:8px 18px;cursor:pointer;background:#e2e8f0}
+.bar button.main{background:var(--k);color:#fff;font-weight:700}
+.bar button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:5px;flex-wrap:wrap;max-width:460px;justify-content:center}
+.dots i{width:9px;height:9px;border-radius:50%;background:#cbd5e1;cursor:pointer}
+.dots i.on{background:var(--k)}
+.qd{font-size:15px;line-height:1.6}
+.qd summary{cursor:pointer;font-weight:700;color:var(--muted)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>מצגת: צלחת שמתחילה מאוחר יותר – למה החזקה היא <span class="ltr">t − 2</span></h1>
+  <a href="index.html#exponential">→ לפונקציות גדילה ודעיכה</a>
+</header>
+<div class="wrap">
+  <div class="right">
+    <div class="tbox" id="tbox"></div>
+    <div class="text" id="text"></div>
+  </div>
+  <div class="left" id="panel"></div>
+</div>
+<div class="bar">
+  <button id="prev">→ הקודם</button>
+  <div class="dots" id="dots"></div>
+  <button id="next" class="main">הבא ←</button>
+</div>
+<script>
+const Q = {
+  unitN: 'שעות', per: 'בכל שעה', more: 'עוד שעה', tmax: 6,
+  intro: `<div class="qd" style="font-weight:400">
+    <b style="color:var(--A)">צלחת א׳:</b> 250 חיידקים, מספרם מוכפל פי 2 בכל שעה.<br>
+    <b style="color:var(--B)">צלחת ב׳:</b> שמים בה 640 חיידקים <b>שעתיים אחרי</b> צלחת א׳, והיא גדלה באחוז קבוע.<br>
+    4 שעות אחרי תחילת צלחת א׳ יש בשתי הצלחות אותו מספר חיידקים.<br>
+    <span class="ltr"><i>t</i></span> = מספר השעות מתחילת צלחת א׳.<br>
+    א. מצאו את <span class="ltr">A(<i>t</i>)</span> ואת <span class="ltr">A(4)</span>.
+    ב. מצאו את הבסיס של צלחת ב׳ ואת אחוז הגדילה.
+    ג. באיזו צלחת יהיו יותר חיידקים אחרי 6 שעות, ובכמה?</div>`,
+  qdetails: '',
+  fns: {
+    A: {id:'A', title:'צלחת א׳', short:'צלחת א׳', label:'צלחת א׳', what:'חיידקים', a:250, b:2, start:0},
+    B: {id:'B', title:'צלחת ב׳', short:'צלחת ב׳', label:'צלחת ב׳', what:'חיידקים', a:640, b:2.5, start:2, sym:true}
+  },
+  steps: [
+    {view:'intro', title:'שאלה 2 במבחן: צלחת שמתחילה מאוחר יותר',
+     html:`<p>נבנה את הטבלה שעה אחרי שעה.</p>
+           <p>בכל שורה נספור כמה פעמים כפלנו. זו החזקה.</p>
+           <p>נראה למה בצלחת ב׳ החזקה היא <span class="ltr"><i>t</i> − 2</span> ולא <span class="ltr"><i>t</i></span>.</p>`,
+     panel:{}},
+
+    {view:'single', fn:'A', upto:0, hl:0, title:'צלחת א׳: <span class="ltr">t = 0</span>',
+     html:`<p>"מוכפל פי 2 בכל שעה", ולכן הכופל הוא <span class="ltr">b = 2</span>.</p>
+           <p>בהתחלה יש 250 חיידקים, ועוד לא כפלנו: החזקה היא 0.</p>`,
+     panel:{fn:'A', t:0, tl:[{fn:'A', t:0}], lines:['A(0) = 250 · 2<sup>0</sup> = 250']}},
+
+    {view:'single', fn:'A', upto:1, hl:1, title:'<span class="ltr">t = 1</span>: הכפלה אחת',
+     html:`<p>אחרי שעה אחת: <span class="ltr">250 · 2 = 500</span>.</p>
+           <p>קפיצה אחת על ציר הזמן, ולכן החזקה היא 1.</p>`,
+     panel:{fn:'A', t:1, tl:[{fn:'A', t:1}], lines:['A(1) = 250 · 2<sup>1</sup> = 500']}},
+
+    {view:'single', fn:'A', upto:2, hl:2, title:'<span class="ltr">t = 2</span>: שתי הכפלות',
+     html:`<p>מהשורה הקודמת: <span class="ltr">500 · 2 = 1,000</span>.</p>
+           <p>בפירוט: כפלנו את 250 ב־2 פעמיים, כלומר <span class="ltr">2<sup>2</sup></span>.</p>`,
+     panel:{fn:'A', t:2, tl:[{fn:'A', t:2}], lines:['A(2) = 250 · 2 · 2', 'A(2) = 250 · 2<sup>2</sup> = 1,000']}},
+
+    {view:'single', fn:'A', upto:3, hl:3, title:'<span class="ltr">t = 3</span>: שלוש הכפלות',
+     html:`<p>מהשורה הקודמת: <span class="ltr">1,000 · 2 = 2,000</span>.</p>
+           <p>שלוש קפיצות, ולכן החזקה היא 3.</p>`,
+     panel:{fn:'A', t:3, tl:[{fn:'A', t:3}], lines:['A(3) = 250 · 2<sup>3</sup> = 2,000']}},
+
+    {view:'single', fn:'A', upto:4, hl:4, title:'<span class="ltr">t = 4</span>: ארבע הכפלות',
+     html:`<p>מהשורה הקודמת: <span class="ltr">2,000 · 2 = 4,000</span>.</p>
+           <p>צלחת א׳ התחילה ב־<span class="ltr"><i>t</i> = 0</span>, ולכן מספר ההכפלות שווה ל־<span class="ltr"><i>t</i></span>:</p>
+           <p style="text-align:center"><span class="ltr" style="font-size:20px">A(<i>t</i>) = 250 · 2<sup><i>t</i></sup></span></p>`,
+     panel:{fn:'A', t:4, tl:[{fn:'A', t:4}], lines:['A(4) = 250 · 2<sup>4</sup>', 'A(4) = 250 · 16', 'A(4) = 4,000', {he:'תשובה א׳: 4,000 חיידקים'}]}},
+
+    {view:'single', fn:'B', upto:1, hl:[0,1], title:'צלחת ב׳: בשעתיים הראשונות היא לא קיימת',
+     html:`<p>השעון <span class="ltr"><i>t</i></span> מתחיל עם צלחת א׳.</p>
+           <p>ב־<span class="ltr"><i>t</i> = 0</span> וב־<span class="ltr"><i>t</i> = 1</span> עוד אין צלחת ב׳, ולכן אין מה לכפול.</p>
+           <p>בטבלה הוספנו עמודה: <b>כמה שעות צלחת ב׳ באמת גדלה</b>.</p>`,
+     panel:{fn:'B', tl:[{fn:'A', t:1},{fn:'B', t:1}], lines:[]}},
+
+    {view:'single', fn:'B', upto:2, hl:2, title:'<span class="ltr">t = 2</span>: שמים 640 חיידקים',
+     html:`<p>ב־<span class="ltr"><i>t</i> = 2</span> מתחילה צלחת ב׳ עם 640 חיידקים.</p>
+           <p>היא גדלה 0 שעות, ולכן <b>כפלנו 0 פעמים</b> והחזקה היא 0.</p>
+           <p>שימו לב: <span class="ltr"><i>t</i> − 2 = 2 − 2 = 0</span>.</p>`,
+     panel:{fn:'B', t:2, tl:[{fn:'A', t:2},{fn:'B', t:2}], lines:['B(2) = 640 · b<sup>0</sup> = 640']}},
+
+    {view:'single', fn:'B', upto:3, hl:3, title:'<span class="ltr">t = 3</span>: הכפלה אחת ב־b',
+     html:`<p>צלחת ב׳ גדלה שעה אחת: כופלים ב־<span class="ltr">b</span> פעם אחת.</p>
+           <p>השעון מראה 3, אבל צלחת ב׳ כפלה רק פעם אחת: <span class="ltr">3 − 2 = 1</span>.</p>`,
+     panel:{fn:'B', t:3, tl:[{fn:'A', t:3},{fn:'B', t:3}], lines:['B(3) = 640 · b']}},
+
+    {view:'single', fn:'B', upto:4, hl:4, symVal:{4:'4,000'}, title:'<span class="ltr">t = 4</span>: רק שתי הכפלות',
+     html:`<p>צלחת ב׳ גדלה שעתיים, ולכן כפלנו ב־<span class="ltr">b</span> <b>פעמיים</b>: <span class="ltr">640 · b<sup>2</sup></span>.</p>
+           <p>השווו את שתי השורות של ציר הזמן: בצלחת א׳ 4 קפיצות, ובצלחת ב׳ רק 2.</p>
+           <p>לפי השאלה, כאן מספר החיידקים שווה ל־<span class="ltr">A(4) = 4,000</span>.</p>`,
+     panel:{fn:'B', t:4, tl:[{fn:'A', t:4},{fn:'B', t:4}], lines:['B(4) = 640 · b · b', 'B(4) = 640 · b<sup>2</sup>', 'B(4) = A(4) = 4,000']}},
+
+    {view:'single', fn:'B', upto:4, hl:4, symVal:{4:'4,000'}, title:'הנוסחה: <span class="ltr">B(t) = 640 · b<sup>(t − 2)</sup></span>',
+     html:`<p>מספר ההכפלות בצלחת ב׳ הוא מספר השעות שעברו <b>מאז שהיא התחילה</b>: <span class="ltr"><i>t</i> − 2</span>.</p>
+           <p style="text-align:center"><span class="ltr" style="font-size:20px">B(<i>t</i>) = 640 · b<sup>(<i>t</i> − 2)</sup></span></p>
+           <p><b>טעות נפוצה:</b> לכתוב <span class="ltr">640 · b<sup>4</sup></span>. זה אומר 4 הכפלות, אבל בטבלה ובציר הזמן יש רק 2.</p>`,
+     panel:{fn:'B', t:4, tl:[{fn:'A', t:4},{fn:'B', t:4}], lines:['B(4) = 640 · b<sup>(4 − 2)</sup>', 'B(4) = 640 · b<sup>2</sup>', {he:'✗ לא נכון: <span class="ltr">640 · b<sup>4</sup></span> – זה ארבע הכפלות', cls:'bad'}]}},
+
+    {view:'single', fn:'B', upto:4, hl:4, symVal:{4:'4,000'}, title:'פותרים: החזקה 2 ← שורש ריבועי',
+     html:`<p>מחלקים ב־640 כדי לבודד את <span class="ltr">b<sup>2</sup></span>.</p>
+           <p>החזקה 2, ולכן מוציאים שורש ריבועי.</p>
+           <p>בסיס של פונקציית גדילה חיובי, ולכן פוסלים את <span class="ltr">−2.5</span>.</p>`,
+     panel:{fn:'B', t:4, tl:[{fn:'B', t:4}], lines:['640 · b<sup>2</sup> = 4,000', 'b<sup>2</sup> = 4,000 / 640', 'b<sup>2</sup> = 6.25', 'b = √6.25', 'b = 2.5']}},
+
+    {view:'single', fn:'B', upto:4, hl:4, known:['B'], check:[4], title:'ממלאים את הטבלה עם <span class="ltr">b = 2.5</span>',
+     html:`<p>כופלים ב־2.5 בכל שעה מאז ש־צלחת ב׳ התחילה.</p>
+           <p>בשורה <span class="ltr"><i>t</i> = 4</span> מתקבל 4,000, כמו בצלחת א׳ ✓</p>
+           <p>כופל 2.5: התוספת היא 1.5 מהכמות, כלומר גדילה של 150% בכל שעה.</p>`,
+     panel:{fn:'B', t:4, tl:[{fn:'B', t:4}], lines:['B(t) = 640 · 2.5<sup>(t − 2)</sup>', 'p = (b − 1) · 100', 'p = (2.5 − 1) · 100', {he:'תשובה ב׳: <span class="ltr">b = 2.5</span>, גדילה של 150%'}]}},
+
+    {view:'compare', upto:4, eq:4, known:['B'], freshRows:[0,1,2,3,4], title:'שתי הצלחות יחד',
+     html:`<p>בצלחת א׳ החזקה היא <span class="ltr"><i>t</i></span>, ובצלחת ב׳ היא <span class="ltr"><i>t</i> − 2</span>.</p>
+           <p>באותה שורה, לצלחת ב׳ תמיד יש <b>שתי הכפלות פחות</b>.</p>
+           <p>ב־<span class="ltr"><i>t</i> = 4</span> מספר החיידקים שווה (השורה הירוקה).</p>`,
+     panel:{fn:'B', t:4, tl:[{fn:'A', t:4},{fn:'B', t:4}], lines:['A(4) = 250 · 2<sup>4</sup> = 4,000', 'B(4) = 640 · 2.5<sup>2</sup> = 4,000']}},
+
+    {view:'compare', upto:6, eq:4, hl:6, known:['B'], freshRows:[5,6], title:'<span class="ltr">t = 6</span>: 6 הכפלות מול 4 הכפלות',
+     html:`<p>ב־<span class="ltr"><i>t</i> = 6</span>: צלחת א׳ כפלה 6 פעמים ב־2.</p>
+           <p>צלחת ב׳ כפלה רק <span class="ltr">6 − 2 = 4</span> פעמים, אבל ב־2.5.</p>
+           <p>הכופל שלה גדול יותר, ולכן היא עוקפת את צלחת א׳.</p>`,
+     panel:{fn:'B', t:6, tl:[{fn:'A', t:6},{fn:'B', t:6}], lines:['A(6) = 250 · 2<sup>6</sup> = 250 · 64 = 16,000', 'B(6) = 640 · 2.5<sup>(6 − 2)</sup>', 'B(6) = 640 · 2.5<sup>4</sup>', 'B(6) = 640 · 39.0625 = 25,000', 'B(6) − A(6) = 9,000', {he:'תשובה ג׳: בצלחת ב׳ יש 9,000 חיידקים יותר'}]}},
+
+    {view:'compare', upto:6, eq:4, hl:6, known:['B'], title:'לסיכום',
+     html:`<p>החזקה = מספר ההכפלות = מספר השעות <b>מאז שהקבוצה התחילה</b>.</p>
+           <p>קבוצה שמתחילה ב־<span class="ltr"><i>t</i> = 0</span>: החזקה היא <span class="ltr"><i>t</i></span>.</p>
+           <p>קבוצה שמתחילה ב־<span class="ltr"><i>t</i> = 2</span>: החזקה היא <span class="ltr"><i>t</i> − 2</span>.</p>`,
+     panel:{fn:'B', tl:[{fn:'A', t:6},{fn:'B', t:6}], lines:['A(t) = 250 · 2<sup>t</sup>', 'B(t) = 640 · 2.5<sup>(t − 2)</sup>']}}
+  ]
+}
+;
+
+const fmt = n => Number(n.toPrecision(12)).toLocaleString('en-US',{maximumFractionDigits:6});
+const pw = (b,k) => Number(Math.pow(b,k).toPrecision(12));
+const sup = (e,cls) => `<sup class="${cls||'k'}">${e}</sup>`;
+const pct = s => s.replace(/(\d[\d,.]*%)/g,'<span class="ltr">$1</span>');
+const L = s => `<span class="ltr">${s}</span>`;
+
+function bStr(F, st){ return (F.sym && !(st.known||[]).includes(F.id)) ? 'b' : fmt(F.b); }
+function isNum(F, st){ return !F.sym || (st.known||[]).includes(F.id); }
+function kOf(F,t){ return t - F.start; }
+function val(F,t){ return F.a * pw(F.b, kOf(F,t)); }
+function chain(F, st, k){
+  let s = fmt(F.a); const b = bStr(F,st);
+  for(let i=1;i<=k;i++) s += ` · <span class="m" data-n="${i}">${b}</span>`;
+  return L(s);
+}
+function power(F, st, t){
+  const b = bStr(F,st), k = kOf(F,t);
+  if(F.start>0) return L(`${fmt(F.a)} · ${b}${sup(k)}`);
+  return L(`${fmt(F.a)} · ${b}${sup(k)}`);
+}
+
+function renderTable(st){
+  const tb = document.getElementById('tbox');
+  if(st.view==='intro'){ tb.innerHTML = `<div class="tcap">${pct(Q.intro)}</div>`; return; }
+  let h = '', rows = '';
+  const hlSet = new Set([].concat(st.hl ?? []));
+  const eqSet = new Set([].concat(st.eq ?? []));
+  const isNew = t => t===st.upto && st.fresh;
+  if(st.view==='single'){
+    const F = Q.fns[st.fn];
+    h = `<div class="tcap">טבלה של <span class="${F.id==='A'?'fa':'fb'}">${F.title}</span>: כל שורה = ${Q.more} = עוד הכפלה אחת ב־${L(bStr(F,st))}</div>`;
+    const hoursCol = F.start>0;
+    let head = `<tr><th>${L('<i>t</i>')}<br>${Q.unitN}</th>`;
+    if(hoursCol) head += `<th>כמה ${Q.unitN} ${F.short} גדלה<br>${L('<i>t</i> − '+F.start)}</th>`;
+    head += `<th>חישוב מהשורה הקודמת</th><th>פירוט: כמה פעמים כפלנו</th><th>בכתיבה עם חזקה</th><th>${F.what}</th></tr>`;
+    for(let t=0;t<=st.upto;t++){
+      const cls = [hlSet.has(t)?'hl':'', eqSet.has(t)?'eq':'', isNew(t)?'new':''].join(' ');
+      if(t<F.start){
+        rows += `<tr class="pre ${isNew(t)?'new':''}"><td>${t}</td><td colspan="${hoursCol?5:4}">${F.short} עוד לא התחילה</td></tr>`;
+        continue;
+      }
+      const k = kOf(F,t), num = isNum(F,st);
+      let prev = k===0 ? (F.start>0?`שמים ${fmt(F.a)}`:'ההתחלה') :
+        (num ? L(`${fmt(val(F,t-1))} · <span class="m" data-n="${k}">${bStr(F,st)}</span>`) : L(`${F.id}(${t-1}) · <span class="m" data-n="${k}">b</span>`));
+      let v = (num || k===0) ? fmt(val(F,t)) : ((st.symVal||{})[t] ? (st.symVal)[t] : '<span class="unk">?</span>');
+      if(num && st.check && st.check.includes(t)) v += ' <span style="color:var(--ok)">✓</span>';
+      rows += `<tr class="${cls}"><td>${t}</td>${hoursCol?`<td>${k}</td>`:''}<td>${prev}</td><td>${chain(F,st,k)}</td><td>${power(F,st,t)}</td><td class="v">${v}</td></tr>`;
+    }
+    tb.innerHTML = h + `<table>${head}${rows}</table>`;
+  } else if(st.view==='compare'){
+    const A = Q.fns.A, B = Q.fns.B;
+    h = `<div class="tcap">השוואה: <span class="fa">${A.title}</span> מול <span class="fb">${B.title}</span></div>`;
+    let head = `<tr><th>${L('<i>t</i>')}<br>${Q.unitN}</th><th>${A.title}<br>בחזקה</th><th>${A.what}<br>${L('A(<i>t</i>)')}</th><th>${B.title}<br>בחזקה</th><th>${B.what}<br>${L('B(<i>t</i>)')}</th></tr>`;
+    for(let t=0;t<=st.upto;t++){
+      const cls = [hlSet.has(t)?'hl':'', eqSet.has(t)?'eq':'', (st.freshRows||[]).includes(t)?'new':''].join(' ');
+      const bc = t<B.start ? `<td colspan="2" style="color:#94a3b8">עוד לא התחילה</td>` :
+        `<td>${power(B,st,t)}</td><td class="v" style="color:var(--B)">${fmt(val(B,t))}</td>`;
+      rows += `<tr class="${cls}"><td>${t}</td><td>${power(A,st,t)}</td><td class="v" style="color:var(--A)">${fmt(val(A,t))}</td>${bc}</tr>`;
+    }
+    tb.innerHTML = h + `<table>${head}${rows}</table>`;
+  }
+}
+
+function timeline(rowsSpec, st){
+  const T = Q.tmax, W = 380, x0 = 22, dx = (W-44)/T, rowH = 86;
+  const H = rowsSpec.length*rowH + 6;
+  let s = `<svg class="tl" viewBox="0 0 ${W} ${H}">`;
+  rowsSpec.forEach((r,ri)=>{
+    const F = Q.fns[r.fn], y = ri*rowH + 64, col = F.id==='A'?'var(--A)':'var(--B)';
+    s += `<text x="2" y="${y-52}" font-size="12" font-weight="700" fill="${col}">${F.label}</text>`;
+    s += `<line x1="${x0}" y1="${y}" x2="${x0+T*dx}" y2="${y}" stroke="#cbd5e1" stroke-width="2"/>`;
+    for(let t=0;t<=T;t++){
+      const x = x0+t*dx;
+      s += `<line x1="${x}" y1="${y-4}" x2="${x}" y2="${y+4}" stroke="#94a3b8"/>`;
+      s += `<text x="${x}" y="${y+19}" font-size="12" text-anchor="middle" fill="#64748b">${t}</text>`;
+    }
+    if(F.start>0){
+      s += `<rect x="${x0-6}" y="${y-8}" width="${F.start*dx+2}" height="16" rx="5" fill="#e2e8f0" opacity=".7"/>`;
+      s += `<text x="${x0+F.start*dx/2}" y="${y-12}" font-size="11" text-anchor="middle" fill="#94a3b8">עוד לא התחילה</text>`;
+    }
+    const b = bStr(F,st);
+    for(let t=F.start+1;t<=r.t;t++){
+      const xa = x0+(t-1)*dx, xb = x0+t*dx, xm=(xa+xb)/2, k=t-F.start;
+      s += `<path d="M${xa+3},${y-3} Q${xm},${y-34} ${xb-3},${y-3}" fill="none" stroke="var(--k)" stroke-width="2.2" marker-end="url(#ar)"/>`;
+      s += `<text x="${xm}" y="${y-24}" font-size="12" text-anchor="middle" fill="var(--k)" font-weight="700">×${b}</text>`;
+      s += `<circle cx="${xm}" cy="${y-39}" r="6.5" fill="var(--k)"/><text x="${xm}" y="${y-35.5}" font-size="9" text-anchor="middle" fill="#fff" font-weight="700">${k}</text>`;
+    }
+    if(r.t>=F.start){
+      for(let t=F.start;t<=r.t;t++){ const x=x0+t*dx; s += `<circle cx="${x}" cy="${y}" r="${t===r.t?6:4}" fill="${t===r.t?col:'#fff'}" stroke="${col}" stroke-width="2"/>`; }
+    }
+  });
+  s += `<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--k)"/></marker></defs></svg>`;
+  return s;
+}
+
+function genFormula(F){
+  const e = F.start>0 ? `(<span class="gt">t</span> − ${F.start})` : `<span class="gt">t</span>`;
+  return `<div class="gen">${F.id}(<span class="gt">t</span>) = <span class="ga">a</span> · <span class="gb">b</span><sup>${e}</sup></div>`;
+}
+
+function renderPanel(st, changed){
+  const p = document.getElementById('panel');
+  let h = '';
+  const P = st.panel || {};
+  const F = P.fn ? Q.fns[P.fn] : null;
+  h += `<div class="ptitle">הנוסחה</div>`;
+  if(F){
+    h += genFormula(F);
+    h += `<div class="legend"><span><b class="ga">a</b> = הכמות בהתחלה</span><span><b class="gb">b</b> = הכופל ${Q.per}</span><span><b class="gt">${F.start>0?'t − '+F.start:'t'}</b> = מספר ההכפלות</span></div>`;
+  } else {
+    h += `<div class="gen">f(<span class="gt">t</span>) = <span class="ga">a</span> · <span class="gb">b</span><sup><span class="gt">t</span></sup></div>`;
+    h += `<div class="legend"><span><b class="ga">a</b> = הכמות בהתחלה</span><span><b class="gb">b</b> = הכופל ${Q.per}</span><span><b class="gt">t</b> = מספר ההכפלות</span></div>`;
+  }
+  if(F && P.t!=null && P.t>=F.start){
+    const k = P.t - F.start, b = bStr(F,st), pc = changed?'pulse':'';
+    let s = `<span class="nm">${F.id}(<span class="box ${pc}">${P.t}</span>)</span> = ${fmt(F.a)} · ${b}`;
+    if(F.start>0) s += `<sup>(<span class="box ${pc}">${P.t}</span> − ${F.start})</sup> = ${fmt(F.a)} · ${b}<sup><span class="box ${pc}">${k}</span></sup>`;
+    else s += `<sup><span class="box ${pc}">${k}</span></sup>`;
+    h += `<div class="sub">${s}</div>`;
+    h += `<div class="cnt">על ציר הזמן: <b>${k}</b> ${k===1?'הכפלה':'הכפלות'} ב־${L(b)} ⟵ החזקה היא <b>${k}</b></div>`;
+  }
+  if(P.tl) h += timeline(P.tl, st);
+  if(P.lines && P.lines.length) h += `<div class="lines">${P.lines.map(x=> typeof x==='string' ? `<div>${x}</div>` : `<div dir="rtl" style="text-align:right;font-family:'Segoe UI',Arial,sans-serif;font-size:16px" class="${x.cls||'ok'}">${pct(x.he)}</div>`).join('')}</div>`;
+  p.innerHTML = h;
+}
+
+let cur = 0, last = -1;
+function show(i){
+  cur = Math.max(0, Math.min(Q.steps.length-1, i));
+  const st = Object.assign({}, Q.steps[cur]);
+  st.fresh = (cur === last+1);
+  if(!st.fresh) st.freshRows = [];
+  const prevT = last>=0 && Q.steps[last].panel ? Q.steps[last].panel.t : null;
+  renderTable(st);
+  renderPanel(st, st.panel && st.panel.t!==prevT);
+  const tx = document.getElementById('text');
+  tx.classList.remove('new'); void tx.offsetWidth; tx.classList.add('new');
+  tx.innerHTML = `<div class="step">שלב ${cur+1} מתוך ${Q.steps.length}</div><h2>${st.title}</h2>${pct(st.html)}` + (cur===0?Q.qdetails:'');
+  document.getElementById('prev').disabled = cur===0;
+  document.getElementById('next').disabled = cur===Q.steps.length-1;
+  document.querySelectorAll('#dots i').forEach((d,j)=>d.classList.toggle('on', j===cur));
+  last = cur;
+}
+const dots = document.getElementById('dots');
+Q.steps.forEach((_,j)=>{ const d=document.createElement('i'); d.title='שלב '+(j+1); d.onclick=()=>{last=-2; show(j);}; dots.appendChild(d); });
+document.getElementById('next').onclick = ()=>show(cur+1);
+document.getElementById('prev').onclick = ()=>{ last=-2; show(cur-1); };
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowLeft'||e.key===' '||e.key==='PageDown'){ e.preventDefault(); show(cur+1); }
+  if(e.key==='ArrowRight'||e.key==='PageUp'){ e.preventDefault(); last=-2; show(cur-1); }
+});
+show(0);
+</script>
+</body>
+</html>

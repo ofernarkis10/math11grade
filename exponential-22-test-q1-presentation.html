@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מצגת: שני מאגרי מים – מה סופרת החזקה</title>
+<style>
+:root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f8fafc;--A:#2563eb;--B:#dc2626;--k:#ea580c;--ksoft:#fff1e6;--hl:#fef9c3;--ok:#16a34a}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
+header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 16px;background:#fff;border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0}
+header a{color:var(--A);text-decoration:none;font-size:14px;white-space:nowrap}
+.wrap{flex:1;min-height:0;display:flex;gap:10px;padding:10px}
+.right{flex:0 0 59%;min-width:0;display:flex;flex-direction:column;gap:10px}
+.left{flex:1;min-width:0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;overflow-y:auto}
+@media (max-width:760px){body{overflow:auto;display:block}.wrap{flex-direction:column}.right{flex:none}}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.tbox{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto;flex:none}
+.tcap{padding:8px 12px 4px;font-weight:700;font-size:15px}
+.tcap .fa{color:var(--A)} .tcap .fb{color:var(--B)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 9px;border-top:1px solid var(--line);text-align:center;white-space:nowrap}
+th{background:#f1f5f9;font-size:13px;color:#334155;font-weight:700;white-space:normal}
+td.v{font-weight:700}
+tr.hl td{background:var(--hl)}
+tr.pre td{color:#94a3b8;background:#f8fafc}
+tr.new td{animation:pop .5s ease both}
+tr.eq td{background:#dcfce7}
+.m{position:relative;color:var(--k);font-weight:700;padding:0 1px}
+.m::after{content:attr(data-n);position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:9px;line-height:1;background:var(--k);color:#fff;border-radius:6px;padding:1px 3px;font-weight:700}
+sup.k{color:var(--k);font-weight:800;font-size:.8em}
+.unk{color:#94a3b8}
+.text{flex:1;min-height:0;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 16px;line-height:1.65;font-size:17px}
+.text h2{margin:0 0 4px;font-size:18px;color:var(--k)}
+.text p{margin:4px 0}
+.text .step{font-size:12px;color:var(--muted);font-weight:700}
+.text.new{animation:pop .45s ease both}
+.ptitle{font-size:13px;color:var(--muted);font-weight:700;margin:2px 0 4px}
+.gen{direction:ltr;text-align:center;font-family:"Cambria Math","Times New Roman",serif;font-size:24px;padding:4px 0 2px}
+.gen .ga{color:#0f766e}.gen .gb{color:#7c3aed}.gen .gt{color:var(--k)}
+.legend{display:flex;justify-content:center;gap:12px;font-size:12px;color:var(--muted);flex-wrap:wrap;margin-bottom:6px}
+.legend b.ga{color:#0f766e}.legend b.gb{color:#7c3aed}.legend b.gt{color:var(--k)}
+.sub{direction:ltr;text-align:center;font-family:"Cambria Math","Times New Roman",serif;font-size:22px;padding:6px 4px;border-radius:10px;background:#f8fafc;margin:6px 0}
+.sub .nm{font-weight:700}
+.box{display:inline-block;min-width:1.2em;padding:0 4px;border-radius:6px;background:var(--ksoft);color:var(--k);font-weight:800;border:1.5px solid var(--k)}
+.box.pulse{animation:pulse .7s ease}
+.lines{direction:ltr;text-align:left;font-family:"Cambria Math","Times New Roman",serif;font-size:18px;background:#f8fafc;border-radius:10px;padding:6px 12px;margin-top:6px}
+.lines div{padding:2px 0}
+.lines .ok{color:var(--ok);font-weight:700}
+.lines .bad{color:var(--B);font-weight:700}
+.cnt{text-align:center;font-size:15px;margin:2px 0 4px}
+.cnt b{color:var(--k)}
+svg.tl{width:100%;display:block;direction:ltr}
+.bar{flex:none;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;padding:7px;flex-wrap:wrap}
+.bar button{font:inherit;font-size:16px;border:0;border-radius:10px;padding:8px 18px;cursor:pointer;background:#e2e8f0}
+.bar button.main{background:var(--k);color:#fff;font-weight:700}
+.bar button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:5px;flex-wrap:wrap;max-width:460px;justify-content:center}
+.dots i{width:9px;height:9px;border-radius:50%;background:#cbd5e1;cursor:pointer}
+.dots i.on{background:var(--k)}
+.qd{font-size:15px;line-height:1.6}
+.qd summary{cursor:pointer;font-weight:700;color:var(--muted)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>מצגת: שני מאגרי מים – החזקה סופרת את ההכפלות</h1>
+  <a href="index.html#exponential">→ לפונקציות גדילה ודעיכה</a>
+</header>
+<div class="wrap">
+  <div class="right">
+    <div class="tbox" id="tbox"></div>
+    <div class="text" id="text"></div>
+  </div>
+  <div class="left" id="panel"></div>
+</div>
+<div class="bar">
+  <button id="prev">→ הקודם</button>
+  <div class="dots" id="dots"></div>
+  <button id="next" class="main">הבא ←</button>
+</div>
+<script>
+const Q = {
+  unitN: 'חודשים', per: 'בכל חודש', more: 'עוד חודש', tmax: 5,
+  intro: `<div class="qd" style="font-weight:400">
+    <b style="color:var(--A)">מאגר א׳:</b> 2,000 מ״ק בהתחלה, גדל ב־50% בכל חודש.<br>
+    <b style="color:var(--B)">מאגר ב׳:</b> 16,000 מ״ק בהתחלה, קטן באחוז קבוע בכל חודש.<br>
+    אחרי 3 חודשים הכמויות שוות. <span class="ltr"><i>t</i></span> = מספר החודשים.<br>
+    א. מצאו את <span class="ltr">A(<i>t</i>)</span> ואת <span class="ltr">A(3)</span>.
+    ב. מצאו את הבסיס של מאגר ב׳ ואת אחוז הדעיכה.
+    ג. חשבו את הכמויות ואת ההפרש אחרי 5 חודשים.</div>`,
+  qdetails: '',
+  fns: {
+    A: {id:'A', title:'מאגר א׳', short:'מאגר א׳', label:'מאגר א׳', what:'כמות (מ״ק)', a:2000, b:1.5, start:0},
+    B: {id:'B', title:'מאגר ב׳', short:'מאגר ב׳', label:'מאגר ב׳', what:'כמות (מ״ק)', a:16000, b:0.75, start:0, sym:true}
+  },
+  steps: [
+    {view:'intro', title:'שאלה 1 במבחן: שני מאגרי מים',
+     html:`<p>נבנה את הטבלה חודש אחרי חודש.</p>
+           <p>בכל שורה נראה מה קורה ל־<span class="ltr"><i>t</i></span> בחזקה.</p>
+           <p>המטרה: להבין ש<b>החזקה סופרת כמה פעמים כפלנו בכופל</b>.</p>`,
+     panel:{}},
+
+    {view:'single', fn:'A', upto:-1, title:'מאגר א׳: מאחוז לכופל',
+     html:`<p>גדילה של 50%: בכל חודש יש 100% + 50% = 150% מהכמות הקודמת.</p>
+           <p>כלומר בכל חודש <b>כופלים ב־1.5</b>. זה הבסיס <span class="ltr">b</span>.</p>`,
+     panel:{fn:'A', lines:['b = 1 + p/100', 'b = 1 + 50/100', 'b = 1.5']}},
+
+    {view:'single', fn:'A', upto:0, hl:0, title:'<span class="ltr">t = 0</span>: עוד לא כפלנו',
+     html:`<p>בתחילת החורף יש במאגר 2,000 מ״ק.</p>
+           <p>עוד לא עבר אף חודש, ולכן <b>כפלנו 0 פעמים</b>.</p>
+           <p>לכן החזקה היא 0, ו־<span class="ltr">1.5<sup>0</sup> = 1</span>.</p>`,
+     panel:{fn:'A', t:0, tl:[{fn:'A', t:0}], lines:['A(0) = 2,000 · 1.5<sup>0</sup>', 'A(0) = 2,000 · 1', 'A(0) = 2,000']}},
+
+    {view:'single', fn:'A', upto:1, hl:1, title:'<span class="ltr">t = 1</span>: הכפלה אחת',
+     html:`<p>עבר חודש אחד: כופלים את 2,000 ב־1.5 פעם אחת.</p>
+           <p>על ציר הזמן יש קפיצה אחת, ולכן החזקה היא 1.</p>`,
+     panel:{fn:'A', t:1, tl:[{fn:'A', t:1}], lines:['A(1) = 2,000 · 1.5<sup>1</sup>', 'A(1) = 3,000']}},
+
+    {view:'single', fn:'A', upto:2, hl:2, title:'<span class="ltr">t = 2</span>: שתי הכפלות',
+     html:`<p>מהשורה הקודמת: <span class="ltr">3,000 · 1.5 = 4,500</span>.</p>
+           <p>בעמודת הפירוט רואים שכפלנו את 2,000 ב־1.5 <b>פעמיים</b>.</p>
+           <p>שתי הכפלות באותו מספר נכתבות כחזקה: <span class="ltr">1.5 · 1.5 = 1.5<sup>2</sup></span>.</p>`,
+     panel:{fn:'A', t:2, tl:[{fn:'A', t:2}], lines:['A(2) = 2,000 · 1.5 · 1.5', 'A(2) = 2,000 · 1.5<sup>2</sup>', 'A(2) = 2,000 · 2.25', 'A(2) = 4,500']}},
+
+    {view:'single', fn:'A', upto:3, hl:3, title:'<span class="ltr">t = 3</span>: שלוש הכפלות',
+     html:`<p>מהשורה הקודמת: <span class="ltr">4,500 · 1.5 = 6,750</span>.</p>
+           <p>סופרים את המספרים הכתומים בעמודת הפירוט: <b>שלושה</b>.</p>
+           <p>וגם על ציר הזמן יש שלוש קפיצות. לכן החזקה היא 3.</p>`,
+     panel:{fn:'A', t:3, tl:[{fn:'A', t:3}], lines:['A(3) = 2,000 · 1.5 · 1.5 · 1.5', 'A(3) = 2,000 · 1.5<sup>3</sup>', 'A(3) = 2,000 · 3.375', 'A(3) = 6,750']}},
+
+    {view:'single', fn:'A', upto:3, hl:3, title:'המסקנה: החזקה = מספר החודשים',
+     html:`<p>בכל חודש נוספת הכפלה אחת ב־1.5.</p>
+           <p>לכן אחרי <span class="ltr"><i>t</i></span> חודשים כפלנו <span class="ltr"><i>t</i></span> פעמים:</p>
+           <p style="text-align:center"><span class="ltr" style="font-size:20px">A(<i>t</i>) = 2,000 · 1.5<sup><i>t</i></sup></span></p>
+           <p>היתרון: במקום לבנות טבלה, מציבים <span class="ltr"><i>t</i> = 3</span> ומחשבים פעם אחת.</p>`,
+     panel:{fn:'A', t:3, tl:[{fn:'A', t:3}], lines:['A(t) = 2,000 · 1.5<sup>t</sup>', 'A(3) = 2,000 · 1.5<sup>3</sup> = 6,750', {he:'תשובה א׳: 6,750 מ״ק'}]}},
+
+    {view:'single', fn:'B', upto:0, hl:0, title:'מאגר ב׳: הכופל לא ידוע',
+     html:`<p>במאגר ב׳ לא יודעים בכמה כופלים בכל חודש.</p>
+           <p>נסמן את הכופל ב־<span class="ltr">b</span> ונבנה את אותה טבלה בדיוק.</p>
+           <p>ב־<span class="ltr"><i>t</i> = 0</span> עוד לא כפלנו: יש 16,000 מ״ק.</p>`,
+     panel:{fn:'B', t:0, tl:[{fn:'B', t:0}], lines:['B(0) = 16,000 · b<sup>0</sup> = 16,000']}},
+
+    {view:'single', fn:'B', upto:1, hl:1, title:'<span class="ltr">t = 1</span>: הכפלה אחת ב־b',
+     html:`<p>אחרי חודש כופלים ב־<span class="ltr">b</span> פעם אחת.</p>
+           <p>את הערך עוד אי אפשר לחשב, אבל אפשר לכתוב אותו.</p>`,
+     panel:{fn:'B', t:1, tl:[{fn:'B', t:1}], lines:['B(1) = 16,000 · b']}},
+
+    {view:'single', fn:'B', upto:2, hl:2, title:'<span class="ltr">t = 2</span>: שתי הכפלות ב־b',
+     html:`<p>עוד חודש, עוד הכפלה ב־<span class="ltr">b</span>.</p>
+           <p><span class="ltr">b · b = b<sup>2</sup></span>, בדיוק כמו במאגר א׳.</p>`,
+     panel:{fn:'B', t:2, tl:[{fn:'B', t:2}], lines:['B(2) = 16,000 · b · b', 'B(2) = 16,000 · b<sup>2</sup>']}},
+
+    {view:'single', fn:'B', upto:3, hl:3, symVal:{3:'6,750'}, title:'<span class="ltr">t = 3</span>: כאן הכמויות שוות',
+     html:`<p>אחרי 3 חודשים כפלנו ב־<span class="ltr">b</span> שלוש פעמים: <span class="ltr">16,000 · b<sup>3</sup></span>.</p>
+           <p>לפי השאלה, אז הכמות שווה לזו של מאגר א׳: <b>6,750</b>.</p>
+           <p>כך מקבלים משוואה, והחזקה בה היא 3.</p>`,
+     panel:{fn:'B', t:3, tl:[{fn:'A', t:3},{fn:'B', t:3}], lines:['B(3) = A(3)', '16,000 · b<sup>3</sup> = 6,750']}},
+
+    {view:'single', fn:'B', upto:3, hl:3, symVal:{3:'6,750'}, title:'פותרים: החזקה 3 ← שורש שלישי',
+     html:`<p>מחלקים ב־16,000 כדי לבודד את <span class="ltr">b<sup>3</sup></span>.</p>
+           <p>החזקה 3 אומרת ש־b הוכפל בעצמו שלוש פעמים.</p>
+           <p>הפעולה ההפוכה היא <b>שורש שלישי</b>.</p>`,
+     panel:{fn:'B', t:3, tl:[{fn:'B', t:3}], lines:['16,000 · b<sup>3</sup> = 6,750', 'b<sup>3</sup> = 6,750 / 16,000', 'b<sup>3</sup> = 0.421875', 'b = ∛0.421875', 'b = 0.75']}},
+
+    {view:'single', fn:'B', upto:3, hl:3, known:['B'], check:[3], title:'ממלאים את הטבלה עם <span class="ltr">b = 0.75</span>',
+     html:`<p>עכשיו אפשר לחשב כל שורה: כופלים ב־0.75 בכל חודש.</p>
+           <p>בשורה <span class="ltr"><i>t</i> = 3</span> מתקבל 6,750, כמו במאגר א׳ ✓</p>
+           <p>הכופל קטן מ־1, ולכן זו דעיכה: נשאר 75%, כלומר הכמות קטנה ב־25% בכל חודש.</p>`,
+     panel:{fn:'B', t:3, tl:[{fn:'B', t:3}], lines:['B(t) = 16,000 · 0.75<sup>t</sup>', 'p = (1 − b) · 100', 'p = (1 − 0.75) · 100', {he:'תשובה ב׳: <span class="ltr">b = 0.75</span>, ירידה של 25%'}]}},
+
+    {view:'compare', upto:3, eq:3, known:['B'], freshRows:[0,1,2,3], title:'שני המאגרים יחד',
+     html:`<p>בכל שורה, בשני המאגרים, החזקה שווה ל־<span class="ltr"><i>t</i></span>.</p>
+           <p>שני המאגרים התחילו יחד, ולכן כל אחד מהם כפל אותו מספר פעמים.</p>
+           <p>ב־<span class="ltr"><i>t</i> = 3</span> הכמויות שוות (השורה הירוקה).</p>`,
+     panel:{fn:'A', t:3, tl:[{fn:'A', t:3},{fn:'B', t:3}], lines:['A(3) = 2,000 · 1.5<sup>3</sup> = 6,750', 'B(3) = 16,000 · 0.75<sup>3</sup> = 6,750']}},
+
+    {view:'compare', upto:5, eq:3, hl:5, known:['B'], freshRows:[4,5], title:'<span class="ltr">t = 5</span>: עוד שתי הכפלות לכל מאגר',
+     html:`<p>אחרי 5 חודשים כל מאגר כפל 5 פעמים בכופל שלו, ולכן החזקה היא 5.</p>
+           <p>מאגר א׳ ממשיך לגדול, ומאגר ב׳ ממשיך לקטון.</p>`,
+     panel:{fn:'B', t:5, tl:[{fn:'A', t:5},{fn:'B', t:5}], lines:['A(5) = 2,000 · 1.5<sup>5</sup>', 'A(5) = 2,000 · 7.59375 = 15,187.5', 'B(5) = 16,000 · 0.75<sup>5</sup>', 'B(5) = 16,000 · 0.2373046875 ≈ 3,796.88', 'A(5) − B(5) ≈ 11,390.63', {he:'תשובה ג׳: הפרש של כ־11,390.63 מ״ק'}]}},
+
+    {view:'compare', upto:5, eq:3, hl:5, known:['B'], title:'לסיכום',
+     html:`<p>בכל חודש כופלים פעם אחת בכופל <span class="ltr">b</span>.</p>
+           <p>לכן <b>החזקה = מספר ההכפלות = מספר החודשים <span class="ltr"><i>t</i></span></b>.</p>
+           <p>כשהכופל לא ידוע, החזקה אומרת לנו איזה שורש להוציא: חזקה 3 ← שורש שלישי.</p>`,
+     panel:{fn:'A', tl:[{fn:'A', t:5},{fn:'B', t:5}], lines:['A(t) = 2,000 · 1.5<sup>t</sup>', 'B(t) = 16,000 · 0.75<sup>t</sup>']}}
+  ]
+}
+;
+
+const fmt = n => Number(n.toPrecision(12)).toLocaleString('en-US',{maximumFractionDigits:6});
+const pw = (b,k) => Number(Math.pow(b,k).toPrecision(12));
+const sup = (e,cls) => `<sup class="${cls||'k'}">${e}</sup>`;
+const pct = s => s.replace(/(\d[\d,.]*%)/g,'<span class="ltr">$1</span>');
+const L = s => `<span class="ltr">${s}</span>`;
+
+function bStr(F, st){ return (F.sym && !(st.known||[]).includes(F.id)) ? 'b' : fmt(F.b); }
+function isNum(F, st){ return !F.sym || (st.known||[]).includes(F.id); }
+function kOf(F,t){ return t - F.start; }
+function val(F,t){ return F.a * pw(F.b, kOf(F,t)); }
+function chain(F, st, k){
+  let s = fmt(F.a); const b = bStr(F,st);
+  for(let i=1;i<=k;i++) s += ` · <span class="m" data-n="${i}">${b}</span>`;
+  return L(s);
+}
+function power(F, st, t){
+  const b = bStr(F,st), k = kOf(F,t);
+  if(F.start>0) return L(`${fmt(F.a)} · ${b}${sup(k)}`);
+  return L(`${fmt(F.a)} · ${b}${sup(k)}`);
+}
+
+function renderTable(st){
+  const tb = document.getElementById('tbox');
+  if(st.view==='intro'){ tb.innerHTML = `<div class="tcap">${pct(Q.intro)}</div>`; return; }
+  let h = '', rows = '';
+  const hlSet = new Set([].concat(st.hl ?? []));
+  const eqSet = new Set([].concat(st.eq ?? []));
+  const isNew = t => t===st.upto && st.fresh;
+  if(st.view==='single'){
+    const F = Q.fns[st.fn];
+    h = `<div class="tcap">טבלה של <span class="${F.id==='A'?'fa':'fb'}">${F.title}</span>: כל שורה = ${Q.more} = עוד הכפלה אחת ב־${L(bStr(F,st))}</div>`;
+    const hoursCol = F.start>0;
+    let head = `<tr><th>${L('<i>t</i>')}<br>${Q.unitN}</th>`;
+    if(hoursCol) head += `<th>כמה ${Q.unitN} ${F.short} גדלה<br>${L('<i>t</i> − '+F.start)}</th>`;
+    head += `<th>חישוב מהשורה הקודמת</th><th>פירוט: כמה פעמים כפלנו</th><th>בכתיבה עם חזקה</th><th>${F.what}</th></tr>`;
+    for(let t=0;t<=st.upto;t++){
+      const cls = [hlSet.has(t)?'hl':'', eqSet.has(t)?'eq':'', isNew(t)?'new':''].join(' ');
+      if(t<F.start){
+        rows += `<tr class="pre ${isNew(t)?'new':''}"><td>${t}</td><td colspan="${hoursCol?5:4}">${F.short} עוד לא התחילה</td></tr>`;
+        continue;
+      }
+      const k = kOf(F,t), num = isNum(F,st);
+      let prev = k===0 ? (F.start>0?`שמים ${fmt(F.a)}`:'ההתחלה') :
+        (num ? L(`${fmt(val(F,t-1))} · <span class="m" data-n="${k}">${bStr(F,st)}</span>`) : L(`${F.id}(${t-1}) · <span class="m" data-n="${k}">b</span>`));
+      let v = (num || k===0) ? fmt(val(F,t)) : ((st.symVal||{})[t] ? (st.symVal)[t] : '<span class="unk">?</span>');
+      if(num && st.check && st.check.includes(t)) v += ' <span style="color:var(--ok)">✓</span>';
+      rows += `<tr class="${cls}"><td>${t}</td>${hoursCol?`<td>${k}</td>`:''}<td>${prev}</td><td>${chain(F,st,k)}</td><td>${power(F,st,t)}</td><td class="v">${v}</td></tr>`;
+    }
+    tb.innerHTML = h + `<table>${head}${rows}</table>`;
+  } else if(st.view==='compare'){
+    const A = Q.fns.A, B = Q.fns.B;
+    h = `<div class="tcap">השוואה: <span class="fa">${A.title}</span> מול <span class="fb">${B.title}</span></div>`;
+    let head = `<tr><th>${L('<i>t</i>')}<br>${Q.unitN}</th><th>${A.title}<br>בחזקה</th><th>${A.what}<br>${L('A(<i>t</i>)')}</th><th>${B.title}<br>בחזקה</th><th>${B.what}<br>${L('B(<i>t</i>)')}</th></tr>`;
+    for(let t=0;t<=st.upto;t++){
+      const cls = [hlSet.has(t)?'hl':'', eqSet.has(t)?'eq':'', (st.freshRows||[]).includes(t)?'new':''].join(' ');
+      const bc = t<B.start ? `<td colspan="2" style="color:#94a3b8">עוד לא התחילה</td>` :
+        `<td>${power(B,st,t)}</td><td class="v" style="color:var(--B)">${fmt(val(B,t))}</td>`;
+      rows += `<tr class="${cls}"><td>${t}</td><td>${power(A,st,t)}</td><td class="v" style="color:var(--A)">${fmt(val(A,t))}</td>${bc}</tr>`;
+    }
+    tb.innerHTML = h + `<table>${head}${rows}</table>`;
+  }
+}
+
+function timeline(rowsSpec, st){
+  const T = Q.tmax, W = 380, x0 = 22, dx = (W-44)/T, rowH = 86;
+  const H = rowsSpec.length*rowH + 6;
+  let s = `<svg class="tl" viewBox="0 0 ${W} ${H}">`;
+  rowsSpec.forEach((r,ri)=>{
+    const F = Q.fns[r.fn], y = ri*rowH + 64, col = F.id==='A'?'var(--A)':'var(--B)';
+    s += `<text x="2" y="${y-52}" font-size="12" font-weight="700" fill="${col}">${F.label}</text>`;
+    s += `<line x1="${x0}" y1="${y}" x2="${x0+T*dx}" y2="${y}" stroke="#cbd5e1" stroke-width="2"/>`;
+    for(let t=0;t<=T;t++){
+      const x = x0+t*dx;
+      s += `<line x1="${x}" y1="${y-4}" x2="${x}" y2="${y+4}" stroke="#94a3b8"/>`;
+      s += `<text x="${x}" y="${y+19}" font-size="12" text-anchor="middle" fill="#64748b">${t}</text>`;
+    }
+    if(F.start>0){
+      s += `<rect x="${x0-6}" y="${y-8}" width="${F.start*dx+2}" height="16" rx="5" fill="#e2e8f0" opacity=".7"/>`;
+      s += `<text x="${x0+F.start*dx/2}" y="${y-12}" font-size="11" text-anchor="middle" fill="#94a3b8">עוד לא התחילה</text>`;
+    }
+    const b = bStr(F,st);
+    for(let t=F.start+1;t<=r.t;t++){
+      const xa = x0+(t-1)*dx, xb = x0+t*dx, xm=(xa+xb)/2, k=t-F.start;
+      s += `<path d="M${xa+3},${y-3} Q${xm},${y-34} ${xb-3},${y-3}" fill="none" stroke="var(--k)" stroke-width="2.2" marker-end="url(#ar)"/>`;
+      s += `<text x="${xm}" y="${y-24}" font-size="12" text-anchor="middle" fill="var(--k)" font-weight="700">×${b}</text>`;
+      s += `<circle cx="${xm}" cy="${y-39}" r="6.5" fill="var(--k)"/><text x="${xm}" y="${y-35.5}" font-size="9" text-anchor="middle" fill="#fff" font-weight="700">${k}</text>`;
+    }
+    if(r.t>=F.start){
+      for(let t=F.start;t<=r.t;t++){ const x=x0+t*dx; s += `<circle cx="${x}" cy="${y}" r="${t===r.t?6:4}" fill="${t===r.t?col:'#fff'}" stroke="${col}" stroke-width="2"/>`; }
+    }
+  });
+  s += `<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--k)"/></marker></defs></svg>`;
+  return s;
+}
+
+function genFormula(F){
+  const e = F.start>0 ? `(<span class="gt">t</span> − ${F.start})` : `<span class="gt">t</span>`;
+  return `<div class="gen">${F.id}(<span class="gt">t</span>) = <span class="ga">a</span> · <span class="gb">b</span><sup>${e}</sup></div>`;
+}
+
+function renderPanel(st, changed){
+  const p = document.getElementById('panel');
+  let h = '';
+  const P = st.panel || {};
+  const F = P.fn ? Q.fns[P.fn] : null;
+  h += `<div class="ptitle">הנוסחה</div>`;
+  if(F){
+    h += genFormula(F);
+    h += `<div class="legend"><span><b class="ga">a</b> = הכמות בהתחלה</span><span><b class="gb">b</b> = הכופל ${Q.per}</span><span><b class="gt">${F.start>0?'t − '+F.start:'t'}</b> = מספר ההכפלות</span></div>`;
+  } else {
+    h += `<div class="gen">f(<span class="gt">t</span>) = <span class="ga">a</span> · <span class="gb">b</span><sup><span class="gt">t</span></sup></div>`;
+    h += `<div class="legend"><span><b class="ga">a</b> = הכמות בהתחלה</span><span><b class="gb">b</b> = הכופל ${Q.per}</span><span><b class="gt">t</b> = מספר ההכפלות</span></div>`;
+  }
+  if(F && P.t!=null && P.t>=F.start){
+    const k = P.t - F.start, b = bStr(F,st), pc = changed?'pulse':'';
+    let s = `<span class="nm">${F.id}(<span class="box ${pc}">${P.t}</span>)</span> = ${fmt(F.a)} · ${b}`;
+    if(F.start>0) s += `<sup>(<span class="box ${pc}">${P.t}</span> − ${F.start})</sup> = ${fmt(F.a)} · ${b}<sup><span class="box ${pc}">${k}</span></sup>`;
+    else s += `<sup><span class="box ${pc}">${k}</span></sup>`;
+    h += `<div class="sub">${s}</div>`;
+    h += `<div class="cnt">על ציר הזמן: <b>${k}</b> ${k===1?'הכפלה':'הכפלות'} ב־${L(b)} ⟵ החזקה היא <b>${k}</b></div>`;
+  }
+  if(P.tl) h += timeline(P.tl, st);
+  if(P.lines && P.lines.length) h += `<div class="lines">${P.lines.map(x=> typeof x==='string' ? `<div>${x}</div>` : `<div dir="rtl" style="text-align:right;font-family:'Segoe UI',Arial,sans-serif;font-size:16px" class="${x.cls||'ok'}">${pct(x.he)}</div>`).join('')}</div>`;
+  p.innerHTML = h;
+}
+
+let cur = 0, last = -1;
+function show(i){
+  cur = Math.max(0, Math.min(Q.steps.length-1, i));
+  const st = Object.assign({}, Q.steps[cur]);
+  st.fresh = (cur === last+1);
+  if(!st.fresh) st.freshRows = [];
+  const prevT = last>=0 && Q.steps[last].panel ? Q.steps[last].panel.t : null;
+  renderTable(st);
+  renderPanel(st, st.panel && st.panel.t!==prevT);
+  const tx = document.getElementById('text');
+  tx.classList.remove('new'); void tx.offsetWidth; tx.classList.add('new');
+  tx.innerHTML = `<div class="step">שלב ${cur+1} מתוך ${Q.steps.length}</div><h2>${st.title}</h2>${pct(st.html)}` + (cur===0?Q.qdetails:'');
+  document.getElementById('prev').disabled = cur===0;
+  document.getElementById('next').disabled = cur===Q.steps.length-1;
+  document.querySelectorAll('#dots i').forEach((d,j)=>d.classList.toggle('on', j===cur));
+  last = cur;
+}
+const dots = document.getElementById('dots');
+Q.steps.forEach((_,j)=>{ const d=document.createElement('i'); d.title='שלב '+(j+1); d.onclick=()=>{last=-2; show(j);}; dots.appendChild(d); });
+document.getElementById('next').onclick = ()=>show(cur+1);
+document.getElementById('prev').onclick = ()=>{ last=-2; show(cur-1); };
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowLeft'||e.key===' '||e.key==='PageDown'){ e.preventDefault(); show(cur+1); }
+  if(e.key==='ArrowRight'||e.key==='PageUp'){ e.preventDefault(); last=-2; show(cur-1); }
+});
+show(0);
+</script>
+</body>
+</html>
