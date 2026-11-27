@@ -46,7 +46,7 @@ sup.k{color:var(--k);font-weight:800;font-size:.8em}
 .sub .nm{font-weight:700}
 .box{display:inline-block;min-width:1.2em;padding:0 4px;border-radius:6px;background:var(--ksoft);color:var(--k);font-weight:800;border:1.5px solid var(--k)}
 .box.pulse{animation:pulse .7s ease}
-.lines{direction:ltr;text-align:left;font-family:"Cambria Math","Times New Roman",serif;font-size:18px;background:#f8fafc;border-radius:10px;padding:6px 12px;margin-top:6px}
+.lines{direction:ltr;text-align:left;font-family:"Cambria Math","Times New Roman",serif;font-size:17px;background:#f8fafc;border-radius:10px;padding:6px 12px;margin-top:6px}
 .lines div{padding:2px 0}
 .lines .ok{color:var(--ok);font-weight:700}
 .lines .bad{color:var(--B);font-weight:700}
@@ -62,6 +62,8 @@ svg.tl{width:100%;display:block;direction:ltr}
 .dots i.on{background:var(--k)}
 .qd{font-size:15px;line-height:1.6}
 .qd summary{cursor:pointer;font-weight:700;color:var(--muted)}
+circle.nd{animation:dot .35s ease both;transform-box:fill-box;transform-origin:center}
+@keyframes dot{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
 @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes pulse{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
 </style>
@@ -296,7 +298,9 @@ function genFormula(F){
 
 
 /* ---------- reservoirs drawing ---------- */
-const TK = {top:62, bot:312, w:116, max:17000};
+const TK = {top:62, bot:312, w:116};
+const G = Object.assign({max:17000, step:4000, minor:2000, unit:'מ״ק'}, Q.gauge||{});
+function dotPts(n, R){ const P=[]; for(let i=0;i<n;i++){ const r=R*Math.sqrt((i+.5)/120), a=i*2.39996323; P.push([r*Math.cos(a), r*Math.sin(a)]); } return P; }
 let prevLv = {};          // last drawn level per fn (for animation)
 function tankLevel(F, st, t){
   const k = t - F.start;
@@ -306,11 +310,11 @@ function tankLevel(F, st, t){
   if(sv && st.fn===F.id) return Number(String(sv).replace(/,/g,''));
   return null;
 }
-const yOf = v => TK.bot - (TK.bot-TK.top) * v / TK.max;
+const yOf = v => TK.bot - (TK.bot-TK.top) * v / G.max;
 function tankGroup(row, st, x0){
-  const F = Q.fns[row.fn], t = row.t, k = Math.max(0, t - F.start), b = bStr(F,st);
+  const F = Q.fns[row.fn], t = row.t, k = Math.max(0, t - F.start), b = bStr(F,st), notYet = t < F.start;
   const col = F.id==='A' ? 'var(--A)' : 'var(--B)';
-  const tx = x0 + 46, tw = TK.w, lv = tankLevel(F, st, t);
+  const tx = x0 + 46, tw = Q.dish ? 138 : TK.w, lv = tankLevel(F, st, t);
   let s = `<g>`;
   // header
   s += `<text x="${tx+tw/2}" y="22" text-anchor="middle" font-size="16" font-weight="700" fill="${col}" style="direction:rtl;unicode-bidi:embed">${F.title}</text>`;
@@ -318,16 +322,50 @@ function tankGroup(row, st, x0){
   // gauge
   const gx = x0 + 38;
   s += `<line x1="${gx}" y1="${TK.top}" x2="${gx}" y2="${TK.bot}" stroke="#94a3b8" stroke-width="2"/>`;
-  for(let v=0; v<=16000; v+=2000){
-    const y = yOf(v), big = v%4000===0;
+  for(let v=0; v<=G.max - G.minor/2; v+=G.minor){
+    const y = yOf(v), big = v%G.step===0;
     s += `<line x1="${gx-(big?7:4)}" y1="${y}" x2="${gx}" y2="${y}" stroke="#94a3b8" stroke-width="${big?1.6:1}"/>`;
     if(big) s += `<text x="${gx-9}" y="${y+4}" text-anchor="end" font-size="10" fill="#64748b">${fmt(v)}</text>`;
   }
-  s += `<text x="${gx}" y="${TK.top-8}" text-anchor="middle" font-size="10" fill="#64748b" style="direction:rtl;unicode-bidi:embed">מ״ק</text>`;
+  s += `<text x="${gx}" y="${TK.top-8}" text-anchor="middle" font-size="10" fill="#64748b" style="direction:rtl;unicode-bidi:embed">${G.unit}</text>`;
+  const id = F.id;
+  if(Q.dish){
+  // petri dish (seen from above)
+  const dcx = tx + tw/2, dcy = (TK.top+TK.bot)/2 + 8, R = 66;
+  if(notYet){
+    s += `<circle cx="${dcx}" cy="${dcy}" r="${R}" fill="#fafafa" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+    s += `<text x="${dcx}" y="${dcy+5}" text-anchor="middle" font-size="13" fill="#94a3b8" style="direction:rtl;unicode-bidi:embed">עוד לא התחילה</text>`;
+  } else {
+    s += `<circle cx="${dcx}" cy="${dcy+4}" r="${R+2}" fill="#0f172a" opacity=".08"/>`;
+    s += `<circle cx="${dcx}" cy="${dcy}" r="${R}" fill="#f0fdf4" stroke="#64748b" stroke-width="3"/>`;
+    s += `<circle cx="${dcx}" cy="${dcy}" r="${R-6}" fill="url(#agar)" stroke="#94a3b8" stroke-width="1"/>`;
+    s += `<path d="M${dcx-R*.55},${dcy-R*.62} A${R-4},${R-4} 0 0 1 ${dcx+R*.2},${dcy-R*.86}" stroke="#fff" stroke-width="4" fill="none" opacity=".8" stroke-linecap="round"/>`;
+  }
+  // bar along the gauge
+  if(lv!=null){
+    const from = (prevLv[id]!=null) ? prevLv[id] : lv, y = yOf(from);
+    s += `<rect id="w${id}" x="${gx-3}" y="${y}" width="6" height="${TK.bot-y}" rx="2" fill="${col}" opacity=".55"/>`;
+    const n = Math.min(110, Math.round(lv / Q.dotUnit)), n0 = (prevLv[id]!=null) ? Math.min(110, Math.round(prevLv[id]/Q.dotUnit)) : n;
+    dotPts(n, R-12).forEach((p,ii)=>{
+      const fresh = ii >= n0;
+      s += `<circle cx="${(dcx+p[0]).toFixed(1)}" cy="${(dcy+p[1]).toFixed(1)}" r="3.4" fill="${col}" ${fresh?`class="nd" style="animation-delay:${((ii-n0)*12)}ms"`:''}/>`;
+    });
+    if(row.prev!=null && row.prev!==lv){
+      const py = yOf(row.prev);
+      s += `<line x1="${gx-10}" y1="${py}" x2="${gx+14}" y2="${py}" stroke="#334155" stroke-dasharray="4 3" stroke-width="1.4"/>`;
+    }
+    s += `<g id="p${id}" transform="translate(0,${y})"><path d="M${gx+4},0 l9,-6 v12 z" fill="${col}"/></g>`;
+    s += `<rect x="${dcx-42}" y="${dcy-R-30}" width="84" height="22" rx="11" fill="#fff" stroke="${col}" stroke-width="1.5"/>`;
+    s += `<text x="${dcx}" y="${dcy-R-14}" text-anchor="middle" font-size="14" font-weight="800" fill="${col}">${fmt(lv)}</text>`;
+  } else if(!notYet){
+    s += `<circle cx="${dcx}" cy="${dcy}" r="${R-6}" fill="url(#hatch)" opacity=".75"/>`;
+    s += `<text x="${dcx}" y="${dcy+12}" text-anchor="middle" font-size="44" font-weight="800" fill="#94a3b8">?</text>`;
+    s += `<text x="${dcx}" y="${dcy+R+18}" text-anchor="middle" font-size="12" fill="#64748b" style="direction:rtl;unicode-bidi:embed">מספר החיידקים עוד לא ידוע</text>`;
+  }
+  } else {
   // tank body
   s += `<path d="M${tx},${TK.top} L${tx},${TK.bot-10} Q${tx},${TK.bot} ${tx+10},${TK.bot} L${tx+tw-10},${TK.bot} Q${tx+tw},${TK.bot} ${tx+tw},${TK.bot-10} L${tx+tw},${TK.top}" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/>`;
   s += `<ellipse cx="${tx+tw/2}" cy="${TK.top}" rx="${tw/2}" ry="6" fill="#fff" stroke="#475569" stroke-width="2"/>`;
-  const id = F.id;
   if(lv!=null){
     const from = (prevLv[id]!=null) ? prevLv[id] : lv;
     const y = yOf(from);
@@ -348,23 +386,25 @@ function tankGroup(row, st, x0){
     s += `<text x="${tx+tw/2}" y="${(TK.top+TK.bot)/2+16}" text-anchor="middle" font-size="46" font-weight="800" fill="#94a3b8">?</text>`;
     s += `<text x="${tx+tw/2}" y="${(TK.top+TK.bot)/2+40}" text-anchor="middle" font-size="12" fill="#64748b" style="direction:rtl;unicode-bidi:embed">הגובה עוד לא ידוע</text>`;
   }
+  }
   // multiplication chips under the tank
-  const cw = 31, cy = TK.bot + 22, n = k, totalW = Math.max(1,n)*cw, cx0 = tx + tw/2 - totalW/2;
-  if(n===0) s += `<text x="${tx+tw/2}" y="${cy+5}" text-anchor="middle" font-size="12" fill="#64748b" style="direction:rtl;unicode-bidi:embed">עוד לא כפלנו</text>`;
+  const n = k, cw = n>5 ? 26 : 31, cy = TK.bot + 22, totalW = Math.max(1,n)*cw, cx0 = tx + tw/2 - totalW/2;
+  if(n===0) s += `<text x="${tx+tw/2}" y="${cy+5}" text-anchor="middle" font-size="12" fill="#64748b" style="direction:rtl;unicode-bidi:embed">${notYet?'עוד אין מה לכפול':'עוד לא כפלנו'}</text>`;
   for(let i=1;i<=n;i++){
     const cx = cx0 + (i-1)*cw;
     s += `<rect x="${cx+1}" y="${cy-10}" width="${cw-3}" height="20" rx="6" fill="var(--ksoft)" stroke="var(--k)"/>`;
-    s += `<text x="${cx+cw/2-0.5}" y="${cy+4}" text-anchor="middle" font-size="${b.length>3?9.5:11}" font-weight="700" fill="var(--k)">×${b}</text>`;
+    s += `<text x="${cx+cw/2-0.5}" y="${cy+4}" text-anchor="middle" font-size="${b.length>3||cw<30?9.5:11}" font-weight="700" fill="var(--k)">×${b}</text>`;
     s += `<circle cx="${cx+cw/2-0.5}" cy="${cy-12}" r="6" fill="var(--k)"/><text x="${cx+cw/2-0.5}" y="${cy-8.6}" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">${i}</text>`;
   }
-  const cnt = `<b style="color:var(--k)">${n}</b> ${n===1?'הכפלה':'הכפלות'} ⟵ ${L(b+'<sup style="color:var(--k);font-weight:800">'+n+'</sup>')}`;
+  const cnt = notYet ? `<span style="color:#94a3b8">${F.title} עוד לא התחילה</span>` : `<b style="color:var(--k)">${n}</b> ${n===1?'הכפלה':'הכפלות'} ⟵ ${L(b+'<sup style="color:var(--k);font-weight:800">'+n+'</sup>')}`;
   s += `</g>`;
   return {svg:s, id, lv, cnt};
 }
 function tanksSVG(rows, st){
   const W = 400, H = 346;
   let defs = `<defs><linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
-    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#f1f5f9"/><line x1="0" y1="0" x2="0" y2="8" stroke="#cbd5e1" stroke-width="3"/></pattern></defs>`;
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#f1f5f9"/><line x1="0" y1="0" x2="0" y2="8" stroke="#cbd5e1" stroke-width="3"/></pattern>
+    <radialGradient id="agar"><stop offset="0" stop-color="#fefce8"/><stop offset="1" stop-color="#ecfccb"/></radialGradient></defs>`;
   const gs = [];
   if(rows.length===1) gs.push(tankGroup(rows[0], st, 100));
   else { // A on the right, B on the left (Hebrew reading order)
@@ -372,7 +412,7 @@ function tanksSVG(rows, st){
     gs.push(tankGroup(ra, st, 205)); gs.push(tankGroup(rb, st, 6));
   }
   const t = rows[0].t;
-  return { html: `<svg class="tl" viewBox="0 0 ${W} ${H}">${defs}${gs.map(g=>g.svg).join('')}</svg><div style="display:flex;justify-content:space-around;font-size:14px;margin:-2px 0 4px;text-align:center">${gs.map(g=>`<div style="flex:1">${g.cnt}</div>`).join('')}</div>`, gs };
+  return { html: `<svg class="tl" viewBox="0 0 ${W} ${H}">${defs}${gs.map(g=>g.svg).join('')}</svg><div style="display:flex;justify-content:space-around;font-size:14px;margin:-2px 0 4px;text-align:center">${gs.map(g=>`<div style="flex:1">${g.cnt}</div>`).join('')}</div>${Q.dish?`<div style="text-align:center;font-size:12px;color:#64748b">כל נקודה ≈ ${fmt(Q.dotUnit)} חיידקים</div>`:''}`, gs };
 }
 function animateTanks(gs){
   gs.forEach(g=>{
@@ -383,7 +423,7 @@ function animateTanks(gs){
     const step = now => {
       const u = Math.min(1,(now-t0)/D), e = u<.5 ? 2*u*u : 1-Math.pow(-2*u+2,2)/2;
       const y = yOf(from + (to-from)*e);
-      w.setAttribute('y', y); w.setAttribute('height', TK.bot - y); sf.setAttribute('cy', y); pt.setAttribute('transform', `translate(0,${y})`);
+      if(w){ w.setAttribute('y', y); w.setAttribute('height', TK.bot - y); } if(sf) sf.setAttribute('cy', y); if(pt) pt.setAttribute('transform', `translate(0,${y})`);
       if(u<1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
@@ -401,7 +441,7 @@ function renderPanel(st, changed){
     const rows = (P.tl ? P.tl.map(r=>Object.assign({},r)) : [{fn:F?F.id:'A', t:(F&&P.t!=null)?P.t:0}].concat(F?[]:[{fn:'B',t:0}]));
     rows.forEach(r=>{ const Fr = Q.fns[r.fn]; const pr = (st._prevRows||[]).find(x=>x.fn===r.fn); r.prev = pr ? tankLevel(Fr, st._prevSt, pr.t) : null; });
     TG = tanksSVG(rows, st);
-    h += `<div class="ptitle">המאגרים: כמות המים בכל שלב</div>` + TG.html;
+    h += `<div class="ptitle">${Q.drawTitle||'המאגרים: כמות המים בכל שלב'}</div>` + TG.html;
   } else {
   h += `<div class="ptitle">הנוסחה</div>`;
   if(F){
@@ -417,8 +457,8 @@ function renderPanel(st, changed){
     let s = `<span class="nm">${F.id}(<span class="box ${pc}">${P.t}</span>)</span> = ${fmt(F.a)} · ${b}`;
     if(F.start>0) s += `<sup>(<span class="box ${pc}">${P.t}</span> − ${F.start})</sup> = ${fmt(F.a)} · ${b}<sup><span class="box ${pc}">${k}</span></sup>`;
     else s += `<sup><span class="box ${pc}">${k}</span></sup>`;
-    if(Q.tanks) s = `<span style="color:#64748b;font-size:17px">${F.id}(t) = a · b<sup>t</sup> &nbsp;⟶&nbsp;</span>` + s;
-    h += `<div class="sub">${s}</div>`;
+    if(Q.tanks) s = `<div style="color:#64748b;font-size:16px">${F.id}(t) = a · b<sup>${F.start>0?'(t − '+F.start+')':'t'}</sup></div>` + s;
+    h += `<div class="sub" style="${Q.tanks?'font-size:19px;padding:4px':''}">${s}</div>`;
     if(!Q.tanks) h += `<div class="cnt">על ציר הזמן: <b>${k}</b> ${k===1?'הכפלה':'הכפלות'} ב־${L(b)} ⟵ החזקה היא <b>${k}</b></div>`;
   }
   if(P.tl && !Q.tanks) h += timeline(P.tl, st);
