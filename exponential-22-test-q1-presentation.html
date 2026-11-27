@@ -164,6 +164,21 @@ const Q = {
            <p>כך מקבלים משוואה, והחזקה בה היא 3.</p>`,
      panel:{fn:'B', t:3, tl:[{fn:'A', t:3},{fn:'B', t:3}], lines:['B(3) = A(3)', '16,000 · b<sup>3</sup> = 6,750']}},
 
+    {view:'single', fn:'A', upto:3, hl:[1,3], title:'משורה לשורה: <span class="ltr">A(3) = A(1) · b<sup>(3 − 1)</sup></span>',
+     html:`<p>לא חייבים להתחיל מ־<span class="ltr"><i>t</i> = 0</span>. אפשר לצאת מכל שורה ידועה.</p>
+           <p>משורה <span class="ltr"><i>t</i> = 1</span> לשורה <span class="ltr"><i>t</i> = 3</span> עוברים 2 חודשים, ולכן כופלים ב־<span class="ltr">b</span> פעמיים.</p>
+           <p>מספר ההכפלות הוא ההפרש בין הזמנים: <span class="ltr">3 − 1 = 2</span>.</p>
+           <p style="text-align:center"><span class="ltr" style="font-size:19px">A(3) = A(1) · b<sup>2</sup> = A(1) · b<sup>(3 − 1)</sup></span></p>
+           <p>בדיקה במאגר א׳, שבו <span class="ltr">b = 1.5</span>: <span class="ltr">3,000 · 1.5<sup>2</sup> = 6,750</span> ✓</p>
+           <p><b>הכלל:</b> הערך בזמן המאוחר = הערך בזמן המוקדם · <span class="ltr">b</span> בחזקת ההפרש בין הזמנים.</p>`,
+     panel:{fn:'A', t:3, tl:[{fn:'A', t:3}], lines:['A(3) = A(1) · b · b', 'A(3) = A(1) · b<sup>(3 − 1)</sup>', 'A(3) = 3,000 · 1.5<sup>2</sup>', 'A(3) = 3,000 · 2.25 = 6,750']}},
+
+    {view:'single', fn:'B', upto:3, hl:[0,3], symVal:{3:'6,750'}, title:'אותו רישום במאגר ב׳: <span class="ltr">B(3) = B(0) · b<sup>(3 − 0)</sup></span>',
+     html:`<p>במאגר ב׳ יודעים שתי שורות: <span class="ltr">B(0) = 16,000</span> ו־<span class="ltr">B(3) = 6,750</span>.</p>
+           <p>משורה 0 לשורה 3 כופלים ב־<span class="ltr">b</span> שלוש פעמים, כי <span class="ltr">3 − 0 = 3</span>.</p>
+           <p>מציבים את שני הערכים הידועים, ומקבלים משוואה שבה הנעלם היחיד הוא <span class="ltr">b</span>.</p>`,
+     panel:{fn:'B', t:3, tl:[{fn:'A', t:3},{fn:'B', t:3}], lines:['B(3) = B(0) · b<sup>(3 − 0)</sup>', 'B(3) = B(0) · b<sup>3</sup>', '6,750 = 16,000 · b<sup>3</sup>']}},
+
     {view:'single', fn:'B', upto:3, hl:3, symVal:{3:'6,750'}, title:'פותרים: החזקה 3 ← שורש שלישי',
      html:`<p>מחלקים ב־16,000 כדי לבודד את <span class="ltr">b<sup>3</sup></span>.</p>
            <p>החזקה 3 אומרת ש־b הוכפל בעצמו שלוש פעמים.</p>

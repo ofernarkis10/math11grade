@@ -163,6 +163,22 @@ const Q = {
            <p><b>טעות נפוצה:</b> לכתוב <span class="ltr">640 · b<sup>4</sup></span>. זה אומר 4 הכפלות, אבל בטבלה ובציר הזמן יש רק 2.</p>`,
      panel:{fn:'B', t:4, tl:[{fn:'A', t:4},{fn:'B', t:4}], lines:['B(4) = 640 · b<sup>(4 − 2)</sup>', 'B(4) = 640 · b<sup>2</sup>', {he:'✗ לא נכון: <span class="ltr">640 · b<sup>4</sup></span> – זה ארבע הכפלות', cls:'bad'}]}},
 
+    {view:'single', fn:'A', upto:4, hl:[2,4], title:'משורה לשורה: <span class="ltr">A(4) = A(2) · b<sup>(4 − 2)</sup></span>',
+     html:`<p>לא חייבים להתחיל מ־<span class="ltr"><i>t</i> = 0</span>. אפשר לצאת מכל שורה ידועה.</p>
+           <p>משורה <span class="ltr"><i>t</i> = 2</span> לשורה <span class="ltr"><i>t</i> = 4</span> עוברות 2 שעות, ולכן כופלים ב־<span class="ltr">b</span> פעמיים.</p>
+           <p>מספר ההכפלות הוא ההפרש בין הזמנים: <span class="ltr">4 − 2 = 2</span>.</p>
+           <p style="text-align:center"><span class="ltr" style="font-size:19px">A(4) = A(2) · b<sup>2</sup> = A(2) · b<sup>(4 − 2)</sup></span></p>
+           <p>בדיקה בצלחת א׳, שבה <span class="ltr">b = 2</span>: <span class="ltr">1,000 · 2<sup>2</sup> = 4,000</span> ✓</p>
+           <p><b>הכלל:</b> הערך בזמן המאוחר = הערך בזמן המוקדם · <span class="ltr">b</span> בחזקת ההפרש בין הזמנים.</p>`,
+     panel:{fn:'A', t:4, tl:[{fn:'A', t:4}], lines:['A(4) = A(2) · b · b', 'A(4) = A(2) · b<sup>(4 − 2)</sup>', 'A(4) = 1,000 · 2<sup>2</sup>', 'A(4) = 1,000 · 4 = 4,000']}},
+
+    {view:'single', fn:'B', upto:4, hl:[2,4], symVal:{4:'4,000'}, title:'אותו רישום בצלחת ב׳: <span class="ltr">B(4) = B(2) · b<sup>(4 − 2)</sup></span>',
+     html:`<p>בצלחת ב׳ יודעים שתי שורות: <span class="ltr">B(2) = 640</span> ו־<span class="ltr">B(4) = 4,000</span>.</p>
+           <p>משורה 2 לשורה 4 כופלים ב־<span class="ltr">b</span> פעמיים, כי <span class="ltr">4 − 2 = 2</span>.</p>
+           <p>מציבים את שני הערכים הידועים, ומקבלים משוואה שבה הנעלם היחיד הוא <span class="ltr">b</span>.</p>
+           <p>זו בדיוק המשוואה שקיבלנו מהנוסחה <span class="ltr">B(<i>t</i>) = 640 · b<sup>(<i>t</i> − 2)</sup></span>.</p>`,
+     panel:{fn:'B', t:4, tl:[{fn:'A', t:4},{fn:'B', t:4}], lines:['B(4) = B(2) · b<sup>(4 − 2)</sup>', 'B(4) = B(2) · b<sup>2</sup>', '4,000 = 640 · b<sup>2</sup>']}},
+
     {view:'single', fn:'B', upto:4, hl:4, symVal:{4:'4,000'}, title:'פותרים: החזקה 2 ← שורש ריבועי',
      html:`<p>מחלקים ב־640 כדי לבודד את <span class="ltr">b<sup>2</sup></span>.</p>
            <p>החזקה 2, ולכן מוציאים שורש ריבועי.</p>
