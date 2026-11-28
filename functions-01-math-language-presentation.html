@@ -41,6 +41,18 @@
 
   /* The section being read: large space above and below and larger text. Every other section shrinks to its tag and title (click to return to it). */
   .panel::after{content:"";display:block;height:40vh}
+  /* analytic-thinking scene (HTML inside the SVG) */
+  .anw{direction:rtl;font-family:"Rubik","Segoe UI",Arial,sans-serif;color:var(--ink);padding:6px 10px}
+  .anw .ttl{text-align:center;font-weight:700;color:var(--muted);font-size:16px;margin-bottom:8px}
+  .anw .stg{border-radius:14px;padding:8px 12px}
+  .anw h3{margin:0 0 4px;font-size:19px}
+  .anw .ast{display:flex;align-items:center;gap:10px;background:#FAF6F0;border-radius:12px;padding:7px 12px;margin:6px 0;font-size:16px}
+  .anw .ast b{flex:0 0 28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .anw .ast .e{font-size:22px}
+  .anw .ast small{display:block;color:var(--muted);font-size:13px}
+  .anw .arw{text-align:center;font-size:26px;color:var(--acc);margin:2px 0}
+  .scene.on .a2{animation:fadeUp .7s ease both;animation-delay:var(--d,0s)}
+  .goal{display:block;border-right:5px solid;border-radius:8px;padding:5px 12px;margin:6px 0;font-weight:700}
   @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
   .bar{flex:none;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;padding:7px;flex-wrap:wrap}
@@ -82,6 +94,11 @@
   <svg id="sv" viewBox="0 0 500 520" aria-label="איור לסעיף הנוכחי">
 
   <!-- 0: words vs. math -->
+  <!-- analytic thinking: two separate stages -->
+  <g class="scene" id="sc-an">
+    <foreignObject x="0" y="0" width="500" height="520"><div class="anw"><div class="ttl a2" style="--d:.1s">שני שלבים נפרדים</div><div class="stg a2" style="--d:.4s;background:#E4ECF1"><h3 style="color:#3F5D73">שלב 1 · בונים את המודל</h3><div class="ast a2" style="--d:0.6s"><b>1</b><span class="e">👀</span><div>מבינים את הסיטואציה<small>מה קורה?</small></div></div><div class="ast a2" style="--d:0.95s"><b>2</b><span class="e">📋</span><div>אוספים את המידע<small>מה ידוע?</small></div></div><div class="ast a2" style="--d:1.3s"><b>3</b><span class="e">🔣</span><div>מתרגמים למתמטיקה<small>קבוצות, מספרים, קשרים</small></div></div></div><div class="arw a2" style="--d:1.7s">⬇</div><div class="stg a2" style="--d:1.9s;background:#E3F0EA"><h3 style="color:#2A7D6A">שלב 2 · אנליזה</h3><div class="ast a2" style="--d:2.1s"><b>4</b><span class="e">🎯</span><div>מנסחים שאלה<small>מה רוצים לדעת?</small></div></div><div class="ast a2" style="--d:2.45s"><b>5</b><span class="e">🧮</span><div>פותרים<small>מחשבים ובודקים</small></div></div><div class="ast a2" style="--d:2.8s"><b>6</b><span class="e">💡</span><div>מפרשים<small>מה התשובה אומרת על המציאות?</small></div></div></div></div></foreignObject>
+  </g>
+
   <g class="scene" id="sc-0">
     <rect x="20" y="16" width="460" height="220" rx="16" fill="#FAF6F0"/>
     <text x="250" y="50" text-anchor="middle" class="he a" font-size="18" font-weight="700" fill="#6B7785">במילים</text>
@@ -285,7 +302,9 @@
       <text x="132" y="248" text-anchor="middle" font-size="34">🔮</text>
       <text x="132" y="292" text-anchor="middle" class="he" font-size="22" font-weight="700" fill="#3F5D73">חיזוי</text>
       <text x="132" y="328" text-anchor="middle" class="he" font-size="16">תל אביב ב־8:10</text></g>
-    <g class="a" style="--d:2.5s">
+    <g class="a" style="--d:3.2s"><rect x="25" y="374" width="450" height="44" rx="14" fill="#FDEBE5" stroke="#E07A5F" stroke-width="2"/>
+      <text x="250" y="402" text-anchor="middle" class="he" font-size="19" font-weight="700" fill="#B5563C">🧠 והרווח הגדול: היכולת לחשוב אנליטית</text></g>
+    <g transform="translate(0,34)"><g class="a" style="--d:2.5s">
       <line x1="60" y1="430" x2="440" y2="430" stroke="#3F5D73" stroke-width="7" stroke-linecap="round"/>
       <circle cx="440" cy="430" r="10" fill="#fff" stroke="#3F5D73" stroke-width="4"/>
       <circle cx="250" cy="430" r="10" fill="#fff" stroke="#3F5D73" stroke-width="4"/>
@@ -294,7 +313,7 @@
       <text x="250" y="470" text-anchor="middle" class="he" font-size="15">הרצליה · 7:58</text>
       <text x="60" y="470" text-anchor="middle" class="he" font-size="15">תל אביב · 8:10</text>
       <g class="ride"><rect x="420" y="398" width="40" height="20" rx="6" fill="#E07A5F"/><rect x="428" y="403" width="9" height="7" fill="#fff"/><rect x="442" y="403" width="9" height="7" fill="#fff"/></g>
-    </g>
+    </g></g>
   </g>
 
   </svg>
@@ -336,22 +355,35 @@ const STEPS=[
   היא מראה רק <b>נקודות</b> (תחנות) ו<b>קווים</b> (מסלולים) – וזה מספיק כדי לתכנן נסיעה.<br>
   זה הכוח של המתמטיקה: מוותרים על פרטים לא חשובים,<br>
   ומשאירים את מה שצריך כדי להבין ולהחליט.`},
- {tag:'למה זה שווה',title:'מה מרוויחים מהשפה הזאת',body:
+ {tag:'למה זה שווה',title:'מה מרוויחים מכל זה',body:
   `<ul class="why">
    <li><b>דיוק</b> – אין ״בערך״ ואין אי־הבנות.</li>
    <li><b>תקשורת</b> – כל אחד קורא את לוח הזמנים ומבין אותו אותו דבר.</li>
    <li><b>חישוב</b> – הנסיעה מנתניה להרצליה לוקחת 16 דקות, אז מגיעים ב־<span class="ltr">7:58</span>:</li>
   </ul>
   <div class="math">7:42 + 16 = 7:58</div>
-  <ul class="why"><li><b>חיזוי</b> – אפשר לדעת מתי נגיע לתל אביב, עוד לפני שעלינו לרכבת.</li></ul>`},
+  <ul class="why"><li><b>חיזוי</b> – אפשר לדעת מתי נגיע לתל אביב, עוד לפני שעלינו לרכבת.</li></ul>
+  <span class="goal" style="border-color:#E07A5F;background:#FDEBE5">והרווח הגדול מכל זה: <b>היכולת לחשוב אנליטית</b>.</span>
+  כשהעולם כתוב בשפה של מתמטיקה (שלב 1), אפשר לשאול עליו שאלות ולמצוא תשובות מדויקות (שלב 2).<br>
+  כך פותרים בעיות – בתכנון נסיעה, ובכל תחום אחר.`},
 ];
+
+/* every step shows its own scene; the analytic-thinking slide opens the presentation */
+STEPS.forEach((s,i)=>{ if(s.sc===undefined) s.sc=i; });
+STEPS.unshift({tag:'חשיבה אנליטית',title:'חשיבה אנליטית: פותרים בעיות בעזרת מתמטיקה',sc:'an',body:
+  `<b>חשיבה אנליטית</b> היא דרך מסודרת לפתור בעיה בעזרת מתמטיקה: במקום לנחש, מפרקים את הבעיה לשלבים.<br>
+  יש בה <b>שני שלבים נפרדים</b>:
+  <span class="goal" style="border-color:#3F5D73;background:#E4ECF1">שלב 1: מתארים את הסיטואציה בשפה של מתמטיקה – בונים מודל.</span>
+  <span class="goal" style="border-color:#2A7D6A;background:#E3F0EA">שלב 2: עונים על שאלות על המערכת – זו האנליזה.</span>
+  בלי שלב 1 אי אפשר לעשות את שלב 2: כדי לחשב ולחזות, צריך קודם תיאור מתמטי של העולם.<br>
+  במצגת הזאת נתמקד ב<b>שלב 1</b>: איך כותבים את העולם בשפה של מתמטיקה.`});
 
 const items=document.getElementById('items'), dots=document.getElementById('dots');
 let cur=0, shown=-1;
 
 function showScene(i){
   document.querySelectorAll('.scene').forEach(g=>g.classList.remove('on'));
-  const g=document.getElementById('sc-'+i);
+  const g=document.getElementById('sc-'+STEPS[i].sc);
   g.getBoundingClientRect();           // restart the scene's animations
   g.classList.add('on');
 }
