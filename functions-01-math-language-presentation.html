@@ -22,11 +22,15 @@
   @media (max-width:700px){body{overflow:auto;display:block}.wrap{flex-direction:column}.panel{flex:none;overflow:visible}.stage{order:-1;height:60vh}}
 
   ol.items{list-style:none;margin:0;padding:0}
-  ol.items > li{background:#fff;border-radius:12px;padding:10px 14px;margin-bottom:9px;cursor:pointer;box-shadow:0 1px 0 var(--line);line-height:1.65;font-size:17px}
-  ol.items > li.cur{cursor:default;box-shadow:inset 4px 0 0 var(--acc),0 1px 0 var(--line)}
-  ol.items > li.ahead{opacity:.45}
+  ol.items > li{background:#fff;border-radius:12px;box-shadow:0 1px 0 var(--line);cursor:pointer}
+  ol.items > li.cur{cursor:default;margin:30px 0;padding:18px 20px;font-size:18px;line-height:1.7;box-shadow:inset 4px 0 0 var(--acc),0 1px 0 var(--line)}
+  ol.items > li.cur h2{font-size:22px;margin:6px 0 8px;color:var(--blue)}
   ol.items > li.new{animation:pop .5s ease both}
-  ol.items > li h2{margin:2px 0 4px;font-size:19px;font-weight:700;color:var(--blue)}
+  ol.items > li:not(.cur){padding:6px 12px;margin-bottom:6px;font-size:14px;opacity:.6}
+  ol.items > li:not(.cur):hover{opacity:.9}
+  ol.items > li:not(.cur) .body{display:none}
+  ol.items > li:not(.cur) h2{display:inline;font-size:15px;font-weight:500;margin:0 6px 0 0;color:var(--blue)}
+  ol.items > li.ahead{opacity:.35}
   .chip{display:inline-block;font-size:12px;font-weight:500;border-radius:6px;padding:1px 9px;background:#E4ECF1;color:var(--blue)}
   li.cur .chip{background:var(--acc);color:#fff}
   .set{background:var(--bg);border-radius:8px;padding:6px 12px;margin-top:6px}
@@ -36,13 +40,6 @@
   .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
 
   /* The section being read: large space above and below and larger text. Every other section shrinks to its tag and title (click to return to it). */
-  ol.items > li.cur{margin:30px 0;padding:18px 20px;font-size:19px;line-height:1.75}
-  ol.items > li.cur h2{font-size:23px;margin:6px 0 8px}
-  ol.items > li:not(.cur){padding:6px 12px;margin-bottom:6px;font-size:14px;opacity:.6}
-  ol.items > li:not(.cur):hover{opacity:.9}
-  ol.items > li:not(.cur) .body{display:none}
-  ol.items > li:not(.cur) h2{display:inline;font-size:15px;font-weight:500;margin:0 6px 0 0}
-  ol.items > li.ahead{opacity:.35}
   .panel::after{content:"";display:block;height:40vh}
   @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
