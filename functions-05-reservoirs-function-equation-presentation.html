@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מצגת – שני מאגרי מים: פונקציה ומשוואה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Layout: 1024×768 class presentation, 5th in the functions series (the reservoirs question of the first growth-and-decay test). Text sections on the right (the current one large, earlier ones shrink to their title), drawing on the left. */
+  :root{--ink:#2E3A45;--muted:#6B7785;--line:#EADFD0;--bg:#FAF6F0;--blue:#3F5D73;--acc:#E07A5F;--sand:#F3E9DC;--gold:#F2CC8F;--green:#2A7D6A;--red:#C0392B;--purple:#6B21A8}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:"Rubik","Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
+  header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:var(--blue)}
+  header h1{font-size:19px;margin:0;font-weight:500;color:#fff}
+  header a{color:var(--gold);text-decoration:none;font-size:14px}
+  .wrap{flex:1;min-height:0;display:flex;gap:10px;padding:10px}
+  .panel{flex:0 0 47%;overflow-y:auto;padding-left:6px;scroll-behavior:smooth}
+  .panel::after{content:"";display:block;height:40vh}
+  .stage{flex:1;min-width:0;background:#fff;border-radius:14px;padding:10px 12px;overflow-y:auto;box-shadow:0 1px 0 var(--line)}
+  @media (max-width:700px){body{overflow:auto;display:block}.wrap{flex-direction:column}.panel{flex:none;overflow:visible}.stage{order:-1}}
+
+  ol.items{list-style:none;margin:0;padding:0}
+  ol.items > li{background:#fff;border-radius:12px;box-shadow:0 1px 0 var(--line);cursor:pointer}
+  ol.items > li.cur{cursor:default;margin:30px 0;padding:18px 20px;font-size:18px;line-height:1.7;box-shadow:inset 4px 0 0 var(--acc),0 1px 0 var(--line)}
+  ol.items > li.cur h2{font-size:22px;margin:6px 0 8px;color:var(--blue)}
+  ol.items > li.new{animation:pop .5s ease both}
+  ol.items > li:not(.cur){padding:6px 12px;margin-bottom:6px;font-size:14px;opacity:.6}
+  ol.items > li:not(.cur):hover{opacity:.9}
+  ol.items > li:not(.cur) .body{display:none}
+  ol.items > li:not(.cur) h2{display:inline;font-size:15px;font-weight:500;margin:0 6px 0 0;color:var(--blue)}
+  ol.items > li.ahead{opacity:.35}
+  .chip{display:inline-block;font-size:12px;font-weight:500;border-radius:6px;padding:1px 9px;background:#E4ECF1;color:var(--blue)}
+  li.cur .chip{background:var(--acc);color:#fff}
+  .def{background:#E3F0EA;border-radius:8px;padding:8px 12px;margin:6px 0}
+  .set{background:var(--bg);border-radius:8px;padding:6px 12px;margin:6px 0}
+  .math{direction:ltr;text-align:left;font-family:"Cambria Math","Times New Roman",serif;font-size:18px;background:var(--bg);border-radius:8px;padding:6px 12px;margin:6px 0}
+  .math div{padding:1px 0}
+  .math bdi{font-family:"Rubik","Segoe UI",Arial,sans-serif;font-size:16px}
+  ul.why{margin:4px 0;padding-right:20px}
+  .ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .bar{flex:none;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;padding:7px;flex-wrap:wrap}
+  .bar button{font:inherit;font-size:16px;border:0;border-radius:8px;padding:8px 18px;cursor:pointer;background:var(--sand);color:var(--blue);font-weight:500}
+  .bar button.main{background:var(--acc);color:#fff}
+  .bar button:disabled{opacity:.4;cursor:default}
+  .dots{display:flex;gap:5px}
+  .dots i{width:10px;height:10px;border-radius:50%;background:#E4DCCF;cursor:pointer}
+  .dots i.on{background:var(--acc)}
+  #cnt{color:var(--muted);min-width:50px;text-align:center}
+
+  /* ---- scene elements ---- */
+  .a{animation:fadeUp .6s ease both;animation-delay:var(--d,0s)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  svg .a{animation-name:fadeIn}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.6s ease forwards;animation-delay:var(--d,0s)}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .st{font-size:15px;font-weight:700;color:var(--muted);text-align:center;margin:2px 0 6px}
+  svg{display:block;width:100%;height:auto;direction:ltr}
+  svg text{font-family:"Rubik","Segoe UI",Arial,sans-serif}
+  table.tb{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
+  table.tb th{background:var(--blue);color:#fff;font-weight:500;padding:5px 8px;text-align:right}
+  table.tb td{padding:4px 8px;border-bottom:1px solid #F0E8DC}
+  table.tb td.m{direction:ltr;text-align:left;font-family:"Cambria Math","Times New Roman",serif}
+  .card{background:var(--bg);border-radius:14px;padding:14px 16px;margin:8px 0;font-size:18px;line-height:1.6}
+  .card.big{font-size:21px;background:#E3F0EA}
+  .flow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+  .flow div{background:var(--bg);border-radius:12px;padding:10px 12px;text-align:center;font-size:15px;min-width:90px}
+  .flow div b{display:block;font-size:24px}
+  .flow span{color:var(--acc);font-size:22px}
+  .nl{margin:6px 0 12px}
+  .nl h4{margin:0 0 2px;font-size:15px;text-align:center;direction:ltr;font-family:"Cambria Math","Times New Roman",serif}
+  .nl h4 small{font-family:"Rubik",Arial,sans-serif;color:var(--green);font-weight:700;margin-left:8px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .mini{background:var(--bg);border-radius:12px;padding:6px;text-align:center;font-size:13px}
+  .mini b{display:block;font-size:14px;color:var(--blue)}
+  .sum td{font-size:14px}
+  @keyframes trA{from{transform:translate(var(--x0),var(--y0))}to{transform:translate(var(--x1),var(--y1))}}
+  .mover{animation:trA 6s linear both;animation-delay:var(--d,0s)}
+  .pulse{animation:pulse 1.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.5)}}
+  .frow{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:17px}
+  .frow .nm{flex:0 0 90px;background:#E4ECF1;border-radius:10px;padding:8px;text-align:center;font-weight:700;direction:ltr}
+  .frow .ar{color:var(--acc);font-size:22px}
+  .frow .tr3{flex:1;background:var(--sand);border-radius:10px;padding:8px 12px;font-family:"Cambria Math","Times New Roman",serif}
+  .rnd{display:inline-block;margin:10px auto 0;font:inherit;font-size:15px;border:0;border-radius:8px;padding:6px 12px;background:var(--gold);color:var(--ink);cursor:pointer;direction:ltr}
+  table.tb tr.hl td{background:#FDEBE5;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <h1>💧 שני מאגרי מים: פונקציה ומשוואה</h1>
+  <a href="index.html#functions">→ למהי פונקציה</a>
+</header>
+<div class="wrap">
+  <section class="panel" id="panel"><ol class="items" id="items"></ol></section>
+  <section class="stage" id="stage"></section>
+</div>
+<div class="bar">
+  <button id="prev">→ הקודם</button>
+  <button id="replay">↻ נגן שוב</button>
+  <div class="dots" id="dots"></div>
+  <span id="cnt"></span>
+  <button id="next" class="main">הבא ←</button>
+</div>
+<script>
+/* ================= helpers ================= */
+const B=x=>`<bdi>${x}</bdi>`;
+const A=(d,html,tag='div',cls='')=>`<${tag} class="a ${cls}" style="--d:${d}s">${html}</${tag}>`;
+const OK='#2A7D6A', BAD='#C0392B';
+const fmt=v=>String(Math.round(v*100)/100);
+
+/* Coordinate plane: o = {x0,x1,y0,y1,W,H,step,lab,xl,yl}. Returns {X,Y,open,close,sx,sy}. */
+function plane(o){
+  const W=o.W||470, H=o.H||420, p=o.pad||34, sx=(W-2*p)/(o.x1-o.x0), sy=(H-2*p)/(o.y1-o.y0);
+  const X=x=>p+(x-o.x0)*sx, Y=y=>H-p-(y-o.y0)*sy;
+  const st=o.step||1, lab=o.lab||1, stx=o.stepX||st, sty=o.stepY||st, lbx=o.labX||lab, lby=o.labY||lab, nf=v=>Number(v).toLocaleString('en-US');
+  let g=`<svg viewBox="0 0 ${W} ${H}"><defs><clipPath id="clip${o.id||''}"><rect x="${p}" y="${p}" width="${W-2*p}" height="${H-2*p}"/></clipPath>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2E3A45"/></marker></defs>`;
+  for(let x=Math.ceil(o.x0/stx)*stx;x<=o.x1;x+=stx) g+=`<line x1="${X(x)}" y1="${Y(o.y0)}" x2="${X(x)}" y2="${Y(o.y1)}" stroke="#EFE7DB"/>`;
+  for(let y=Math.ceil(o.y0/sty)*sty;y<=o.y1;y+=sty) g+=`<line x1="${X(o.x0)}" y1="${Y(y)}" x2="${X(o.x1)}" y2="${Y(y)}" stroke="#EFE7DB"/>`;
+  const ax=Math.max(o.y0,Math.min(0,o.y1)), ay=Math.max(o.x0,Math.min(0,o.x1));
+  g+=`<line x1="${X(o.x0)}" y1="${Y(ax)}" x2="${X(o.x1)+8}" y2="${Y(ax)}" stroke="#2E3A45" stroke-width="1.6" marker-end="url(#ar)"/>
+      <line x1="${X(ay)}" y1="${Y(o.y0)}" x2="${X(ay)}" y2="${Y(o.y1)-8}" stroke="#2E3A45" stroke-width="1.6" marker-end="url(#ar)"/>`;
+  for(let x=Math.ceil(o.x0/lbx)*lbx;x<=o.x1;x+=lbx) if(x!==ay) g+=`<text x="${X(x)}" y="${Y(ax)+15}" font-size="11" text-anchor="middle" fill="#6B7785">${nf(x)}</text>`;
+  for(let y=Math.ceil(o.y0/lby)*lby;y<=o.y1;y+=lby) if(y!==ax) g+=`<text x="${X(ay)-6}" y="${Y(y)+4}" font-size="11" text-anchor="end" fill="#6B7785">${nf(y)}</text>`;
+  g+=`<text x="${X(o.x1)+2}" y="${Y(ax)-8}" font-size="14" font-weight="700" text-anchor="end">${o.xl||'x'}</text><text x="${X(ay)+8}" y="${Y(o.y1)+4}" font-size="14" font-weight="700">${o.yl||'y'}</text>`;
+  return {X,Y,sx,sy,open:g,close:'</svg>',clip:`clip-path="url(#clip${o.id||''})"`};
+}
+/* a tested point: green ✓ if it satisfies, red ✗ if not */
+const tpt=(P,x,y,ok,d,dx=8,dy=-8,anchor='start')=>`<g class="a" style="--d:${d}s"><circle cx="${P.X(x)}" cy="${P.Y(y)}" r="7" fill="${ok?OK:BAD}" stroke="#fff" stroke-width="2"/>
+   <text x="${P.X(x)+dx}" y="${P.Y(y)+dy}" font-size="13" font-weight="700" fill="${ok?OK:BAD}" text-anchor="${anchor}">(${fmt(x)}, ${fmt(y)}) ${ok?'✓':'✗'}</text></g>`;
+const dot=(P,x,y,d,c=OK,r=3.5)=>`<circle class="a" style="--d:${d}s" cx="${P.X(x)}" cy="${P.Y(y)}" r="${r}" fill="${c}"/>`;
+/* line y = m·x + c drawn across the plane */
+const lineY=(P,o,m,c,col,d,w=3)=>`<line ${P.clip} class="draw" pathLength="1" style="--d:${d}s" x1="${P.X(o.x0)}" y1="${P.Y(m*o.x0+c)}" x2="${P.X(o.x1)}" y2="${P.Y(m*o.x1+c)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+const label=(P,x,y,t,col,d,anchor='start',size=14)=>`<text class="a" style="--d:${d}s" x="${P.X(x)}" y="${P.Y(y)}" font-size="${size}" font-weight="700" fill="${col}" text-anchor="${anchor}">${t}</text>`;
+/* number line from a to b with solution points */
+function numLine(title,a,b,sols,note,d,step=1){
+  const W=470,H=58,p=24, X=v=>p+(v-a)/(b-a)*(W-2*p);
+  let s=`<svg viewBox="0 0 ${W} ${H}"><line x1="${p-10}" y1="28" x2="${W-p+10}" y2="28" stroke="#2E3A45" stroke-width="1.6"/>`;
+  for(let v=a;v<=b;v+=step) s+=`<line x1="${X(v)}" y1="23" x2="${X(v)}" y2="33" stroke="#2E3A45"/><text x="${X(v)}" y="50" font-size="11" text-anchor="middle" fill="#6B7785">${v}</text>`;
+  sols.forEach((v,i)=>{ s+=`<circle class="a" style="--d:${d+.3+i*.12}s" cx="${X(v)}" cy="28" r="7" fill="${OK}"/>`; });
+  return A(d,`<h4>${title}<small>${note}</small></h4>`+s+'</svg>','div','nl');
+}
+
+/* trains: x = minutes after 7:30, y = km from Netanya. Train A from Netanya southward 1 km/min; train B from Tel Aviv (32 km) northward 0.6 km/min. */
+const TR={x0:0,x1:40,y0:0,y1:35,step:5,lab:5,xl:'x (דק׳)',yl:'y (ק״מ)'};
+function trainPlane(id){ const P=plane({...TR,id,H:400}); let g=P.open;
+  [['נתניה',0],['הרצליה',19],['תל אביב',32]].forEach(([n,y])=>{ g+=`<line x1="${P.X(0)}" y1="${P.Y(y)}" x2="${P.X(40)}" y2="${P.Y(y)}" stroke="#D8CFC2" stroke-dasharray="4 4"/><text x="${P.X(40)-2}" y="${P.Y(y)-4}" font-size="11" text-anchor="end" fill="#8A5A2B">${n}</text>`; });
+  return {P,g}; }
+const mover=(P,f,col,d,emoji='🚆')=>`<g class="mover" style="--d:${d}s;--x0:${P.X(0)}px;--y0:${P.Y(f(0))}px;--x1:${P.X(40)}px;--y1:${P.Y(f(40))}px"><circle r="9" fill="${col}"/><text y="4" font-size="11" text-anchor="middle">${emoji}</text></g>`;
+const hm=x=>{const m=450+x;return `${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;};
+
+/* ================= the reservoirs (question 1 of the first growth-and-decay test) =================
+   A(t) = 2,000 · 1.5^t   (grows 50% a month)
+   B(t) = 16,000 · b^t    (shrinks by a fixed percent; A(3) = B(3) gives b = 0.75)
+   D(t) = A(t) − B(t)     (the gap) */
+const fA=t=>2000*1.5**t, fB=t=>16000*0.75**t, fD=t=>fA(t)-fB(t);
+const nf=(v,d=3)=>Number(v).toLocaleString('en-US',{maximumFractionDigits:d});
+const CA='#E07A5F', CB='#3F5D73', CD='#6B21A8';
+/* t where D(t) = k, by halving the interval [lo, hi]; returns the steps */
+function halve(k,lo,hi,n=7){ const out=[]; for(let i=0;i<n;i++){ const m=(lo+hi)/2, v=fD(m); out.push([lo,hi,m,v]); if((fD(lo)-k)*(v-k)<=0) hi=m; else lo=m; } return out; }
+const solveD=(k,lo,hi)=>{for(let i=0;i<60;i++){const m=(lo+hi)/2; if((fD(lo)-k)*(fD(m)-k)<=0) hi=m; else lo=m;} return (lo+hi)/2;};
+const T45=solveD(4500,3,4), T10=solveD(10000,4,5);
+
+/* two tanks: water level animated month by month from t = 0 to t = 5 */
+function tanks(d=0){
+  const H=200, top=40, lev=v=>v/16000*H;
+  const kf=(id,f)=>`@keyframes ${id}{${[0,1,2,3,4,5].map(t=>`${t*20}%{height:${lev(f(t))}px;y:${top+H-lev(f(t))}px}`).join('')}}`;
+  const tank=(x,f,id,col,name,start)=>`<rect x="${x}" y="${top}" width="140" height="${H}" rx="8" fill="#F8FBFD" stroke="${col}" stroke-width="3"/>
+    <rect x="${x+3}" width="134" rx="5" fill="${col}" opacity=".75" style="animation:${id} 7s linear ${d}s both"/>
+    <text x="${x+70}" y="${top-12}" font-size="16" font-weight="700" text-anchor="middle" fill="${col}">${name}</text>
+    <text x="${x+70}" y="${top+H+24}" font-size="13" text-anchor="middle" fill="#6B7785">${start}</text>`;
+  return `<style>${kf('lvA',fA)}${kf('lvB',fB)}</style><svg viewBox="0 0 470 290">${tank(270,fA,'lvA',CA,'מאגר א׳','מתחיל עם 2,000 · גדל')}${tank(60,fB,'lvB',CB,'מאגר ב׳','מתחיל עם 16,000 · קטן')}
+    <text x="235" y="282" font-size="13" text-anchor="middle" fill="#6B7785">הזמן עובר: חודש 0 → חודש 5</text></svg>`;
+}
+/* table of months: which columns are known so far */
+function monthTable(showA,showB,showD=false,hl=-1,d=0){
+  const q='<span style="color:#C0392B;font-weight:700">?</span>';
+  return `<table class="tb"><tr><th>t (חודשים)</th><th style="background:${CA}">A(t) – מאגר א׳</th><th>B(t) – מאגר ב׳</th>${showD?`<th style="background:${CD}">D(t) – הפער</th>`:''}</tr>`
+   +[0,1,2,3,4,5].map((t,i)=>A(d+i*.15,`<td class="m">${t}</td><td class="m">${showA?nf(fA(t)):(t===0?'2,000':q)}</td><td class="m">${showB?nf(fB(t)):(t===0?'16,000':q)}</td>${showD?`<td class="m">${nf(fD(t))}</td>`:''}`,'tr',t===hl?'hl':'')).join('')+`</table>`;
+}
+/* graph of A and B (and optionally D) */
+function graph(o={}){
+  const D=o.D, P=plane({x0:0,x1:6,y0:D?-16000:0,y1:D?16000:17000,id:o.id||'g',stepX:1,stepY:D?4000:2000,labX:1,labY:4000,xl:'t (חודשים)',yl:'מ״ק',pad:52,H:o.H||400});
+  const curve=(f,col,d,w=3.5)=>{let pts=[];for(let t=0;t<=6.0001;t+=0.05)pts.push(`${P.X(t)},${P.Y(f(t))}`);return `<polyline ${P.clip} class="draw" pathLength="1" style="--d:${d}s" points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="${w}"/>`;};
+  let g=P.open;
+  if(!D){ g+=curve(fA,CA,.2)+curve(fB,CB,.5)+label(P,5.9,16200,'A(t)',CA,1,'end',15)+label(P,0.15,15200,'B(t)',CB,1,'start',15); }
+  else{ g+=curve(fD,CD,.2,4)+label(P,5.4,13500,'D(t)',CD,1,'end',15); }
+  return {P,g};
+}
+
+/* ================= slides ================= */
+const STEPS=[
+ {tag:'השאלה',title:'שני מאגרי מים',
+  body:()=>`נחזור לשאלה 1 במבחן הראשון על פונקציות גדילה ודעיכה:<br>
+   <b style="color:${CA}">מאגר א׳</b> מתחיל עם 2,000 מ״ק וגדל ב־50% בכל חודש.<br>
+   <b style="color:${CB}">מאגר ב׳</b> מתחיל עם 16,000 מ״ק וקטן באחוז קבוע בכל חודש.<br>
+   אחרי 3 חודשים יש בשני המאגרים אותה כמות.<br>
+   על השאלה הזאת אפשר לשאול הרבה שאלות: כמה מים יש בכל מאגר? מתי הכמויות שוות? מה הפער אחרי 5 חודשים? מתי הפער יגיע ל־4,500 מ״ק?<br>
+   כדי לענות, צריך שני כלים: <b>פונקציה</b> ו<b>משוואה</b>.`,
+  scene:()=>A(.1,`<div class="st">מאגר א׳ מתמלא, מאגר ב׳ מתרוקן</div>`)+tanks(.4)},
+
+ {tag:'פונקציה',title:'הכמות במאגר היא פונקציה של הזמן',
+  body:()=>`בכל חודש יש בכל מאגר <b>כמות אחת</b> של מים. לכן הכמות היא פונקציה של הזמן:
+   <div class="math"><div>t – ${B('מספר החודשים')}</div><div>A(t) – ${B('הכמות במאגר א׳ אחרי t חודשים')}</div><div>B(t) – ${B('הכמות במאגר ב׳ אחרי t חודשים')}</div></div>
+   תחום: החודשים. טווח: כמויות המים.<br>
+   אם היינו יודעים את כל הערכים של הפונקציות, היינו יכולים לענות על <b>כל</b> שאלה על המאגרים.`,
+  scene:()=>A(.1,`<div class="st">לכל חודש – כמות אחת</div>`)
+   +[0,1,2,3].map((t,i)=>A(.4+i*.4,`<div class="frow"><span class="nm">t = ${t}</span><span class="ar">←</span><span class="tr3" style="direction:ltr;text-align:left">A(${t}) = ?</span></div>`)).join('')
+   +A(2.2,`<div class="card">🗝️ פונקציה = לכל זמן יש תשובה אחת.<br>השאלה היא: <b>מהן התשובות?</b></div>`)},
+
+ {tag:'פונקציה',title:'הערכים לא ידועים – צריך למצוא אותם',
+  body:()=>`בשאלה לא נתונים כל הערכים. נתונות רק ההתחלות, וקצב השינוי של מאגר א׳.<br>
+   לכן קודם צריך <b>למצוא את הפונקציות</b> מתוך המידע הקיים. פונקציית גדילה או דעיכה נראית כך:
+   <div class="math"><div>f(t) = a · b<sup>t</sup></div></div>
+   a – הכמות בהתחלה. b – הכופל בכל חודש.<br>
+   כשנמצא את a ואת b לכל מאגר, נוכל לחשב כל ערך.`,
+  scene:()=>A(.1,`<div class="st">מה ידוע ומה חסר</div>`)+monthTable(false,false,false,-1,.3)
+   +A(1.6,`<div class="card">ידוע רק השורה הראשונה. כל סימן <b style="color:#C0392B">?</b> הוא ערך שהפונקציה תיתן לנו.</div>`)},
+
+ {tag:'פונקציה',title:'מוצאים את A(t)',
+  body:()=>`מאגר א׳ גדל ב־50% בכל חודש, כלומר בכל חודש יש 150% מהכמות הקודמת:
+   <div class="math"><div>b = 1 + p/100</div><div>b = 1 + 50/100</div><div>b = 1.5</div></div>
+   הכמות בהתחלה: <span class="ltr">a = 2,000</span>.
+   <div class="math"><div>A(t) = a · b<sup>t</sup></div><div>A(t) = 2,000 · 1.5<sup>t</sup></div></div>
+   עכשיו אפשר לחשב כל ערך של מאגר א׳, למשל:
+   <div class="math"><div>A(3) = 2,000 · 1.5<sup>3</sup> = 2,000 · 3.375 = 6,750</div></div>`,
+  scene:()=>A(.1,`<div class="st" style="direction:ltr">A(t) = 2,000 · 1.5<sup>t</sup></div>`)+monthTable(true,false,false,3,.3)},
+
+ {tag:'פונקציה',title:'מוצאים את B(t) מהמידע הקיים',
+  body:()=>`במאגר ב׳ האחוז לא נתון. אבל יש מידע אחר: אחרי 3 חודשים הכמויות שוות.
+   <div class="math"><div>B(3) = A(3) = 6,750</div></div>
+   מציבים בתבנית של פונקציית דעיכה:
+   <div class="math"><div>B(t) = a · b<sup>t</sup></div><div>16,000 · b<sup>3</sup> = 6,750</div><div>b<sup>3</sup> = 6,750 / 16,000</div><div>b<sup>3</sup> = 0.421875</div><div>b = ∛0.421875</div><div>b = 0.75</div></div>
+   הכופל 0.75 אומר שבכל חודש נשארים 75%, כלומר המאגר קטן ב־25% בחודש.
+   <div class="math"><div>B(t) = 16,000 · 0.75<sup>t</sup></div></div>`,
+  scene:()=>A(.1,`<div class="st" style="direction:ltr">B(t) = 16,000 · 0.75<sup>t</sup></div>`)+monthTable(true,true,false,3,.3)
+   +A(1.6,`<div class="card">🔎 את b מצאנו מתוך <b>מידע שנתון</b> – השוויון אחרי 3 חודשים.</div>`)},
+
+ {tag:'פונקציה',title:'עכשיו כל הערכים ידועים',
+  body:()=>`יש לנו שתי פונקציות:
+   <div class="math"><div>A(t) = 2,000 · 1.5<sup>t</sup></div><div>B(t) = 16,000 · 0.75<sup>t</sup></div></div>
+   לכל חודש – ואפילו לחלק של חודש – אפשר לחשב את הכמות בכל מאגר.<br>
+   בגרף: מאגר א׳ עולה (גדילה), מאגר ב׳ יורד (דעיכה).<br>
+   עכשיו אפשר לשאול שאלות ולמצוא להן תשובות.`,
+  scene:()=>{const {P,g}=graph({id:'a'}); return A(0,`<div class="st">שתי הפונקציות על גרף אחד</div>`)+g+[0,1,2,3,4,5].map((t,i)=>dot(P,t,fA(t),1.6+i*.1,CA,4)+dot(P,t,fB(t),1.6+i*.1,CB,4)).join('')+P.close;}},
+
+ {tag:'משוואה',title:'מהי משוואה?',
+  body:()=>`<div class="def"><b>משוואה היא תנאי.</b><br>
+   מציבים בה ערכים ובודקים: הערך <b>מקיים</b> את המשוואה, או <b>לא מקיים</b> אותה.<br>
+   ערכים שמקיימים את התנאי נותנים לנו <b>מידע אמיתי</b>.</div>
+   כשיש לנו פונקציות, יש שני סוגים של שאלות:
+   <ul class="why"><li><b>שאלת פונקציה:</b> נותנים זמן ומחשבים כמות – מציבים.</li>
+   <li><b>שאלת משוואה:</b> נותנים תנאי על הכמות ומחפשים את הזמן – פותרים.</li></ul>`,
+  scene:()=>A(.1,`<div class="flow"><div><b>📝</b>תנאי</div><span>←</span><div><b>🔢</b>מציבים t</div><span>←</span><div><b><span style="color:${OK}">✓</span> / <span style="color:${BAD}">✗</span></b>מקיים?</div><span>←</span><div><b>💡</b>מידע אמיתי</div></div>`)
+   +`<table class="tb"><tr><th>השאלה</th><th>סוג</th><th>מה עושים</th></tr>`
+   +[['כמה מים יש במאגר א׳ אחרי 4 חודשים?','פונקציה','מציבים t = 4'],['מתי הכמויות שוות?','משוואה','מחפשים t שמקיים A(t) = B(t)'],['מה הפער אחרי 5 חודשים?','פונקציה','מציבים t = 5'],['מתי הפער יהיה 4,500?','משוואה','מחפשים t שמקיים את התנאי']]
+     .map((r,i)=>A(.6+i*.4,`<td>${r[0]}</td><td class="${r[1]==='משוואה'?'ok':''}">${r[1]}</td><td>${r[2]}</td>`,'tr')).join('')+`</table>`},
+
+ {tag:'שאלה 1',title:'מתי הכמויות במאגרים שוות?',
+  body:()=>`התנאי: הכמות במאגר א׳ שווה לכמות במאגר ב׳.
+   <div class="math"><div>A(t) = B(t)</div><div>2,000 · 1.5<sup>t</sup> = 16,000 · 0.75<sup>t</sup></div></div>
+   מחלקים את שני הצדדים ב־2,000 וב־<span class="ltr">0.75<sup>t</sup></span>:
+   <div class="math"><div>1.5<sup>t</sup> / 0.75<sup>t</sup> = 16,000 / 2,000</div><div>(1.5 / 0.75)<sup>t</sup> = 8</div><div>2<sup>t</sup> = 8</div><div>t = 3</div></div>
+   💡 <b>המידע האמיתי:</b> הכמויות שוות <b>רק</b> אחרי 3 חודשים – 6,750 מ״ק בכל מאגר. לפני כן מאגר ב׳ גדול יותר, ואחרי כן מאגר א׳.<br>
+   המשוואה נתנה יותר ממה שהיה בשאלה: שאין עוד רגע שבו הכמויות שוות.`,
+  scene:()=>{const {P,g}=graph({id:'b'});
+   return A(0,`<div class="st">הפתרון: נקודת החיתוך</div>`)+g
+    +`<line class="draw" pathLength="1" style="--d:1.2s" x1="${P.X(3)}" y1="${P.Y(6750)}" x2="${P.X(3)}" y2="${P.Y(0)}" stroke="${OK}" stroke-width="2"/>`
+    +`<g class="a" style="--d:1.6s"><circle class="pulse" cx="${P.X(3)}" cy="${P.Y(6750)}" r="9" fill="${OK}" stroke="#fff" stroke-width="2"/></g>`
+    +label(P,3.15,7900,'t = 3 · 6,750 מ״ק ✓',OK,1.8,'start',14)+P.close
+    +A(2.2,`<div class="card" style="text-align:center;direction:ltr;font-family:'Cambria Math',serif">2<sup>1</sup> = 2 · 2<sup>2</sup> = 4 · <b style="color:${OK}">2<sup>3</sup> = 8 ✓</b> · 2<sup>4</sup> = 16</div>`);}},
+
+ {tag:'שאלה 2',title:'מה הפער אחרי 5 חודשים?',
+  body:()=>`הפער הוא פונקציה חדשה, שבנויה משתי הפונקציות:
+   <div class="math"><div>D(t) = A(t) − B(t)</div></div>
+   זו <b>שאלת פונקציה</b>: נותנים t ומחשבים. מציבים <span class="ltr">t = 5</span>:
+   <div class="math"><div>A(5) = 2,000 · 1.5<sup>5</sup> = 2,000 · 7.59375 = 15,187.5</div><div>B(5) = 16,000 · 0.75<sup>5</sup> = 16,000 · 0.2373046875 = 3,796.875</div><div>D(5) = 15,187.5 − 3,796.875 = 11,390.625</div></div>
+   💡 אחרי 5 חודשים יש במאגר א׳ יותר מים, בפער של <b>11,390.625 מ״ק</b>.<br>
+   כש־D(t) שלילי, מאגר ב׳ גדול יותר. למשל <span class="ltr">D(1) = 3,000 − 12,000 = −9,000</span>.`,
+  scene:()=>A(.1,`<div class="st" style="direction:ltr">D(t) = A(t) − B(t)</div>`)+monthTable(true,true,true,5,.3)
+   +A(1.6,`<div class="card">➖ כש־D(t) שלילי – מאגר ב׳ גדול יותר. כש־D(t) חיובי – מאגר א׳ גדול יותר. ב־<span class="ltr">t = 3</span> הפער הוא 0.</div>`)},
+
+ {tag:'שאלה 3',title:'מתי הפער יהיה 4,500 מ״ק?',
+  body:()=>`עכשיו השאלה הפוכה: נותנים את הפער ומחפשים את הזמן. זו <b>שאלת משוואה</b>.<br>
+   ״הפער הוא 4,500״ יכול לקרות בשני מצבים – כשמאגר ב׳ גדול יותר, וכשמאגר א׳ גדול יותר:
+   <div class="math"><div>D(t) = −4,500</div><div>D(t) = 4,500</div></div>
+   בודקים בהצבה את החודשים השלמים:
+   <div class="math"><div>D(2) = 4,500 − 9,000 = −4,500 ✓</div><div>D(3) = 0 ✗</div><div>D(4) = 10,125 − 5,062.5 = 5,062.5 ✗</div></div>
+   פתרון אחד: <span class="ltr">t = 2</span>. בין חודש 3 לחודש 4 הפער עובר מ־0 ל־5,062.5, ולכן שם יש <b>פתרון שני</b>. נמצא אותו בשקף הבא.`,
+  scene:()=>{const {P,g}=graph({id:'c',D:true});
+   return A(0,`<div class="st">הפער D(t) והקווים ±4,500</div>`)+g
+    +[4500,-4500].map((k,i)=>`<line class="draw" pathLength="1" style="--d:${1+i*.3}s" x1="${P.X(0)}" y1="${P.Y(k)}" x2="${P.X(6)}" y2="${P.Y(k)}" stroke="${OK}" stroke-width="2"/>`+label(P,0.1,k+700,(k>0?'':'−')+'4,500',OK,1.2+i*.3,'start',13)).join('')
+    +`<g class="a" style="--d:1.8s"><circle class="pulse" cx="${P.X(2)}" cy="${P.Y(-4500)}" r="8" fill="${OK}" stroke="#fff" stroke-width="2"/></g>`+label(P,2.1,-6200,'t = 2 ✓',OK,2,'start',14)
+    +`<g class="a" style="--d:2.4s"><circle class="pulse" cx="${P.X(T45)}" cy="${P.Y(4500)}" r="8" fill="${OK}" stroke="#fff" stroke-width="2"/></g>`+label(P,T45-0.1,5600,'t = ?',OK,2.6,'end',14)
+    +P.close;}},
+
+ {tag:'שאלה 3',title:'מוצאים את הזמן בצמצום',
+  body:()=>{const H=halve(4500,3,4,6);
+   return `את <span class="ltr">D(t) = 4,500</span> לא פותרים בפעולות פשוטות, כי יש שתי חזקות שונות. אבל משוואה היא תנאי – אפשר <b>להציב ולבדוק</b>.<br>
+   בכל שלב מציבים את האמצע של הקטע, ובודקים אם הפער גדול או קטן מ־4,500:
+   <div class="math">${H.map(([lo,hi,m,v])=>`<div>D(${nf(m,4)}) = ${nf(v,1)} ${v<4500?'< 4,500 → '+B('מגדילים את t'):'> 4,500 → '+B('מקטינים את t')}</div>`).join('')}</div>
+   כל שלב מחצה את הקטע. אחרי כמה שלבים:
+   <div class="math"><div>t ≈ ${nf(T45,2)}</div></div>
+   💡 <b>המידע האמיתי:</b> הפער מגיע ל־4,500 מ״ק פעמיים – אחרי חודשיים (מאגר ב׳ גדול יותר), ושוב אחרי כ־${nf(T45,1)} חודשים (מאגר א׳ גדול יותר).`;},
+  scene:()=>{const H=halve(4500,3,4,6);
+   return A(.1,`<div class="st">הקטע שבו נמצא הפתרון הולך וקטן</div>`)
+    +`<table class="tb"><tr><th>הקטע</th><th>מציבים t</th><th>D(t)</th><th>הפתרון</th></tr>`
+    +H.map(([lo,hi,m,v],i)=>A(.4+i*.4,`<td class="m">[${nf(lo,4)}, ${nf(hi,4)}]</td><td class="m">${nf(m,4)}</td><td class="m">${nf(v,1)}</td><td>${v<4500?'מאוחר יותר':'מוקדם יותר'}</td>`,'tr')).join('')+`</table>`
+    +A(3,`<div class="card">✓ <span class="ltr">t ≈ ${nf(T45,2)}</span>: <span class="ltr">D(${nf(T45,2)}) ≈ ${nf(fD(T45),0)}</span></div>`);}},
+
+ {tag:'נסו בעצמכם',title:'מחפשים זמן לפי תנאי',
+  body:()=>`בחרו תנאי והזיזו את t. כשהתנאי מתקיים, הסימון הופך לירוק.<br>
+   כך אפשר למצוא תשובה לכל שאלה מהסוג ״מתי…?״ – גם כשאין דרך אלגברית קצרה.<br>
+   למשל: מתי מאגר א׳ יהיה גדול ממאגר ב׳ ב־10,000 מ״ק? התשובה: אחרי כ־${nf(T10,2)} חודשים.`,
+  scene:()=>`<div class="card" style="font-size:15px">
+     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+      <button class="rnd" style="margin:0" onclick="setCond('eq')">A(t) = B(t)</button>
+      <button class="rnd" style="margin:0" onclick="setCond('p45')">D(t) = 4,500</button>
+      <button class="rnd" style="margin:0" onclick="setCond('m45')">D(t) = −4,500</button>
+      <button class="rnd" style="margin:0" onclick="setCond('p10')">D(t) = 10,000</button></div>
+     <div id="cond" style="font-weight:700;direction:ltr;text-align:center;font-size:18px"></div>
+     <input id="tr" type="range" min="0" max="6" step="0.01" value="1" oninput="tryT()" style="width:100%;margin:10px 0">
+     <div id="tv" style="direction:ltr;font-family:'Cambria Math',serif;font-size:17px;line-height:1.7"></div>
+     <div id="ok" style="font-size:20px;font-weight:700;text-align:center;margin-top:6px"></div></div>
+     ${tanks(0).replace(/animation:lv[AB] 7s linear 0s both/g,'').replace('<svg','<svg id="tk"')}`,
+  after:()=>{setCond('p45');}},
+
+ {tag:'סיכום',title:'פונקציה ומשוואה – שני כלים',
+  body:()=>`<ul class="why">
+   <li><b>פונקציה</b> נותנת לכל זמן כמות אחת. כדי להשתמש בה צריך קודם <b>למצוא</b> אותה מהמידע הקיים (a ו־b).</li>
+   <li><b>שאלת פונקציה</b>: נותנים t ומחשבים – מציבים.</li>
+   <li><b>משוואה</b> היא תנאי. <b>שאלת משוואה</b>: מחפשים את כל ה־t שמקיימים את התנאי.</li>
+   <li>למשוואה יכולים להיות פתרון אחד (הכמויות שוות פעם אחת) או כמה פתרונות (הפער 4,500 פעמיים).</li>
+   <li>כשאין דרך אלגברית קצרה, מציבים ובודקים ומצמצמים את הקטע.</li></ul>`,
+  scene:()=>`<table class="tb"><tr><th>השאלה</th><th>הכלי</th><th>התשובה</th></tr>`
+   +[['מה הפונקציה של מאגר א׳?','מידע נתון','A(t) = 2,000 · 1.5ᵗ'],['מה הפונקציה של מאגר ב׳?','מידע נתון + השוויון ב־t = 3','B(t) = 16,000 · 0.75ᵗ'],['מתי הכמויות שוות?','משוואה','t = 3'],['מה הפער אחרי 5 חודשים?','פונקציה','D(5) = 11,390.625'],['מתי הפער 4,500?','משוואה','t = 2 · t ≈ '+nf(T45,2)],['מתי א׳ גדול ב־10,000?','משוואה','t ≈ '+nf(T10,2)]]
+     .map((r,i)=>A(.3+i*.35,`<td>${r[0]}</td><td>${r[1]}</td><td class="m">${r[2]}</td>`,'tr')).join('')+`</table>`},
+];
+
+/* the try-it slide */
+const COND={eq:{txt:'A(t) = B(t)',f:t=>fD(t),k:0},p45:{txt:'D(t) = 4,500',f:fD,k:4500},m45:{txt:'D(t) = −4,500',f:fD,k:-4500},p10:{txt:'D(t) = 10,000',f:fD,k:10000}};
+let cond='p45';
+function setCond(c){cond=c; const e=document.getElementById('cond'); if(e) e.textContent=COND[c].txt; tryT();}
+function tryT(){
+  const r=document.getElementById('tr'); if(!r) return; const t=+r.value, C=COND[cond], v=C.f(t), ok=Math.abs(v-C.k)<=60;
+  document.getElementById('tv').innerHTML=`t = ${t.toFixed(2)}<br><span style="color:${CA}">A(t) = ${nf(fA(t),1)}</span><br><span style="color:${CB}">B(t) = ${nf(fB(t),1)}</span><br><span style="color:${CD}">D(t) = ${nf(fD(t),1)}</span>`;
+  const o=document.getElementById('ok'); o.textContent=ok?'✓ התנאי מתקיים':(v<C.k?'✗ קטן מדי':'✗ גדול מדי'); o.style.color=ok?OK:BAD;
+  const H=200,top=40,lev=x=>Math.min(x,16500)/16000*H, tk=document.getElementById('tk');
+  if(tk){const rs=tk.querySelectorAll('rect'); const setR=(el,x)=>{el.setAttribute('height',lev(x));el.setAttribute('y',top+H-lev(x));}; setR(rs[1],fA(t)); setR(rs[3],fB(t));}
+}
+
+/* ================= Engine ================= */
+const items=document.getElementById('items'), dots=document.getElementById('dots'), stage=document.getElementById('stage');
+let cur=0, shown=-1;
+function render(isNew){
+  items.innerHTML=STEPS.slice(0,shown+1).map((s,i)=>
+    `<li data-i="${i}" class="${i===cur?'cur':''} ${i>cur?'ahead':''} ${isNew&&i===shown?'new':''}">
+      <span class="chip">${s.tag}</span><h2>${s.title}</h2><div class="body">${i===cur?s.body():''}</div></li>`).join('');
+  dots.innerHTML=STEPS.map((_,i)=>`<i data-i="${i}" class="${i===cur?'on':''}" title="${i+1}"></i>`).join('');
+  document.getElementById('cnt').textContent=`${cur+1} / ${STEPS.length}`;
+  document.getElementById('prev').disabled=cur===0;
+  document.getElementById('next').disabled=cur===STEPS.length-1;
+  const el=items.querySelector('li.cur'); if(el) el.scrollIntoView({block:'center'});
+}
+function showScene(i){ stage.innerHTML=STEPS[i].scene(); stage.scrollTop=0; if(STEPS[i].after) STEPS[i].after(); }
+function go(i){
+  if(i<0||i>=STEPS.length) return;
+  const isNew=i>shown; if(isNew) shown=i;
+  cur=i; render(isNew); showScene(i);
+}
+document.getElementById('next').onclick=()=>go(cur+1);
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('replay').onclick=()=>showScene(cur);
+items.onclick=e=>{const li=e.target.closest('ol.items > li'); if(li&&+li.dataset.i!==cur) go(+li.dataset.i);};
+dots.onclick=e=>{const d=e.target.closest('i[data-i]'); if(d) go(+d.dataset.i);};
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(cur+1);}
+  if(e.key==='ArrowRight'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
+});
+go(0);
+</script>
+</body>
+</html>

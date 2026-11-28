@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מצגת – מהי פונקציה ולמה צריך אותה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Layout: 1024×768 class presentation, continues functions-01. Text sections on the right (each "next" adds one), illustration on the left. */
+  :root{--ink:#2E3A45;--muted:#6B7785;--line:#EADFD0;--bg:#FAF6F0;--blue:#3F5D73;--acc:#E07A5F;--sand:#F3E9DC;--gold:#F2CC8F;--green:#2A7D6A;--red:#C0392B}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:"Rubik","Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
+  header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:var(--blue)}
+  header h1{font-size:19px;margin:0;font-weight:500;color:#fff}
+  header a{color:var(--gold);text-decoration:none;font-size:14px}
+  .wrap{flex:1;min-height:0;display:flex;gap:10px;padding:10px}
+  .panel{flex:0 0 47%;overflow-y:auto;padding-left:6px;scroll-behavior:smooth}
+  .stage{flex:1;min-width:0;background:#fff;border-radius:14px;padding:6px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 0 var(--line)}
+  svg{width:100%;height:100%;display:block;fill:var(--ink)}
+  @media (max-width:700px){body{overflow:auto;display:block}.wrap{flex-direction:column}.panel{flex:none;overflow:visible}.stage{order:-1;height:60vh}}
+
+  ol.items{list-style:none;margin:0;padding:0}
+  ol.items > li{background:#fff;border-radius:12px;padding:10px 14px;margin-bottom:9px;cursor:pointer;box-shadow:0 1px 0 var(--line);line-height:1.65;font-size:17px}
+  ol.items > li.cur{cursor:default;box-shadow:inset 4px 0 0 var(--acc),0 1px 0 var(--line)}
+  ol.items > li.ahead{opacity:.45}
+  ol.items > li.new{animation:pop .5s ease both}
+  ol.items > li h2{margin:2px 0 4px;font-size:19px;font-weight:700;color:var(--blue)}
+  .chip{display:inline-block;font-size:12px;font-weight:500;border-radius:6px;padding:1px 9px;background:#E4ECF1;color:var(--blue)}
+  li.cur .chip{background:var(--acc);color:#fff}
+  .set{background:var(--bg);border-radius:8px;padding:6px 12px;margin-top:6px}
+  .def{background:#E3F0EA;border-radius:8px;padding:8px 12px;margin-top:6px}
+  .math{direction:ltr;text-align:left;font-family:"Cambria Math","Times New Roman",serif;font-size:18px;background:var(--bg);border-radius:8px;padding:6px 12px;margin-top:4px}
+  .math div{padding:1px 0}
+  ul.why{margin:4px 0 0;padding-right:20px}
+  .ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+
+  /* The section being read: large space above and below and larger text. Every other section shrinks to its tag and title (click to return to it). */
+  ol.items > li.cur{margin:30px 0;padding:18px 20px;font-size:19px;line-height:1.75}
+  ol.items > li.cur h2{font-size:23px;margin:6px 0 8px}
+  ol.items > li:not(.cur){padding:6px 12px;margin-bottom:6px;font-size:14px;opacity:.6}
+  ol.items > li:not(.cur):hover{opacity:.9}
+  ol.items > li:not(.cur) .body{display:none}
+  ol.items > li:not(.cur) h2{display:inline;font-size:15px;font-weight:500;margin:0 6px 0 0}
+  ol.items > li.ahead{opacity:.35}
+  .panel::after{content:"";display:block;height:40vh}
+
+  /* Film: the train moves on the line map from --x0 to --x1 (then to --x2 when it continues), the view in the window scrolls while moving */
+  .scene.on .tr{animation:trmove 2.2s ease-in-out both}
+  @keyframes trmove{from{transform:translateX(var(--x0))}to{transform:translateX(var(--x1))}}
+  .scene.on .tr2{animation:trmove2 2.4s ease-in-out 3s both}
+  @keyframes trmove2{from{transform:translateX(0)}to{transform:translateX(var(--dx))}}
+  .scene.on .scroll{animation:scroll 1.6s linear infinite}
+  @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(120px)}}
+
+  /* Slide 8: the train goes Netanya → Herzliya → Tel Aviv, waits, and returns; the marker runs on the time axis (8 s = 71 minutes) */
+  .scene.on .shuttle{animation:shuttle 8s linear 1s both}
+  @keyframes shuttle{0%{transform:translateX(440px)}22.5%{transform:translateX(250px)}39.4%{transform:translateX(60px)}60.6%{transform:translateX(60px)}77.5%{transform:translateX(250px)}100%{transform:translateX(440px)}}
+  .scene.on .tmark{animation:tmark 8s linear 1s both}
+  @keyframes tmark{from{transform:translateX(45px)}to{transform:translateX(455px)}}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .bar{flex:none;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;padding:7px;flex-wrap:wrap}
+  .bar button{font:inherit;font-size:16px;border:0;border-radius:8px;padding:8px 18px;cursor:pointer;background:var(--sand);color:var(--blue);font-weight:500}
+  .bar button.main{background:var(--acc);color:#fff}
+  .bar button:disabled{opacity:.4;cursor:default}
+  .dots{display:flex;gap:5px}
+  .dots i{width:10px;height:10px;border-radius:50%;background:#E4DCCF;cursor:pointer}
+  .dots i.on{background:var(--acc)}
+  #cnt{color:var(--muted);min-width:50px;text-align:center}
+
+  /* SVG: one scene per section; elements with class "a" appear one after another (delay in --d) */
+  svg text{font-family:"Rubik","Segoe UI",Arial,sans-serif}
+  .he{direction:rtl;unicode-bidi:embed}
+  .lt{direction:ltr}
+  .scene{display:none}
+  .scene.on{display:inline}
+  .scene.on .a{animation:fadeUp .7s ease both;animation-delay:var(--d,0s)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .scene.on .inp{animation:inp 5s ease-in-out infinite}
+  @keyframes inp{0%{transform:translateX(0);opacity:0}10%{opacity:1}40%{transform:translateX(-120px);opacity:1}50%,100%{transform:translateX(-120px);opacity:0}}
+  .scene.on .outp{animation:outp 5s ease-in-out infinite}
+  @keyframes outp{0%,45%{transform:translateX(110px);opacity:0}75%{transform:translateX(0);opacity:1}92%{opacity:1}100%{transform:translateX(0);opacity:0}}
+  .scene.on .gear{animation:spin 3s linear infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .flick{animation:flick 1.2s steps(2) infinite}
+  @keyframes flick{50%{opacity:.25}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🚆 מהי פונקציה ולמה צריך אותה</h1>
+  <a href="index.html#functions">→ למהי פונקציה</a>
+</header>
+<div class="wrap">
+  <section class="panel" id="panel"><ol class="items" id="items"></ol></section>
+  <section class="stage">
+    <svg id="sv" viewBox="0 0 500 520" aria-label="איור לסעיף הנוכחי">
+      <defs>
+        <marker id="m-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#E07A5F"/></marker>
+        <marker id="m-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A7D6A"/></marker>
+        <marker id="m-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C0392B"/></marker>
+        <marker id="m-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#CBD5E1"/></marker>
+      <clipPath id="win"><rect x="150" y="135" width="220" height="95" rx="8"/></clipPath>
+      </defs><g id="scenes"></g>
+    </svg>
+  </section>
+</div>
+<div class="bar">
+  <button id="prev">→ הקודם</button>
+  <button id="replay">↻ נגן שוב</button>
+  <div class="dots" id="dots"></div>
+  <span id="cnt"></span>
+  <button id="next" class="main">הבא ←</button>
+</div>
+<script>
+/* ---------- SVG helpers ---------- */
+const COL={acc:'#E07A5F',ok:'#2A7D6A',bad:'#C0392B',dim:'#CBD5E1'};
+const isLtr=t=>/^[\d:.+\-= ()fdt]+$/.test(t);
+const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.anchor||'middle'}" class="${isLtr(t)&&!o.he?'lt':'he'} ${o.cls||''}" font-size="${o.size||18}" ${o.w?`font-weight="${o.w}"`:''} fill="${o.fill||'#2E3A45'}" ${o.d!=null?`style="--d:${o.d}s"`:''}>${t}</text>`;
+const A=(d,inner)=>`<g class="a" style="--d:${d}s">${inner}</g>`;
+
+/* Arrow diagram: source set on the right, target set on the left, arrows right → left.
+   o: {src, dst, st, dt, cy, gap, arrows:[{f,t,c,d}], hiSrc:[i], greySrc:[i], d0} */
+function diag(o){
+  const sx=375, dx=125, cy=o.cy||280, gap=o.gap||62, n=Math.max(o.src.length,o.dst.length);
+  const ry=(n-1)*gap/2+42, d0=o.d0||0;
+  const ys=(arr,i)=>cy-(arr.length-1)*gap/2+i*gap;
+  let s=A(d0,`<ellipse cx="${sx}" cy="${cy}" rx="100" ry="${ry}" fill="#E4ECF1"/><ellipse cx="${dx}" cy="${cy}" rx="100" ry="${ry}" fill="#F3E9DC"/>`
+    +(o.st?T(sx,cy-ry-14,o.st,{w:700,fill:'#3F5D73',size:19}):'')+(o.dt?T(dx,cy-ry-14,o.dt,{w:700,fill:'#8A5A2B',size:19}):''));
+  o.src.forEach((t,i)=>{
+    const hi=(o.hiSrc||[]).includes(i), gr=(o.greySrc||[]).includes(i);
+    s+=A(d0+.15,(hi?`<rect x="${sx-52}" y="${ys(o.src,i)-20}" width="104" height="36" rx="18" fill="#fff" stroke="#E07A5F" stroke-width="3"/>`:'')
+      +T(sx,ys(o.src,i)+6,t,{size:19,fill:gr?'#A0A8B2':'#2E3A45',w:hi?700:null}));
+  });
+  o.dst.forEach((t,i)=>{ s+=A(d0+.15,T(dx,ys(o.dst,i)+6,t,{size:19,fill:(o.greyDst||[]).includes(i)?'#A0A8B2':'#2E3A45'})); });
+  const into={}, seen={};
+  (o.arrows||[]).forEach(a=>{into[a.t]=(into[a.t]||0)+1;});
+  (o.arrows||[]).forEach(a=>{
+    const k=seen[a.t]=(seen[a.t]||0)+1, off=(k-(into[a.t]+1)/2)*11;   /* spread arrows that end at the same target */
+    const y1=ys(o.src,a.f)-1, y2=ys(o.dst,a.t)-1+off, c=a.c||'acc';
+    s+=A(a.d!=null?a.d:d0+.5,`<line x1="${sx-56}" y1="${y1}" x2="${dx+58}" y2="${y2}" stroke="${COL[c]}" stroke-width="${c==='dim'?2.5:4}" marker-end="url(#m-${c})"/>`);
+  });
+  return s;
+}
+const badge=(x,y,text,kind,d)=>A(d,`<rect x="${x-95}" y="${y-26}" width="190" height="44" rx="22" fill="${kind==='ok'?'#E3F0EA':'#FBE3DC'}"/>`
+  +T(x,y+4,text,{w:700,size:20,fill:kind==='ok'?'#2A7D6A':'#C0392B'}));
+const note=(y,text,d,o={})=>A(d,`<rect x="30" y="${y-30}" width="440" height="50" rx="14" fill="${o.bg||'#FAF6F0'}"/>`+T(250,y+2,text,{size:o.size||18,w:o.w,fill:o.fill}));
+
+const CARS=['קרון א','קרון ב','קרון ג','קרון ד'], TRAINS=['רכבת 1','רכבת 2'];
+const STATIONS=['נתניה','הרצליה','תל אביב'];
+const carArrows=(c)=>[0,0,1,1].map((t,f)=>({f,t,c:c?c(f):'acc',d:.6+f*.35}));
+
+
+/* ---------- Film: a passenger reads a book on the train Netanya → Herzliya → Tel Aviv → Holon ---------- */
+const ST=[['נתניה',0,0,'7:42'],['הרצליה',19,16,'7:58'],['תל אביב',32,28,'8:10'],['חולון',42,38,'8:20']];
+const X=km=>455-km*9.5;
+const kmAt=t=>{for(let i=1;i<ST.length;i++){const[,k1,t1]=ST[i-1],[,k2,t2]=ST[i]; if(t<=t2) return k1+(k2-k1)*(t-t1)/(t2-t1);} return 42;};
+const L=(x,y,t,size,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.anchor||'middle'}" class="lt" font-size="${size}" ${o.w?`font-weight="${o.w}"`:''} fill="${o.fill||'#2E3A45'}">${t}</text>`;
+function film(o){
+  const x0=X(kmAt(o.t0)), x1=X(kmAt(o.t)), moving=!o.station;
+  /* line map */
+  let s=`<line x1="${X(42)}" y1="55" x2="${X(0)}" y2="55" stroke="#3F5D73" stroke-width="6" stroke-linecap="round"/>`
+   +ST.map(([n,k,,h])=>`<circle cx="${X(k)}" cy="55" r="8" fill="#fff" stroke="#3F5D73" stroke-width="4"/>`+T(X(k),88,n,{size:14,he:1})+L(X(k),30,h,12,{fill:'#6B7785'})).join('')
+   +`<g class="tr" style="--x0:${x0}px;--x1:${x1}px"><g ${o.after?`class="tr2" style="--dx:${X(o.after)-x1}px"`:''}><rect x="-15" y="45" width="30" height="20" rx="6" fill="#E07A5F"/><rect x="-9" y="50" width="7" height="6" fill="#fff"/><rect x="2" y="50" width="7" height="6" fill="#fff"/></g></g>`;
+  /* car interior */
+  s+=`<rect x="20" y="108" width="460" height="302" rx="16" fill="#F3E9DC"/>`;
+  s+=`<g clip-path="url(#win)"><rect x="150" y="135" width="220" height="95" fill="#DCEAF2"/>`;
+  if(moving) s+=`<g class="scroll">`+[...Array(6)].map((_,i)=>`<circle cx="${30+i*60}" cy="205" r="14" fill="#6FA884"/><rect x="${28+i*60}" y="205" width="4" height="25" fill="#8A5A2B"/><rect x="${60+i*60}" y="150" width="3" height="80" fill="#9CA3AF"/>`).join('')+`</g>`;
+  else s+=`<rect x="150" y="205" width="220" height="25" fill="#CBD5E1"/><rect x="205" y="148" width="110" height="30" rx="6" fill="#3F5D73"/>`+T(260,169,o.station,{size:16,w:500,fill:'#fff',he:1})
+    +(o.crowd?[175,215,300,345].map(x=>`<circle cx="${x}" cy="190" r="7" fill="#6B7785"/><rect x="${x-6}" y="197" width="12" height="18" rx="4" fill="#6B7785"/>`).join(''):'');
+  s+=`</g><rect x="150" y="135" width="220" height="95" rx="8" fill="none" stroke="#8A5A2B" stroke-width="4"/>`;
+  /* clock */
+  s+=`<rect x="390" y="128" width="80" height="48" rx="8" fill="#1F2937"/>`+L(430,161,o.clock,24,{w:700,fill:'#FBBF24'});
+  /* door */
+  s+=o.door?`<rect x="35" y="135" width="80" height="262" fill="#CBD5E1"/><rect x="28" y="135" width="10" height="262" fill="#9CA3AF"/><rect x="112" y="135" width="10" height="262" fill="#9CA3AF"/>`
+           :`<rect x="35" y="135" width="80" height="262" rx="4" fill="#9CA3AF"/><line x1="75" y1="135" x2="75" y2="397" stroke="#6B7785" stroke-width="2"/><rect x="45" y="160" width="22" height="60" rx="3" fill="#DCEAF2"/><rect x="83" y="160" width="22" height="60" rx="3" fill="#DCEAF2"/>`;
+  /* seat */
+  s+=`<rect x="205" y="300" width="115" height="62" rx="10" fill="#3F5D73"/><rect x="302" y="232" width="18" height="130" rx="6" fill="#3F5D73"/>`;
+  /* passenger */
+  if(o.pose==='stand'){
+    s+=`<circle cx="158" cy="232" r="19" fill="#F2CC8F"/><rect x="137" y="252" width="42" height="72" rx="14" fill="#E07A5F"/><rect x="141" y="322" width="14" height="72" rx="6" fill="#2E3A45"/><rect x="161" y="322" width="14" height="72" rx="6" fill="#2E3A45"/>`
+      +`<text x="196" y="312" font-size="30">👜</text>`;
+  } else {
+    s+=`<circle cx="250" cy="252" r="19" fill="#F2CC8F"/><rect x="229" y="272" width="42" height="56" rx="14" fill="#E07A5F"/><rect x="196" y="326" width="70" height="15" rx="7" fill="#2E3A45"/><rect x="196" y="330" width="15" height="62" rx="7" fill="#2E3A45"/>`
+      +`<text x="222" y="322" font-size="32">${{read:'📖',phone:'📱',pack:'📕'}[o.pose]}</text>`
+      +`<text x="${o.pose==='pack'?268:330}" y="${o.pose==='pack'?348:357}" font-size="30">👜</text>`;
+  }
+  /* speech / thought bubble */
+  if(o.bubble){
+    const lines=[].concat(o.bubble), bx=o.pose==='stand'?185:282, by=o.pose==='stand'?185:190, w=o.bw||190, h=22+lines.length*22;
+    s+=A(1.2,`<rect x="${bx}" y="${by}" width="${w}" height="${h}" rx="12" fill="#fff" stroke="${o.phone?'#2A7D6A':'#EADFD0'}" stroke-width="2"/>`
+      +lines.map((l,i)=>T(bx+w/2,by+28+i*22,l,{size:15,he:1,fill:o.phone?'#2A7D6A':'#2E3A45'})).join(''));
+  }
+  /* the calculation */
+  s+=A(1.8,`<rect x="20" y="420" width="460" height="92" rx="14" fill="#fff" stroke="#EADFD0" stroke-width="2"/>`
+    +o.math.map((m,i)=>L(250,456+i*36,m,22,{w:i===o.math.length-1?700:400,fill:i===o.math.length-1?'#E07A5F':'#2E3A45'})).join(''));
+  return s;
+}
+const FT='סרט: נסיעה עם ספר';
+
+/* ---------- Steps: tag, title, body (right column), svg (left) ---------- */
+const STEPS=[
+ {tag:'חזרה',title:'קשר בין שתי קבוצות',body:
+  `בשיעור הקודם ראינו שמתמטיקה כותבת גם <b>קשרים</b> בין דברים.<br>
+  קשר מחבר איברים מקבוצה אחת לאיברים בקבוצה אחרת.<br>
+  כאן: כל קרון מחובר לרכבת שהוא שייך אליה.`,
+  svg:T(250,42,'לאיזו רכבת שייך כל קרון?',{w:700,fill:'#6B7785'})+diag({src:CARS,dst:TRAINS,st:'קרונות',dt:'רכבות',arrows:carArrows()})},
+
+ {tag:'שאלה',title:'שאלה עם תשובה אחת',body:
+  `״לאיזו רכבת שייך קרון ג?״<br>
+  יש תשובה אחת: <b>רכבת 2</b>.<br>
+  וכך לכל קרון: קרון שייך לרכבת אחת בלבד.`,
+  svg:diag({src:CARS,dst:TRAINS,st:'קרונות',dt:'רכבות',hiSrc:[2],cy:250,
+    arrows:carArrows(f=>f===2?'acc':'dim').map(a=>a.f===2?{...a,d:1.2}:{...a,d:.4})})
+    +note(475,'קרון ג ← רכבת 2: תשובה אחת ✓',1.8,{w:700,fill:'#2A7D6A',bg:'#E3F0EA'})},
+
+ {tag:'הגדרה',title:'זו פונקציה',body:
+  `<div class="def"><b>פונקציה</b> היא קשר שמתאים <b>לכל</b> איבר בקבוצה הראשונה <b>איבר אחד בלבד</b> בקבוצה השנייה.</div>
+  בציור: מכל איבר יוצא <b>חץ אחד בדיוק</b>.`,
+  svg:badge(250,40,'פונקציה ✓','ok',.2)+diag({src:CARS,dst:TRAINS,st:'קרונות',dt:'רכבות',cy:270,arrows:carArrows()})
+    +note(488,'מכל איבר יוצא חץ אחד בדיוק',2,{w:700})},
+
+ {tag:'דוגמה נגדית',title:'קשר שאינו פונקציה',body:
+  `הופכים את הכיוון: רכבת ← קרון.<br>
+  ״איזה קרון שייך לרכבת 1?״ – קרון א? קרון ב?<br>
+  אין תשובה אחת, ולכן <span class="bad">זו לא פונקציה</span>.<br>
+  גם תחנה ← רכבת אינה פונקציה: בתחנה עוצרות הרבה רכבות.`,
+  svg:badge(250,40,'לא פונקציה ✗','bad',1.8)+diag({src:TRAINS,dst:CARS,st:'רכבות',dt:'קרונות',hiSrc:[0],cy:270,
+    arrows:[{f:0,t:0,c:'bad',d:.6},{f:0,t:1,c:'bad',d:1},{f:1,t:2,c:'dim',d:.4},{f:1,t:3,c:'dim',d:.4}]})
+    +note(488,'מרכבת 1 יוצאים שני חיצים',2.2,{w:700,fill:'#C0392B',bg:'#FBE3DC'})},
+
+ {tag:'למה',title:'למה חשוב שתהיה תשובה אחת?',body:
+  `״בשעה <span class="ltr">7:58</span> – איפה הרכבת?״<br>
+  יש תשובה אחת – אפשר לתכנן נסיעה.<br>
+  אם לוח הזמנים אומר שב־<span class="ltr">7:58</span> הרכבת גם בנתניה וגם בתל אביב – אי אפשר לתכנן כלום.`,
+  svg:A(.1,`<rect x="30" y="20" width="440" height="215" rx="14" fill="#1F2937"/>`
+      +T(380,58,'שעה',{size:15,fill:'#9CA3AF'})+T(190,58,'מיקום הרכבת',{size:15,fill:'#9CA3AF'})
+      +`<line x1="50" y1="72" x2="450" y2="72" stroke="#374151"/>`
+      +T(380,135,'7:58',{size:34,w:700,fill:'#FBBF24'})+T(190,133,'הרצליה',{size:32,w:500,fill:'#FBBF24'})
+      +T(250,205,'תשובה אחת – אפשר לתכנן ✓',{size:18,fill:'#86EFAC'}))
+   +A(1.3,`<rect x="30" y="260" width="440" height="240" rx="14" fill="#1F2937"/>`
+      +T(380,298,'שעה',{size:15,fill:'#9CA3AF'})+T(190,298,'מיקום הרכבת',{size:15,fill:'#9CA3AF'})
+      +`<line x1="50" y1="312" x2="450" y2="312" stroke="#374151"/>`
+      +`<g class="flick">`+T(380,365,'7:58',{size:34,w:700,fill:'#F87171'})+T(190,363,'נתניה',{size:32,w:500,fill:'#F87171'})+`</g>`
+      +T(380,425,'7:58',{size:34,w:700,fill:'#F87171'})+T(190,423,'תל אביב',{size:32,w:500,fill:'#F87171'})
+      +T(250,475,'שתי תשובות – אי אפשר לתכנן 🤯',{size:18,fill:'#FCA5A5'}))},
+
+ {tag:'התפקיד',title:'פונקציה היא קשר שאפשר לסמוך עליו',body:
+  `נותנים לפונקציה איבר – ומקבלים <b>תשובה אחת</b>, ותמיד אותה תשובה.<br>
+  בזכות זה אפשר <b>לחשב</b> ו<b>לחזות</b>: לדעת מה יקרה לפני שזה קורה.<br>
+  זה התפקיד של פונקציה במתמטיקה.`,
+  svg:T(250,60,'הפונקציה כמכונה',{w:700,fill:'#6B7785'})
+   +A(.2,`<rect x="160" y="190" width="180" height="130" rx="20" fill="#3F5D73"/>`
+      +T(250,250,'מיקום הרכבת',{size:20,w:500,fill:'#fff'})
+      +`<text x="250" y="298" text-anchor="middle" font-size="30" class="gear">⚙️</text>`
+      +`<rect x="335" y="235" width="20" height="40" fill="#3F5D73"/><rect x="145" y="235" width="20" height="40" fill="#3F5D73"/>`)
+   +`<g class="inp"><rect x="370" y="234" width="96" height="42" rx="21" fill="#F2CC8F"/>`+T(418,262,'7:58',{size:22,w:700})+`</g>`
+   +`<g class="outp"><rect x="20" y="234" width="110" height="42" rx="21" fill="#E3F0EA"/>`+T(75,262,'הרצליה',{size:20,w:700,fill:'#2A7D6A'})+`</g>`
+   +T(418,215,'נכנס',{size:15,fill:'#6B7785',d:.4,cls:'a'})+T(75,215,'יוצא',{size:15,fill:'#6B7785',d:.4,cls:'a'})
+   +note(400,'נכנס איבר אחד ← יוצאת תשובה אחת',1,{w:700})
+   +note(465,'אפשר לחשב ולחזות 🔮',1.6,{fill:'#2A7D6A',bg:'#E3F0EA',w:700})},
+
+ {tag:'שימו לב',title:'אותה תשובה לשני איברים – מותר',body:
+  `קרון א וקרון ב שייכים שניהם לרכבת 1 – זה בסדר.<br>
+  ההגבלה היא רק על האיבר <b>שיוצאים ממנו</b>: ממנו יוצאת תשובה אחת.
+  <ul class="why"><li><span class="ok">מותר:</span> שני איברים ← אותה תשובה.</li>
+  <li><span class="bad">אסור:</span> איבר אחד ← שתי תשובות.</li></ul>`,
+  svg:diag({src:['קרון א','קרון ב'],dst:['רכבת 1','רכבת 2'],cy:115,gap:56,arrows:[{f:0,t:0,c:'ok',d:.5},{f:1,t:0,c:'ok',d:.8}]})
+   +T(250,232,'מותר ✓  שני איברים, אותה תשובה',{w:700,fill:'#2A7D6A',d:1.1,cls:'a',he:1})
+   +diag({src:['רכבת 1','רכבת 2'],dst:['קרון א','קרון ב'],cy:365,gap:56,d0:1.4,arrows:[{f:0,t:0,c:'bad',d:1.9},{f:0,t:1,c:'bad',d:2.2}]})
+   +T(250,482,'אסור ✗  איבר אחד, שתי תשובות',{w:700,fill:'#C0392B',d:2.5,cls:'a',he:1})},
+
+ {tag:'דוגמה',title:'הרכבת נוסעת וחוזרת',body:
+  `הרכבת נוסעת מנתניה לתל אביב, וחוזרת לנתניה.<br>
+  ״איפה הרכבת בשעה מסוימת?״ – בכל שעה היא במקום אחד.<br>
+  זמן ← מיקום <span class="ok">היא פונקציה</span>, גם כשהרכבת עוברת בהרצליה פעמיים.<br>
+  בציור: הרכבת נוסעת, הסמן רץ על ציר הזמן, ובכל פעם שהרכבת מגיעה לתחנה נוסף חץ משעה למקום.`,
+  svg:(()=>{
+    const M=[0,16,28,43,55,71], H=['7:42','7:58','8:10','8:25','8:37','8:53'], tx=m=>45+m*410/71;
+    let g=`<line x1="60" y1="55" x2="440" y2="55" stroke="#3F5D73" stroke-width="6" stroke-linecap="round"/>`
+      +[[440,'נתניה'],[250,'הרצליה'],[60,'תל אביב']].map(([x,n])=>`<circle cx="${x}" cy="55" r="9" fill="#fff" stroke="#3F5D73" stroke-width="4"/>`+T(x,88,n,{size:15})).join('')
+      +`<g class="shuttle"><rect x="-17" y="44" width="34" height="22" rx="6" fill="#E07A5F"/><rect x="-10" y="49" width="8" height="7" fill="#fff"/><rect x="2" y="49" width="8" height="7" fill="#fff"/></g>`
+      +`<line x1="45" y1="140" x2="455" y2="140" stroke="#2E3A45" stroke-width="2"/>`
+      +M.map((m,i)=>`<line x1="${tx(m)}" y1="133" x2="${tx(m)}" y2="147" stroke="#2E3A45" stroke-width="2"/>`+T(tx(m),166,H[i],{size:13,fill:i===3?'#A0A8B2':'#2E3A45'})).join('')
+      +T(250,192,'ציר הזמן',{size:13,fill:'#6B7785',he:1})
+      +`<g class="tmark"><polygon points="-7,124 7,124 0,136" fill="#E07A5F"/><line x1="0" y1="136" x2="0" y2="146" stroke="#E07A5F" stroke-width="3"/></g>`;
+    /* each arrow appears when the train reaches the station */
+    const at=m=>+(1+m*8/71).toFixed(2);
+    return g+diag({src:['7:42','7:58','8:10','8:37','8:53'],dst:STATIONS,st:'שעה',dt:'מיקום',cy:362,gap:44,d0:.2,
+      arrows:[{f:0,t:0,d:at(0)},{f:1,t:1,d:at(16)},{f:2,t:2,d:at(28)},{f:3,t:1,d:at(55)},{f:4,t:0,d:at(71)}]});
+  })()},
+
+ {tag:'הכיוון ההפוך',title:'מתי הרכבת בהרצליה?',body:
+  `״מתי הרכבת בהרצליה?״ – ב־<span class="ltr">7:58</span> וגם ב־<span class="ltr">8:37</span>.<br>
+  שתי תשובות, ולכן מיקום ← זמן <span class="bad">אינה פונקציה</span>.<br>
+  כך גם בגלגל ענק: הקרונית עוברת באותו גובה כמה פעמים.`,
+  svg:badge(250,32,'לא פונקציה ✗','bad',1.6)+diag({src:STATIONS,dst:['7:42','7:58','8:10','8:37','8:53'],st:'מיקום',dt:'שעה',cy:290,gap:72,hiSrc:[1],
+    arrows:[{f:0,t:0,c:'dim',d:.3},{f:0,t:4,c:'dim',d:.3},{f:2,t:2,c:'dim',d:.3},{f:1,t:1,c:'bad',d:.7},{f:1,t:3,c:'bad',d:1.1}]})},
+
+ {tag:'מושגים',title:'תחום וטווח',body:
+  `לכל פונקציה יש שתי קבוצות חשובות.<br>
+  <b>תחום</b> – כל האיברים שמותר להציב בפונקציה: <b>השאלות שאפשר לשאול</b>.<br>
+  כאן: השעות שבהן שואלים ״איפה הרכבת?״
+  <div class="set">תחום = { <span class="ltr">7:42</span>, <span class="ltr">7:58</span>, <span class="ltr">8:10</span> }</div>
+  <b>טווח</b> – כל התשובות שהפונקציה נותנת: <b>התשובות שאפשר לקבל</b>.<br>
+  כאן: התחנות.
+  <div class="set">טווח = { נתניה, הרצליה, תל אביב }</div>`,
+  svg:diag({src:['7:42','7:58','8:10'],dst:STATIONS,st:'שעה',dt:'מיקום',cy:215,gap:66,arrows:[{f:0,t:0,d:.4},{f:1,t:1,d:.6},{f:2,t:2,d:.8}]})
+   +A(1.2,`<rect x="265" y="370" width="210" height="80" rx="14" fill="#3F5D73"/>`+T(370,402,'תחום',{size:22,w:700,fill:'#fff'})+T(370,430,'השאלות שאפשר לשאול',{size:15,fill:'#E4ECF1'}))
+   +A(1.8,`<rect x="25" y="370" width="210" height="80" rx="14" fill="#8A5A2B"/>`+T(130,402,'טווח',{size:22,w:700,fill:'#fff'})+T(130,430,'התשובות שמתקבלות',{size:15,fill:'#F3E9DC'}))
+   +T(250,490,'שואלים מתוך התחום ← מקבלים תשובה מתוך הטווח',{size:16,w:500,fill:'#E07A5F',cls:'a',d:2.4,he:1})},
+
+ {tag:'מושגים',title:'הטווח: רק התשובות שמתקבלות',body:
+  `בקבוצת הרכבות יש גם <b>רכבת 3</b>, אבל אף קרון מהקבוצה שלנו לא שייך אליה.<br>
+  רכבת 3 היא לא תשובה של הפונקציה, ולכן היא <b>לא בטווח</b>.
+  <div class="set">טווח = { רכבת 1, רכבת 2 }</div>
+  הטווח הוא לא ״כל מה שיש בקבוצה השנייה״, אלא רק התשובות שמתקבלות בפועל.`,
+  svg:diag({src:CARS,dst:['רכבת 1','רכבת 2','רכבת 3'],st:'קרונות',dt:'רכבות',cy:250,greyDst:[2],arrows:carArrows()})
+   +T(80,330,'?',{size:26,w:700,fill:'#C0392B',cls:'a',d:2.2})
+   +note(445,'אף חץ לא מגיע לרכבת 3',2.2,{w:700,fill:'#C0392B',bg:'#FBE3DC'})
+   +note(500,'טווח = { רכבת 1, רכבת 2 }',2.8,{w:700})},
+
+ {tag:'מושגים',title:'לא כל איבר נמצא בתחום',body:
+  `הפונקציה ״התחנה הבאה״ בדרך לתל אביב:<br>
+  נתניה ← הרצליה, הרצליה ← תל אביב.<br>
+  לתל אביב אין תחנה הבאה – זה סוף הקו. לכן תל אביב <b>לא בתחום</b>.
+  <div class="set">התחום = { נתניה, הרצליה }</div>`,
+  svg:diag({src:STATIONS,dst:['הרצליה','תל אביב'],st:'תחנה',dt:'התחנה הבאה',cy:240,gap:72,greySrc:[2],
+    arrows:[{f:0,t:0,d:.5},{f:1,t:1,d:.8}]})
+   +T(250,320,'?',{size:30,w:700,fill:'#C0392B',cls:'a',d:1.3})
+   +note(440,'תל אביב – סוף הקו, אין תחנה הבאה',1.6,{fill:'#C0392B',bg:'#FBE3DC',w:700})
+   +note(495,'לכן תל אביב לא בתחום',2.2,{w:700})},
+
+ {tag:'סימון',title:'איך כותבים פונקציה',body:
+  `כותבים את הפונקציה באופן כללי, עם המשתנה t:
+  <div class="set"><b><span class="ltr">f(t)</span></b> = המיקום של הרכבת בזמן t</div>
+  <b>f</b> – שם הפונקציה.<br>
+  <b>t</b> – המשתנה: הזמן.<br>
+  כדי לדעת איפה הרכבת בשעה <span class="ltr">7:58</span>, מציבים את הזמן במקום t:
+  <div class="math"><div>t = 7:58</div><div>f(7:58) = הרצליה</div></div>`,
+  svg:A(.2,`<rect x="40" y="20" width="420" height="88" rx="14" fill="#3F5D73"/><text x="250" y="58" text-anchor="middle" class="lt" font-size="30" font-weight="700" fill="#fff">f(t)</text>`
+      +T(250,92,'המיקום של הרכבת בזמן t',{size:18,fill:'#E4ECF1',he:1}))
+   +A(.9,T(250,138,'f – שם הפונקציה',{size:17,he:1})+T(250,166,'t – המשתנה (הזמן)',{size:17,he:1}))
+   +T(250,210,'⬇ מציבים את הזמן',{size:19,w:700,fill:'#E07A5F',cls:'a',d:1.6,he:1})
+   +A(2.1,`<rect x="140" y="232" width="220" height="60" rx="14" fill="#F2CC8F"/><text x="250" y="272" text-anchor="middle" class="lt" font-size="28" font-weight="700">t = 7:58</text>`)
+   +T(250,335,'⬇',{size:24,fill:'#E07A5F',cls:'a',d:2.7})
+   +A(3,`<rect x="60" y="355" width="380" height="72" rx="14" fill="#E3F0EA" stroke="#2A7D6A" stroke-width="2"/><text x="250" y="402" text-anchor="middle" class="lt" font-size="30" font-weight="700" fill="#2A7D6A">f(7:58) = הרצליה</text>`)
+   +T(250,475,'בשעה 7:58 הרכבת בהרצליה',{size:18,cls:'a',d:3.6,he:1})},
+
+ {tag:'הלאה',title:'פונקציות של מספרים',body:
+  `בפונקציות רבות התחום והטווח הם <b>מספרים</b>.<br>
+  רכבת יוצאת מנתניה, עוברת בהרצליה ובתל אביב, וממשיכה לחולון.<br>
+  t – הזמן בדקות מאז שהרכבת יצאה מנתניה.<br>
+  <span class="ltr">d(t)</span> – המרחק מנתניה בק״מ.
+  <div class="math"><div>d(0) = 0</div><div>d(16) = 19</div><div>d(28) = 32</div><div>d(38) = 42</div></div>`,
+  svg:A(.1,`<rect x="80" y="18" width="340" height="40" rx="10" fill="#3F5D73"/>`+T(330,45,'t (דקות)',{size:17,fill:'#fff',he:1})+T(170,45,'d(t) (ק״מ)',{size:17,fill:'#fff',he:1}))
+   +ST.map(([n,d,t],i)=>A(.5+i*.35,
+      `<rect x="80" y="${63+i*40}" width="340" height="35" rx="8" fill="#FAF6F0"/>`+T(330,87+i*40,String(t),{size:19,w:700})+T(170,87+i*40,String(d),{size:19,w:700,fill:'#E07A5F'})
+      +T(455,86+i*40,n,{size:13,fill:'#6B7785'}))).join('')
+   +A(1.9,`<line x1="90" y1="480" x2="465" y2="480" stroke="#2E3A45" stroke-width="2" marker-end="url(#m-acc)"/><line x1="90" y1="480" x2="90" y2="235" stroke="#2E3A45" stroke-width="2" marker-end="url(#m-acc)"/>`
+      +T(458,505,'t',{size:18,w:700})+T(105,242,'d',{size:18,w:700})
+      +`<polyline points="${ST.map(([,d,t])=>`${90+t*9},${480-d*5}`).join(' ')}" fill="none" stroke="#E07A5F" stroke-width="2" stroke-dasharray="6 5"/>`
+      +ST.map(([,d,t])=>`<circle cx="${90+t*9}" cy="${480-d*5}" r="7" fill="#E07A5F"/>`+(t?T(90+t*9,505,String(t),{size:14})+T(70,485-d*5,String(d),{size:14}):'')).join(''))},
+
+ {tag:'מושגים',title:'תחום וטווח בפונקציה של מספרים',body:
+  `בפונקציה <span class="ltr">d(t)</span> התחום והטווח הם קטעים של מספרים.<br>
+  <b>תחום</b>: כל הזמנים של הנסיעה, מהיציאה מנתניה, ב־<span class="ltr">t = 0</span>, ועד ההגעה לחולון, ב־<span class="ltr">t = 38</span>.
+  <div class="math"><div>0 ≤ t ≤ 38</div></div>
+  לפני היציאה ואחרי ההגעה אין נסיעה, ולכן <span class="ltr">t = −5</span> או <span class="ltr">t = 50</span> לא בתחום.<br>
+  <b>טווח</b>: כל המרחקים שהרכבת עוברת, מ־0 עד 42 ק״מ.
+  <div class="math"><div>0 ≤ d(t) ≤ 42</div></div>
+  בגרף: התחום הוא החלק של ציר t שמתחת לגרף, והטווח הוא החלק של ציר d שליד הגרף.`,
+  svg:(()=>{
+    const gx=t=>90+t*9, gy=d=>440-d*7.5;
+    return A(.1,`<line x1="70" y1="440" x2="470" y2="440" stroke="#2E3A45" stroke-width="2" marker-end="url(#m-acc)"/><line x1="90" y1="460" x2="90" y2="70" stroke="#2E3A45" stroke-width="2" marker-end="url(#m-acc)"/>`
+        +T(462,465,'t',{size:18,w:700})+T(105,78,'d',{size:18,w:700})
+        +`<polyline points="${ST.map(([,d,t])=>`${gx(t)},${gy(d)}`).join(' ')}" fill="none" stroke="#E07A5F" stroke-width="4" stroke-linejoin="round"/>`
+        +ST.map(([n,d,t])=>`<circle cx="${gx(t)}" cy="${gy(d)}" r="6" fill="#E07A5F"/>`).join(''))
+     +A(1,`<line x1="${gx(0)}" y1="440" x2="${gx(38)}" y2="440" stroke="#3F5D73" stroke-width="10" stroke-linecap="round" opacity=".85"/>`
+        +`<line x1="${gx(38)}" y1="${gy(42)}" x2="${gx(38)}" y2="440" stroke="#3F5D73" stroke-width="1.5" stroke-dasharray="5 4"/>`
+        +T(gx(0),465,'0',{size:15})+T(gx(38),465,'38',{size:15})
+        +`<rect x="180" y="475" width="200" height="36" rx="10" fill="#3F5D73"/>`+T(370,499,'תחום:',{size:16,w:700,fill:'#fff',anchor:'start',he:1})+`<text x="270" y="499" text-anchor="middle" class="lt" font-size="17" font-weight="500" fill="#fff">0 ≤ t ≤ 38</text>`)
+     +A(2,`<line x1="90" y1="${gy(0)}" x2="90" y2="${gy(42)}" stroke="#8A5A2B" stroke-width="10" stroke-linecap="round" opacity=".85"/>`
+        +`<line x1="90" y1="${gy(42)}" x2="${gx(38)}" y2="${gy(42)}" stroke="#8A5A2B" stroke-width="1.5" stroke-dasharray="5 4"/>`
+        +T(72,gy(42)+5,'42',{size:15})+T(72,gy(0)+5,'0',{size:15})
+        +`<rect x="110" y="40" width="200" height="36" rx="10" fill="#8A5A2B"/>`+T(300,64,'טווח:',{size:16,w:700,fill:'#fff',anchor:'start',he:1})+`<text x="200" y="64" text-anchor="middle" class="lt" font-size="17" font-weight="500" fill="#fff">0 ≤ d ≤ 42</text>`)
+     +A(2.8,`<text x="410" y="370" text-anchor="middle" class="lt" font-size="17" font-weight="700" fill="#C0392B">t = 50</text>`+T(410,395,'לא בתחום ✗',{size:15,fill:'#C0392B',he:1}));
+  })()},
+
+ {tag:FT,title:'7:42 – עולה לרכבת בנתניה',body:
+  `אייל עולה לרכבת בנתניה. הוא מסתכל בשעון: <span class="ltr">7:42</span>.<br>
+  הוא מחשב מתי יגיע. t הוא מספר הדקות מאז היציאה מנתניה (מהטבלה):
+  <div class="set">שעת הגעה = <span class="ltr">7:42 + t</span></div>
+  להרצליה, <span class="ltr">t = 16</span>:
+  <div class="math"><div>7:42 + 16 = 7:58</div></div>
+  לתל אביב, <span class="ltr">t = 28</span>:
+  <div class="math"><div>7:42 + 28 = 8:10</div></div>`,
+  svg:film({t0:0,t:0,clock:'7:42',station:'נתניה',door:true,pose:'stand',bubble:['השעה 7:42 – מתי אגיע?'],bw:190,math:['7:42 + 16 = 7:58','7:42 + 28 = 8:10']})},
+
+ {tag:FT,title:'7:43 – הודעה לחבר',body:
+  `אייל רוצה לנסוע יחד עם החבר שלו, איתי, שגר בהרצליה.<br>
+  הוא שולח לו הודעה בטלפון:
+  <div class="set">״הרכבת מגיעה להרצליה ב־<span class="ltr">7:58</span>. עלה אליה, וניסע ביחד!״</div>
+  אפשר לשלוח את ההודעה בביטחון, כי לכל תחנה יש שעת הגעה אחת.`,
+  svg:film({t0:0,t:1,clock:'7:43',pose:'phone',phone:true,bubble:['📱 לאיתי:','מגיעה להרצליה ב־7:58','עלה, ניסע ביחד!'],bw:180,math:['7:42 + 16 = 7:58']})},
+
+ {tag:FT,title:'7:45 – כמה זמן אפשר לקרוא?',body:
+  `אייל פותח ספר. הוא יסגור אותו 3 דקות לפני תל אביב, כדי להתכונן לירידה.<br>
+  מתי סוגרים את הספר?
+  <div class="math"><div>28 − 3 = 25</div></div>
+  כלומר ב־<span class="ltr">t = 25</span> (בשעה <span class="ltr">8:07</span>).<br>
+  זמן הקריאה שנשאר בזמן t הוא פונקציה:
+  <div class="math"><div>r(t) = 25 − t</div></div>
+  עכשיו <span class="ltr">7:45</span>, כלומר <span class="ltr">t = 3</span>:
+  <div class="math"><div>r(3) = 25 − 3 = 22</div></div>
+  נשארו 22 דקות קריאה.`,
+  svg:film({t0:1,t:3,clock:'7:45',pose:'read',bubble:['אסגור את הספר ב־8:07','נשארו 22 דקות'],bw:170,math:['r(t) = 25 − t','r(3) = 25 − 3 = 22']})},
+
+ {tag:FT,title:'7:52 – מבט בשעון',body:
+  `אייל מרים את הראש מהספר ומסתכל בשעון: <span class="ltr">7:52</span>, כלומר <span class="ltr">t = 10</span>.
+  <div class="math"><div>r(t) = 25 − t</div><div>r(10) = 25 − 10 = 15</div></div>
+  נשארו 15 דקות קריאה.`,
+  svg:film({t0:3,t:10,clock:'7:52',pose:'read',bubble:['⌚ השעה 7:52','נשארו 15 דקות'],bw:160,math:['r(t) = 25 − t','r(10) = 25 − 10 = 15']})},
+
+ {tag:FT,title:'7:58 – הרצליה: איפה החבר?',body:
+  `הרכבת עוצרת בהרצליה, בדיוק בזמן.<br>
+  אייל עומד ליד הדלת ומחפש את איתי על הרציף.<br>
+  איתי לא בתחנה. 🤷<br>
+  אייל חוזר למקום. כמה זמן קריאה נשאר? <span class="ltr">t = 16</span>:
+  <div class="math"><div>r(t) = 25 − t</div><div>r(16) = 25 − 16 = 9</div></div>`,
+  svg:film({t0:10,t:16,clock:'7:58',station:'הרצליה',crowd:true,door:true,pose:'stand',bubble:['איפה איתי? 🤷'],bw:150,math:['r(t) = 25 − t','r(16) = 25 − 16 = 9']})},
+
+ {tag:FT,title:'8:03 – ממשיך לקרוא',body:
+  `הרכבת בדרך לתל אביב. אייל מסתכל שוב בשעון: <span class="ltr">8:03</span>, כלומר <span class="ltr">t = 21</span>.
+  <div class="math"><div>r(t) = 25 − t</div><div>r(21) = 25 − 21 = 4</div></div>
+  עוד 4 דקות של קריאה.`,
+  svg:film({t0:16,t:21,clock:'8:03',pose:'read',bubble:['⌚ השעה 8:03','עוד 4 דקות'],bw:150,math:['r(t) = 25 − t','r(21) = 25 − 21 = 4']})},
+
+ {tag:FT,title:'8:07 – סוגר את הספר',body:
+  `<span class="ltr">t = 25</span>:
+  <div class="math"><div>r(t) = 25 − t</div><div>r(25) = 25 − 25 = 0</div></div>
+  זמן הקריאה נגמר. אייל סוגר את הספר, שם אותו בתיק ומתכונן לרדת.`,
+  svg:film({t0:21,t:25,clock:'8:07',pose:'pack',bubble:['סוגר את הספר','ומתכונן לרדת'],bw:150,math:['r(t) = 25 − t','r(25) = 25 − 25 = 0']})},
+
+ {tag:FT,title:'8:10 – תל אביב: יורד מהרכבת',body:
+  `הרכבת מגיעה לתל אביב, בדיוק כמו שאייל חישב כשעלה:
+  <div class="math"><div>7:42 + 28 = 8:10</div></div>
+  אייל יורד. הרכבת ממשיכה לחולון ומגיעה לשם ב־<span class="ltr">8:20</span>:
+  <div class="math"><div>7:42 + 38 = 8:20</div></div>
+  כל החישובים בנסיעה התאפשרו כי בכל אחת מהפונקציות יש לכל t תשובה אחת.`,
+  svg:film({t0:25,t:28,after:42,clock:'8:10',station:'תל אביב',door:true,pose:'stand',bubble:['8:10 – הגעתי ✓'],bw:150,math:['7:42 + 28 = 8:10','7:42 + 38 = 8:20']})},
+
+ {tag:'סיכום',title:'מה למדנו',body:
+  `<ul class="why">
+   <li><b>פונקציה</b> – קשר שמתאים לכל איבר בתחום תשובה אחת בלבד.</li>
+   <li><b>למה צריך אותה</b> – כי אפשר לסמוך עליה: לחשב, לתכנן ולחזות.</li>
+   <li>שני איברים עם אותה תשובה – <span class="ok">מותר</span>. איבר אחד עם שתי תשובות – <span class="bad">לא פונקציה</span>.</li>
+   <li><b>תחום</b> – מאיפה יוצאים. <b>טווח</b> – לאן מגיעים.</li>
+   <li>כותבים <span class="ltr">f(t)</span>: התשובה של הפונקציה f בזמן t.</li></ul>`,
+  svg:[['🎯','לכל איבר – תשובה אחת','#3F5D73'],['🔮','אפשר לחשב ולחזות','#2A7D6A'],['➡️','תחום ← טווח','#8A5A2B'],['✍️','f(t)','#E07A5F']]
+    .map(([e,t,c],i)=>A(.2+i*.5,`<rect x="40" y="${30+i*120}" width="420" height="100" rx="16" fill="#FAF6F0"/>`
+      +`<text x="420" y="${95+i*120}" text-anchor="middle" font-size="38">${e}</text>`+T(230,92+i*120,t,{size:24,w:700,fill:c}))).join('')},
+];
+
+/* ---------- Engine ---------- */
+document.getElementById('scenes').innerHTML=STEPS.map((s,i)=>`<g class="scene" id="sc-${i}">${s.svg}</g>`).join('');
+const items=document.getElementById('items'), dots=document.getElementById('dots');
+let cur=0, shown=-1;
+function showScene(i){
+  document.querySelectorAll('.scene').forEach(g=>g.classList.remove('on'));
+  const g=document.getElementById('sc-'+i); g.getBoundingClientRect(); g.classList.add('on');
+}
+function render(isNew){
+  items.innerHTML=STEPS.slice(0,shown+1).map((s,i)=>
+    `<li data-i="${i}" class="${i===cur?'cur':''} ${i>cur?'ahead':''} ${isNew&&i===shown?'new':''}">
+      <span class="chip">${s.tag}</span><h2>${s.title}</h2><div class="body">${s.body}</div></li>`).join('');
+  dots.innerHTML=STEPS.map((_,i)=>`<i data-i="${i}" class="${i===cur?'on':''}" title="${i+1}"></i>`).join('');
+  document.getElementById('cnt').textContent=`${cur+1} / ${STEPS.length}`;
+  document.getElementById('prev').disabled=cur===0;
+  document.getElementById('next').disabled=cur===STEPS.length-1;
+  const el=items.querySelector('li.cur'); if(el) el.scrollIntoView({block:'center'});
+}
+function go(i){
+  if(i<0||i>=STEPS.length) return;
+  const isNew=i>shown; if(isNew) shown=i;
+  cur=i; render(isNew); showScene(i);
+}
+document.getElementById('next').onclick=()=>go(cur+1);
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('replay').onclick=()=>showScene(cur);
+items.onclick=e=>{const li=e.target.closest('ol.items > li'); if(li) go(+li.dataset.i);};
+dots.onclick=e=>{const d=e.target.closest('i[data-i]'); if(d) go(+d.dataset.i);};
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(cur+1);}
+  if(e.key==='ArrowRight'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
+});
+go(0);
+</script>
+</body>
+</html>
