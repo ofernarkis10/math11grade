@@ -88,6 +88,7 @@ nav a{color:var(--accent);font-weight:700;font-size:14px;text-decoration:none}
     <div class="sec key"><b>אי־זוגית, <span class="mx">a &gt; 0</span>:</b> מתחיל למטה, נגמר למעלה.</div>
     <div class="sec down"><b>אי־זוגית, <span class="mx">a &lt; 0</span>:</b> מתחיל למעלה, נגמר למטה. מקדם שלילי הופך את הגרף.</div>
     <div class="sec down"><b>זוגית, <span class="mx">a &lt; 0</span>:</b> שני הקצוות למטה. דוגמה: <span class="mx">−2x⁶ + 30x³</span>. האיבר <span class="mx">30x³</span> משפיע רק על האמצע.</div>
+    <div class="sec key"><b>הקשר לנגזרת (הגרף העליון):</b> המעלה של <span class="mx">f′</span> קטנה ב־1. כש־<span class="mx">f′</span> <b class="u">מעל הציר</b> בקצה, <span class="mx">f</span> <b class="u">עולה</b> שם; כשהיא <b class="d">מתחת</b>, <span class="mx">f</span> <b class="d">יורדת</b>.</div>
   </div>
   <div class="sim"></div>
 </section>
@@ -99,9 +100,10 @@ nav a{color:var(--accent);font-weight:700;font-size:14px;text-decoration:none}
     <h2>גוזרים, מפרקים, וקובעים ריבוי</h2>
     <div class="sec">גוזרים לפי כלל החזקה: <span class="mx">(xⁿ)′ = n·xⁿ⁻¹</span>.</div>
     <div class="sec">מפרקים את <span class="mx">f′</span> לגורמים <b>עד הסוף</b>. החזקה של כל גורם היא <b>הריבוי</b> של השורש.</div>
-    <div class="sec up"><b>ריבוי 1 (פשוט):</b> <span class="mx">f′ = 2x</span>. הסימן מתחלף ← <b class="u">קיצון</b>.</div>
-    <div class="sec stop"><b>ריבוי 2 (כפול):</b> <span class="mx">f′ = 3x²</span>. הסימן לא מתחלף ← <b class="s">עצירה והמשך</b>.</div>
-    <div class="sec up"><b>ריבוי 3:</b> <span class="mx">f′ = 4x³</span>. שוב מתחלף ← <b class="u">קיצון</b>, רק שטוח יותר.</div>
+    <div class="sec key"><b>כש־<span class="mx">f′(x) = 0</span>, השיפוע של <span class="mx">f</span> הוא 0:</b> המשיק אופקי. זה נכון <b>בכל</b> שורש של הנגזרת. מה שקובע את סוג הנקודה הוא <b>הסימן של <span class="mx">f′</span> לפני ואחרי</b>.</div>
+    <div class="sec up"><b>שורש פשוט</b> (<span class="mx">f′ = 2x</span>): השיפוע 0, ו<b>הסימן של <span class="mx">f′</span> מתחלף</b> (− ← +). לכן <span class="mx">f</span> <b>עוברת</b> מירידה לעלייה: <b class="u">קיצון</b>.</div>
+    <div class="sec stop"><b>שורש כפול</b> (<span class="mx">f′ = 3x²</span>): <b>גם כאן השיפוע 0!</b> אבל <b>הסימן לא מתחלף</b> (+ ← +). <span class="mx">f</span> <b class="s">עוצרת לרגע וממשיכה באותו כיוון</b>: עצירה והמשך.</div>
+    <div class="sec up"><b>ריבוי 3</b> (<span class="mx">f′ = 4x³</span>): השיפוע 0, הסימן מתחלף ← <b class="u">קיצון</b>, רק שטוח יותר.</div>
     <div class="sec down"><b>זהירות:</b> לא מחלקים ב־<span class="mx">x²</span>! מוציאים גורם משותף: <span class="mx">4x³ − 12x² = 4x²(x − 3)</span>.</div>
   </div>
   <div class="sim"></div>
@@ -459,28 +461,43 @@ SIMS.mult3 = function(sim){
     {f: [0, 0, 0, 1], fl: 'f = x³', dl: 'f′ = 3x²', m: 2, t: 'stop', yr: [-2.4, 2.4], dyr: [-1, 5]},
     {f: [0, 0, 0, 0, 1], fl: 'f = x⁴', dl: 'f′ = 4x³', m: 3, t: 'min', yr: [-.6, 2.4], dyr: [-5, 5]}
   ];
-  const st = {hi: -1, k: 0};
+  const st = {hi: -1, k: 0, ph: 0};
   const draw = () => {
     ctx.clearRect(0, 0, W, H);
+    const cx = -1.3 + 2.6 * (.5 - .5 * Math.cos(st.ph));
     const cw = (W - 16) / 3;
     cols.forEach((c, i) => {
-      const x0 = 8 + (2 - i) * cw, on = st.hi === i, shown = st.k >= i + 2;
+      const x0 = 8 + (2 - i) * cw, on = st.hi === i, shown = st.k >= i + 3;
       ctx.save(); ctx.globalAlpha = st.hi >= 0 && !on ? .35 : 1;
       const dc = derivC(c.f), xr = [-1.5, 1.5];
       tag(ctx, c.dl, x0 + cw / 2, 26, C.ink, 'center', false, 16);
       const MT = mapper({x: x0 + 6, y: 36, w: cw - 12, h: 170}, xr, c.dyr);
       frame(ctx, MT, null); fillSign(ctx, MT, x => ev(dc, x)); plotCurve(ctx, MT, x => ev(dc, x), null, 3);
       dot(ctx, MT.X(0), MT.Y(0), C.ink, 4.5);
-      tag(ctx, c.m === 1 ? 'פשוט' : c.m === 2 ? 'כפול' : 'ריבוי 3', x0 + cw / 2, 228, c.m === 2 ? C.stop : C.ink, 'center', true, 15);
+      const dv = ev(dc, cx), fv = ev(c.f, cx), col = Math.abs(dv) < .06 ? C.stop : dv > 0 ? C.up : C.down;
+      dot(ctx, MT.X(cx), MT.Y(dv), col, 5.5, true);
+      tag(ctx, (c.m === 1 ? 'פשוט' : c.m === 2 ? 'כפול' : 'ריבוי 3'), x0 + cw / 2, 226, c.m === 2 ? C.stop : C.ink, 'center', true, 15);
+      tag(ctx, 'שיפוע = ' + fmt(dv), x0 + cw / 2, 246, col, 'center', true, 14);
       tag(ctx, c.fl, x0 + cw / 2, 262, C.ink, 'center', false, 16);
       const MB = mapper({x: x0 + 6, y: 272, w: cw - 12, h: 220}, xr, c.yr);
       frame(ctx, MB, null); plotCurve(ctx, MB, x => ev(c.f, x), x => signCol(dc, x), 3.6);
+      if (st.k >= 2){ /* the slope at the root is 0: horizontal tangent */
+        clip(ctx, MB.box); ctx.strokeStyle = C.stop; ctx.lineWidth = 3; ctx.setLineDash([7, 5]);
+        ctx.beginPath(); ctx.moveTo(MB.X(0) - 52, MB.Y(0)); ctx.lineTo(MB.X(0) + 52, MB.Y(0)); ctx.stroke(); ctx.restore();
+        tag(ctx, 'שיפוע 0', MB.X(0), MB.Y(0) + (c.t === 'stop' ? -16 : 24), C.stop, 'center', true, 14);
+      }
+      { /* moving tangent */
+        const kx = MB.box.w / 3, ky = MB.box.h / (c.yr[1] - c.yr[0]);
+        let vx = kx, vy = -dv * ky; const L = Math.hypot(vx, vy); vx = vx / L * 34; vy = vy / L * 34;
+        clip(ctx, MB.box); ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(MB.X(cx) - vx, MB.Y(fv) - vy); ctx.lineTo(MB.X(cx) + vx, MB.Y(fv) + vy); ctx.stroke(); ctx.restore();
+        dot(ctx, MB.X(cx), MB.Y(fv), col, 5.5, true);
+      }
       if (shown || on){ dot(ctx, MB.X(0), MB.Y(0), TCOL[c.t], 6.5, true); tag(ctx, c.t === 'stop' ? 'עצירה והמשך' : 'מינימום', x0 + cw / 2, 520, TCOL[c.t], 'center', true, 16); }
       if (on){ ctx.strokeStyle = TCOL[c.t]; ctx.lineWidth = 3; ctx.strokeRect(x0 + 2, 4, cw - 4, H - 8); }
       ctx.restore();
     });
   };
-  return { frame(){ draw(); }, step(k){ st.k = k; st.hi = k >= 2 && k <= 4 ? k - 2 : -1; } };
+  return { frame(dt){ st.ph += (dt || 16) / 9000 * Math.PI * 2; draw(); }, step(k){ st.k = k; st.hi = k >= 3 && k <= 5 ? k - 3 : -1; } };
 };
 
 /* facts: four example graphs grouped by degree parity */
@@ -586,6 +603,8 @@ function board(cfg){
         }
         if (st.aux) (cfg.aux || []).forEach(([x, y]) => { ctx.beginPath(); ctx.arc(M.X(x), M.Y(y), 5, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = C.ink; ctx.stroke(); });
         if (st.stage >= 5) cfg.pts.forEach(p => {
+          clip(ctx, M.box); ctx.strokeStyle = TCOL[p.t]; ctx.lineWidth = 2.6; ctx.setLineDash([7, 5]);
+          ctx.beginPath(); ctx.moveTo(M.X(p.x) - 40, M.Y(p.y)); ctx.lineTo(M.X(p.x) + 40, M.Y(p.y)); ctx.stroke(); ctx.restore();
           dot(ctx, M.X(p.x), M.Y(p.y), TCOL[p.t], 7, true);
           tag(ctx, p.l, M.X(p.x), M.Y(p.y) + (p.t === 'min' ? 26 : -14), TCOL[p.t], 'center', false, 15);
         });
@@ -615,38 +634,64 @@ SIMS.sketch = board(Object.assign({}, EX.ex1, {fast: true, map: [{stage: 4}, {st
 
 /* ends: a*x^n */
 SIMS.ends = function(sim){
+  /* f' on top (with sign fill), f below (with end arrows): the sign of f' at each end tells whether f rises or falls there */
   const cv = el('canvas', null, sim), W = SW, H = 470, ctx = setup(cv, W, H);
   const bar = el('div', 'bar', sim), bar2 = el('div', 'bar', sim), info = el('div', 'info', sim);
-  const st = {n: 2, a: 1, shown: 0};
+  const st = {n: 2, a: 1};
+  const SUP = '⁰¹²³⁴⁵⁶';
   const draw = () => {
     ctx.clearRect(0, 0, W, H);
-    const box = {x: 8, y: 6, w: W - 16, h: H - 12}, M = mapper(box, [-2.2, 2.2], [-5, 5]);
-    frame(ctx, M, 'f(x) = ' + (st.a < 0 ? '−' : '') + 'x' + '⁰¹²³⁴⁵⁶'[st.n]);
-    const fn = x => st.a * Math.pow(x, st.n), dfn = x => st.a * st.n * Math.pow(x, st.n - 1);
-    plotCurve(ctx, M, fn, x => { const v = dfn(x); return Math.abs(v) < 1e-9 ? C.stop : v > 0 ? C.up : C.down; }, 4);
-    const leftUp = st.a * Math.pow(-1, st.n) > 0, rightUp = st.a > 0;
+    const xr = [-2.2, 2.2], n = st.n, a = st.a;
+    const fn = x => a * Math.pow(x, n), dfn = x => a * n * Math.pow(x, n - 1);
+    const colAt = x => { const v = dfn(x); return Math.abs(v) < 1e-9 ? C.stop : v > 0 ? C.up : C.down; };
+    /* top: derivative */
+    const top = {x: 8, y: 6, w: W - 16, h: 168}, MT = mapper(top, xr, [-6, 6]);
+    const dl = 'f′(x) = ' + (a < 0 ? '−' : '') + n + (n - 1 >= 1 ? 'x' + (n - 1 > 1 ? SUP[n - 1] : '') : '');
+    frame(ctx, MT, dl);
+    fillSign(ctx, MT, dfn); plotCurve(ctx, MT, dfn, null, 3);
+    const dLeft = Math.sign(dfn(-2)), dRight = Math.sign(dfn(2));
+    tag(ctx, dLeft > 0 ? 'f′ > 0' : 'f′ < 0', 70, dLeft > 0 ? top.y + 40 : top.y + top.h - 14, dLeft > 0 ? C.up : C.down, 'center', false, 16);
+    tag(ctx, dRight > 0 ? 'f′ > 0' : 'f′ < 0', W - 70, dRight > 0 ? top.y + 40 : top.y + top.h - 14, dRight > 0 ? C.up : C.down, 'center', false, 16);
+    /* bottom: the function */
+    const bot = {x: 8, y: 184, w: W - 16, h: H - 190}, M = mapper(bot, xr, [-5, 5]);
+    frame(ctx, M, null);
+    tag(ctx, 'f(x) = ' + (a < 0 ? '−' : '') + 'x' + SUP[n], 150, bot.y + 24, C.ink, 'center', false, 17);
+    plotCurve(ctx, M, fn, colAt, 4);
+    /* dashed guides linking the two ends */
+    ctx.save(); ctx.setLineDash([4, 5]); ctx.strokeStyle = C.axis; ctx.lineWidth = 1.2;
+    [-1.8, 1.8].forEach(x => { ctx.beginPath(); ctx.moveTo(MT.X(x), top.y); ctx.lineTo(M.X(x), bot.y + bot.h); ctx.stroke(); });
+    ctx.restore();
+    const leftUp = a * Math.pow(-1, n) > 0, rightUp = a > 0;
     const arrow = (x, up, side) => {
-      const y0 = up ? 70 : H - 70, y1 = up ? 22 : H - 22;
+      const y0 = up ? bot.y + 62 : bot.y + bot.h - 62, y1 = up ? bot.y + 16 : bot.y + bot.h - 16;
       ctx.save(); ctx.strokeStyle = up ? C.up : C.down; ctx.fillStyle = ctx.strokeStyle; ctx.lineWidth = 5;
       ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(x - 11, y1 + (up ? 12 : -12)); ctx.lineTo(x + 11, y1 + (up ? 12 : -12)); ctx.lineTo(x, y1 - (up ? 6 : -6)); ctx.closePath(); ctx.fill();
       ctx.restore();
-      tag(ctx, up ? '+∞' : '−∞', x + (side < 0 ? 34 : -34), up ? 44 : H - 36, up ? C.up : C.down, 'center', false);
+      tag(ctx, up ? '+∞' : '−∞', x + (side < 0 ? 30 : -30), up ? bot.y + 36 : bot.y + bot.h - 30, up ? C.up : C.down, 'center', false);
     };
-    arrow(40, leftUp, -1); arrow(W - 40, rightUp, 1);
-    const even = st.n % 2 === 0;
-    info.innerHTML = `<b>n = ${st.n}</b> (${even ? 'זוגית' : 'אי־זוגית'}), <b>a ${st.a > 0 ? '&gt; 0' : '&lt; 0'}</b> ← ` +
-      (even ? (st.a > 0 ? 'שני הקצוות למעלה' : 'שני הקצוות למטה') : (st.a > 0 ? 'מתחילה למטה ונגמרת למעלה' : 'מתחילה למעלה ונגמרת למטה')) +
-      ` · בשמאל <span style="color:${(even ? -st.a : st.a) > 0 ? C.up : C.down};font-weight:700">${(even ? -st.a : st.a) > 0 ? 'עולה' : 'יורדת'}</span>, בימין <span style="color:${st.a > 0 ? C.up : C.down};font-weight:700">${st.a > 0 ? 'עולה' : 'יורדת'}</span>`;
+    arrow(44, leftUp, -1); arrow(W - 40, rightUp, 1);
+    if (n >= 2){
+      dot(ctx, MT.X(0), MT.Y(0), C.stop, 5.5, true);
+      ctx.save(); ctx.strokeStyle = C.stop; ctx.lineWidth = 3; ctx.setLineDash([7, 5]);
+      ctx.beginPath(); ctx.moveTo(M.X(0) - 60, M.Y(0)); ctx.lineTo(M.X(0) + 60, M.Y(0)); ctx.stroke(); ctx.restore();
+      dot(ctx, M.X(0), M.Y(0), C.stop, 6, true);
+      const same = (n - 1) % 2 === 0;
+      tag(ctx, same ? 'שיפוע 0: עצירה והמשך' : 'שיפוע 0: קיצון', M.X(0) + 70, M.Y(0) + (a * (same ? 1 : 1) > 0 ? 24 : -14), C.stop, 'left', true, 14);
+    }
+    const even = n % 2 === 0;
+    const word = v => `<span style="color:${v > 0 ? C.up : C.down};font-weight:700">${v > 0 ? 'עולה' : 'יורדת'}</span>`;
+    info.innerHTML = `<b><bdi dir="ltr">n = ${n}</bdi></b> (${even ? 'זוגית' : 'אי־זוגית'}), <b><bdi dir="ltr">a ${a > 0 ? '&gt; 0' : '&lt; 0'}</bdi></b> ← ` +
+      (even ? (a > 0 ? 'שני הקצוות למעלה' : 'שני הקצוות למטה') : (a > 0 ? 'מתחילה למטה ונגמרת למעלה' : 'מתחילה למעלה ונגמרת למטה')) +
+      `<br>הנגזרת ממעלה <b>${n - 1}</b>: בשמאל <bdi dir="ltr">f′ ${dLeft > 0 ? '&gt;' : '&lt;'} 0</bdi> ← f ${word(dLeft)}, בימין <bdi dir="ltr">f′ ${dRight > 0 ? '&gt;' : '&lt;'} 0</bdi> ← f ${word(dRight)}`;
   };
   const r1 = btnGroup(bar, 'המעלה n:', [1, 2, 3, 4, 5, 6].map(v => [v, String(v)]), () => st.n, v => { st.n = v; refresh(); });
   const r2 = btnGroup(bar2, 'המקדם a:', [[1, 'חיובי +'], [-1, 'שלילי −', 'neg']], () => st.a, v => { st.a = v; refresh(); });
   const refresh = () => { r1(); r2(); draw(); };
   refresh();
-  const steps = [{n: 2, a: 1}, {n: 2, a: 1}, {n: 4, a: 1}, {n: 3, a: 1}, {n: 3, a: -1}, {n: 6, a: -1}];
+  const steps = [{n: 2, a: 1}, {n: 2, a: 1}, {n: 4, a: 1}, {n: 3, a: 1}, {n: 3, a: -1}, {n: 6, a: -1}, {n: 3, a: 1}];
   return { frame(){}, step(k){ if (steps[k]) Object.assign(st, steps[k]); refresh(); } };
 };
-
 
 /* snake builder */
 SIMS.snake = function(sim){
