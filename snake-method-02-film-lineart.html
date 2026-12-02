@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>סרט: שיטת הנחש באיור טכני בקווים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap">
+<style>
+/* Film page for the "שיטת הנחש" topic: title, the video in a 16:9 stage for presenting in class, chapters that jump to a scene, links to the other films */
+:root{--bg:#f3f5f7;--paper:#fff;--ink:#1c2633;--muted:#5b6878;--line:#d9dfe6;--accent:#1f6f8b;--accent-soft:#e3f0f5;
+  --f-display:"Frank Ruhl Libre","David",Georgia,serif;--f-body:"Assistant","Arial Hebrew",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.65}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 56px;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-direction:column;gap:6px}
+.back{color:var(--accent);font-weight:600;text-decoration:none;font-size:.95rem;width:fit-content}
+.back:hover{text-decoration:underline}
+.eyebrow{font-size:.8rem;letter-spacing:.08em;color:var(--muted);font-weight:700}
+h1{font-family:var(--f-display);font-size:2.1rem;line-height:1.2;margin:0}
+.lead{color:var(--muted);margin:0;max-width:75ch}
+.stage{background:#0d1117;border-radius:14px;padding:10px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.stage video{display:block;width:100%;aspect-ratio:16/9;border-radius:8px;background:#000}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tools button{font:inherit;font-weight:700;font-size:.95rem;border:1px solid var(--line);background:var(--paper);color:var(--accent);border-radius:99px;padding:5px 16px;cursor:pointer}
+.tools button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tools .dur{color:var(--muted);font-size:.9rem;margin-inline-start:auto}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 20px}
+.card h2{font-family:var(--f-display);font-size:1.3rem;color:var(--accent);margin:0 0 8px}
+ol.ch{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px}
+ol.ch button{width:100%;display:flex;gap:10px;align-items:baseline;text-align:start;font:inherit;font-size:.95rem;background:none;border:1px solid var(--line);border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+ol.ch button:hover,ol.ch button:focus-visible{border-color:var(--accent);background:var(--accent-soft);outline:none}
+ol.ch button.on{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+.tm{font-family:ui-monospace,Consolas,monospace;color:var(--accent);direction:ltr;min-width:3.2em}
+.pn{display:flex;justify-content:space-between;gap:12px}
+.pn a{color:var(--accent);font-weight:600;text-decoration:none}
+.pn a:hover{text-decoration:underline}
+</style>
+<script src="font-size.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="back" href="index.html#snake-method">→ חזרה לנושא: שיטת הנחש</a>
+  <span class="eyebrow">שיטת הנחש · סרט 02 · 1:28 דקות · בלי קול</span>
+  <h1>סרט: שיטת הנחש באיור טכני בקווים</h1>
+  <p class="lead">אותו סרט בסגנון איור טכני: דיו על נייר שרטוט, תיבות בחתך, קווקוו בין גרף הנגזרת לציר וקווי הפניה לנקודות.</p>
+</header>
+<div class="stage"><video id="v" src="calculus-15-snake-method-lineart.mp4" controls preload="metadata" playsinline></video></div>
+<div class="tools">
+  <button type="button" class="main" id="play">▶ הפעל</button>
+  <button type="button" id="restart">↻ מההתחלה</button>
+  <button type="button" id="full">מסך מלא</button>
+  <span class="dur">רווח: הפעלה ועצירה · F: מסך מלא · חיצים: 5 שניות קדימה ואחורה</span>
+</div>
+<section class="card">
+  <h2>פרקים</h2>
+  <ol class="ch">
+      <li><button type="button" data-t="0"><span class="tm">0:00</span>פתיחה</button></li>
+      <li><button type="button" data-t="6.5"><span class="tm">0:06</span>פולינום הוא &quot;נחש&quot; חלק</button></li>
+      <li><button type="button" data-t="16"><span class="tm">0:16</span>שלב 1: הקצוות לפי האיבר המוביל</button></li>
+      <li><button type="button" data-t="28"><span class="tm">0:28</span>שורש פשוט של הנגזרת</button></li>
+      <li><button type="button" data-t="39"><span class="tm">0:39</span>שורש כפול של הנגזרת</button></li>
+      <li><button type="button" data-t="51"><span class="tm">0:51</span>שלב 3: מציירים את הנחש</button></li>
+      <li><button type="button" data-t="65"><span class="tm">1:05</span>דוגמה מלאה: x⁴ − 4x³</button></li>
+      <li><button type="button" data-t="81"><span class="tm">1:21</span>סיכום: ארבעה שלבים</button></li>
+  </ol>
+</section>
+<nav class="pn"><a href="snake-method-01-film-neon.html">→ סרט: שיטת הנחש בסגנון ניאון</a><span></span><a href="snake-method-03-film-mechanism.html">סרט: שיטת הנחש כמנגנון בקוד צבעים, עם הסברים ←</a></nav>
+</div>
+<script>
+const v = document.getElementById('v'), pb = document.getElementById('play');
+const chs = [...document.querySelectorAll('ol.ch button')];
+const sync = () => { pb.textContent = v.paused ? '▶ הפעל' : '❚❚ עצור'; };
+pb.onclick = () => v.paused ? v.play() : v.pause();
+document.getElementById('restart').onclick = () => { v.currentTime = 0; v.play(); };
+document.getElementById('full').onclick = () => (v.requestFullscreen || v.webkitRequestFullscreen || (() => {})).call(v);
+v.addEventListener('play', sync); v.addEventListener('pause', sync);
+chs.forEach(b => b.onclick = () => { v.currentTime = +b.dataset.t + .05; v.play(); });
+v.addEventListener('timeupdate', () => { let cur = 0; chs.forEach((b, i) => { if (v.currentTime >= +b.dataset.t) cur = i; }); chs.forEach((b, i) => b.classList.toggle('on', i === cur)); });
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'BUTTON' && e.key === ' ') return;
+  if (e.key === ' ') { e.preventDefault(); v.paused ? v.play() : v.pause(); }
+  if (e.key === 'f' || e.key === 'F') document.getElementById('full').click();
+  if (e.key === 'ArrowLeft') v.currentTime = Math.min(v.duration || 0, v.currentTime + 5);
+  if (e.key === 'ArrowRight') v.currentTime = Math.max(0, v.currentTime - 5);
+});
+</script>
+</body>
+</html>
