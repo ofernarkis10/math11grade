@@ -152,6 +152,8 @@
   .krow .car i{width:7px;height:7px}
   .krow .loco{font-size:11px;padding:2px 5px}
   .chain .cb small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+@keyframes rise3{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.bar3{opacity:0;animation:rise3 .5s ease forwards}
 </style>
 </head>
 <body>
@@ -194,7 +196,7 @@ const segName=s=>`${ST[s]}–${ST[s+1]}`;
 
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const NAMES=['דנה','יוסי','נועה','איתי','מאיה','עומר','שירה','אורי','ליאור','תמר','אביב','רוני','יעל','גיל','הדר','עידו','מיכל','נדב','שקד','רועי',
- 'אלה','יונתן','ענבר','דור','טל','אסף','ליה','עמית','הילה','בן','נוי','אלון','רותם','יובל','שני','אריאל','קרן','אופיר','מעיין','גל',
+ 'אלה','יונתן','ענבר','דור','טל','אסף','ליה','עמית','הילה','בן','נוי','אלון','רותם','יובל','שני','אביטל','קרן','אופיר','מעיין','גל',
  'עדי','ניר','ספיר','אייל','לירון','תום','אורן','דניאל','רז','חן','ליאת','עינב','ערן','שחר','מור','נטע','אביגיל','ירדן','צליל','עדן'];
 const nameAt=k=>NAMES[k%60]+(k>=60?' '+'בגדהוז'[Math.floor(k/60)-1]+'׳':'');
 function randomList(seed,count,from=0){
@@ -273,10 +275,74 @@ function funcPanels(which){
     +A(1.4,head(F.k,'רכבות','מספר קרונות')+trainLoads(S1).map((x,i)=>A(1.6+i*.2,`<span class="tp" style="background:${tcol(x.tr)}">רכבת ${x.tr.id}</span><span class="ar" style="color:#E07A5F">←</span>${trainHTML(cars(x.n),x.n)}<b>${cars(x.n)}</b><small style="color:#6B7785" class="ltr">⌈${x.n} / 8⌉</small>`,'div','krow '+(x.tr===tr?'hi':''))).join(''),'div','fpan big');
 }
 
+/* definition of a function: name, domain, range, rule (panel), and the same function as a card at the top of the drawing */
+const DEF=(name,dom,rng,rule)=>`<div class="def" style="background:#E3F0EA;border-radius:8px;padding:8px 12px;margin:6px 0"><b>הגדרת הפונקציה ${name}</b><br>
+   <b>תחום:</b> ${dom}<br><b>טווח:</b> ${rng}<br><b>הכלל:</b> ${rule}</div>`;
+const FCARD=(fx,txt,d=.1)=>A(d,`<div class="box" style="text-align:center;margin-bottom:8px;font-size:15px"><b style="color:#3F5D73;font-size:17px">הפונקציה <span class="ltr">${fx}</span></b><br>${txt}</div>`);
+const LT=x=>`<span class="ltr">${x}</span>`;
+
+
+/* Problem-indicator functions for the dashboard:
+   c(train, segment) = OK when n(segment) ≤ 40 (5 cars × 8 seats), otherwise NOT OK;
+   a(train) = NOT OK when c is NOT OK in at least one segment of the train. */
+const LIMIT=MAXCARS*CAP;
+const cOK=n=>n<=LIMIT;
+const STAT=(ok,big)=>`<span style="display:inline-block;border-radius:6px;padding:${big?'4px 10px':'1px 6px'};font-weight:700;font-size:${big?15:12}px;background:${ok?'#E3F0EA':'#FBE3DC'};color:${ok?'#2A7D6A':'#C0392B'}">${ok?'✓ תקין':'✗ לא תקין'}</span>`;
+function cTable(ps,trs,d=.2,showN=true){
+  return `<table class="tb" style="font-size:13px"><tr><th>רכבת \\ קטע</th>${[0,1,2,3].map(k=>`<th style="text-align:center">${SH[k]}–${SH[k+1]}</th>`).join('')}</tr>`
+   +trs.map((tr,i)=>{const L=loads(ps,tr,trs);return A(d+i*.25,`<td><b>${tr.id}</b></td>${L.map(n=>`<td style="text-align:center">${STAT(cOK(n))}${showN?`<div style="font-size:11px;color:#6B7785">n = ${n}</div>`:''}</td>`).join('')}`,'tr');}).join('')+`</table>`;
+}
+function aTable(ps,trs,d=.2){
+  return `<table class="tb" style="font-size:14px"><tr><th>רכבת</th><th>יציאה מנתניה</th><th>a(רכבת)</th></tr>`
+   +trs.map((tr,i)=>{const L=loads(ps,tr,trs);return A(d+i*.25,`<td><b>${tr.id}</b></td><td><span class="ltr">${hm(tr.dep)}</span></td><td>${STAT(L.every(cOK),true)}</td>`,'tr');}).join('')+`</table>`;
+}
+function dashboard(ps,trs,title,sub){
+  const bad=trs.filter(tr=>!loads(ps,tr,trs).every(cOK)).length;
+  return A(.1,`<div class="box" style="background:${bad?'#FBE3DC':'#E3F0EA'};padding:8px 12px;border-radius:12px;display:flex;align-items:center;gap:10px"><span style="font-size:26px">📊</span><div style="flex:1"><b style="font-size:17px">${title}</b><div style="font-size:13px;color:#6B7785">${sub}</div></div><b style="font-size:16px;color:${bad?'#C0392B':'#2A7D6A'}">${bad?`⚠ ${bad} ${bad===1?'רכבת לא תקינה':'רכבות לא תקינות'}`:'✓ הכול תקין'}</b></div>`)
+   +A(.3,`<div class="st" style="margin-top:8px">לכל רכבת: <span class="ltr">a(<bdi>רכבת</bdi>)</span></div>`)+`<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">`
+   +trs.map((tr,i)=>{const ok=loads(ps,tr,trs).every(cOK);return A(.4+i*.15,`<div style="flex:1;min-width:90px;text-align:center;border-radius:12px;padding:8px;background:${ok?'#E3F0EA':'#FBE3DC'};border:2px solid ${ok?'#2A7D6A':'#C0392B'}"><b>רכבת ${tr.id}</b><div style="font-size:20px">${ok?'✓':'✗'}</div><div style="font-size:12px;color:${ok?'#2A7D6A':'#C0392B'};font-weight:700">${ok?'תקין':'לא תקין'}</div></div>`);}).join('')+`</div>`
+   +A(1.2,`<div class="st" style="margin-top:10px">לכל רכבת ולכל קטע: <span class="ltr">c(<bdi>רכבת</bdi>, <bdi>קטע</bdi>)</span></div>`)+cTable(ps,trs,1.3,true);
+}
+
+/* u(train, segment) = cars of the train that are not needed in that segment: k(train) − ⌈n(segment) / 8⌉ */
+const TRS2=()=>[TRAINS[0],EXTRA2,...TRAINS.slice(1)];
+const uRow=(ps,tr,trs)=>{const L=loads(ps,tr,trs), K=cars(Math.max(...L)); return L.map(n=>K-cars(n));};
+/* best station to detach: the station j (start of segment j) where min(u[j..3]) is largest */
+function detachPlan(ps,tr,trs){const u=uRow(ps,tr,trs); let best={j:-1,c:0}; for(let j=1;j<4;j++){const c=Math.min(...u.slice(j)); if(c>best.c) best={j,c};} return best;}
+function uTable(ps,trs,d=.2){
+  return `<table class="tb" style="font-size:13px"><tr><th>רכבת \\ קטע</th>${[0,1,2,3].map(k=>`<th style="text-align:center">${SH[k]}–${SH[k+1]}</th>`).join('')}<th>k</th></tr>`
+   +trs.map((tr,i)=>{const L=loads(ps,tr,trs), K=cars(Math.max(...L)), u=uRow(ps,tr,trs);
+     return A(d+i*.25,`<td><b>${tr.id}</b></td>${u.map((v,k)=>`<td style="text-align:center;background:${v>0?'#FFF4D6':'#fff'}"><b style="font-size:15px;color:${v>0?'#8A5A2B':'#A0A8B2'}">${v}</b><div style="font-size:11px;color:#6B7785">n = ${L[k]}</div></td>`).join('')}<td style="text-align:center"><b>${K}</b></td>`,'tr');}).join('')+`</table>`;
+}
+
+/* 3D bar chart of u: segments × trains, height = free cars */
+function u3D(ps,trs,d=1){
+  const N=trs.length, CW=74, BW=36, X0=14, Y0=236, SX=24, SY=-20, HU=30, TX=9, TY=-11;
+  const U=trs.map(tr=>uRow(ps,tr,trs)), pt=a=>a.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ');
+  let g='', n=0;
+  for(let j=0;j<N;j++){                       // back row (train 1) first
+    const dep=N-1-j, bx=X0+dep*SX, by=Y0+dep*SY;
+    g+=`<text x="${bx+4*CW+6}" y="${by-2}" text-anchor="end" font-size="13" font-weight="700">רכבת ${trs[j].id}</text>`;
+    g+=`<line x1="${bx}" y1="${by}" x2="${bx+4*CW}" y2="${by}" stroke="#D5DCE3"/>`;
+    for(let k=3;k>=0;k--){                    // RTL: first segment on the right
+      const v=U[j][k], x=bx+(3-k)*CW+(CW-BW)/2, h=Math.max(v,.1)*HU, y=by-h;
+      const c=v>0?['#F2C14E','#D9A030','#B8842A']:['#E3E7EC','#CDD3DA','#B9C0C8'];
+      const front=[[x,y],[x+BW,y],[x+BW,by],[x,by]], top=[[x,y],[x+TX,y+TY],[x+BW+TX,y+TY],[x+BW,y]], side=[[x+BW,y],[x+BW+TX,y+TY],[x+BW+TX,by+TY],[x+BW,by]];
+      g+=`<g class="bar3" style="animation-delay:${(d+(n++)*.05).toFixed(2)}s"><polygon points="${pt(side)}" fill="${c[2]}"/><polygon points="${pt(front)}" fill="${c[1]}"/><polygon points="${pt(top)}" fill="${c[0]}"/>`
+       +(v>0?`<text x="${x+BW/2+TX/2}" y="${y+TY-4}" text-anchor="middle" font-size="14" font-weight="700" fill="#4A2E0E">${v}</text>`:'')+`</g>`;
+    }
+  }
+  [0,1,2,3].forEach(k=>{g+=`<text x="${X0+(3-k)*CW+CW/2}" y="${Y0+18}" text-anchor="middle" font-size="12">${SH[k]}–${SH[k+1]}</text>`;});
+  return `<svg viewBox="0 30 480 232" style="width:100%;max-height:250px;display:block">${g}</svg>`;
+}
+
+/* the managers' point of view at each transition */
+const MGR=t=>`<div style="background:#E4ECF1;border-right:5px solid #3F5D73;border-radius:8px;padding:6px 12px;margin:2px 0 8px">👤 <b>אריאל</b>, מנהל התפעול, ${t}</div>`;
+
 /* ================= Slides ================= */
 const STEPS=[
  {tag:'פתיחה',title:'חברת הרכבות מתכננת את הבוקר',
-  body:()=>`בכל ערב הנוסעים שולחים לחברת הרכבות בקשה באפליקציה:<br>
+  body:()=>`<div style="background:#E4ECF1;border-right:5px solid #3F5D73;border-radius:8px;padding:8px 12px;margin:2px 0 8px">👤 <b>הלקוח שלנו: אריאל, מנהל התפעול של חברת הרכבות.</b><br>אריאל הוא האיש שמסתכל על המערכת ומחליט. כל מה שנבנה במצגת נועד לשרת אותו.</div>בכל ערב הנוסעים שולחים לחברת הרכבות בקשה באפליקציה:<br>
    מאיזו תחנה הם יוצאים, באיזו שעה, ולאיזו תחנה הם רוצים להגיע.<br>
    מהבקשות האלה החברה מחליטה כמה קרונות לחבר לכל רכבת, ואם צריך רכבות נוספות.<br>
    בכל קרון יש <b>8 מקומות</b>.`,
@@ -286,54 +352,14 @@ const STEPS=[
      <div class="send">שליחה</div></div></div>`)
    +A(1.2,`<div class="st" style="margin-top:14px">⬇ כל הבקשות מגיעות למערכת התכנון של החברה 📊</div>`)},
 
- {tag:'הפונקציה',title:'הבקשות הן פונקציה',
-  body:()=>{const p=S1[0];return `כל נוסע שולח בקשה אחת, ובה שלושה פרטים: תחנת יציאה, שעה ותחנת יעד.
-   <div class="math"><div>f(${B('נוסע')}) = (${B('יציאה')}, ${B('שעה')}, ${B('יעד')})</div></div>
-   התחום: כל הנוסעים ששלחו בקשה.<br>
-   לכל נוסע יש בקשה אחת בלבד, ולכן <b>זו פונקציה</b>. לדוגמה:
-   <div class="math"><div>f(${B(p.name)}) = (${B(ST[p.o])}, ${hm(p.t)}, ${B(ST[p.d])})</div></div>`;},
-  scene:()=>A(.1,`<div class="st">נוסע ← הבקשה שלו</div>`)+S1.slice(0,6).map((p,i)=>A(.3+i*.3,`<div class="frow"><span class="nm">${p.name}</span><span class="ar">←</span><span class="tr3">(${ST[p.o]}, <span class="ltr">${hm(p.t)}</span>, ${ST[p.d]})</span></div>`)).join('')},
-
- {tag:'הקו',title:'הקו ולוח הזמנים',
-  body:()=>`הקו עובר בחמש תחנות, מנתניה עד ראשון לציון. בבוקר הרכבות נוסעות רק דרומה.<br>
-   מנתניה יוצאות 4 רכבות, כל חצי שעה. גם לוח הזמנים הוא פונקציה: לכל רכבת ולכל תחנה יש שעה אחת.
-   <div class="math"><div>${B('שעה בתחנה')} = ${B('יציאה מנתניה')} + ${B('זמן נסיעה')}</div><div>7:30 + 28 = 7:58</div></div>
-   לדוגמה: רכבת 2 מגיעה לתל אביב ב־<span class="ltr">7:58</span>.`,
-  scene:()=>A(.1,`<div class="linemap">${ST.map((s,i)=>`<div>${s}<br><small style="color:#6B7785">+${OFF[i]} דק׳</small></div>`).join('')}</div>`)
-   +A(.6,`<table class="tb big"><tr><th>רכבת</th>${ST.map(s=>`<th>${s}</th>`).join('')}</tr>`
-     +TRAINS.map(tr=>`<tr><td><b>${tr.id}</b></td>${ST.map((_,s)=>`<td><span class="ltr">${hm(at(tr,s))}</span></td>`).join('')}</tr>`).join('')+`</table>`)},
-
  {tag:'מצב 1',title:'100 נוסעים, בקשות אקראיות',
-  body:()=>`זו רשימה אקראית של 100 בקשות, בלי שום סדר מיוחד: נוסעים יוצאים מכל התחנות, בכל השעות, לכל היעדים.<br>
+  body:()=>`${MGR('מקבל בכל ערב רשימת בקשות כזאת, ועליו להכין ממנה תכנון לבוקר.')}זו רשימה אקראית של 100 בקשות, בלי שום סדר מיוחד: נוסעים יוצאים מכל התחנות, בכל השעות, לכל היעדים.<br>
    החברה צריכה לענות על שאלה אחת: <b>כמה קרונות לחבר לכל רכבת?</b><br>
    הכפתור 🎲 יוצר רשימה אקראית חדשה, וכל החישובים בשקפים הבאים מתעדכנים לפיה.`,
   scene:()=>A(.1,table(S1))+`<button class="rnd" onclick="seed1++;build();go(cur,true)">🎲 רשימה אקראית חדשה</button>`},
 
- {tag:'מצב 1',title:'לאיזו רכבת עולה כל נוסע?',
-  body:()=>{const p=S1[Math.min(4,S1.length-1)], tr=ride(p,TRAINS);
-   return `הכלל: הנוסע עולה לרכבת <b>הראשונה</b> שיוצאת מהתחנה שלו בשעה שביקש, או אחריה.<br>
-   זו פונקציה חדשה: לכל נוסע – רכבת אחת.
-   <div class="math"><div>r(${B('נוסע')}) = ${B('רכבת')}</div></div>
-   לדוגמה: ${p.name} מבקש לצאת מ${ST[p.o]} ב־<span class="ltr">${hm(p.t)}</span>.<br>
-   הרכבות יוצאות מ${ST[p.o]} ב־${TRAINS.map(t=>`<span class="ltr">${hm(at(t,p.o))}</span>`).join(', ')}.<br>
-   הראשונה שמתאימה יוצאת ב־<span class="ltr">${hm(at(tr,p.o))}</span>:
-   <div class="math"><div>r(${B(p.name)}) = ${B('רכבת '+tr.id)}</div></div>`;},
-  scene:()=>A(.1,`<div class="st">שיבוץ הנוסעים לרכבות: <span class="ltr">r(<bdi>נוסע</bdi>)</span></div>`)+`<div class="buckets">`+TRAINS.map((tr,i)=>{const ps=S1.filter(p=>ride(p,TRAINS)===tr);
-     return A(.3+i*.35,`<h3>רכבת ${tr.id}<small>${hm(tr.dep)} מנתניה · ${ps.length} נוסעים</small></h3>`+ps.map(p=>`<span class="pc">${p.name} <small>${SH[p.o]}←${SH[p.d]}</small></span>`).join(''),'div','bk');}).join('')+`</div>`},
-
- {tag:'מצב 1',title:'כמה נוסעים יש ברכבת בכל קטע?',
-  body:()=>{const T=trainLoads(S1), b=T.reduce((a,x)=>x.n>a.n?x:a), s=b.L.indexOf(b.n);
-   return `נוסע נמצא ברכבת מהתחנה שבה עלה ועד התחנה שבה ירד, ולכן מספר הנוסעים משתנה מקטע לקטע.<br>
-   לכל רכבת יש פונקציה: לכל קטע – מספר הנוסעים בו.
-   <div class="math"><div>n(${B('קטע')}) = ${B('מספר הנוסעים בקטע')}</div></div>
-   ברכבת ${b.tr.id}, העמוסה ביותר:
-   <div class="math">${b.L.map((n,i)=>`<div>n(${B(segName(i))}) = ${n}</div>`).join('')}</div>
-   הקטע העמוס ביותר: ${segName(s)}, עם ${b.n} נוסעים.`;},
-  scene:()=>{const T=trainLoads(S1), b=T.reduce((a,x)=>x.n>a.n?x:a);
-   return A(.1,`<div class="st">רכבת ${b.tr.id}: נוסעים בכל קטע (קו מקווקו = כל 8 מקומות)</div>`)+chart([{L:b.L,color:'#E07A5F'}],{h:300});}},
-
  {tag:'הבעיה',title:'הבעיה של חברת הרכבות',
-  body:()=>`בערב מגיעות ${S1.length} בקשות, ובבוקר יוצאות 4 רכבות. החברה צריכה להחליט <b>כמה קרונות לחבר לכל רכבת</b>.
+  body:()=>`${MGR('צריך לענות על השאלה הזאת בכל ערב, לפני שהרכבות יוצאות.')}בערב מגיעות ${S1.length} בקשות, ובבוקר יוצאות 4 רכבות. החברה צריכה להחליט <b>כמה קרונות לחבר לכל רכבת</b>.
    <ul class="why">
    <li>מעט מדי קרונות – נוסעים נשארים על הרציף.</li>
    <li>יותר מדי קרונות – קרונות ריקים, חשמל ונהגים בלי צורך.</li>
@@ -341,7 +367,7 @@ const STEPS=[
    <b>איך פותרים?</b> לא מנסים לענות על הכול בבת אחת.<br>
    מפרקים את הבעיה לשאלות קטנות, ולכל שאלה יש תשובה אחת:
    <ol style="margin:4px 0;padding-right:22px"><li>מה ביקש כל נוסע?</li><li>לאיזו רכבת הוא עולה?</li><li>כמה נוסעים יש בכל קטע של כל רכבת?</li><li>כמה קרונות צריך לכל רכבת?</li></ol>
-   כל שאלה כזאת היא פונקציה. בשקף הבא נראה אותן כשרשרת.`,
+   כל שאלה כזאת היא פונקציה. בשקפים הבאים נבנה אותן, אחת אחרי השנייה.`,
   scene:()=>{const q=[['🙋','מה ביקש כל נוסע?'],['🚆','לאיזו רכבת הוא עולה?'],['👥','כמה נוסעים בכל קטע?'],['🚃','כמה קרונות לכל רכבת?']];
    return A(.1,`<div class="st">הבעיה</div>`)
     +A(.3,`<div class="box" style="display:flex;align-items:center;justify-content:space-around;gap:8px;text-align:center">
@@ -357,8 +383,166 @@ const STEPS=[
     +A(2.2,`<div class="st">הדרך לפתרון: מפרקים לשאלות קטנות</div>`)
     +q.map(([e,t],k)=>A(2.5+k*.35,`<div class="mrow" style="font-size:16px;margin:6px 0"><span class="tp" style="background:#3F5D73">${k+1}</span><span style="font-size:22px">${e}</span><span>${t}</span><small style="color:#6B7785">← תשובה אחת</small></div>`)).join('');}},
 
+ {tag:'המטרה',title:'כך ננהל ונמדוד את פעולת הרכבות',
+  body:()=>`${MGR('רוצה לראות את הנתונים האלה על המסך, כדי לנהל את הרכבות.')}לפני שמגדירים פונקציות, נראה לאן רוצים להגיע.<br>
+   לכל רכבת, החברה רוצה לדעת:
+   <ul class="why"><li>כמה נוסעים יש בה בכל קטע של הקו.</li>
+   <li>מה הקטע העמוס ביותר.</li>
+   <li>כמה קרונות צריך לחבר לה – ושלא יעבור את מגבלת 5 הקרונות.</li></ul>
+   אלה הנתונים שבעזרתם החברה <b>מנהלת ומודדת</b> את פעולת הרכבות. בשרטוט – הערכים עבור 100 הבקשות.<br>
+   בשקפים הבאים נראה איך מחשבים כל אחד מהערכים האלה.`,
+  scene:()=>A(.1,`<div class="st">הנתונים שהחברה רוצה לקבל – לכל רכבת</div>`)
+   +`<div class="grid2">`+trainLoads(S1).map((x,i)=>A(.3+i*.4,`<h3>רכבת ${x.tr.id} · ${hm(x.tr.dep)}</h3>`+chart([{L:x.L,color:'#E07A5F'}],{h:95,short:true,d0:.5+i*.4,lim:MAXCARS,limText:'5 קרונות'})
+     +trainHTML(cars(x.n),x.n)+`<div class="tcap">${cars(x.n)} ${cars(x.n)===1?'קרון':'קרונות'} · ${x.n} נוסעים בשיא</div>`,'div','box')).join('')+`</div>`},
+
+ {tag:'המטרה',title:'מנהלים את הפעילות במונחים מתמטיים',
+  body:()=>`${MGR('לא מסתפק במספרים: הוא צריך מערכת שמחשבת אותם בכל ערב מחדש, ושאפשר לשאול אותה שאלות.')}את הנתונים בשקף הקודם אי אפשר לנחש. צריך לחשב אותם – ובכל ערב מחדש, לפי הבקשות החדשות.<br>
+   לכן החברה מנהלת את הפעילות <b>במונחים מתמטיים</b>: כל חלק של המידע נכתב כפונקציה.<br>
+   כך אפשר לחשוב על המידע <b>באופן אנליטי</b>, בשני שלבים:
+   <span class="goal" style="border-color:#3F5D73;background:#E4ECF1;display:block;border-right:5px solid #3F5D73;border-radius:8px;padding:5px 12px;margin:6px 0;font-weight:700">שלב 1 – <u>המודל</u>: מתארים את המידע כפונקציות – בקשות, תחנות, זמנים, רכבות, קרונות.</span>
+   <span class="goal" style="display:block;border-right:5px solid #2A7D6A;background:#E3F0EA;border-radius:8px;padding:5px 12px;margin:6px 0;font-weight:700">שלב 2 – <u>האנליזה</u>: בעזרת המודל מחשבים, בודקים אם יש בעיות – חריגה ממגבלה או עומס מיוחד – ומוצאים <b>היכן</b> במודל הן נמצאות.</span>
+   כשהמידע כתוב בפונקציות, כל שאלה של החברה הופכת לחישוב: כמה קרונות צריך? האם יש מספיק? מה יקרה אם תגיע קבוצה גדולה?`,
+  scene:()=>{const row=(e,t)=>`<div class="mrow" style="font-size:15px;margin:6px 0"><span style="font-size:20px">${e}</span><span>${t}</span></div>`;
+   return A(.1,`<div class="st">מנתונים לחשיבה אנליטית</div>`)
+    +A(.3,`<div class="box" style="background:#E4ECF1;padding:10px 12px;border-radius:14px"><h3 style="margin:0 0 6px;color:#3F5D73;font-size:17px;text-align:right">שלב 1 · המידע במונחים מתמטיים</h3>`
+      +row('📱','הבקשות של הנוסעים ← פונקציה')+row('⏱️','זמני הנסיעה בין התחנות ← פונקציה')+row('🕒','לוח הזמנים ← פונקציה')+row('🚆','השיבוץ לרכבות והעומס בקטעים ← פונקציות')+`</div>`)
+    +A(1,`<div style="text-align:center;font-size:24px;color:#E07A5F;margin:2px 0">⬇</div>`)
+    +A(1.2,`<div class="box" style="background:#E3F0EA;padding:10px 12px;border-radius:14px"><h3 style="margin:0 0 6px;color:#2A7D6A;font-size:17px;text-align:right">שלב 2 · אנליזה</h3>`
+      +row('🚃','כמה קרונות צריך לכל רכבת?')+row('✅','האם 5 קרונות מספיקים?')+row('🔮','מה יקרה אם תגיע קבוצה גדולה?')+row('🧭','איזה תכנון מיוחד נדרש?')+`</div>`)
+    +A(2,`<div class="card" style="font-size:15px;margin-top:10px">🧠 במונחים מתמטיים, המידע הופך לכלי לחשיבה – ולא רק לרשימה של מספרים.</div>`);}},
+
+ {tag:'פתיחה',title:'פונקציות: לכל איבר – תשובה אחת',
+  body:()=>{const p=S1[0];return `לפני שמתכננים, נזכור מהי <b>פונקציה</b>: כלל שמקצה <b>לכל איבר</b> בתחום <b>תשובה אחת</b> בטווח.<br>
+   בתכנון רכבות יש פונקציות פשוטות מאוד – טריוויאליות. הן לא מחשבות כלום, רק מסדרות מידע שכבר ידוע:
+   <ul class="why">
+   <li><b>הפונקציה f</b> – לכל נוסע: הבקשה שלו (תחנת יציאה, שעה, תחנת יעד).</li></ul>
+   <div class="math"><div>f(${B(p.name)}) = (${B(ST[p.o])}, ${hm(p.t)}, ${B(ST[p.d])})</div></div>
+   <ul class="why"><li><b>הפונקציה s</b> – לכל תחנה: משך הנסיעה בדקות אל התחנה הבאה.</li></ul>
+   <div class="math"><div>s(${B('נתניה')}) = 16</div></div>
+   בשתיהן, לכל איבר יש תשובה אחת – ולכן הן פונקציות.<br>
+   מהפונקציות הפשוטות האלה נבנה פונקציות שמחשבות מידע חדש.`;},
+  scene:()=>{const SEG=[16,12,10,10];
+   return A(.1,`<div class="box" style="background:#FFF4D6;padding:8px 12px;border-radius:14px"><h3 style="margin:0 0 4px;color:#8A5A2B;font-size:17px;text-align:right">הפונקציה <span class="ltr">f</span>: נוסע ← בקשה</h3>`
+      +[S1[0],S1[40],S1[80]].map((p,i)=>A(.3+i*.25,`<div class="frow" style="margin:6px 0;font-size:15px"><span class="nm">${p.name}</span><span class="ar">←</span><span class="tr3">(${ST[p.o]}, <span class="ltr">${hm(p.t)}</span>, ${ST[p.d]})</span></div>`)).join('')+`</div>`)
+    +A(1.3,`<div class="box" style="background:#E3F0EA;padding:8px 12px;border-radius:14px;margin-top:10px"><h3 style="margin:0 0 4px;color:#2A7D6A;font-size:17px;text-align:right">הפונקציה <span class="ltr">s</span>: תחנה ← דקות לתחנה הבאה</h3>`
+      +ST.slice(0,4).map((x,i)=>A(1.5+i*.25,`<div class="frow" style="margin:5px 0;font-size:15px"><span class="nm" style="direction:rtl">${x}</span><span class="ar">←</span><span class="tr3"><b>${SEG[i]}</b> דקות <small style="color:#6B7785">(עד ${ST[i+1]})</small></span></div>`)).join('')+`</div>`)
+    +A(2.7,`<div class="card" style="font-size:15px;margin-top:10px">🗝️ פונקציה טריוויאלית = מידע ידוע, מסודר כך שלכל איבר יש תשובה אחת.</div>`);}},
+
+ {tag:'פתיחה',title:'מתכננים בשפה של מתמטיקה: פונקציות',
+  body:()=>`המטרה: לתכנן את הרכבות כך שכל נוסע יוכל לנסוע כמו שביקש.<br>
+   את התכנון נעשה <b>במונחים של מתמטיקה</b>, והמונחים כאן הם <b>פונקציות</b>.<br>
+   נבנה פונקציות שמתארות את המידע שהתכנון צריך:
+   <ul class="why">
+   <li><b>הרצונות של הנוסעים</b> – מה כל נוסע ביקש <span style="white-space:nowrap">(f)</span>.</li>
+   <li><b>המשאבים</b> – תחנות, רכבות וקרונות: משך הנסיעה לתחנה הבאה <span style="white-space:nowrap">(s)</span>, משך הנסיעה בין תחנות <span style="white-space:nowrap">(m)</span> ולוח הזמנים <span style="white-space:nowrap">(h)</span>.</li>
+   <li><b>המשמעות של הרצונות</b> – לאיזו רכבת עולה כל נוסע <span style="white-space:nowrap">(r)</span>, וכמה נוסעים יש בכל קטע <span style="white-space:nowrap">(n)</span>.</li>
+   <li><b>השימוש במשאבים</b> – כמה קרונות צריך לכל רכבת <span style="white-space:nowrap">(k)</span>, והאם יש מספיק.</li></ul>
+   כל פונקציה מנהלת חלק אחד של המידע. יחד הן עונות על השאלה: <b>איך עונים על הרצונות של הנוסעים בעזרת המשאבים שיש?</b>`,
+  scene:()=>{const blk=(d,bg,col,title,items)=>A(d,`<div class="box" style="background:${bg};padding:10px 12px;border-radius:14px"><h3 style="margin:0 0 6px;color:${col};font-size:17px;text-align:right">${title}</h3>`
+       +items.map(([e,t,fx])=>`<div class="mrow" style="font-size:15px;margin:5px 0"><span style="font-size:20px">${e}</span><span style="flex:1">${t}</span>${fx?`<span class="tp" style="background:${col}"><span class="ltr">${fx}</span></span>`:''}</div>`).join('')+`</div>`);
+   const arr=d=>A(d,`<div style="text-align:center;font-size:24px;color:#E07A5F;margin:2px 0">⬇</div>`);
+   return A(.1,`<div class="st">המידע שהתכנון צריך – כל חלק הוא פונקציה</div>`)
+    +blk(.3,'#FFF4D6','#8A5A2B','🙋 הרצונות של הנוסעים',[['📱','מה כל נוסע ביקש: יציאה, שעה, יעד','f']])
+    +arr(.8)
+    +blk(1,'#E4ECF1','#3F5D73','🔎 המשמעות של הרצונות',[['🚆','לאיזו רכבת עולה כל נוסע','r'],['👥','כמה נוסעים יש בכל קטע','n']])
+    +arr(1.5)
+    +blk(1.7,'#E3F0EA','#2A7D6A','🚉 המשאבים והשימוש בהם',[['➡️','משך הנסיעה לתחנה הבאה','s'],['⏱️','משך הנסיעה מתחנה לתחנה','m'],['🕒','לוח הזמנים: רכבות ותחנות','h'],['🚃','כמה קרונות לכל רכבת – והאם יש מספיק','k']]);}},
+
+ {tag:'הפונקציה',title:'הפונקציה f: הבקשה של כל נוסע',
+  body:()=>{const p=S1[0];return `${MGR('מקבל את המידע הזה ראשון: מה ביקש כל נוסע.')}נגדיר <b>פונקציה f</b> שמקצה לכל נוסע את הבקשה שלו.
+   ${DEF('f','כל הנוסעים ששלחו בקשה.','בקשות: שלשות (תחנת יציאה, שעה, תחנת יעד).',`${LT(`f(${B('נוסע')})`)} היא הבקשה שהנוסע שלח באפליקציה.`)}
+   <div class="math"><div>f(${B('נוסע')}) = (${B('יציאה')}, ${B('שעה')}, ${B('יעד')})</div></div>
+   זו פונקציה, כי לכל נוסע יש <b>בקשה אחת בלבד</b>. מציבים נוסע אחד:
+   <div class="math"><div>f(${B(p.name)}) = (${B(ST[p.o])}, ${hm(p.t)}, ${B(ST[p.d])})</div></div>`;},
+  scene:()=>FCARD(`f(<bdi>נוסע</bdi>) = (<bdi>יציאה</bdi>, <bdi>שעה</bdi>, <bdi>יעד</bdi>)`,'מקצה לכל נוסע את הבקשה שהוא שלח')
+   +A(.3,`<div class="st">נוסע ← הבקשה שלו</div>`)+S1.slice(0,6).map((p,i)=>A(.5+i*.3,`<div class="frow"><span class="nm">${p.name}</span><span class="ar">←</span><span class="tr3">(${ST[p.o]}, <span class="ltr">${hm(p.t)}</span>, ${ST[p.d]})</span></div>`)).join('')},
+
+ {tag:'הקו',title:'הפונקציה s: משך הנסיעה לתחנה הבאה',
+  body:()=>`${MGR('מכיר את המידע הקבוע הזה: כמה זמן לוקח כל קטע.')}הקו עובר בחמש תחנות, מנתניה עד ראשון לציון. בבוקר הרכבות נוסעות רק דרומה.<br>
+   הבסיס של כל התכנון הוא <b>פונקציה s</b> שמקצה לכל תחנה את משך הנסיעה ממנה אל התחנה העוקבת לה.
+   ${DEF('s','התחנות נתניה, הרצליה, תל אביב, חולון.','מספרי דקות.',`${LT(`s(${B('תחנה')})`)} הוא משך הנסיעה מהתחנה אל התחנה הבאה אחריה.`)}
+   <div class="math"><div>s(${B('תחנה')}) = ${B('משך הנסיעה לתחנה הבאה')}</div></div>
+   זו פונקציה, כי מכל תחנה יש <b>תחנה הבאה אחת</b> ומשך נסיעה אחד אליה.<br>
+   ראשון לציון היא סוף הקו – אין אחריה תחנה, ולכן היא <b>לא בתחום</b> של s.
+   <div class="math"><div>s(${B('נתניה')}) = 16</div><div>s(${B('הרצליה')}) = 12</div><div>s(${B('תל אביב')}) = 10</div><div>s(${B('חולון')}) = 10</div></div>`,
+  scene:()=>{const SEG=[16,12,10,10];
+   return FCARD(`s(<bdi>תחנה</bdi>) = <bdi>דקות</bdi>`,'מקצה לכל תחנה את משך הנסיעה אל התחנה הבאה')
+    +A(.3,`<div class="linemap">${ST.map(x=>`<div>${x}</div>`).join('')}</div>`)
+    +A(.6,`<div style="display:flex;justify-content:space-around;margin:-8px 40px 14px">${SEG.map(v=>`<span class="tp" style="background:#E07A5F">${v} דק׳</span>`).join('')}</div>`)
+    +A(.9,`<div class="st">תחנה ← משך הנסיעה לתחנה הבאה</div>`)
+    +ST.map((x,i)=>A(1.1+i*.3,i<4?`<div class="frow"><span class="nm" style="direction:rtl">${x}</span><span class="ar">←</span><span class="tr3"><b>${SEG[i]}</b> דקות <small style="color:#6B7785">(עד ${ST[i+1]})</small></span></div>`
+      :`<div class="frow"><span class="nm" style="direction:rtl;background:#EEE;color:#A0A8B2">${x}</span><span class="ar" style="color:#C0392B">✗</span><span class="tr3" style="background:#FBE3DC;color:#C0392B">סוף הקו – לא בתחום</span></div>`)).join('');}},
+
+ {tag:'הקו',title:'הפונקציה m: משך הנסיעה מתחנה לתחנה',
+  body:()=>`על הפונקציה s נבנית <b>פונקציה m</b>, שמקצה לכל שתי תחנות את משך הנסיעה ביניהן.
+   ${DEF('m','זוגות של תחנות (תחנה א, תחנה ב), כשתחנה ב אחרי תחנה א בכיוון הנסיעה.','מספרי דקות.',`${LT(`m(${B('תחנה א')}, ${B('תחנה ב')})`)} הוא סכום הערכים של s לכל התחנות מתחנה א ועד התחנה שלפני תחנה ב.`)}
+   <div class="math"><div>m(${B('תחנה א')}, ${B('תחנה ב')}) = ${B('סכום הערכים של s בדרך')}</div></div>
+   זו פונקציה, כי לכל זוג תחנות יש <b>משך נסיעה אחד</b>. מציבים:
+   <div class="math"><div>m(${B('הרצליה')}, ${B('תל אביב')}) = s(${B('הרצליה')}) = 12</div><div>m(${B('נתניה')}, ${B('תל אביב')}) = s(${B('נתניה')}) + s(${B('הרצליה')})</div><div>m(${B('נתניה')}, ${B('תל אביב')}) = 16 + 12 = 28</div></div>`,
+  scene:()=>{const SEG=[16,12,10,10];
+   return FCARD(`m(<bdi>תחנה א</bdi>, <bdi>תחנה ב</bdi>) = <bdi>סכום של s</bdi>`,'מקצה לכל שתי תחנות את משך הנסיעה ביניהן')
+    +A(.3,`<div class="linemap">${ST.map(x=>`<div>${x}</div>`).join('')}</div>`)
+    +A(.6,`<div style="display:flex;justify-content:space-around;margin:-8px 40px 6px">${SEG.map((v,i)=>`<span class="tp" style="background:${i<2?'#E07A5F':'#CBD5E1'}">s = ${v}</span>`).join('')}</div>`)
+    +A(.9,`<div class="tcap" style="margin-bottom:8px">מנתניה לתל אביב: <span class="ltr">16 + 12 = 28</span></div>`)
+    +A(1.2,`<div class="st">כל הערכים של m (מ־ ← עד)</div><table class="tb big"><tr><th>מ־ \\ עד</th>${ST.slice(1).map(x=>`<th>${x}</th>`).join('')}</tr>`
+      +ST.slice(0,4).map((x,i)=>`<tr><td><b>${x}</b></td>${ST.slice(1).map((_,j)=>j+1>i?`<td style="${i===1&&j===1||i===0&&j===1?'background:#FDEBE5;font-weight:700':''}">${OFF[j+1]-OFF[i]}</td>`:'<td style="color:#CBD5E1">—</td>').join('')}</tr>`).join('')+`</table>`);}},
+
+ {tag:'הקו',title:'הפונקציה h: לוח הזמנים',
+  body:()=>`${MGR('מפרסם את לוח הזמנים לנוסעים – והוא גם הבסיס לשיבוץ.')}מנתניה יוצאות 4 רכבות, כל חצי שעה. לוח הזמנים הוא <b>פונקציה h</b>, והיא בנויה על הפונקציה m.
+   ${DEF('h','זוגות (רכבת, תחנה).','שעות.',`${LT(`h(${B('רכבת')}, ${B('תחנה')})`)} היא שעת היציאה של הרכבת מנתניה, ועוד משך הנסיעה מנתניה עד התחנה – הערך של m.`)}
+   <div class="math"><div>h(${B('רכבת')}, ${B('תחנה')}) = ${B('יציאה מנתניה')} + m(${B('נתניה')}, ${B('תחנה')})</div></div>
+   זו פונקציה, כי לכל רכבת ולכל תחנה יש <b>שעה אחת</b>. מציבים רכבת 2 ותל אביב:
+   <div class="math"><div>m(${B('נתניה')}, ${B('תל אביב')}) = 28</div><div>h(2, ${B('תל אביב')}) = 7:30 + 28 = 7:58</div></div>`,
+  scene:()=>FCARD(`h(<bdi>רכבת</bdi>, <bdi>תחנה</bdi>) = <bdi>יציאה מנתניה</bdi> + m(<bdi>נתניה</bdi>, <bdi>תחנה</bdi>)`,'מקצה לכל רכבת ולכל תחנה שעה אחת')
+   +A(.3,`<div class="linemap">${ST.map((x,i)=>`<div>${x}<br><small style="color:#6B7785">m = ${OFF[i]}</small></div>`).join('')}</div>`)
+   +A(.7,`<table class="tb big"><tr><th>רכבת</th>${ST.map(x=>`<th>${x}</th>`).join('')}</tr>`
+     +TRAINS.map(tr=>`<tr><td><b>${tr.id}</b></td>${ST.map((_,k)=>`<td style="${tr.id==='2'&&k===2?'background:#FDEBE5;font-weight:700':''}"><span class="ltr">${hm(at(tr,k))}</span></td>`).join('')}</tr>`).join('')+`</table>`)},
+
+ {tag:'מצב 1',title:'הפונקציה r: לאיזו רכבת עולה כל נוסע?',
+  body:()=>{const p=S1[Math.min(4,S1.length-1)], tr=ride(p,TRAINS);
+   return `${MGR('יודע בעזרת r כמה נוסעים צפויים בכל רכבת.')}נגדיר <b>פונקציה r</b> שמקצה לכל נוסע את הרכבת שבה הוא מתוכנן לנסוע.
+   <div class="def" style="background:#E3F0EA;border-radius:8px;padding:8px 12px;margin:6px 0"><b>הגדרת הפונקציה r</b><br>
+   <b>תחום:</b> כל הנוסעים ששלחו בקשה.<br>
+   <b>טווח:</b> הרכבות 1, 2, 3, 4.<br>
+   <b>הכלל:</b> <span class="ltr">r(<bdi>נוסע</bdi>)</span> היא הרכבת <b>הראשונה</b> שיוצאת מתחנת היציאה של הנוסע בשעה שביקש, או אחריה.</div>
+   <div class="math"><div>r(${B('נוסע')}) = ${B('רכבת')}</div></div>
+   זו פונקציה, כי לפי הכלל לכל נוסע יש <b>רכבת אחת בדיוק</b>.<br>
+   מציבים בפונקציה נוסע אחד: ${p.name} מבקש לצאת מ${ST[p.o]} ב־<span class="ltr">${hm(p.t)}</span>.<br>
+   הרכבות יוצאות מ${ST[p.o]} ב־${TRAINS.map(t=>`<span class="ltr">${hm(at(t,p.o))}</span>`).join(', ')}.<br>
+   הראשונה שמתאימה יוצאת ב־<span class="ltr">${hm(at(tr,p.o))}</span>, ולכן:
+   <div class="math"><div>r(${B(p.name)}) = ${B('רכבת '+tr.id)}</div></div>`;},
+  scene:()=>A(.1,`<div class="box" style="text-align:center;margin-bottom:8px;font-size:15px"><b style="color:#3F5D73;font-size:17px">הפונקציה <span class="ltr">r(<bdi>נוסע</bdi>) = <bdi>רכבת</bdi></span></b><br>
+     מקצה לכל נוסע את הרכבת הראשונה שיוצאת מהתחנה שלו בשעה שביקש או אחריה</div>`)
+   +A(.3,`<div class="st">התוצאה: כל נוסע שובץ לרכבת אחת</div>`)+`<div class="buckets">`+TRAINS.map((tr,i)=>{const ps=S1.filter(p=>ride(p,TRAINS)===tr);
+     return A(.5+i*.35,`<h3>רכבת ${tr.id}<small>${hm(tr.dep)} מנתניה · ${ps.length} נוסעים</small></h3>`+ps.map(p=>`<span class="pc">${p.name} <small>${SH[p.o]}←${SH[p.d]}</small></span>`).join(''),'div','bk');}).join('')+`</div>`},
+
+ {tag:'מצב 1',title:'הפונקציה n: כמה נוסעים יש ברכבת בכל קטע?',
+  body:()=>{const T=trainLoads(S1), b=T.reduce((a,x)=>x.n>a.n?x:a), s=b.L.indexOf(b.n);
+   return `${MGR('רואה בעזרת n איפה כל רכבת הכי עמוסה.')}לכל רכבת נגדיר <b>פונקציה n</b> שמקצה לכל קטע של הקו את מספר הנוסעים שנמצאים ברכבת בקטע הזה.
+   ${DEF('n','ארבעת הקטעים של הקו: נתניה–הרצליה, הרצליה–תל אביב, תל אביב–חולון, חולון–ראשון לציון.','מספרי נוסעים: 0, 1, 2, …',`${LT(`n(${B('קטע')})`)} הוא מספר הנוסעים ש־r שיבצה לרכבת, ושנמצאים בה בקטע: עלו בתחנה שבתחילת הקטע או לפניה, ויורדים בתחנה שבסוף הקטע או אחריה.`)}
+   <div class="math"><div>n(${B('קטע')}) = ${B('מספר הנוסעים בקטע')}</div></div>
+   זו פונקציה, כי לכל קטע יש <b>מספר נוסעים אחד</b>. ברכבת ${b.tr.id}, העמוסה ביותר:
+   <div class="math">${b.L.map((n,i)=>`<div>n(${B(segName(i))}) = ${n}</div>`).join('')}</div>
+   הקטע העמוס ביותר: ${segName(s)}, עם ${b.n} נוסעים.`;},
+  scene:()=>{const T=trainLoads(S1), b=T.reduce((a,x)=>x.n>a.n?x:a);
+   return FCARD(`n(<bdi>קטע</bdi>) = <bdi>מספר הנוסעים בקטע</bdi>`,`מקצה לכל קטע של רכבת ${b.tr.id} את מספר הנוסעים שנמצאים בה בקטע`)
+    +A(.3,`<div class="st">רכבת ${b.tr.id}: נוסעים בכל קטע (קו מקווקו = כל 8 מקומות)</div>`)+chart([{L:b.L,color:'#E07A5F'}],{h:240});}},
+
+ {tag:'מצב 1',title:'הפונקציה k: כמה קרונות צריך לכל רכבת?',
+  body:()=>{const T=trainLoads(S1);
+   return `${MGR('מקבל בעזרת k את ההחלטה שלשמה נבנה המודל: כמה קרונות לחבר.')}נגדיר <b>פונקציה k</b> שמקצה לכל רכבת את מספר הקרונות שצריך לחבר לה.
+   ${DEF('k','הרכבות 1, 2, 3, 4.','מספרי קרונות: 1 עד 5 (מגבלת הרציף).',`${LT(`k(${B('רכבת')}) = ⌈n<sub>max</sub> / 8⌉`)}, כש־${LT('n<sub>max</sub>')} הוא המספר הגדול ביותר שהפונקציה n של הרכבת נותנת – הקטע העמוס ביותר.`)}
+   הסימן ⌈ ⌉ אומר: מעגלים כלפי מעלה. אי אפשר לחבר חצי קרון, ואף נוסע לא יכול להישאר בלי מקום.<br>
+   זו פונקציה, כי לכל רכבת יש <b>מספר קרונות אחד</b>. מציבים כל רכבת:
+   <div class="math">${T.map(x=>`<div>k(${B('רכבת '+x.tr.id)}) = ⌈${x.n} / 8⌉ = ${cars(x.n)}</div>`).join('')}</div>
+   הרציפים מקבלים <b>לכל היותר 5 קרונות</b>, ולכן צריך לבדוק גם: <span class="ltr">k ≤ 5</span>.<br>
+   ${T.every(x=>cars(x.n)<=MAXCARS)?'<span class="ok">ברשימה הזאת כל הרכבות עומדות במגבלה ✓</span>':`<span class="bad">ברכבת ${T.filter(x=>cars(x.n)>MAXCARS).map(x=>x.tr.id).join(', ')} אין מספיק קרונות ✗</span>`}`;},
+  scene:()=>FCARD(`k(<bdi>רכבת</bdi>) = ⌈n<sub>max</sub> / 8⌉`,'מקצה לכל רכבת את מספר הקרונות')
+   +`<div class="grid2">`+trainLoads(S1).map((x,i)=>A(.3+i*.4,`<h3>רכבת ${x.tr.id} · ${hm(x.tr.dep)}</h3>`+chart([{L:x.L,color:'#E07A5F'}],{h:70,short:true,d0:.5+i*.4,lim:MAXCARS,limText:'5 קרונות'})
+     +trainHTML(cars(x.n),x.n)+`<div class="tcap"><span class="ltr">k = ${cars(x.n)}</span> · ${x.n} נוסעים בשיא</div>`,'div','box')).join('')+`</div>`},
+
  {tag:'מבט על',title:'שרשרת של פונקציות',
-  body:()=>`לפני שמחשבים קרונות, נסתכל על כל הדרך מהבקשות ועד הקרונות:
+  body:()=>`${MGR('מפעיל את השרשרת הזאת בכל ערב, על הבקשות החדשות.')}אחרי שהגדרנו את הפונקציות, נסתכל על כל הדרך מהבקשות ועד הקרונות:
    <ul class="why">
    <li><b>f</b> – לכל נוסע: הבקשה שלו (יציאה, שעה, יעד).</li>
    <li><b>r</b> – לכל נוסע: הרכבת שהוא עולה אליה.</li>
@@ -406,39 +590,144 @@ const STEPS=[
    <div class="math"><div>k(${B('רכבת')}) = ⌈n<sub>max</sub> / 8⌉</div><div>k(${B('רכבת '+tr.id)}) = ⌈${n} / 8⌉ = ${cars(n)}</div></div>`;},
   scene:()=>funcPanels('nk')},
 
- {tag:'מצב 1',title:'כמה קרונות צריך לכל רכבת?',
+ {tag:'מצב רגיל',title:'המצב הרגיל: מחשבים את התכנון',
   body:()=>{const T=trainLoads(S1);
-   return `בכל קרון 8 מקומות. הרכבת צריכה מספיק קרונות לקטע העמוס ביותר שלה:
-   <div class="math"><div>k = ⌈n<sub>max</sub> / 8⌉</div></div>
-   הסימן ⌈ ⌉ אומר: מעגלים כלפי מעלה. אי אפשר לחבר חצי קרון, ואף נוסע לא יכול להישאר בלי מקום.
-   <div class="math">${T.map(x=>`<div>${B('רכבת '+x.tr.id)}: k = ⌈${x.n} / 8⌉ = ${cars(x.n)}</div>`).join('')}</div>
-   הרציפים מקבלים <b>לכל היותר 5 קרונות</b> (40 מקומות), ולכן צריך לבדוק גם: <span class="ltr">k ≤ 5</span>.<br>
-   ${T.every(x=>cars(x.n)<=MAXCARS)?'<span class="ok">ברשימה הזאת כל הרכבות עומדות במגבלה ✓</span>':`<span class="bad">ברכבת ${T.filter(x=>cars(x.n)>MAXCARS).map(x=>x.tr.id).join(', ')} אין מספיק קרונות ✗</span>`}`;},
-  scene:()=>`<div class="grid2">`+trainLoads(S1).map((x,i)=>A(.2+i*.4,`<h3>רכבת ${x.tr.id} · ${hm(x.tr.dep)}</h3>`+chart([{L:x.L,color:'#E07A5F'}],{h:95,short:true,d0:.4+i*.4,lim:MAXCARS,limText:'5 קרונות'})
-     +trainHTML(cars(x.n),x.n)+`<div class="tcap">${cars(x.n)} ${cars(x.n)===1?'קרון':'קרונות'} · ${x.n} נוסעים בשיא</div>`,'div','box')).join('')+`</div>`},
+   return `${MGR('מפעיל את המודל על הבקשות של הערב, ומקבל ממנו את התכנון לבוקר.')}לפני המצבים המיוחדים, נחשב את התכנון לבוקר <b>רגיל</b> – הרשימה הראשונה, ${S1.length} הבקשות האקראיות.<br>
+   מפעילים את הפונקציות לפי הסדר. כל פונקציה משתמשת בתוצאות של הקודמת:
+   <ol style="margin:4px 0;padding-right:22px"><li><b>r</b> – משבצים כל נוסע לרכבת (בעזרת לוח הזמנים h).</li>
+   <li><b>n</b> – בכל רכבת סופרים את הנוסעים בכל קטע.</li>
+   <li><b>k</b> – לכל רכבת מחשבים את מספר הקרונות.</li></ol>
+   בשקפים הבאים נראה כל שלב בפירוט.`;},
+  scene:()=>{const T=trainLoads(S1), cnt=tr=>S1.filter(p=>ride(p,TRAINS)===tr).length;
+   const box=(d,bg,col,t,sub)=>A(d,`<div class="box" style="background:${bg};padding:8px 12px;border-radius:12px;text-align:center"><b style="color:${col};font-size:16px">${t}</b><div style="font-size:14px;margin-top:3px">${sub}</div></div>`);
+   const arr=(d,fx)=>A(d,`<div style="text-align:center;color:#E07A5F;font-weight:700;margin:3px 0"><span class="ltr">↓ ${fx}</span></div>`);
+   return A(.1,`<div class="st">${S1.length} בקשות ← תכנון</div>`)
+    +box(.3,'#FFF4D6','#8A5A2B',`📱 ${S1.length} בקשות`,'הרשימה הראשונה')
+    +arr(.6,'r')+box(.8,'#E4ECF1','#3F5D73','🚆 שיבוץ לרכבות',TRAINS.map(tr=>`רכבת ${tr.id}: <b>${cnt(tr)}</b>`).join(' · '))
+    +arr(1.2,'n')+box(1.4,'#E4ECF1','#3F5D73','👥 הקטע העמוס ביותר בכל רכבת',T.map(x=>`רכבת ${x.tr.id}: <b>${x.n}</b>`).join(' · '))
+    +arr(1.8,'k')+box(2,'#E3F0EA','#2A7D6A','🚃 קרונות',T.map(x=>`רכבת ${x.tr.id}: <b>${cars(x.n)}</b>`).join(' · '));}},
 
- {tag:'מצב 2',title:'כנס בתל אביב: 15 + 60 נוסעים',
-  body:()=>`ביום הזה יש כנס בתל אביב.<br>
+ {tag:'מצב רגיל',title:'שלב 1: מחשבים את r – שיבוץ הנוסעים',
+  body:()=>{const p=S1[39], tr=ride(p,TRAINS);
+   return `לכל נוסע מחפשים את הרכבת הראשונה שיוצאת מהתחנה שלו בשעה שביקש או אחריה.<br>
+   את שעות היציאה מכל תחנה נותנת הפונקציה h. לדוגמה, ${p.name}:
+   <div class="math"><div>f(${B(p.name)}) = (${B(ST[p.o])}, ${hm(p.t)}, ${B(ST[p.d])})</div>${TRAINS.map(t=>`<div>h(${t.id}, ${B(ST[p.o])}) = ${hm(at(t,p.o))} ${at(t,p.o)>=p.t?(t===tr?'≥ '+hm(p.t)+' ✓':''):'< '+hm(p.t)+' ✗'}</div>`).join('')}<div>r(${B(p.name)}) = ${B('רכבת '+tr.id)}</div></div>
+   עושים את אותו חישוב לכל ${S1.length} הנוסעים. בטבלה – כמה דוגמאות.`;},
+  scene:()=>{const ps=[3,15,27,39,51,63,75,87].map(k=>S1[k]).filter(Boolean);
+   return A(.1,`<div class="st">שיבוץ לפי h: הרכבת הראשונה שמתאימה</div>`)
+    +`<table class="tb" style="font-size:14px"><tr><th>נוסע</th><th>יציאה מ־</th><th>שעה</th><th>שעות הרכבות מהתחנה (h)</th><th>r</th></tr>`
+    +ps.map((p,i)=>{const tr=ride(p,TRAINS);return A(.3+i*.25,`<td>${p.name}</td><td>${ST[p.o]}</td><td><span class="ltr">${hm(p.t)}</span></td><td>${TRAINS.map(t=>{const v=hm(at(t,p.o));return t===tr?`<b style="color:#2A7D6A">${v}</b>`:at(t,p.o)<p.t?`<span style="color:#CBD5E1;text-decoration:line-through">${v}</span>`:`<span style="color:#6B7785">${v}</span>`;}).map(x=>`<span class="ltr">${x}</span>`).join(' ')}</td><td><b>רכבת ${tr.id}</b></td>`,'tr');}).join('')+`</table>`
+    +A(2.6,`<div class="tcap" style="margin-top:8px">קו חוצה – הרכבת כבר יצאה · ירוק – הרכבת שנבחרה</div>`);}},
+
+ {tag:'מצב רגיל',title:'שלב 2: מחשבים את n – סופרים נוסעים בכל קטע',
+  body:()=>{const T=trainLoads(S1), b=T.reduce((a,x)=>x.n>a.n?x:a);
+   return `לוקחים רכבת אחת – רכבת ${b.tr.id} – ואת כל הנוסעים ש־r שיבצה אליה.<br>
+   כל נוסע נמצא ברכבת בקטעים שבין תחנת היציאה שלו לתחנת היעד שלו. בטבלה מסמנים ● בקטעים האלה.<br>
+   סופרים כל עמודה – והסכום הוא הערך של n לאותו קטע:
+   <div class="math">${b.L.map((n,k)=>`<div>n(${B(segName(k))}) = ${n}</div>`).join('')}</div>
+   את אותה ספירה עושים לכל אחת מהרכבות.`;},
+  scene:()=>{const T=trainLoads(S1), b=T.reduce((a,x)=>x.n>a.n?x:a), ps=S1.filter(p=>ride(p,TRAINS)===b.tr), mx=b.L.indexOf(b.n);
+   return A(.1,`<div class="st">רכבת ${b.tr.id}: ${ps.length} נוסעים</div>`)
+    +`<table class="tb" style="font-size:12px"><tr><th>נוסע</th><th>מ־ ← עד</th>${[0,1,2,3].map(k=>`<th style="text-align:center;${k===mx?'background:#E07A5F':''}">${SH[k]}–${SH[k+1]}</th>`).join('')}</tr>`
+    +ps.map(p=>`<tr><td>${p.name}</td><td>${SH[p.o]} ← ${SH[p.d]}</td>${[0,1,2,3].map(k=>`<td style="text-align:center;color:#E07A5F">${p.o<=k&&k<p.d?'●':''}</td>`).join('')}</tr>`).join('')
+    +`<tr><td colspan="2"><b>n – סך הכול</b></td>${b.L.map((n,k)=>`<td style="text-align:center;font-weight:700;font-size:14px;background:${k===mx?'#FDEBE5':'#F3E9DC'}">${n}</td>`).join('')}</tr></table>`;}},
+
+ {tag:'מצב רגיל',title:'שלב 3: מחשבים את k – התכנון לבוקר רגיל',
+  body:()=>{const T=trainLoads(S1);
+   return `${MGR('מקבל את התכנון הסופי לבוקר רגיל.')}לכל רכבת לוקחים את הערך הגדול ביותר של n שלה ומחשבים:
+   <div class="math"><div>k = ⌈n<sub>max</sub> / 8⌉</div>${T.map(x=>`<div>k(${B('רכבת '+x.tr.id)}) = ⌈${x.n} / 8⌉ = ${cars(x.n)}</div>`).join('')}</div>
+   בודקים את המגבלה <span class="ltr">k ≤ 5</span>:
+   ${T.every(x=>cars(x.n)<=MAXCARS)?'<span class="ok">כל הרכבות עומדות במגבלה ✓</span>':'<span class="bad">יש רכבת שחורגת מהמגבלה ✗</span>'}<br>
+   💡 <b>התכנון לבוקר רגיל:</b> ${T.map(x=>`רכבת ${x.tr.id} – ${cars(x.n)} ${cars(x.n)===1?'קרון':'קרונות'}`).join(', ')}.<br>
+   בבוקר רגיל הבקשות מפוזרות, ואין צורך בתכנון מיוחד. בשקפים הבאים נראה מצבים שבהם זה לא כך.`;},
+  scene:()=>{const T=trainLoads(S1), cnt=tr=>S1.filter(p=>ride(p,TRAINS)===tr).length;
+   return A(.1,`<div class="st">התכנון לבוקר רגיל</div>`)
+    +`<table class="tb" style="font-size:14px"><tr><th>רכבת</th><th>נוסעים (r)</th><th>n בכל קטע</th><th>n<sub>max</sub></th><th>k</th><th>k ≤ 5</th></tr>`
+    +T.map((x,i)=>A(.3+i*.3,`<td><b>${x.tr.id}</b></td><td>${cnt(x.tr)}</td><td><span class="ltr">${x.L.join(' · ')}</span></td><td><b>${x.n}</b></td><td><span class="ltr">⌈${x.n}/8⌉ = <b>${cars(x.n)}</b></span></td><td class="${cars(x.n)<=MAXCARS?'ok':'bad'}">${cars(x.n)<=MAXCARS?'✓':'✗'}</td>`,'tr')).join('')+`</table>`
+    +T.map((x,i)=>A(1.6+i*.3,`<div style="display:flex;align-items:center;gap:8px;margin-top:6px"><b style="flex:0 0 60px">רכבת ${x.tr.id}</b>${trainHTML(cars(x.n),x.n)}</div>`)).join('');}},
+
+ {tag:'בדיקת המודל',title:'האם המודל והאנליזה עובדים?',
+  body:()=>`${MGR('רוצה לסמוך על המערכת: שהיא תתריע לו גם כשיש בעיות.')}בבוקר רגיל הכול הסתדר. אבל מודל שווה משהו רק אם הוא עובד גם כש<b>יש בעיות</b>.<br>
+   כדי להדגים שהתכנון והניתוח האנליטי עובדים, נעבור לימים לא רגילים. בכל אחד מהם האנליזה צריכה:
+   <ol style="margin:4px 0;padding-right:22px"><li><b>לזהות</b> את הבעיה – חריגה ממגבלה או עומס מיוחד.</li>
+   <li><b>לכוון</b> למקום שבו הבעיה מופיעה במודל – באיזו פונקציה, באיזו רכבת, באיזה קטע.</li>
+   <li><b>לבדוק פתרון</b> – לשנות את התכנון, לחשב שוב, ולוודא שהבעיה נעלמה.</li></ol>
+   כל זה קורה כבר בערב, לפני שהרכבות יוצאות.`,
+  scene:()=>{const node=(d,fx,t,warn)=>A(d,`<div class="box" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:${warn?'#FBE3DC':'#E4ECF1'};border:2px solid ${warn?'#C0392B':'transparent'}"><span class="tp" style="background:${warn?'#C0392B':'#3F5D73'}"><span class="ltr">${fx}</span></span><span style="flex:1;font-size:15px">${t}</span>${warn?`<span style="font-size:13px;color:#C0392B;font-weight:700">⚠ ${warn}</span>`:''}</div>`);
+   const ar=d=>A(d,`<div style="text-align:center;color:#E07A5F;font-size:18px;line-height:1">↓</div>`);
+   return A(.1,`<div class="st">איפה בעיות יכולות להופיע במודל</div>`)
+    +node(.3,'f','הבקשות של הנוסעים','בקשה לא תקינה')+ar(.5)
+    +node(.7,'r','שיבוץ כל נוסע לרכבת','נוסע בלי רכבת')+ar(.9)
+    +node(1.1,'n','מספר הנוסעים בכל קטע','עומס מיוחד')+ar(1.3)
+    +node(1.5,'k','מספר הקרונות לכל רכבת','k > 5')
+    +A(2,`<div class="st" style="margin-top:12px">הימים הלא רגילים שנבדוק</div>`)
+    +[['📅','כנס בתל אביב','עומס מיוחד ב־n, חריגה ב־k'],['⏰','שעת עומס','חריגה ב־k'],['🚫','בקשות לא תקינות','מחוץ לתחום של f ו־r']]
+      .map(([e,t,w],j)=>A(2.2+j*.3,`<div class="mrow" style="font-size:15px;margin:5px 0"><span style="font-size:20px">${e}</span><b style="flex:0 0 140px">${t}</b><span style="color:#C0392B">${w}</span></div>`)).join('');}},
+
+ {tag:'מצב 2',title:'דוגמה חדשה: יום לא רגיל – כנס בתל אביב',
+  body:()=>`${MGR('מכניס למודל את הבקשות של יום הכנס, ובודק מה האנליזה אומרת.')}<span class="goal" style="display:block;border-right:5px solid #E07A5F;background:#FDEBE5;border-radius:8px;padding:6px 12px;margin:4px 0 8px;font-weight:700">עד עכשיו – בוקר רגיל. עכשיו – דוגמה חדשה: יום לא רגיל.</span>
+   ביום הזה יש <b>כנס בתל אביב</b>.<br>
    מלבד 15 נוסעים רגילים, <b>60 משתתפים בכנס</b> מבקשים לנסוע לתל אביב: 36 מנתניה ו־24 מהרצליה, כולם בשעות קרובות.<br>
    בכל קרון 8 מקומות, ובכל רכבת לכל היותר 5 קרונות.<br>
    בטבלה, משתתפי הכנס מסומנים בצבע.`,
-  scene:()=>A(.1,table(S2))},
+  scene:()=>A(.1,`<div class="box" style="background:#FDEBE5;text-align:center;padding:10px;border-radius:12px;margin-bottom:8px"><b style="font-size:19px;color:#B5563C">📅 דוגמה חדשה: יום לא רגיל</b><div style="font-size:15px">כנס בתל אביב · 15 נוסעים רגילים + 60 משתתפים</div></div>`)+A(.4,table(S2))},
 
  {tag:'מצב 2',title:'חיזוי מראש: אין מספיק קרונות',
   body:()=>{const L=loads(S2,TRAINS[1],TRAINS), n=Math.max(...L);
-   return `לפי כלל השיבוץ, כל משתתפי הכנס עולים לרכבת 2.<br>
+   return `${MGR('מקבל מהמודל את התכנון ליום הכנס – והאנליזה מראה לו בעיה, עוד לפני שהיא קרתה.')}לפי כלל השיבוץ, כל משתתפי הכנס עולים לרכבת 2.<br>
    הבקשות הגיעו בערב, ולכן כבר <b>לפני שהרכבת יוצאת</b> אפשר לחשב:
    <div class="math"><div>n<sub>max</sub> = ${n}</div><div>k = ⌈${n} / 8⌉ = ${cars(n)}</div><div>${cars(n)} > 5</div></div>
    גם עם 5 קרונות יש רק 40 מקומות:
    <div class="math"><div>${B('נוסעים בלי מקום')} = n<sub>max</sub> − 40</div><div>${n} − 40 = ${n-40}</div></div>
-   <span class="bad">אם לא נתכנן משהו מיוחד, ${n-40} נוסעים יישארו על הרציף.</span>`;},
+   <span class="bad">אם לא נתכנן משהו מיוחד, ${n-40} נוסעים יישארו על הרציף.</span>
+   <div style="background:#FBE3DC;border-right:5px solid #C0392B;border-radius:8px;padding:6px 12px;margin:6px 0">📍 <b>יש בעיה בתפעול, והמודל מציג אותה:</b> ברכבת 2. הפונקציה n נותנת עומס מיוחד בקטעים שלפני תל אביב (${L.slice(0,2).join(' ו־')} נוסעים), ולכן הפונקציה k חורגת מהמגבלה: <span class="ltr">k(${B('רכבת 2')}) = ${cars(n)} > 5</span>.</div>`;},
   scene:()=>{const tr=TRAINS[1], L=loads(S2,tr,TRAINS), n=Math.max(...L);
    return A(.1,`<div class="st">רכבת 2: נוסעים בכל קטע</div>`)+chart([{L:loads(S2,tr,TRAINS,p=>!p.g),color:'#3F5D73',label:'נוסעים רגילים'},{L:loads(S2,tr,TRAINS,p=>p.g),color:'#E07A5F',label:'משתתפי הכנס'}],{h:260,lim:MAXCARS})
      +A(1.4,trainHTML(cars(n),n));}},
 
+ {tag:'לוח בקרה',title:'הצורך: לראות בעיות מהר',
+  body:()=>`${MGR('כבר יודע שיכולות להיות בעיות – כמו ביום הכנס. אבל כדי למצוא את הבעיה, הוא היה צריך לבדוק בעצמו כל רכבת וכל קטע.')}
+   בכל ערב יש בקשות חדשות, הרבה רכבות והרבה קטעים. אריאל צריך לראות בעיות <b>מהר</b>.<br>
+   <b>מה אריאל צריך לדעת:</b>
+   <ol style="margin:4px 0;padding-right:22px"><li>האם יש בעיה בכלל?</li><li>באיזו רכבת?</li><li>באיזה קטע?</li><li>אחרי תיקון – האם הבעיה נפתרה?</li></ol>
+   <b>איזה שינוי נוסיף למערכת:</b> שתי פונקציות חדשות, שנבנות על המודל הקיים, ו<b>לוח בקרה</b> (dashboard) שמציג אותן.<br>
+   הפונקציות לא מחשבות מידע חדש על הנוסעים – הן <b>מתרגמות</b> את מה שהמודל כבר חישב לתשובה פשוטה: תקין או לא תקין.`,
+  scene:()=>A(.1,`<div class="st">צרכים ← שינויים במערכת</div>`)
+   +`<table class="tb" style="font-size:14px"><tr><th>הצורך של אריאל</th><th>השינוי במערכת</th><th>איך הוא עונה</th></tr>`
+   +[['האם יש בעיה בכלל?','לוח בקרה','סטטוס כללי בראש הלוח'],['באיזו רכבת?','פונקציה <span class="ltr">a(<bdi>רכבת</bdi>)</span>','תקין / לא תקין לכל רכבת'],['באיזה קטע?','פונקציה <span class="ltr">c(<bdi>רכבת</bdi>, <bdi>קטע</bdi>)</span>','תקין / לא תקין בכל משבצת'],['האם התיקון עבד?','חישוב מחדש של המודל','הלוח מתעדכן אחרי התיקון']]
+     .map((r,k)=>A(.3+k*.4,`<td>${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td>`,'tr')).join('')+`</table>`
+   +A(2,`<div class="box" style="margin-top:10px;text-align:center;font-size:15px">המודל: f · s · m · h · r · n · k<br>⬇<br><b style="color:#2A7D6A">שכבת בקרה חדשה: c · a · לוח בקרה</b></div>`)},
+
+ {tag:'לוח בקרה',title:'הפונקציה c: האם יש חריגה בקטע?',
+  body:()=>`${MGR('מקבל תשובה פשוטה לכל רכבת ולכל קטע, בלי לחשב בעצמו.')}השינוי הראשון במערכת: פונקציה שעונה על הצורך <b>״באיזה קטע יש בעיה?״</b>.<br>
+   היא בודקת כל רכבת בכל קטע:
+   ${DEF('c','זוגות (רכבת, קטע).','שני ערכים בלבד: <b>תקין</b>, <b>לא תקין</b>.',`${LT(`c(${B('רכבת')}, ${B('קטע')})`)} = תקין אם מספר הנוסעים ${LT('n(<bdi>קטע</bdi>) ≤ 40')} (5 קרונות × 8 מקומות), ואחרת לא תקין.`)}
+   הפונקציה c בנויה על הפונקציה n. זו פונקציה, כי לכל רכבת ולכל קטע יש תשובה אחת.<br>
+   בטבלה: יום הכנס. בכל משבצת – התשובה של c, ומתחת המספר n שממנו היא חושבה.`,
+  scene:()=>FCARD(`c(<bdi>רכבת</bdi>, <bdi>קטע</bdi>) = <bdi>תקין</bdi> / <bdi>לא תקין</bdi>`,'לכל רכבת ולכל קטע – האם מספר הנוסעים חורג מ־40')
+   +A(.2,`<div class="st">יום הכנס: c בכל משבצת</div>`)+cTable(S2,TRAINS,.4,true)},
+
+ {tag:'לוח בקרה',title:'הפונקציה a: האם יש בעיה ברכבת?',
+  body:()=>`${MGR('רואה מיד איזו רכבת צריכה טיפול.')}השינוי השני במערכת: פונקציה שעונה על הצורך <b>״באיזו רכבת יש בעיה?״</b>.<br>
+   היא מסכמת כל רכבת בתשובה אחת, והיא בנויה על הפונקציה c:
+   ${DEF('a','הרכבות.','<b>תקין</b>, <b>לא תקין</b>.',`${LT(`a(${B('רכבת')})`)} = לא תקין אם יש לפחות קטע אחד שבו ${LT('c = <bdi>לא תקין</bdi>')}, ואחרת תקין.`)}
+   כך מקבלים טבלה פשוטה: שורה אחת לכל רכבת.<br>
+   אריאל רואה מיד <b>איזו רכבת</b> צריכה טיפול – ואם הוא רוצה לדעת <b>איפה</b>, הוא חוזר לטבלה של c.`,
+  scene:()=>FCARD(`a(<bdi>רכבת</bdi>) = <bdi>תקין</bdi> / <bdi>לא תקין</bdi>`,'לכל רכבת – האם יש בעיה באחד הקטעים')
+   +A(.2,`<div class="st">יום הכנס: a לכל רכבת</div>`)+aTable(S2,TRAINS,.4)
+   +A(1.6,`<div class="tcap" style="margin-top:8px">a(רכבת 2) = לא תקין, כי c נותנת לא תקין בקטע ${loads(S2,TRAINS[1],TRAINS).map((n,k)=>cOK(n)?'':segName(k)).filter(Boolean).join(', ')}</div>`)},
+
+ {tag:'לוח בקרה',title:'לוח הבקרה ביום הכנס – לפני התיקון',
+  body:()=>{const bad=TRAINS.filter(tr=>!loads(S2,tr,TRAINS).every(cOK));
+   return `${MGR('מסתכל על המסך הזה בכל ערב.')}מרכיבים את שתי הפונקציות ללוח בקרה אחד:
+   <ul class="why"><li>למעלה – <span class="ltr">a</span>: מצב כל רכבת במבט אחד.</li><li>למטה – <span class="ltr">c</span>: באיזה קטע בדיוק יש חריגה.</li></ul>
+   <span class="bad">${bad.length} ${bad.length===1?'רכבת לא תקינה':'רכבות לא תקינות'}: ${bad.map(t=>'רכבת '+t.id).join(', ')}.</span><br>
+   לוח הבקרה מצביע על הבעיה כבר בערב – ועכשיו אפשר לחפש לה פתרון.`;},
+  scene:()=>dashboard(S2,TRAINS,'לוח בקרה – יום הכנס','לפני התיקון · 4 רכבות')},
+
  {tag:'מצב 2',title:'תכנון מיוחד: רכבת תגבור לכנס',
   body:()=>{const trs=[TRAINS[0],EXTRA2,...TRAINS.slice(1)], L1=loads(S2,EXTRA2,trs), L2=loads(S2,TRAINS[1],trs), n1=Math.max(...L1), n2=Math.max(...L2);
-   return `החברה מוסיפה <b>רכבת תגבור 2א</b>: יוצאת מנתניה ב־<span class="ltr">7:22</span> ומהרצליה ב־<span class="ltr">7:38</span>.<br>
+   return `${MGR('משתמש במודל כדי לבדוק פתרון: משנה את לוח הזמנים (מוסיף רכבת), ומחשב מחדש את r, n ו־k.')}החברה מוסיפה <b>רכבת תגבור 2א</b>: יוצאת מנתניה ב־<span class="ltr">7:22</span> ומהרצליה ב־<span class="ltr">7:38</span>.<br>
    אותו כלל שיבוץ, עם לוח הזמנים החדש, מחלק את הנוסעים בין שתי הרכבות:
    <div class="math"><div>${B('רכבת 2א')}: k = ⌈${n1} / 8⌉ = ${cars(n1)}</div><div>${B('רכבת 2')}: k = ⌈${n2} / 8⌉ = ${cars(n2)}</div></div>
    ${Math.max(n1,n2)<=MAXCARS*CAP?'<span class="ok">בשתי הרכבות יש מקום לכולם ✓</span>':'<span class="bad">עדיין חסר מקום</span>'}`;},
@@ -446,11 +735,50 @@ const STEPS=[
    return `<div class="grid2">`+[EXTRA2,TRAINS[1]].map((tr,i)=>{const n=Math.max(...loads(S2,tr,trs));
      return A(.2+i*.6,`<h3>רכבת ${tr.id} · ${hm(tr.dep)}</h3>`+chart([{L:loads(S2,tr,trs,p=>!p.g),color:'#3F5D73'},{L:loads(S2,tr,trs,p=>p.g),color:'#E07A5F'}],{h:220,lim:MAXCARS,short:true,d0:.4+i*.6,limText:'5 קרונות'})+trainHTML(cars(n),n),'div','box');}).join('')+`</div>`;}},
 
- {tag:'מצב 2',title:'תכנון מיוחד: ניתוק קרונות בתל אביב',
+ {tag:'לוח בקרה',title:'לוח הבקרה ביום הכנס – אחרי התיקון',
+  body:()=>{const trs=[TRAINS[0],EXTRA2,...TRAINS.slice(1)], bad=trs.filter(tr=>!loads(S2,tr,trs).every(cOK));
+   return `${MGR('רואה על אותו מסך שהתיקון עבד.')}אחרי שהוספנו את רכבת התגבור 2א, מחשבים שוב את כל הפונקציות: r, n, ואז c ו־a.<br>
+   ${bad.length?`<span class="bad">עדיין יש ${bad.length} רכבות לא תקינות.</span>`:'<span class="ok">לוח הבקרה ירוק: כל הרכבות תקינות, ובכל הקטעים אין חריגה ✓</span>'}<br>
+   כך לוח הבקרה מראה גם את הבעיה וגם <b>שהתיקון עבד</b> – לפני שהרכבות יוצאות.`;},
+  scene:()=>dashboard(S2,[TRAINS[0],EXTRA2,...TRAINS.slice(1)],'לוח בקרה – יום הכנס','אחרי התיקון · נוספה רכבת תגבור 2א')},
+
+ {tag:'מצב 2',title:'אריאל רואה בעיה חדשה: קרונות ריקים',
+  body:()=>{const trs=TRS2(), R=[EXTRA2,TRAINS[1]].map(tr=>{const L=loads(S2,tr,trs),K=cars(Math.max(...L));return{tr,L,K,e:L.slice(2).reduce((a,n)=>a+K*CAP-n,0)};});
+   return `${MGR('מסתכל על התכנון אחרי התיקון, ורואה בעיה: אחרי תל אביב הרכבות נוסעות כמעט ריקות – עם כל הקרונות.')}
+   <b>למה קרון ריק הוא בעיה?</b> הרכבות בקו <b>מחושמלות</b>: הקטר מושך את כל הקרונות, וכל קרון מוסיף משקל.<br>
+   קרון ריק לא מסיע אף נוסע – אבל כדי למשוך אותו, הרכבת צורכת <b>חשמל שלא נדרש</b>.<br>
+   זה בזבוז של כסף ושל אנרגיה, וגם בלאי של הקרון, שבינתיים לא נמצא במקום שבו צריך אותו.<br>
+   בשתי רכבות הכנס, בקטעים שאחרי תל אביב:
+   <div class="math"><div>${B('מקומות ריקים')} = 8·k − n</div>${R.map(x=>`<div>${B('רכבת '+x.tr.id)}: (8·${x.K} − ${x.L[2]}) + (8·${x.K} − ${x.L[3]}) = ${x.e}</div>`).join('')}</div>
+   אבל לוח הבקרה של c ו־a מראה רק <b>חריגה</b> – יותר מדי נוסעים. הוא לא מראה <b>בזבוז</b> – יותר מדי קרונות.<br>
+   לכן אריאל מחליט להוסיף לוח הבקרה פונקציה חדשה.`;},
+  scene:()=>{const trs=TRS2();
+   return A(.1,`<div class="st">רכבות הכנס: מקומות תפוסים מול מקומות קיימים</div>`)+`<div class="grid2">`+[EXTRA2,TRAINS[1]].map((tr,i)=>{const L=loads(S2,tr,trs),K=cars(Math.max(...L));
+     return A(.3+i*.5,`<h3>רכבת ${tr.id}</h3>`+chart([{L,color:'#E07A5F'}],{h:170,short:true,d0:.5+i*.5,lim:K,limText:`${K} קרונות = ${K*CAP} מקומות`})+`<div class="tcap">אחרי תל אביב: ${L[2]} ו־${L[3]} נוסעים מתוך ${K*CAP} מקומות</div>`,'div','box');}).join('')+`</div>`
+     +A(1.6,`<div class="box" style="margin-top:10px;background:#FFF4D6;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px"><span style="font-size:30px">⚡</span><div style="font-size:15px"><b>כל קרון ריק = חשמל שלא נדרש</b><br>הרכבת המחושמלת מושכת את כל הקרונות – גם את אלה שלא מסיעים אף נוסע.</div></div>`)
+     +A(2.1,trainHTML(4,1)+`<div class="tcap">רכבת 2א אחרי תל אביב: נוסע אחד, 4 קרונות שהקטר מושך</div>`);}},
+
+ {tag:'לוח בקרה',title:'הפונקציה u: כמה קרונות פנויים בכל קטע?',
+  body:()=>`${MGR('מוסיף ללוח הבקרה פונקציה שמראה לו, לכל רכבת ולכל קטע, כמה קרונות פנויים לפי התכנון.')}
+   ${DEF('u','זוגות (רכבת, קטע).','מספר קרונות: 0, 1, 2, …',`${LT(`u(${B('רכבת')}, ${B('קטע')}) = k(${B('רכבת')}) − ⌈n(${B('קטע')}) / 8⌉`)} – כמה מהקרונות של הרכבת לא נחוצים בקטע הזה.`)}
+   הפונקציה u בנויה על k ועל n. זו פונקציה, כי לכל רכבת ולכל קטע יש מספר אחד.<br>
+   מציבים את רכבת 2א בקטע תל אביב–חולון:
+   <div class="math"><div>u(2${B('א')}, ${B('תל אביב–חולון')}) = ${cars(Math.max(...loads(S2,EXTRA2,TRS2())))} − ⌈${loads(S2,EXTRA2,TRS2())[2]} / 8⌉ = ${uRow(S2,EXTRA2,TRS2())[2]}</div></div>
+   בלוח הבקרה: משבצת צהובה – יש קרונות פנויים.`,
+  scene:()=>FCARD(`u(<bdi>רכבת</bdi>, <bdi>קטע</bdi>) = k − ⌈n / 8⌉`,'לכל רכבת ולכל קטע – כמה קרונות פנויים')
+   +A(.2,`<div class="box" style="background:#FFF4D6;padding:8px 12px;border-radius:12px;display:flex;align-items:center;gap:10px"><span style="font-size:24px">📊</span><b style="flex:1;font-size:16px">לוח בקרה – קרונות פנויים · יום הכנס אחרי התיקון</b></div>`)
+   +A(.4,`<div class="st" style="margin-top:8px">בכל משבצת: u – מספר הקרונות הפנויים</div>`)+uTable(S2,TRS2(),.5)
+   +A(1.6,`<div class="st" style="margin-top:6px">אותם ערכים בגרף עמודות תלת־ממדי: גובה העמודה = u</div>`)+u3D(S2,TRS2(),1.8)},
+
+ {tag:'מצב 2',title:'ההחלטה של אריאל: האם לנתק קרונות, והיכן',
   body:()=>{const trs=[TRAINS[0],EXTRA2,...TRAINS.slice(1)];
    const R=[EXTRA2,TRAINS[1]].map(tr=>{const L=loads(S2,tr,trs);return{tr,L,a:cars(Math.max(L[0],L[1])),b:cars(Math.max(L[2],L[3]))};});
    const e1=R.reduce((s,x)=>s+[2,3].reduce((t,i)=>t+x.a*CAP-x.L[i],0),0), e2=R.reduce((s,x)=>s+[2,3].reduce((t,i)=>t+x.b*CAP-x.L[i],0),0);
-   return `בתל אביב כל משתתפי הכנס יורדים, ובשתי הרכבות נשארים מעט נוסעים.
+   const P=[EXTRA2,TRAINS[1]].map(tr=>({tr,...detachPlan(S2,tr,trs)}));
+   return `${MGR('מחליט לפי לוח הבקרה של u: האם לנתק קרונות, באיזו תחנה, וכמה.')}
+   בכל רכבת מחפשים את התחנה שמנה ועד סוף הקו u לא יורד מתחת למספר מסוים – את זה אפשר לנתק:
+   ${P.map(x=>x.c?`<div class="set">רכבת ${x.tr.id}: בכל הקטעים מ${ST[x.j]} והלאה u ≥ ${x.c} ← <b>לנתק ${x.c} ${x.c===1?'קרון':'קרונות'} ב${ST[x.j]}</b></div>`:`<div class="set">רכבת ${x.tr.id}: אין מה לנתק</div>`).join('')}
+   ההחלטה: בתל אביב כל משתתפי הכנס יורדים, ובשתי הרכבות נשארים מעט נוסעים.
    <div class="math"><div>${B('מקומות ריקים')} = 8·k − n</div>${R.map(x=>`<div>${B('רכבת '+x.tr.id)}: ${x.a} → ${x.b}</div>`).join('')}<div>${B('בלי ניתוק')}: ${e1}</div><div>${B('עם ניתוק')}: ${e2}</div></div>
    (מקומות ריקים בשני הקטעים שאחרי תל אביב, בשתי הרכבות יחד.)<br>
    לכן בתל אביב <b>מנתקים קרונות</b>. הם יכולים לחזור צפונה ולשמש את הרכבות הבאות.`;},
@@ -462,16 +790,26 @@ const STEPS=[
 
  {tag:'מצב 3',title:'שעת עומס: 45 נוסעים כמעט באותה שעה',
   body:()=>{const L=loads(S3,TRAINS[1],TRAINS), n=Math.max(...L);
-   return `בבוקר של עומס, 45 נוסעים מבקשים לצאת בין <span class="ltr">7:05</span> ל־<span class="ltr">7:45</span> מנתניה ומהרצליה.<br>
+   return `${MGR('מכניס למודל את הבקשות של יום עומס, והאנליזה מזהה בשבילו חריגה.')}בבוקר של עומס, 45 נוסעים מבקשים לצאת בין <span class="ltr">7:05</span> ל־<span class="ltr">7:45</span> מנתניה ומהרצליה.<br>
    כולם מגיעים לרכבת 2. אבל אפשר לחבר <b>לכל היותר 5 קרונות</b>, כלומר 40 מקומות.
    <div class="math"><div>k = ⌈${n} / 8⌉ = ${cars(n)}</div><div>${cars(n)} > 5</div></div>
    גם את זה יודעים כבר בערב, לפי הבקשות.
-   <span class="bad">אי אפשר להוסיף עוד קרונות</span> – הרכבת לא תיכנס לרציף.`;},
+   <span class="bad">אי אפשר להוסיף עוד קרונות</span> – הרכבת לא תיכנס לרציף.
+   <div style="background:#FBE3DC;border-right:5px solid #C0392B;border-radius:8px;padding:6px 12px;margin:6px 0">📍 <b>יש בעיה בתפעול, והמודל מציג אותה:</b> ברכבת 2, בקטע ${segName(L.indexOf(n))}: שם הפונקציה n מגיעה ל־${n}, ולכן <span class="ltr">k(${B('רכבת 2')}) = ${cars(n)} > 5</span>.</div>`;},
   scene:()=>A(.1,`<div class="st">רכבת 2: נוסעים בכל קטע</div>`)+chart([{L:loads(S3,TRAINS[1],TRAINS),color:'#E07A5F'}],{h:300,lim:MAXCARS})},
+
+ {tag:'לוח בקרה',title:'לוח הבקרה ביום העומס – לפני התיקון',
+  body:()=>{const bad=TRAINS.filter(tr=>!loads(S3,tr,TRAINS).every(cOK)), L=loads(S3,TRAINS[1],TRAINS);
+   return `${MGR('לא צריך לחשב בעצמו: הוא פותח את לוח הבקרה של יום העומס.')}
+   לוח הבקרה מראה מיד:
+   <ul class="why"><li><b>a</b>: <span class="bad">${bad.map(t=>'רכבת '+t.id).join(', ')} – לא תקין.</span></li>
+   <li><b>c</b>: החריגה בקטע ${L.map((n,k)=>cOK(n)?'':segName(k)).filter(Boolean).join(', ')} (${Math.max(...L)} נוסעים, יותר מ־40).</li></ul>
+   עכשיו אריאל יודע <b>איפה</b> הבעיה – וצריך לבחור פתרון.`;},
+  scene:()=>dashboard(S3,TRAINS,'לוח בקרה – יום עומס','לפני התיקון · 4 רכבות')},
 
  {tag:'מצב 3',title:'תכנון מיוחד: הודעה לנוסעים',
   body:()=>{const M=s3Moves(), L2=loads(M.after,TRAINS[1],TRAINS), L3=loads(M.after,TRAINS[2],TRAINS), n2=Math.max(...L2), n3=Math.max(...L3);
-   return `במקום רכבת נוספת, החברה שולחת הודעה לחלק מהנוסעים של רכבת 2 ומציעה להם מקום ברכבת 3, שיוצאת חצי שעה אחריה.<br>
+   return `${MGR('בודק במודל פתרון אחר: לא משנה את לוח הזמנים, אלא את השיבוץ r של חלק מהנוסעים.')}במקום רכבת נוספת, החברה שולחת הודעה לחלק מהנוסעים של רכבת 2 ומציעה להם מקום ברכבת 3, שיוצאת חצי שעה אחריה.<br>
    כמה נוסעים צריך להעביר? בקטע העמוס (${segName(M.peak)}) יש ${M.n} נוסעים, ויש רק 40 מקומות:
    <div class="math"><div>${B('נוסעים להעברה')} = n<sub>max</sub> − 40</div><div>${M.n} − 40 = ${M.need}</div></div>
    החברה בוחרת את הנוסעים שביקשו את השעות המאוחרות ביותר: להם ההמתנה לרכבת 3 הכי קצרה.<br>
@@ -487,19 +825,28 @@ const STEPS=[
      return A(1.4+i*.5,`<h3>רכבת ${tr.id} · ${hm(tr.dep)}</h3>`+chart([{L:loads(M.after,tr,TRAINS,q=>!q.moved),color:'#E07A5F',label:'נשארו'},{L:loads(M.after,tr,TRAINS,q=>q.moved),color:'#2A7D6A',label:'עברו מרכבת 2'}],{h:150,lim:MAXCARS,short:true,d0:1.6+i*.5,limText:'5 קרונות'})+trainHTML(cars(n),n),'div','box');}).join('')+`</div>`;
    return A(.1,`<div style="display:flex;gap:10px;align-items:flex-start">${msg}${list}</div>`)+charts;}},
 
- {tag:'מצב 4',title:'בקשות שאי אפשר לתכנן',
-  body:()=>`לא כל בקשה נכנסת לתכנון. פונקציית התכנון מוגדרת רק לבקשות תקינות: <b>זה התחום שלה</b>.<br>
-   בקשה בכיוון ההפוך, אחרי הרכבת האחרונה או לתחנה שלא בקו – אין לה רכבת, ולכן היא לא בתחום.<br>
+ {tag:'לוח בקרה',title:'לוח הבקרה ביום העומס – אחרי ההודעה',
+  body:()=>{const M=s3Moves(), bad=TRAINS.filter(tr=>!loads(M.after,tr,TRAINS).every(cOK));
+   return `${MGR('מכניס למודל את השינוי – '+M.moved.length+' נוסעים עברו לרכבת 3 – ומחשב מחדש את n, c ו־a.')}
+   ${bad.length?`<span class="bad">עדיין יש ${bad.length} רכבות לא תקינות.</span>`:'<span class="ok">לוח הבקרה ירוק: כל הרכבות תקינות, ובכל הקטעים אין חריגה ✓</span>'}<br>
+   ברכבת 2 נשארו בדיוק 40 נוסעים בקטע העמוס – בדיוק בגבול, ולכן תקין.<br>
+   אותו לוח בקרה הראה את הבעיה, ועכשיו מראה ש<b>ההודעה פתרה אותה</b> – בלי להוסיף רכבת.`;},
+  scene:()=>dashboard(s3Moves().after,TRAINS,'לוח בקרה – יום עומס','אחרי ההודעה · '+s3Moves().moved.length+' נוסעים עברו לרכבת 3')},
+
+ {tag:'מצב 4',title:'בקשות שהמודל לא בנוי לתכנן',
+  body:()=>`${MGR('בודק את הבקשות לפני שהוא מפעיל את המודל.')}<div style="background:#FFF4D6;border-right:5px solid #D9A030;border-radius:8px;padding:6px 12px;margin:4px 0 6px">🧪 <b>זה מודל לצורכי הדגמה בלבד.</b> הוא בנוי לקו אחד, לנסיעה דרומה בבוקר, לחמש תחנות ולארבע רכבות. מערכת אמיתית תכלול גם את הכיוון ההפוך, קווים ותחנות נוספים ושעות נוספות.</div>
+   לכן יש בקשות <b>שהמודל לא בנוי לתכנן</b>. הפונקציות שלו מוגדרות רק לבקשות שבתוך המודל: <b>זה התחום שלהן</b>.<br>
+   בקשה בכיוון ההפוך, אחרי הרכבת האחרונה או לתחנה שלא במודל – אין לה רכבת במודל, ולכן היא לא בתחום.<br>
    יוסי שלח שתי בקשות. אם נשאיר את שתיהן, ליוסי יהיו שתי תשובות, ו־f כבר <b>לא פונקציה</b>.<br>
    לכן האפליקציה שומרת רק את הבקשה האחרונה של כל נוסע.`,
-  scene:()=>{const rows=[['שרון','תל אביב','7:50','הרצליה','✗','כיוון הפוך: בבוקר הקו נוסע רק דרומה'],
+  scene:()=>{const rows=[['שרון','תל אביב','7:50','הרצליה','✗','כיוון הפוך: המודל בנוי רק לנסיעה דרומה'],
      ['מאור','חולון','7:40','חולון','✗','תחנת היציאה והיעד זהות'],
-     ['גלית','נתניה','9:00','תל אביב','✗','אחרי הרכבת האחרונה (8:30 מנתניה)'],
-     ['בני','באר שבע','7:30','תל אביב','✗','באר שבע לא בקו'],
+     ['גלית','נתניה','9:00','תל אביב','✗','אחרי הרכבת האחרונה במודל (8:30 מנתניה)'],
+     ['בני','באר שבע','7:30','תל אביב','✗','באר שבע לא במודל'],
      ['יוסי','נתניה','7:30','תל אביב','✗','שתי בקשות מאותו נוסע'],
      ['יוסי','נתניה','8:00','חולון','✓','נשמרת רק הבקשה האחרונה'],
      ['נגה','הרצליה','8:10','ראשון לציון','✓','רכבת 3 (מהרצליה ב־8:16)']];
-   return A(.1,`<div class="st">בקשות שהגיעו למערכת</div>`)+`<table class="tb big"><tr><th>נוסע</th><th>יציאה מ־</th><th>שעה</th><th>יעד</th><th></th></tr>`
+   return A(.1,`<div class="st">בקשות שהגיעו למערכת – מה המודל יכול לתכנן?</div>`)+`<table class="tb big"><tr><th>נוסע</th><th>יציאה מ־</th><th>שעה</th><th>יעד</th><th></th></tr>`
     +rows.map((r,i)=>A(.3+i*.3,`<td>${r[0]}</td><td>${r[1]}</td><td><span class="ltr">${r[2]}</span></td><td>${r[3]}</td><td class="${r[4]==='✓'?'ok':'bad'}">${r[4]}</td>`,'tr')
       +A(.3+i*.3,`<td colspan="5" class="why2" style="color:${r[4]==='✓'?'#2A7D6A':'#C0392B'}">↳ ${r[5]}</td>`,'tr')).join('')+`</table>`;}},
 
@@ -523,6 +870,7 @@ function go(i,same){
   if(i<0||i>=STEPS.length) return;
   const isNew=i>shown&&!same; if(i>shown) shown=i;
   cur=i; render(isNew); showScene(i);
+  try{history.replaceState(null,'','#'+(i+1));}catch(e){}
 }
 document.getElementById('next').onclick=()=>go(cur+1);
 document.getElementById('prev').onclick=()=>go(cur-1);
@@ -534,7 +882,10 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(cur+1);}
   if(e.key==='ArrowRight'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
 });
-go(0);
+/* URL navigation: file.html#12 opens slide 12 */
+const fromHash=()=>{const n=parseInt((location.hash.match(/\d+/)||[])[0]);return n>=1&&n<=STEPS.length?n-1:0;};
+window.addEventListener('hashchange',()=>{const i=fromHash(); if(i!==cur) go(i);});
+go(fromHash());
 </script>
 </body>
 </html>
