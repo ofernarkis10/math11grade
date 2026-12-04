@@ -116,6 +116,20 @@ nav a{color:var(--accent);font-weight:700;font-size:14px;text-decoration:none}
   <div class="sim"></div>
 </section>
 
+<!-- sign of f' = direction of f -->
+<section class="slide" data-sim="sign">
+  <div class="txt">
+    <span class="kicker">הסימן של הנגזרת</span>
+    <h2>הסימן של <span class="mx">f′</span> הוא הכיוון של <span class="mx">f</span></h2>
+    <div class="sec up">כשהנגזרת <b class="u">מעל הציר</b> (<span class="mx">f′ &gt; 0</span>), הכמות חיובית: <span class="mx">f</span> <b class="u">עולה</b>.</div>
+    <div class="sec down">כשהנגזרת <b class="d">מתחת לציר</b> (<span class="mx">f′ &lt; 0</span>), הכמות שלילית: <span class="mx">f</span> <b class="d">יורדת</b>.</div>
+    <div class="sec">כשהנגזרת עוברת <b>מפלוס למינוס</b>, היא חוצה את הציר ב־0. <span class="mx">f</span> מפסיקה לעלות ומתחילה לרדת: <b class="d">מקסימום</b>.</div>
+    <div class="sec">כשהנגזרת עוברת <b>ממינוס לפלוס</b>, <span class="mx">f</span> מפסיקה לרדת ומתחילה לעלות: <b class="u">מינימום</b>.</div>
+    <div class="sec key"><b>החלפת סימן של <span class="mx">f′</span> = החלפת כיוון של <span class="mx">f</span>.</b> בנקודת ההחלפה עצמה <span class="mx">f′ = 0</span> והמשיק אופקי.</div>
+  </div>
+  <div class="sim"></div>
+</section>
+
 <!-- 5. Size = steepness -->
 <section class="slide" data-sim="steep">
   <div class="txt">
@@ -486,7 +500,9 @@ function drawRel(ctx, W, H, m, xs, o = {}){
       ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = C.stop; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(MT.X(r), MT.Y(0)); ctx.lineTo(MB.X(r), MB.Y(F(r))); ctx.stroke(); ctx.restore();
       dot(ctx, MT.X(r), MT.Y(0), C.stop, 5.5, true);
       if (o.dir){ dot(ctx, MB.X(r), MB.Y(F(r)), C.stop, 7, true);
-        const up = D(r - .01) > 0; tag(ctx, 'מתחלף', MB.X(r), MB.Y(F(r)) + (up ? -14 : 24), C.stop, 'center', true, 14); }
+        const up = D(r - .01) > 0, txt = o.types ? (up ? 'מקסימום' : 'מינימום') : 'מתחלף';
+        if (!o.only || o.only.includes(r)) tag(ctx, txt, MB.X(r), MB.Y(F(r)) + (up ? -14 : 24), o.types ? (up ? C.down : C.up) : C.stop, 'center', true, 14);
+        if (o.types && (!o.only || o.only.includes(r))) tag(ctx, up ? 'מפלוס למינוס' : 'ממינוס לפלוס', MT.X(r), MT.Y(0) + (up ? -28 : 30), C.stop, 'center', true, 15); }
     });
     if (o.dir){ const ed = [m.xr[0]].concat(o.roots, [m.xr[1]]);
       for (let i = 0; i < ed.length - 1; i++){ const mid = (ed[i] + ed[i + 1]) / 2, v = D(mid), y = F(mid);
@@ -632,6 +648,9 @@ SIMS.deg3 = degSim([0, 0, 3, -1], [-1.2, 3.2], [-12, 5], [0, 2], [3, 2], ['−x�
 SIMS.deg4 = degSim([0, 0, -2, 0, 1], [-1.65, 1.65], [-6, 6], [-1, 0, 1], [4, 3], ['x⁴ − 2x²', '4x³ − 4x']);
 SIMS.deg5 = degSim([0, 4, 0, -5, 0, 1], [-2.05, 2.05], [-8, 12], [-r5a, -r5b, r5b, r5a], [5, 4], ['x⁵ − 5x³ + 4x', '5x⁴ − 15x² + 4']);
 SIMS.deg6 = degSim([0, 0, 9, 0, -6, 0, 1], [-1.95, 1.95], [-14, 14], [-Math.sqrt(3), -1, 0, 1, Math.sqrt(3)], [6, 5], ['x⁶ − 6x⁴ + 9x²', '6x⁵ − 24x³ + 18x']);
+SIMS.sign = relSim({period: 12000, state: {fixed: [1.7], k: 0}, model: () => Object.assign({}, CUBIC, {marks: []}),
+  opts: st => ({roots: st.k >= 2 ? [-1, 1] : null, dir: st.k >= 2, types: true, only: st.k === 2 ? [-1] : st.k === 3 ? [1] : null}),
+  steps: [st => { st.k = 0; st.fixed = [1.7]; }, st => { st.k = 1; st.fixed = [.2]; }, st => { st.k = 2; st.fixed = [-1]; }, st => { st.k = 3; st.fixed = [1]; }, st => { st.k = 4; st.fixed = null; }]});
 SIMS.none = () => ({frame(){}, step(){}});
 
 /* ================= presentation engine ================= */
