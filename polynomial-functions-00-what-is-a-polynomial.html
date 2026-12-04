@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מהו פולינום וסוגי השאלות על מודל · דף הסבר</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<!-- KaTeX: renders the LaTeX inside \( ... \) in every span.m (pinned version with integrity hashes) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false})"></script>
+<style>
+/* Layout: copied from equations-01 (itself from calculus-02). Method card, types table, one worked example per type in the site solution format, common mistakes and practice */
+:root{
+  --bg:#f3f5f7; --paper:#ffffff; --ink:#1c2633; --muted:#5b6878; --line:#d9dfe6;
+  --accent:#1f6f8b; --accent-soft:#e3f0f5; --mark:#b4561e; --mark-soft:#fbeee5; --ok:#2f7a4a; --ok-soft:#e5f3ea; --grid:rgba(31,111,139,.06);
+  --f-display:"Frank Ruhl Libre", "David", Georgia, serif;
+  --f-body:"Assistant", "Arial Hebrew", Arial, sans-serif;
+  --f-math:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12171d; --paper:#1a2129; --ink:#e4e9ef; --muted:#9aa7b6; --line:#2c3642;
+  --accent:#6cbcd6; --accent-soft:#1b313b; --mark:#f0a46f; --mark-soft:#3a2a1f; --ok:#7fd09a; --ok-soft:#1d3326; --grid:rgba(108,188,214,.05); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12171d; --paper:#1a2129; --ink:#e4e9ef; --muted:#9aa7b6; --line:#2c3642;
+  --accent:#6cbcd6; --accent-soft:#1b313b; --mark:#f0a46f; --mark-soft:#3a2a1f; --ok:#7fd09a; --ok-soft:#1d3326; --grid:rgba(108,188,214,.05); color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.7;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;}
+.wrap{max-width:900px;margin:0 auto;padding-inline:16px;padding-block:32px 72px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.25;margin:0}
+h1{font-size:2.3rem}
+h2{font-size:1.65rem;color:var(--accent)}
+h3{font-size:1.15rem}
+p{margin:0}
+.m{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.m .katex{font-size:1.08em;position:relative}
+.m:has(.katex){white-space:normal}
+.steps .m,.alt .m{white-space:normal}
+/* room for full-size fractions (\dfrac) between lines */
+.part p,.part h3,.given p,td{line-height:2.15}
+*:has(> .m .mfrac){line-height:2.15}
+.lead{color:var(--muted);max-width:68ch}
+header{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:.8rem;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.back{color:var(--accent);font-weight:600;text-decoration:none;font-size:.95rem;width:fit-content}
+.back:hover,.back:focus-visible{text-decoration:underline}
+
+nav.qnav{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 20px;display:flex;flex-direction:column;gap:10px}
+nav.qnav ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+nav.qnav a{display:block;padding:6px 10px;border:1px solid var(--line);border-radius:8px;color:var(--accent);font-weight:700;text-decoration:none;font-size:.95rem}
+nav.qnav a small{display:block;color:var(--muted);font-weight:400;font-size:.8rem}
+nav.qnav a:hover,nav.qnav a:focus-visible{border-color:var(--accent);background:var(--accent-soft);outline:none}
+
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:24px 24px 28px;display:flex;flex-direction:column;gap:16px;scroll-margin-top:16px}
+.note{background:var(--mark-soft);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.note strong{color:var(--mark)}
+
+/* theorem toolbox */
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.tool{background:var(--accent-soft);border-radius:8px;padding:10px 14px;scroll-margin-top:16px}
+.tool b{display:flex;gap:8px;align-items:baseline}
+.tool b .tag{font-family:var(--f-math);font-size:.8rem;color:var(--paper);background:var(--accent);border-radius:4px;padding:0 6px}
+.tool p{font-size:.93rem;color:var(--ink)}
+
+/* answers table */
+.tablebox{position:relative;overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.93rem}
+th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{background:var(--accent-soft);font-weight:700}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:700;color:var(--accent);white-space:nowrap}
+
+/* question card */
+.q-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.q-head small{font-family:var(--f-body);font-size:.92rem;color:var(--muted);font-weight:600}
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:18px;align-items:start}
+@media (max-width:680px){.setup{grid-template-columns:1fr}}
+.given{display:flex;flex-direction:column;gap:6px}
+.given .lbl{font-size:.78rem;letter-spacing:.06em;font-weight:700;color:var(--muted)}
+figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:4px}
+figure img{width:100%;height:auto;display:block}
+figure figcaption{font-size:.78rem;color:#5b6878;text-align:center}
+
+.part{border-inline-start:3px solid var(--accent);padding-inline-start:14px;display:flex;flex-direction:column;gap:6px}
+.part h3{color:var(--ink)}
+.part h3 .lt{color:var(--accent);margin-inline-end:6px}
+.steps{display:flex;flex-direction:column;gap:5px}
+.steps .m{white-space:normal}
+.ans{background:var(--ok-soft);border-radius:6px;padding:6px 12px;width:fit-content;max-width:100%;font-weight:600}
+.ans .m .katex{font-size:1.15em}
+.uses{font-size:.88rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.uses a{font-size:.82rem;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:1px 10px;text-decoration:none;font-weight:600}
+.uses a:hover,.uses a:focus-visible{text-decoration:underline}
+.alt{font-size:.93rem;color:var(--muted)}
+.alt strong{color:var(--ink)}
+
+footer{color:var(--muted);font-size:.9rem}
+.to-top{position:fixed;left:16px;bottom:16px;background:var(--accent);color:var(--paper);text-decoration:none;font-weight:700;font-size:.9rem;padding:8px 14px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.to-top:hover,.to-top:focus-visible{filter:brightness(1.1);outline:none}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* sign tables (left-to-right like a number line) */
+.signs{direction:ltr;border-collapse:collapse;font-size:.9rem;margin:4px 0;width:auto}
+.signs th,.signs td{border:1px solid var(--line);padding:4px 10px;text-align:center;min-width:56px;white-space:nowrap}
+.signs th{background:var(--accent-soft);font-weight:600}
+.signs td.up{color:var(--ok);font-weight:700}.signs td.down{color:var(--mark);font-weight:700}
+.signwrap{overflow-x:auto;max-width:100%;position:relative;direction:ltr}
+figure.graph{max-width:560px;margin-top:4px}
+.part .note{margin-top:2px}
+@media (max-width:560px){
+  .card{padding:18px 14px 22px}
+  .m .katex{font-size:1em}
+  .steps p,.ans{overflow-x:auto;overflow-y:hidden}
+}
+@media print{.to-top,nav.qnav{display:none}body{background:#fff}.card{break-inside:avoid-page}}
+
+/* Solutions in the site format: the thinking, numbered steps (heading on the right, every expression on its own line on the left), the answer and a check */
+.think{background:var(--paper);border:1px solid var(--line);border-inline-start:3px solid var(--accent);border-radius:0 8px 8px 0;padding:10px 14px;display:flex;flex-direction:column;gap:4px}
+.think-h{font-size:.78rem;letter-spacing:.06em;font-weight:700;color:var(--accent)}
+.think p{margin:0}
+ol.st{margin:2px 0 0;padding-inline-start:24px;display:flex;flex-direction:column;gap:8px}
+ol.st li::marker{font-weight:700;color:var(--mark)}
+ol.st > li > .lab{display:block;font-weight:700;color:var(--mark)}
+.ml{display:flex;flex-direction:column;gap:3px;margin:2px 0 4px}
+.ml-m{direction:ltr;text-align:left;unicode-bidi:isolate;line-height:2.15}
+.ml-m .m{white-space:normal}
+.ml-t{text-align:right;line-height:2.15}
+.ml .signwrap{direction:rtl}
+div.ans{background:var(--ok-soft);border-radius:6px;padding:8px 12px;font-weight:600;width:auto}
+div.ans .lab{display:block;font-weight:700;color:var(--ok)}
+.chk{color:var(--muted);font-size:.95rem;border:1px dashed var(--line);border-radius:6px;padding:8px 12px}
+.chk .lab{display:block;font-weight:700;color:var(--ink)}
+
+/* explanation page extras */
+.card > h3{color:var(--ink);margin-top:4px}
+ul.list{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px}
+.example{border:1px dashed var(--accent);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:4px}
+.tool .ml-m{margin:4px 0}
+.tool p b{display:inline}
+.ml{gap:4px}
+ol.st > li > p{margin:0;color:var(--ink)}
+td .m{white-space:nowrap}
+
+/* practice with folding solutions (as in equations-02) */
+ol.exercises{margin:0;padding-inline-start:28px;display:flex;flex-direction:column;gap:14px}
+ol.exercises > li::marker{font-weight:700;color:var(--accent)}
+details{margin-top:6px}
+summary{cursor:pointer;color:var(--mark);font-weight:600;font-size:.92rem;width:fit-content}
+summary:focus-visible{outline:2px solid var(--mark);outline-offset:3px;border-radius:4px}
+details .sol{margin-top:6px;padding:10px 14px;border-inline-start:3px solid var(--mark);background:var(--mark-soft);border-radius:0 6px 6px 0;display:flex;flex-direction:column;gap:10px}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+.controls button{font:inherit;font-size:.9rem;padding:4px 12px;border:1px solid var(--line);background:var(--paper);color:var(--accent);border-radius:8px;cursor:pointer;font-weight:600}
+@media print{details .sol{display:flex} summary,.controls{display:none}}
+
+/* real-world model cards: the model, what each number means, a graph */
+.model{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:18px;align-items:start}
+@media (max-width:720px){.model{grid-template-columns:1fr}}
+.formula{background:var(--accent-soft);border-radius:8px;padding:10px 14px;display:flex;flex-direction:column;gap:4px}
+.formula .ml-m .katex{font-size:1.2em}
+dl.meaning{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:baseline}
+dl.meaning dt{font-weight:700;color:var(--accent);direction:ltr;text-align:left}
+dl.meaning dd{margin:0}
+figure.plot{background:#fff;padding:6px}
+figure.plot svg{width:100%;height:auto;display:block;direction:ltr}
+.deg{display:inline-block;font-size:.8rem;font-weight:700;color:var(--paper);background:var(--mark);border-radius:99px;padding:0 10px;margin-inline-start:8px;vertical-align:middle;font-family:var(--f-body)}
+.qtype{display:inline-block;font-size:.78rem;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:0 8px;margin-inline-start:6px}
+table.rtl td:first-child{white-space:normal}
+</style>
+<script src="font-size.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <a class="back" href="index.html#polynomial-functions">→ חזרה לנושא: פונקציות של פולינומים</a>
+  <span class="eyebrow">פונקציות של פולינומים · 5 יחידות · דף הסבר</span>
+  <h1>מהו פולינום וסוגי השאלות על מודל</h1>
+  <p class="lead">פולינום הוא כלל שמתאר איך גודל אחד משתנה לפי גודל אחר: מחיר לפי מרחק, גובה לפי זמן, הכנסה לפי מחיר. בדף: מה זה פולינום ומה המשמעות של המעלה שלו, מה משתנה במעלה 3 ומעלה, וחמשת סוגי השאלות ששואלים על מודל. את השאלות עצמן, עם הפתרונות, פותרים בדפי התרגול.</p>
+</header>
+<nav class="qnav" aria-label="תוכן הדף">
+  <h3>תוכן הדף</h3>
+  <ol>
+    <li><a href="#what">מהו פולינום<small>מעלה ומקדמים</small></a></li>
+    <li><a href="#higher">מעלה 3 ומעלה<small>שורשים, קיצון וקצוות</small></a></li>
+    <li><a href="#qtypes">סוגי השאלות<small>מה שואלים על מודל</small></a></li>
+    <li><a href="#practice">דפי התרגול<small>33 שאלות עם פתרון</small></a></li>
+  </ol>
+</nav>
+
+<section class="card" id="what">
+  <h2>1. מהו פולינום ולמה הוא מתאר פעילות</h2>
+  <p>פולינום הוא סכום של חזקות של משתנה, כשכל חזקה מוכפלת במספר (מקדם). החזקה הגבוהה ביותר היא <b>המעלה</b> של הפולינום:</p>
+  <div class="ml"><div class="ml-m"><span class="m">\(f(x)=a_{n}x^{n}+\dots+a_{2}x^{2}+a_{1}x+a_{0}\)</span></div></div>
+  <p>כשמשתמשים בפולינום כדי לתאר פעילות, המשתנה הוא הגודל שאנחנו קובעים או שעובר (זמן, מרחק, מחיר, מהירות), והערך של הפונקציה הוא מה שמתקבל (גובה, מחיר, הכנסה, שטח). לכל מקדם יש משמעות במציאות, ולכן אפשר לקרוא את הנוסחה כמו משפט.</p>
+  <div class="tablebox"><table class="rtl">
+    <tr><th>מעלה</th><th>צורת הגרף</th><th>מה זה אומר על הפעילות</th><th>דוגמאות בדפי התרגול</th></tr>
+    <tr><td>0</td><td>קו ישר אופקי</td><td>הערך לא משתנה</td><td>מחיר כניסה קבוע</td></tr>
+    <tr><td>1</td><td>קו ישר</td><td>השינוי קבוע: כל יחידה מוסיפה אותה כמות. המקדם של המשתנה הוא הקצב (השיפוע), והמספר החופשי הוא ערך ההתחלה</td><td><a href="polynomial-functions-01-degree-1-2.html">מונית, הדפסת חולצות</a></td></tr>
+    <tr><td>2</td><td>פרבולה</td><td>השינוי עצמו משתנה: עולה ואז יורד, או גדל יותר ויותר מהר. יש נקודת קיצון אחת, הקודקוד</td><td><a href="polynomial-functions-01-degree-1-2.html">כדור, מזרקה, עצירה, כרטיסים, גדר</a></td></tr>
+    <tr><td>3 ומעלה</td><td>עקומה עם כמה נקודות קיצון</td><td>פעילות שמשנה כיוון יותר מפעם אחת, או שיש בה איזון בין כמה כוחות</td><td><a href="polynomial-functions-02-higher-degree.html">קופסה, תרופה, רכבת הרים, קורה</a></td></tr>
+  </table></div>
+  <p class="note"><strong>שימו לב:</strong> מודל מתמטי מתאר את המציאות רק בתחום מסוים. כדור לא ממשיך ליפול מתחת לרצפה, ואי אפשר למכור מספר שלילי של כרטיסים. לכן בכל מודל רושמים גם את <b>התחום ההגיוני</b> של המשתנה.</p>
+</section>
+
+<section class="card" id="higher">
+  <h2>2. מה חדש בפולינום ממעלה 3 ומעלה</h2>
+  <p>בפולינום ממעלה ראשונה הקצב קבוע, ובמעלה שנייה יש נקודת קיצון אחת. ככל שהמעלה גבוהה יותר, הפולינום יכול לתאר פעילות מורכבת יותר: כזו שמשנה כיוון כמה פעמים, או שבה כמה כוחות פועלים זה נגד זה.</p>
+  <div class="tablebox"><table class="rtl">
+    <tr><th>מעלה</th><th>מספר שורשים לכל היותר</th><th>מספר נקודות קיצון לכל היותר</th><th>איך מוצאים קיצון</th><th>דוגמאות בדפי התרגול</th></tr>
+    <tr><td>2</td><td>2</td><td>1</td><td>נוסחת הקודקוד או נגזרת</td><td><a href="polynomial-functions-01-degree-1-2.html">כדור, מזרקה, עצירה, כרטיסים, גדר</a></td></tr>
+    <tr><td>3</td><td>3</td><td>2</td><td>נגזרת שווה ל־0 ובדיקת סימן</td><td><a href="polynomial-functions-02-higher-degree.html">קופסה, תרופה, רכבת הרים</a></td></tr>
+    <tr><td>4</td><td>4</td><td>3</td><td>נגזרת שווה ל־0 ובדיקת סימן</td><td><a href="polynomial-functions-02-higher-degree.html">קורה</a></td></tr>
+  </table></div>
+  <ul class="list">
+    <li><b>למה מעלה גבוהה במציאות?</b> לפעמים המודל הוא מכפלה של כמה גורמים (אורך × רוחב × גובה נותן מעלה 3). לפעמים צריך לקיים הרבה תנאים (רכבת הרים: שני גבהים ושני שיפועים דורשים ארבעה מקדמים). ולפעמים המעלה מגיעה מחוק בפיזיקה (כיפוף של קורה).</li>
+    <li><b>ההתנהגות בקצוות</b> נקבעת לפי האיבר עם החזקה הגבוהה ביותר. לכן מודל מתאר את המציאות רק בתחום מוגבל: מחוץ לתחום הוא נותן ערכים שאין להם משמעות, כמו ריכוז שלילי.</li>
+    <li><b>שרטוט מהיר:</b> אפשר לשרטט כל פולינום לפי השורשים, נקודות הקיצון וההתנהגות בקצוות. ראו את <a href="calculus-06-snake-method.html">שיטת הנחש</a>.</li>
+  </ul>
+</section>
+
+<section class="card" id="qtypes">
+  <h2>3. סוגי השאלות על מודל</h2>
+  <p>על כל פונקציה שמתארת פעילות שואלים כמה סוגים קבועים של שאלות. בדפי התרגול כל שאלה מסומנת בסוג שלה, ולכן כדאי לחזור לטבלה הזאת כשפותרים.</p>
+  <div class="tablebox"><table class="rtl">
+    <tr><th>סוג</th><th>מה שואלים</th><th>מה עושים</th></tr>
+    <tr><td>הצבה</td><td>מה קורה בערך מסוים של המשתנה?</td><td>מציבים את הערך בפונקציה ומחשבים</td></tr>
+    <tr><td>משוואה</td><td>מתי (או באיזה ערך) מתקיים תנאי?</td><td>משווים את הפונקציה לערך הרצוי ופותרים. כל פתרון הוא מידע אמיתי על הפעילות</td></tr>
+    <tr><td>פירוש</td><td>מה המשמעות של מקדם, של נקודה או של תוצאה?</td><td>מתרגמים את המתמטיקה חזרה למילים</td></tr>
+    <tr><td>תחום</td><td>אילו ערכים הגיוניים במציאות?</td><td>כותבים תנאים: זמן אינו שלילי, כמות אינה שלילית, אורך חיובי</td></tr>
+    <tr><td>קיצון</td><td>מתי הערך הכי גדול או הכי קטן?</td><td><b>מעלה 2:</b> הקודקוד, <span class="m">\(x=-\dfrac{b}{2a}\)</span>, או נגזרת.<br><b>מעלה 3 ומעלה:</b> גוזרים, משווים ל־0, פוסלים פתרונות מחוץ לתחום ובודקים את סוג הקיצון לפי סימן הנגזרת</td></tr>
+  </table></div>
+  <p class="note"><strong>טיפ למשוואה ממעלה 3:</strong> אם ידוע פתרון אחד (משאלה קודמת, מניחוש או מסימטריה), נסמן אותו <span class="m">\(x_1\)</span>. מחלקים את הפולינום ב־<span class="m">\((x-x_1)\)</span> ונשארת משוואה ריבועית.</p>
+</section>
+
+<section class="card" id="practice">
+  <h2>4. דפי התרגול</h2>
+  <p>אחרי ההסבר עוברים לתרגול. בכל דף: דוגמאות אמיתיות, המשמעות של כל חלק בנוסחה, גרף ושאלות מכל הסוגים, ולכל שאלה פתרון מלא שנפתח בלחיצה וטבלת תשובות בסוף.</p>
+  <ul class="list">
+    <li><a href="polynomial-functions-01-degree-1-2.html">פולינומים ממעלה ראשונה ושנייה</a> – 21 שאלות: מונית, הדפסת חולצות, זריקת כדור, מזרקה, מרחק עצירה, כרטיסים להצגה וגדר לגינה.</li>
+    <li><a href="polynomial-functions-02-higher-degree.html">פולינומים ממעלה שלישית ומעלה</a> – 12 שאלות: קופסה מקרטון, ריכוז תרופה בדם, רכבת הרים וקורה שנושאת משקל.</li>
+    <li><a href="polynomial-functions-03-more-ideas.html">בנק רעיונות</a> – 11 פעילויות נוספות, לבניית שאלות חדשות.</li>
+  </ul>
+</section>
+
+<footer>פונקציות של פולינומים · 5 יחידות · מהו פולינום וסוגי השאלות</footer>
+</div>
+<a class="to-top" href="#">למעלה ↑</a>
+</body>
+</html>
