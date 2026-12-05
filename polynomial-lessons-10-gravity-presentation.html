@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מצגת – כוח הכבידה וכדור שנופל: התמדה, כוח שפועל כל הזמן, ופונקציה שגדלה צעד אחרי צעד</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Layout: 1024×768 class presentation, same style as the T-shirt lesson (polynomial-functions-06). Text sections on the right (the current one large, earlier ones shrink to their title), the scene on the left: isometric infographic drawings (SVG), bars and a graph. */
+  :root{--ink:#24345C;--muted:#5D6B86;--line:#DCE4EE;--bg:#EEF3F8;--blue:#24345C;--acc:#7C6CF2;--sand:#E4EAF3;--gold:#FFC845;--green:#1E9E78;--red:#E0533D;--sky:#4FA3F7;--coral:#FF7A59}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:"Rubik","Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
+  header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:var(--blue)}
+  header h1{font-size:19px;margin:0;font-weight:500;color:#fff}
+  header a{color:var(--gold);text-decoration:none;font-size:14px}
+  .wrap{flex:1;min-height:0;display:flex;gap:10px;padding:10px}
+  .panel{flex:0 0 47%;overflow-y:auto;padding-left:6px;scroll-behavior:smooth}
+  .panel::after{content:"";display:block;height:40vh}
+  .stage{flex:1;min-width:0;background:#fff;border-radius:14px;padding:12px 14px;overflow-y:auto;box-shadow:0 1px 0 var(--line)}
+  @media (max-width:700px){body{overflow:auto;display:block}.wrap{flex-direction:column}.panel{flex:none;overflow:visible}.stage{order:-1}}
+
+  ol.items{list-style:none;margin:0;padding:0}
+  ol.items > li{background:#fff;border-radius:12px;box-shadow:0 1px 0 var(--line);cursor:pointer}
+  ol.items > li.cur{cursor:default;margin:30px 0;padding:18px 20px;font-size:18px;line-height:1.7;box-shadow:inset 4px 0 0 var(--acc),0 1px 0 var(--line)}
+  ol.items > li.cur h2{font-size:22px;margin:6px 0 8px;color:var(--blue)}
+  ol.items > li.new{animation:pop .5s ease both}
+  ol.items > li:not(.cur){padding:6px 12px;margin-bottom:6px;font-size:14px;opacity:.6}
+  ol.items > li:not(.cur):hover{opacity:.9}
+  ol.items > li:not(.cur) .body{display:none}
+  ol.items > li:not(.cur) h2{display:inline;font-size:15px;font-weight:500;margin:0 6px 0 0;color:var(--blue)}
+  ol.items > li.ahead{opacity:.35}
+  .chip{display:inline-block;font-size:12px;font-weight:500;border-radius:6px;padding:1px 9px;background:#E4ECF1;color:var(--blue)}
+  li.cur .chip{background:var(--acc);color:#fff}
+  .set{background:var(--bg);border-radius:8px;padding:6px 12px;margin:6px 0}
+  .math{direction:ltr;text-align:left;font-family:"Cambria Math","Times New Roman",serif;font-size:18px;background:var(--bg);border-radius:8px;padding:6px 12px;margin:6px 0}
+  .math div{padding:1px 0}
+  .math bdi{font-family:"Rubik","Segoe UI",Arial,sans-serif;font-size:16px}
+  ul.why{margin:4px 0;padding-right:20px}
+  .ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .bar{flex:none;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;padding:7px;flex-wrap:wrap}
+  .bar button{font:inherit;font-size:16px;border:0;border-radius:8px;padding:8px 18px;cursor:pointer;background:var(--sand);color:var(--blue);font-weight:500}
+  .bar button.main{background:var(--acc);color:#fff}
+  .bar button:disabled{opacity:.4;cursor:default}
+  .dots{display:flex;gap:5px}
+  .dots i{width:10px;height:10px;border-radius:50%;background:#E4DCCF;cursor:pointer}
+  .dots i.on{background:var(--acc)}
+  #cnt{color:var(--muted);min-width:50px;text-align:center}
+
+
+  /* ---- scene elements ---- */
+  .a{animation:fadeUp .6s ease both;animation-delay:var(--d,0s)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .rise{animation:rise .7s cubic-bezier(.2,.8,.3,1) both;animation-delay:var(--d,0s);transform-box:fill-box;transform-origin:bottom}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.4s ease forwards;animation-delay:var(--d,0s)}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .stage{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='20'%3E%3Cpath d='M0,10 L17.32,0 L34.64,10 L17.32,20 Z' fill='none' stroke='%23DFE7F0'/%3E%3C/svg%3E")}
+  .stage svg{display:block;width:100%;height:auto;font-family:"Rubik","Segoe UI",Arial,sans-serif}
+  .card{background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10);padding:8px 10px;margin:8px 0}
+  .card h3{margin:0 0 4px;font-size:14px;color:var(--muted)}
+  .mcard{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10);padding:8px 14px;margin:8px 0}
+  .mcard .tg{font-size:13px;font-weight:700;color:#fff;border-radius:8px;padding:2px 10px;flex:none}
+  .mcard .f{flex:1;text-align:left;direction:ltr;font-family:"Cambria Math","Times New Roman",serif;font-size:21px;font-weight:700}
+  .mcard small{display:block;font-size:12px;color:var(--muted);font-family:"Rubik",sans-serif;font-weight:400;direction:rtl;text-align:right}
+  .tp{display:inline-block;border-radius:99px;padding:1px 10px;color:#fff;font-size:13px;font-weight:700;margin-left:4px}
+  .ans{background:#E2F6EF;color:#16735F;border-radius:10px;padding:6px 12px;font-weight:700;margin:8px 0}
+  .tip{background:#EEF0FF;border-radius:10px;padding:6px 12px;margin:8px 0}
+  table.sub{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0}
+  table.sub th{font-size:13px;color:var(--muted);text-align:right;padding:3px 6px;border-bottom:2px solid var(--line);font-weight:500}
+  table.sub td{padding:4px 6px;border-bottom:1px solid #EDF1F6;white-space:nowrap}
+  table.sub td:last-child{white-space:normal}
+  table.sub th .ltr{white-space:nowrap}
+  table.sub tr.hi td{background:#FFF4D6}
+  .loss{color:var(--red)}.gain{color:var(--green)}
+  li.cur table.sub{font-size:16px}
+  li.cur table.sub[style*='13.5px'] td{padding:2px 6px}
+  .legend{display:flex;gap:14px;justify-content:center;font-size:13px;font-weight:700;margin:4px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌍 כוח הכבידה: כדור שנופל</h1>
+  <a href="index.html#poly-lesson-gravity">→ לשיעורים על פולינומים</a>
+</header>
+<div class="wrap">
+  <section class="panel" id="panel"><ol class="items" id="items"></ol></section>
+  <section class="stage" id="stage"></section>
+</div>
+<div class="bar">
+  <button id="prev">→ הקודם</button>
+  <button id="replay">↻ נגן שוב</button>
+  <div class="dots" id="dots"></div>
+  <span id="cnt"></span>
+  <button id="next" class="main">הבא ←</button>
+</div>
+<script>
+/* ================= The model and the drawing helpers =================
+   A ball dropped from a 320 m tower, no air resistance, g ≈ 10 m/s².
+   Inertia keeps the speed it has; gravity adds 10 m/s every second:  v(t + 1) = v(t) + 10  →  v(t) = 10t.
+   The distance fallen in second number k is 10k − 5 (5, 15, 25, …), so in total d(t) = 5t².
+   Then the same step-by-step view as the growth functions the class knows (f(t + 1) = f(t) · b), with "add" instead of "multiply". */
+const V=t=>10*t, Dd=t=>5*t*t, ND=t=>-5*t*t; Dd.bp=ND.bp=Array.from({length:60},(_,i)=>(i+1)*.1);
+const TW=320;
+const fmt=v=>{const s=(Math.round(v*100)/100).toString();const [a,b]=s.replace('-','−').split('.');return a.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(b?'.'+b:'');};
+const LT=x=>`<span class="ltr">${x}</span>`;
+const A=(d,html,tag='div',cls='')=>`<${tag} class="a ${cls}" style="--d:${d}s">${html}</${tag}>`;
+const COL={purple:'#7C6CF2',teal:'#2BB3A3',yellow:'#FFC845',navy:'#24345C',coral:'#FF7A59',sky:'#4FA3F7',ground:'#D5E3EF',gray:'#B8C4D6'};
+const LOSS='#E0533D', GAIN='#1E9E78';
+const sgn=v=>v<0?LOSS:v>0?GAIN:COL.navy;
+const cls=v=>v<0?'loss':v>0?'gain':'';
+const TYPE={'הצבה':COL.sky,'משוואה':COL.coral,'פירוש':COL.purple,'תחום':'#5CC97B','קיצון':'#E5A800'};
+const TP=(...t)=>t.map(x=>`<span class="tp" style="background:${TYPE[x]}">${x}</span>`).join('');
+/* a math block: each expression on its own line, left aligned */
+const MB=(...lines)=>`<div class="math">${lines.map(l=>`<div>${l}</div>`).join('')}</div>`;
+
+function shade(h,f){const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
+  const m=v=>Math.round(f>0?v+(255-v)*f:v*(1+f));return '#'+[m(r),m(g),m(b)].map(v=>v.toString(16).padStart(2,'0')).join('');}
+
+/* isometric projection inside an SVG of size VW×VH */
+const VW=640, VH=400;
+let ISO={ox:0,oy:0,s:24};
+const P=(x,y,z=0)=>[ISO.ox+(x-y)*0.866*ISO.s, ISO.oy+(x+y)*0.5*ISO.s-z*ISO.s];
+function setIso(x0,x1,y0,y1,z1,box=[20,20,VW-20,VH-20]){
+  const [L,T,R,B]=box, X=x1-x0, Y=y1-y0;
+  ISO.s=Math.min((R-L)/((X+Y)*0.866),(B-T)/((X+Y)*0.5+z1));
+  const w=(X+Y)*0.866*ISO.s, h=((X+Y)*0.5+z1)*ISO.s;
+  ISO.ox=L+((R-L)-w)/2-(x0-y1)*0.866*ISO.s;
+  ISO.oy=T+((B-T)-h)/2-(x0+y0)*0.5*ISO.s+z1*ISO.s;
+}
+const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+function box(x,y,z,w,d,h,c){
+  const top=[P(x,y,z+h),P(x+w,y,z+h),P(x+w,y+d,z+h),P(x,y+d,z+h)];
+  const lf=[P(x,y+d,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x,y+d,z+h)];
+  const rt=[P(x+w,y,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x+w,y,z+h)];
+  return `<polygon points="${pts(lf)}" fill="${c}"/><polygon points="${pts(rt)}" fill="${shade(c,-.22)}"/><polygon points="${pts(top)}" fill="${shade(c,.22)}"/>`;
+}
+function tile(x,y,w,d,c,z=0){return `<polygon points="${pts([P(x,y,z),P(x+w,y,z),P(x+w,y+d,z),P(x,y+d,z)])}" fill="${c}"/>`;}
+function cyl(cx,cy,z,r,h,c){
+  const [bx,by]=P(cx,cy,z),[tx,ty]=P(cx,cy,z+h),rx=r*ISO.s*1.2247,ry=r*ISO.s*0.7071;
+  return `<path d="M${tx-rx},${ty} L${bx-rx},${by} A${rx},${ry} 0 0 0 ${bx+rx},${by} L${tx+rx},${ty} Z" fill="${shade(c,-.12)}"/><ellipse cx="${tx}" cy="${ty}" rx="${rx}" ry="${ry}" fill="${shade(c,.2)}"/>`;
+}
+const G=(d,inner)=>`<g class="rise" style="--d:${d}s">${inner}</g>`;
+/* an infographic label: a dashed leader from an iso point to a white tag (Hebrew text, right to left) */
+function tag(anchor,off,text,d,c=COL.navy,size=15){
+  const [ax,ay]=P(...anchor), lx=ax+off[0], ly=ay+off[1], w=text.length*size*.56+20;
+  return `<g class="a" style="--d:${d}s"><line x1="${ax}" y1="${ay}" x2="${lx}" y2="${ly}" stroke="${c}" stroke-width="2" stroke-dasharray="4 3"/><circle cx="${ax}" cy="${ay}" r="5" fill="#fff" stroke="${c}" stroke-width="3"/>
+    <rect x="${lx-w/2}" y="${ly-15}" width="${w}" height="30" rx="9" fill="#fff" stroke="#E3E9F1"/><rect x="${lx-w/2}" y="${ly+12}" width="${w}" height="3" fill="${c}"/>
+    <text x="${lx}" y="${ly+5}" text-anchor="middle" direction="rtl" font-size="${size}" font-weight="500" fill="${COL.navy}">${text}</text></g>`;
+}
+/* a number tag (LTR) */
+function ntag(x,y,text,c,d,size=15,bold=true){const w=text.length*size*.6+16;
+  return `<g class="a" style="--d:${d}s"><rect x="${x-w/2}" y="${y-14}" width="${w}" height="28" rx="8" fill="#fff" stroke="#E3E9F1"/><rect x="${x-w/2}" y="${y+11}" width="${w}" height="3" fill="${c}"/><text x="${x}" y="${y+5}" text-anchor="middle" direction="ltr" font-size="${size}" font-weight="${bold?700:500}" fill="${c}">${text}</text></g>`;}
+
+
+
+
+function ballG(cx,cy,z,r,c,op=1){const [x,y]=P(cx,cy,z);const R=r*ISO.s;
+  return `<g opacity="${op}"><circle cx="${x}" cy="${y}" r="${R}" fill="${c}"/><circle cx="${x-R*.3}" cy="${y-R*.3}" r="${R*.35}" fill="#fff" opacity=".45"/></g>`;}
+/* the tower and the falling ball, photographed once a second (t = 0 … n) */
+function tower(n,withSpeed=true){
+  const K=11/TW; setIso(0,8,0,7,TW*K+.5,[30,8,VW-30,VH-8]);
+  let s=box(0,0,-.5,8,7,.5,COL.ground);
+  s+=G(.1,box(1,1.5,0,2.6,2.6,TW*K,'#B6CDE6')+box(.8,1.3,TW*K,3,3,.3,'#9AB4D3'));
+  for(let k=0;k<=TW;k+=30){const [x,y]=P(3.6,2.8,k*K);s+=`<text class="a" style="--d:.2s" x="${x-8}" y="${y+4}" text-anchor="end" font-size="11" fill="${COL.navy}" direction="ltr" unicode-bidi="bidi-override">${TW-k} m</text>`;}
+  for(let t=0;t<=n;t++){const z=(TW-Dd(t))*K, last=t===n, d=.4+t*.45;
+    s+=`<g class="a" style="--d:${d}s">${ballG(4.1,2.3,z,.38,COL.coral,last?1:.45)}`;
+    const [x,y]=P(4.1,2.3,z);
+    const R=true, dy=t===0?-8:t===1?11:5; s+=`<text x="${R?x+22:x-22}" y="${y+dy}" text-anchor="${R?'start':'end'}" font-size="13" font-weight="700" fill="${COL.navy}" direction="ltr" unicode-bidi="bidi-override" style="direction:ltr;unicode-bidi:bidi-override">t = ${t}${withSpeed?`  ·  ${V(t)} m/s`:''}</text></g>`;}
+  return `<svg viewBox="0 0 ${VW} ${VH}">${s}</svg>`;
+}
+/* inertia: a puck sliding on ice, photographed at equal times – equal gaps */
+function ice(){
+  setIso(0,16,0,6,1.5);let s=tile(0,0,16,6,'#DDF0FB')+box(0,0,-.4,16,6,.4,'#BFDDF2');
+  for(let i=0;i<6;i++){const x=1+i*2.6, d=.4+i*.4;
+    s+=`<g class="a" style="--d:${d}s" opacity="${i===5?1:.45}">${cyl(x,3,0,.55,.35,COL.purple)}</g>`;
+    if(i){const [ax,ay]=P(x-2.6+.7,4.3,0),[bx,by]=P(x-.7,4.3,0);s+=`<g class="a" style="--d:${d}s"><line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${COL.navy}" stroke-width="2"/><text x="${(ax+bx)/2}" y="${(ay+by)/2+22}" text-anchor="middle" font-size="13" font-weight="700" fill="${COL.navy}" direction="ltr" unicode-bidi="bidi-override">10 m</text></g>`;}}
+  return `<svg viewBox="0 0 ${VW} ${VH}">${s}</svg>`;
+}
+/* isometric "staircase" bars: values in a row, with the step between neighbours marked */
+function stairs(rows,k,unit,d0=.2,base=null){
+  const N=rows.length, SPC=2.5, L=N*SPC+.4, D=2.6, mn=base!=null?base:Math.min(0,...rows.map(r=>r.v));
+  const H=v=>(v-mn)*k, top=Math.max(...rows.map(r=>H(r.v)))+1.3;
+  setIso(0,L,0,D,top,[60,24,VW-60,VH-40]);
+  const X=i=>.7+i*SPC;
+  let s=box(0,0,-.35,L,D,.35,'#C9D6E6'), lab='';
+  rows.forEach((r,i)=>{const d=d0+i*.3;
+    s+=G(d,box(X(i),.6,0,1.2,1.2,Math.max(H(r.v),.05),r.c||COL.purple));
+    const [nx,ny]=P(X(i)+.6,D,0); lab+=ntag(nx-16,ny+20,r.lab,COL.navy,d,14);
+    const [vx,vy]=P(X(i)+.6,1.2,H(r.v)); lab+=ntag(vx,vy-20,fmt(r.v)+(unit?' '+unit:''),COL.navy,d+.3,15);
+    if(i){const [px,py]=P(X(i-1)+1.2,.6,H(rows[i-1].v)), [qx,qy]=P(X(i),.6,H(r.v));const mx=(px+qx)/2,my=Math.min(py,qy)-34;
+      lab+=ntag(mx,my,(r.v-rows[i-1].v>=0?'+':'−')+fmt(Math.abs(r.v-rows[i-1].v)),r.v-rows[i-1].v>=0?GAIN:LOSS,d+.6,15);}
+  });
+  return `<svg viewBox="0 0 ${VW} ${VH}">${s}${lab}</svg>`;
+}
+
+/* a graph with slope triangles. o = {x1,y0,y1,xs,ys}; lines [[f,color,label]]; tri [{x,dx,f,c,t}] */
+function graph(o,lines,tri=[],d0=.2,h=260){
+  const W=620,X0=70,X1=550,Y0=h-30,Y1=26;
+  const sx=x=>X0+x/o.x1*(X1-X0), sy=y=>Y0-(y-o.y0)/(o.y1-o.y0)*(Y0-Y1);
+  let s=`<svg viewBox="0 0 ${W} ${h}" style="background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10)">`;
+  for(let v=0;v<=o.x1;v+=o.xs) s+=`<line x1="${sx(v)}" y1="${Y1}" x2="${sx(v)}" y2="${Y0}" stroke="#EDF1F6"/><text x="${sx(v)}" y="${Y0+18}" font-size="13" text-anchor="middle" fill="#5D6B86">${fmt(v)}</text>`;
+  for(let v=Math.ceil(o.y0/o.ys)*o.ys;v<=o.y1;v+=o.ys) s+=`<line x1="${X0}" y1="${sy(v)}" x2="${X1}" y2="${sy(v)}" stroke="#EDF1F6"/><text x="${X0-7}" y="${sy(v)+4}" font-size="13" text-anchor="end" fill="#5D6B86" direction="ltr">${fmt(v)}</text>`;
+  const zy=o.y0<0?sy(0):Y0;
+  s+=`<line x1="${X0}" y1="${zy}" x2="${X1}" y2="${zy}" stroke="#5D6B86" stroke-width="1.5"/><line x1="${X0}" y1="${Y1}" x2="${X0}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/>`;
+  lines.forEach(([f,c,he,dy=0],i)=>{const d=d0+i*.8;
+    let xe=o.x1; if(f(xe)>o.y1){const a=f(1)-f(0); xe=(o.y1-f(0))/a;}
+    const xs=[0,...(f.bp||[]).filter(b=>b<xe),xe];
+    s+=`<path class="draw" style="--d:${d}s" pathLength="1" d="M${xs.map(x=>sx(x)+','+sy(f(x))).join(' L')}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if(he){const w=he.length*9+16; s+=`<g class="a" style="--d:${d+1}s"><rect x="${sx(xe)+6}" y="${sy(f(xe))-13+dy}" width="${w}" height="26" rx="7" fill="${c}"/><text x="${sx(xe)+6+w/2}" y="${sy(f(xe))+5+dy}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${he}</text></g>`;}});
+  tri.forEach((t,i)=>{const d=d0+lines.length*.8+.4+i*.4, x=t.x, x2=t.x+t.dx, y=t.f(x), y2=t.f(x2);
+    s+=`<g class="a" style="--d:${d}s"><path d="M${sx(x)},${sy(y)} L${sx(x2)},${sy(y)} L${sx(x2)},${sy(y2)}" fill="${t.c}" fill-opacity=".12" stroke="${t.c}" stroke-width="2.5"/>
+      <text x="${(sx(x)+sx(x2))/2}" y="${sy(y)+(y2>=y?18:-8)}" text-anchor="middle" font-size="13" font-weight="700" fill="${COL.navy}" direction="ltr" paint-order="stroke" stroke="#fff" stroke-width="4">+${fmt(t.dx)}</text>
+      <text x="${sx(x2)+6}" y="${(sy(y)+sy(y2))/2+5}" font-size="14" font-weight="700" fill="${t.c}" direction="ltr" paint-order="stroke" stroke="#fff" stroke-width="4">${t.t}</text></g>`;});
+  return s+'</svg>';
+}
+const MCARD=(tg,c,f,small,d)=>A(d,`<div class="mcard"><span class="tg" style="background:${c}">${tg}</span><div class="f">${f}${small?`<small>${small}</small>`:''}</div></div>`);
+function diffTable(name,vname,f,xs,unit){
+  return `<table class="sub"><tr><th>${LT(`<i>${vname}</i>`)}</th><th>${LT(`<i>${name}</i>(<i>${vname}</i>)`)}</th><th>${LT(`<i>${name}</i>(<i>${vname}</i> + 1)`)}</th><th>השינוי</th></tr>`+
+    xs.map(x=>{const a=f(x),b=f(x+1);return `<tr><td><b>${fmt(x)}</b></td><td>${LT(fmt(a))}</td><td>${LT(fmt(b))}</td><td class="${b-a>=0?'gain':'loss'}"><b>${LT((b-a>=0?'+':'−')+fmt(Math.abs(b-a)))}</b> ${unit}</td></tr>`;}).join('')+`</table>`;
+}
+const I=s=>s.replace(/(?<![A-Za-z])([A-Za-z])(?![A-Za-z])/g,'<i>$1</i>').replace(/ - /g,' − ').replace(/= -/g,'= −');
+const L_=s=>LT(I(s));
+
+function curve(o,lines,marks=[],d0=.2,h=250){
+  /* like graph(), plus point marks [{d,p:[[x,y,label,color]]}] and a horizontal line {h} */
+  let s=graph(o,lines,[],d0,h);
+  const W=620,X0=70,X1=550,Y0=h-30,Y1=26, sx=x=>X0+x/o.x1*(X1-X0), sy=y=>Y0-(y-o.y0)/(o.y1-o.y0)*(Y0-Y1), zy=o.y0<0?sy(0):Y0;
+  let add='';
+  marks.forEach(m=>{
+    if(m.band) add+=`<rect class="a" style="--d:${m.d}s" x="${sx(m.band[0])}" y="${Y1}" width="${sx(m.band[1])-sx(m.band[0])}" height="${Y0-Y1}" fill="${m.c||GAIN}" fill-opacity=".14"/>`;
+    (m.tan||[]).forEach(([x,f,df,c])=>{const w=.4,y=f(x),k=df(x);add+=`<line class="a" style="--d:${m.d}s" x1="${sx(x-w)}" y1="${sy(y-k*w)}" x2="${sx(x+w)}" y2="${sy(y+k*w)}" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>`;});
+    if(m.h!=null) add+=`<line class="a" style="--d:${m.d}s" x1="${X0}" y1="${sy(m.h)}" x2="${X1}" y2="${sy(m.h)}" stroke="${COL.coral}" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+    (m.p||[]).forEach(([x,y,l,c])=>{add+=`<g class="a" style="--d:${m.d}s"><line x1="${sx(x)}" y1="${sy(y)}" x2="${sx(x)}" y2="${zy}" stroke="${COL.navy}" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${sx(x)}" cy="${sy(y)}" r="7" fill="${c||COL.coral}" stroke="#fff" stroke-width="3"/>${l?`<text x="${sx(x)}" y="${sy(y)-14}" text-anchor="middle" direction="ltr" font-size="13" font-weight="700" fill="${c||COL.coral}" paint-order="stroke" stroke="#fff" stroke-width="4">${l}</text>`:''}</g>`;});
+  });
+  return s.replace('</svg>',add+'</svg>');
+}
+
+/* the three parts of the throw on one graph: 2, 2 + 15t (no gravity), 2 + 15t − 5t², with gravity gaps */
+
+
+/* ---- plain 2D drawings (no isometric view) ---- */
+const SV=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" style="background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10)">${inner}</svg>`;
+const TX=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.fs||13}" font-weight="${o.fw||700}" fill="${o.c||COL.navy}" text-anchor="${o.a||'start'}" direction="ltr" unicode-bidi="bidi-override" style="direction:ltr;unicode-bidi:bidi-override">${t}</text>`;
+const HE=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.fs||14}" font-weight="${o.fw||700}" fill="${o.c||COL.navy}" text-anchor="${o.a||'middle'}">${t}</text>`;
+/* the tower from the side; the ball photographed once a second */
+function tower2(n,withSpeed=true){
+  const W=620,H=560,top=40,bot=520,sy=d=>top+d/TW*(bot-top), tx=210,bx=300;
+  let g=`<rect x="0" y="${bot}" width="${W}" height="${H-bot}" fill="#D5E3EF"/>`;
+  g+=`<rect class="a" style="--d:.1s" x="${tx-70}" y="${top-10}" width="70" height="${bot-top+10}" fill="#B6CDE6" stroke="#8FA9C9"/>`;
+  for(let k=0;k<=TW;k+=40){const y=sy(k);g+=`<line x1="${tx-10}" y1="${y}" x2="${tx}" y2="${y}" stroke="${COL.navy}"/>`+TX(tx-14,y+4,k+' m',{a:'end',fw:500,fs:12});}
+  g+=HE(tx-35,top-18,'נפל',{fs:12,c:COL.muted||'#5D6B86'});
+  for(let t=0;t<=n;t++){const y=sy(Dd(t)), last=t===n, d=.4+t*.45;
+    g+=`<g class="a" style="--d:${d}s" opacity="${last?1:.5}"><circle cx="${bx}" cy="${y}" r="11" fill="${COL.coral}"/><line x1="${bx+16}" y1="${y}" x2="${bx+40}" y2="${y}" stroke="#C3CDD9" stroke-dasharray="3 3"/>`
+      +TX(bx+46,y+(t===0?-4:t===1?12:5),`t = ${t}`+(withSpeed?`   v = ${V(t)} m/s`:''))+`</g>`;
+    if(t){const y0=sy(Dd(t-1));g+=`<g class="a" style="--d:${d}s"><line x1="${bx-26}" y1="${y0}" x2="${bx-26}" y2="${y}" stroke="${GAIN}" stroke-width="3"/>`+(t>1?TX(bx-32,(y0+y)/2+4,'+'+(10*t-5),{a:'end',c:GAIN,fs:12}):'')+`</g>`;}
+  }
+  if(n===0&&!withSpeed){ /* a ball falling in a loop: position 5t² (6 s of fall shown in 4 s), then a short pause at the ground */
+    const N=40, ys=[...Array(N+1)].map((_,i)=>sy(Dd(8*i/N)).toFixed(1)), kt=[...Array(N+1)].map((_,i)=>(i/N*.8).toFixed(3));
+    g+=`<circle cx="${bx}" cy="${sy(0)}" r="12" fill="${COL.coral}" stroke="#fff" stroke-width="2"><animate attributeName="cy" dur="6s" begin="0.8s" repeatCount="indefinite" values="${ys.join(';')};${ys[N]}" keyTimes="${kt.join(';')};1"/></circle>`;
+    g+=HE(bx+110,sy(90),'הכדור נופל',{fs:14})+HE(bx+110,sy(90)+20,'מהר יותר ויותר',{fs:14,fw:500});
+  }
+  return SV(W,H,g);
+}
+/* inertia: an asteroid in space, photographed once a second – equal gaps */
+function space2(){
+  const W=620,H=280,y=150;
+  let st='';for(let i=0;i<60;i++){const x=(i*97)%W, yy=(i*53)%H, r=(i%3)*.5+.6;st+=`<circle cx="${x}" cy="${yy}" r="${r}" fill="#fff" opacity="${.4+(i%4)*.15}"/>`;}
+  let g=`<rect width="${W}" height="${H}" rx="14" fill="#141B33"/>`+st;
+  const rock=(x)=>`<path d="M${x-20},${y-6} L${x-10},${y-19} L${x+8},${y-17} L${x+21},${y-4} L${x+16},${y+14} L${x-3},${y+19} L${x-18},${y+11} Z" fill="#9C8C7A" stroke="#6E6152" stroke-width="2"/><circle cx="${x-6}" cy="${y-3}" r="4" fill="#7D6F60"/><circle cx="${x+8}" cy="${y+6}" r="3" fill="#7D6F60"/>`;
+  for(let i=0;i<6;i++){const x=60+i*100,d=.3+i*.4;
+    g+=`<g class="a" style="--d:${d}s"><g opacity="${i===5?1:.45}">${rock(x)}</g>`+TX(x,y+44,'t = '+i,{a:'middle',fs:12,c:'#DDE6F5'})+`</g>`;
+    if(i) g+=`<g class="a" style="--d:${d}s"><line x1="${x-100+4}" y1="${y-40}" x2="${x-4}" y2="${y-40}" stroke="#DDE6F5" stroke-width="2" marker-end="url(#ar)"/>`+TX(x-50,y-48,'10 km',{a:'middle',fs:12,c:'#DDE6F5'})+`</g>`;}
+  g+=HE(W/2,H-20,'בחלל: אין אוויר ואין כוח שמאט או מאיץ',{c:'#DDE6F5',fw:500});
+  return `<svg viewBox="0 0 ${W} ${H}" style="border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10)"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#DDE6F5"/></marker></defs>${g}</svg>`;
+}
+/* the position graph of the falling ball: its height above the ground, starting at the top and going down */
+function posSteps(n){
+  const W=620,H=380,X0=60,X1=590,Y0=340,Y1=30,xm=n,ym=TW+10,HT=t=>TW-Dd(t);
+  const sx=t=>X0+t/xm*(X1-X0), sy=d=>Y0-d/ym*(Y0-Y1);
+  let g='';
+  for(let t=0;t<=n;t++) g+=`<line x1="${sx(t)}" y1="${Y1}" x2="${sx(t)}" y2="${Y0}" stroke="#EDF1F6"/>`+TX(sx(t),Y0+18,String(t),{a:'middle',fw:500,c:'#5D6B86'});
+  for(let v=0;v<=TW;v+=40) g+=`<line x1="${X0}" y1="${sy(v)}" x2="${X1}" y2="${sy(v)}" stroke="#EDF1F6"/>`+TX(X0-7,sy(v)+4,String(v),{a:'end',fw:500,c:'#5D6B86'});
+  g+=`<rect x="${X0}" y="${sy(0)}" width="${X1-X0}" height="6" fill="#D5E3EF"/><line x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/><line x1="${X0}" y1="${Y1}" x2="${X0}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/>`;
+  g+=TX(X1-40,Y0-10,'t (s)',{a:'end',fw:500,c:'#5D6B86'})+HE(X0+70,Y1-10,'גובה מהקרקע (מ׳)',{fs:13,fw:500,c:'#5D6B86'});
+  let d='';for(let i=0;i<=60;i++){const t=n*i/60;d+=(i?'L':'M')+sx(t).toFixed(1)+','+sy(HT(t)).toFixed(1);}
+  g+=`<path class="draw" style="--d:.3s" pathLength="1" d="${d}" fill="none" stroke="${COL.coral}" stroke-width="4"/><circle class="a" style="--d:.2s" cx="${sx(0)}" cy="${sy(TW)}" r="7" fill="${COL.coral}"/>`;
+  for(let k=1;k<=n;k++){const a=HT(k-1),b=HT(k),dd=1.4+k*.5;
+    g+=`<g class="a" style="--d:${dd}s"><line x1="${sx(k-1)}" y1="${sy(a)}" x2="${sx(k)}" y2="${sy(a)}" stroke="${COL.navy}" stroke-width="2" stroke-dasharray="4 3"/><line x1="${sx(k)}" y1="${sy(a)}" x2="${sx(k)}" y2="${sy(b)}" stroke="${LOSS}" stroke-width="4"/><circle cx="${sx(k)}" cy="${sy(b)}" r="6" fill="${COL.coral}"/>`
+      +(k===n?TX(sx(k)-8,(sy(a)+sy(b))/2+5,'−'+(a-b),{c:LOSS,a:'end'}):TX(sx(k)+8,(sy(a)+sy(b))/2+5,'−'+(a-b),{c:LOSS}))+`</g>`;}
+  return SV(W,H,g);
+}
+
+/* from the falling ball to the graph: the tower on the left and the graph on the right share the same height scale.
+   Shown twice: first the ball keeps falling while each second's copy slides to its column; 5 s later, again – this time stopping every second. */
+function towerToGraph(n=8){
+  const W=620,H=440,Y0=395,Y1=45,X0=170,X1=600,BX=112,sy=h=>Y0-h/TW*(Y0-Y1),sx=t=>X0+t/n*(X1-X0),HT=t=>TW-Dd(t);
+  let g=`<rect x="0" y="${Y0}" width="${W}" height="${H-Y0}" fill="#D5E3EF"/>`;
+  g+=`<rect x="40" y="${Y1-6}" width="46" height="${Y0-Y1+6}" fill="#B6CDE6" stroke="#8FA9C9"/>`;
+  for(let v=0;v<=TW;v+=40) g+=`<line x1="${X0-6}" y1="${sy(v)}" x2="${X1}" y2="${sy(v)}" stroke="#EEF2F7"/>`+TX(X0-10,sy(v)+4,String(v),{a:'end',fw:500,fs:11,c:'#5D6B86'});
+  g+=HE(63,Y1-14,'המגדל',{fs:13})+HE((X0+X1)/2,Y1-24,'הגרף: גובה (מ׳) לפי זמן',{fs:13});
+  g+=`<line x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/><line x1="${X0}" y1="${Y1}" x2="${X0}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/>`;
+  for(let k=0;k<=n;k++) g+=TX(sx(k),Y0+18,String(k),{a:'middle',fw:500,fs:12,c:'#5D6B86'});
+  g+=TX(X1,Y0+36,'t (s)',{a:'end',fw:500,fs:12,c:'#5D6B86'});
+  const B=t=>`${t.toFixed(2)}s`;
+  /* one pass. off = start time, stop = whether the ball stops every second. Returns [svg, end time] */
+  function pass(off,stop){
+    const T0=off+.8, FALL=stop?.9:1, SEG=stop?FALL+1.5:1, TOT=T0+n*SEG+.4;
+    const vals=[sy(TW),sy(TW)],kts=[0,T0-off];
+    for(let k=1;k<=n;k++){const st=T0+(k-1)*SEG;
+      for(let j=1;j<=6;j++){vals.push(sy(HT(k-1+j/6)));kts.push(st+FALL*j/6-off);}
+      if(stop){vals.push(sy(HT(k)));kts.push(st+SEG-off);}}
+    vals.push(sy(0));kts.push(TOT-off);
+    let q='';
+    for(let k=0;k<=n;k++){const at=k===0?T0-.4:T0+(k-1)*SEG+FALL, y=sy(HT(k)), x=sx(k);
+      q+=`<line x1="${BX}" y1="${y}" x2="${x}" y2="${y}" stroke="#9AA9C0" stroke-dasharray="4 3" opacity="0"><set attributeName="opacity" to="1" begin="${B(at)}" fill="freeze"/></line>`;
+      q+=`<rect x="${x-7}" y="${y}" width="14" height="${Y0-y}" rx="3" fill="${COL.sky}" opacity="0"><animate attributeName="opacity" from="0" to=".55" begin="${B(at+.8)}" dur=".4s" fill="freeze"/></rect>`;
+      q+=`<circle cx="${BX}" cy="${y}" r="9" fill="${COL.coral}" stroke="#fff" stroke-width="2" opacity="0"><set attributeName="opacity" to="1" begin="${B(at)}" fill="freeze"/><animate attributeName="cx" from="${BX}" to="${x}" begin="${B(at+.05)}" dur=".8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .2 1"/></circle>`;
+      if(k){const yp=sy(HT(k-1));
+        q+=`<g opacity="0"><set attributeName="opacity" to="1" begin="${B(at+.9)}" fill="freeze"/><line x1="${sx(k-1)}" y1="${yp}" x2="${x}" y2="${yp}" stroke="${COL.navy}" stroke-dasharray="3 3"/><line x1="${x}" y1="${yp}" x2="${x}" y2="${y}" stroke="${LOSS}" stroke-width="3"/>`+TX(x+(k===n?-6:6),(yp+y)/2+4,'−'+(10*k-5),{c:LOSS,fs:12,a:k===n?'end':'start'})+`</g>`;}
+    }
+    let d='';for(let i=0;i<=60;i++){const t=n*i/60;d+=(i?'L':'M')+sx(t).toFixed(1)+','+sy(HT(t)).toFixed(1);}
+    q+=`<path d="${d}" fill="none" stroke="${COL.coral}" stroke-width="3.5" opacity="0"><animate attributeName="opacity" from="0" to="1" begin="${B(TOT+.6)}" dur="1s" fill="freeze"/></path>`;
+    q+=`<circle cx="${BX}" cy="${sy(TW)}" r="11" fill="${COL.coral}"><animate attributeName="cy" begin="${B(off)}" dur="${(TOT-off).toFixed(2)}s" fill="freeze" values="${vals.map(v=>v.toFixed(1)).join(';')}" keyTimes="${kts.map(x=>(x/(TOT-off)).toFixed(4)).join(';')}"/></circle>`;
+    return [q,TOT+1.6];
+  }
+  /* back to the tower: every graph point makes a copy that slides back left and marks the ball's place on the tower */
+  const BACK=1+n*.6+1.4;
+  function backAnim(st){
+    let q=`<g opacity="0"><set attributeName="opacity" to="1" begin="${B(st+.2)}" fill="freeze"/>`+HE(480,72,'ועכשיו בחזרה למגדל:',{fs:13,c:COL.purple})+HE(480,90,'כל נקודה בגרף מסמנת איפה היה הכדור',{fs:13,fw:500,c:COL.purple})+`</g>`;
+    for(let k=0;k<=n;k++){const at=st+1+k*.6, y=sy(HT(k)), x=sx(k), TXX=63;
+      q+=`<circle cx="${x}" cy="${y}" r="7" fill="${COL.purple}" stroke="#fff" stroke-width="2" opacity="0"><set attributeName="opacity" to="1" begin="${B(at)}" fill="freeze"/><animate attributeName="cx" from="${x}" to="${TXX}" begin="${B(at+.1)}" dur="1s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .2 1"/></circle>`;
+      q+=`<g opacity="0"><set attributeName="opacity" to="1" begin="${B(at+1.1)}" fill="freeze"/><line x1="40" y1="${y}" x2="86" y2="${y}" stroke="${COL.purple}" stroke-width="2"/>`+TX(36,y+(k===0?-1:k===1?10:4),'t = '+k,{fs:11,c:COL.purple,a:'end'})+`</g>`;
+    }
+    return q;
+  }
+  const [qa,ea]=pass(0,false), endA=ea+BACK, hide=endA+5, [qb,eb]=pass(hide+.3,true);
+  const backA=backAnim(ea), back=backAnim(eb);
+  g+=`<g>${qa}${backA}<set attributeName="opacity" to="0" begin="${B(hide)}" fill="freeze"/></g>`;
+  g+=`<g opacity="0"><set attributeName="opacity" to="1" begin="${B(hide+.3)}" fill="freeze"/>${qb}${back}</g>`;
+  g+=`<g opacity="0"><set attributeName="opacity" to="1" begin="${B(endA)}" fill="freeze"/><set attributeName="opacity" to="0" begin="${B(hide)}" fill="freeze"/>`+HE(350,Y0+38,'עוד מעט – שוב, והפעם עוצרים בכל שנייה',{fs:14,c:COL.navy})+`</g>`;
+  return SV(W,H,g);
+}
+
+/* accumulation: in column k the distances of seconds 1..k are stacked; the top of the stack is the distance fallen d(k) = 5k² */
+function accumBars(n){
+  const W=620,H=430,X0=60,X1=600,Y0=380,Y1=40,ym=TW,sy=v=>Y0-v/ym*(Y0-Y1),cx=k=>X0+(k-.5)*(X1-X0)/n,bw=(X1-X0)/n*.6;
+  const cols=['#4FA3F7','#7C6CF2','#2BB3A3','#FFC845','#FF7A59','#5CC97B','#E5A800','#E0533D'];
+  let g='';
+  for(let v=0;v<=ym;v+=40) g+=`<line x1="${X0}" y1="${sy(v)}" x2="${X1}" y2="${sy(v)}" stroke="#EEF2F7"/>`+TX(X0-7,sy(v)+4,String(v),{a:'end',fw:500,fs:11,c:'#5D6B86'});
+  g+=`<line x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/><line x1="${X0}" y1="${Y1}" x2="${X0}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/>`;
+  g+=HE(X0+80,Y1-16,'נפל עד עכשיו (מ׳)',{fs:13,fw:500,c:'#5D6B86'})+TX(X1,Y0+36,'t (s)',{a:'end',fw:500,fs:12,c:'#5D6B86'});
+  for(let k=1;k<=n;k++){let base=0;const d0=.3+k*.6;
+    g+=TX(cx(k),Y0+18,String(k),{a:'middle',fw:500,fs:12,c:'#5D6B86'});
+    for(let i=1;i<=k;i++){const v=10*i-5, y=sy(base+v);
+      g+=`<rect class="a" style="--d:${(d0+i*.06).toFixed(2)}s" x="${cx(k)-bw/2}" y="${y}" width="${bw}" height="${sy(base)-y}" fill="${cols[i-1]}" stroke="#fff" stroke-width="1"/>`;
+      base+=v;}
+    g+=`<g class="a" style="--d:${(d0+.5).toFixed(2)}s">`+TX(cx(k),sy(base)-8,String(base),{a:'middle',fs:12})+`</g>`;
+  }
+  let d='';for(let i=0;i<=60;i++){const t=n*i/60;d+=(i?'L':'M')+(X0+t/n*(X1-X0)).toFixed(1)+','+sy(Dd(t)).toFixed(1);}
+  g+=`<g class="a" style="--d:${(.6+n*.6).toFixed(2)}s"><path d="${d}" fill="none" stroke="${COL.navy}" stroke-width="2" stroke-dasharray="6 4"/></g>`;
+  let lg='';[1,2,3].forEach((i,j)=>{lg+=`<rect x="${X0+170}" y="${Y1+10+j*20}" width="14" height="12" fill="${cols[i-1]}"/>`+HE(X0+162,Y1+20+j*20,`שנייה ${i}: ${10*i-5} מ׳`,{a:'start',fs:12,fw:500});});
+  return SV(W,H,g+lg);
+}
+/* plain bar chart: rows {v, lab, c}; the step between neighbours is written above */
+function bars2(rows,unit){
+  const W=620,H=330,X0=50,X1=590,Y0=280,Y1=40,mx=Math.max(...rows.map(r=>r.v)),bw=Math.min(80,(X1-X0)/rows.length*.55);
+  const sy=v=>Y0-v/mx*(Y0-Y1), cx=i=>X0+(i+.5)*(X1-X0)/rows.length;
+  let g=`<line x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/>`;
+  rows.forEach((r,i)=>{const d=.3+i*.35;
+    g+=`<g class="a" style="--d:${d}s"><rect x="${cx(i)-bw/2}" y="${sy(r.v)}" width="${bw}" height="${Y0-sy(r.v)}" rx="4" fill="${r.c}"/>`+TX(cx(i),sy(r.v)-8,fmt(r.v)+(unit?' '+unit:''),{a:'middle'})+TX(cx(i),Y0+22,r.lab,{a:'middle',fw:500})+`</g>`;
+    if(i&&r.step!==false){const dv=r.v-rows[i-1].v;g+=`<g class="a" style="--d:${d+.3}s">`+TX((cx(i)+cx(i-1))/2,Math.min(sy(r.v),sy(rows[i-1].v))-30,(dv>=0?'+':'−')+fmt(Math.abs(dv)),{a:'middle',c:GAIN})+`</g>`;}
+  });
+  return SV(W,H,g);
+}
+const GVv={x1:8,y0:0,y1:90,xs:1,ys:10}, GDd={x1:8,y0:0,y1:340,xs:1,ys:40};
+function fallTable(n,showD=true){
+  let r=`<table class="sub"><tr><th>שנייה</th><th>מהירות בהתחלה</th><th>+ הכבידה</th><th>מהירות בסוף</th>${showD?'<th>נפל בשנייה הזו</th><th>נפל בסך הכול</th>':''}</tr>`;
+  for(let k=1;k<=n;k++) r+=`<tr><td><b>${k}</b></td><td>${V(k-1)}</td><td class="gain">+10</td><td><b>${V(k)}</b></td>${showD?`<td>${10*k-5}</td><td><b>${Dd(k)}</b></td>`:''}</tr>`;
+  return r+'</table>';
+}
+
+const STEPS=[
+ {tag:'הסיפור',title:'כדור נופל ממגדל',
+  body:()=>`מפילים כדור מראש מגדל בגובה <b>320 מ׳</b>. לא זורקים אותו – רק עוזבים.<br><br>
+   <b>מה קורה לכדור?</b><br>
+   האם הוא נופל באותה מהירות כל הדרך? האם הוא מאיץ? כמה זמן ייקח לו להגיע לקרקע?<br><br>
+   כדי לענות צריך להבין שני דברים:
+   <ol class="why"><li><b>התמדה</b> – גוף שומר על המהירות שיש לו.</li>
+   <li><b>כוח הכבידה</b> – כוח שפועל על הכדור <b>כל הזמן</b>.</li></ol>
+   (נניח שאין התנגדות של האוויר.)`,
+  scene:()=>tower2(0,false)},
+
+ {tag:'התמדה',title:'חוק ההתמדה: גוף שומר על המהירות שלו',
+  body:()=>`<b>התמדה</b>: גוף שזז ממשיך לזוז <b>באותה מהירות ובאותו כיוון</b>, כל עוד שום כוח לא משנה את התנועה שלו.<br><br>
+   דוגמה: אסטרואיד בחלל. בחלל אין אוויר שמאט אותו, ושום דבר לא דוחף אותו.<br>
+   האסטרואיד עובר 10 ק״מ בכל שנייה. אם מצלמים אותו כל שנייה, המרחקים בין התמונות <b>שווים</b>: הוא לא מאיץ ולא מאט – וכך הוא ימשיך לנוע מיליוני שנים.
+   <div class="tip">💡 בלי כוח – המהירות לא משתנה. הגוף "זוכר" את המהירות שהייתה לו.</div>`,
+  scene:()=>space2()},
+
+ {tag:'כוח הכבידה',title:'מהנפילה במגדל לגרף',
+  body:()=>`כדור הארץ מושך את הכדור <b>בכל רגע</b> ומוסיף לו <b>10 מ׳/ש׳ בכל שנייה</b>; ההתמדה שומרת את המהירות שנצברה.<br>
+   <b>מהמגדל לגרף:</b> במגדל הכדור נופל <b>במקום אחד</b> – רואים רק את הגובה שלו, ולא את הזמן.<br>
+   לכן בכל שנייה מעבירים את הכדור <b>ימינה</b> לעמודה של אותה שנייה בגרף. באנימציה – פעם אחת בלי לעצור ופעם שנייה עם עצירה בכל שנייה; בסוף כל פעם – בחזרה: כל נקודה בגרף מסמנת את המקום של הכדור במגדל:
+   <ul class="why"><li><b>הגובה</b> נשאר אותו גובה – ציר אנכי.</li>
+   <li><b>הזמן</b> הוא המרחק ימינה – ציר אופקי: כל שנייה עמודה חדשה.</li></ul>
+   הכדור נופל ישר למטה, אבל בגרף הקו <b>נוטה לצד</b>: בכל שנייה זזים ימינה וגם יורדים.<br>
+   <b>מהירות</b> היא המרחק שהכדור עובר בשנייה אחת – בגרף זו <b>המדרגה</b> בין שתי עמודות סמוכות: 5, 15, 25, … 75 מ׳.
+   <div class="tip">💡 המדרגות גדלות ב־10 בכל שנייה – מה שהכבידה מוסיפה. לכן הקו נעשה תלול יותר ויותר.</div>`,
+  scene:()=>towerToGraph(8)},
+
+ {tag:'שנייה אחרי שנייה',title:'המהירות גדלה וגדלה',
+  body:()=>`נעקוב אחרי המהירות של הכדור, שנייה אחרי שנייה:
+   ${fallTable(4,false)}
+   <div class="tip">💡 בכל שנייה המהירות בסוף = המהירות בהתחלה (התמדה) + 10 (כבידה).<br>
+   לכן המהירות לא נשארת קבועה – היא גדלה בכל שנייה מחדש, וכך זה ממשיך עד שהכדור פוגע בקרקע.</div>`,
+  scene:()=>bars2([{v:10,lab:'t = 1',c:COL.sky},{v:20,lab:'t = 2',c:COL.sky},{v:30,lab:'t = 3',c:COL.sky},{v:40,lab:'t = 4',c:COL.sky}],'m/s')},
+
+ {tag:'שנייה אחרי שנייה',title:'גם המרחק גדל בכל שנייה',
+  body:()=>`ככל שהכדור מהיר יותר, הוא עובר יותר מטרים בכל שנייה.<br>
+   בשנייה הראשונה המהירות עולה מ־0 ל־10, ובממוצע היא 5 מ׳/ש׳ – הכדור נופל 5 מ׳.<br>
+   בשנייה השנייה היא עולה מ־10 ל־20, בממוצע 15 – הכדור נופל 15 מ׳. וכך הלאה:
+   ${fallTable(4)}
+   <div class="tip">💡 בצילום כל שנייה, המרחקים בין התמונות <b>הולכים וגדלים</b>: 5, 15, 25, 35 – בכל שנייה 10 מ׳ יותר מבשנייה הקודמת.</div>`,
+  scene:()=>tower2(4)},
+
+ {tag:'התשובה',title:'כמה זמן נופל הכדור 320 מ׳?',
+  body:()=>`ממשיכים את הטבלה עד שהכדור עבר 320 מ׳:
+   ${fallTable(8)}
+   <div class="ans">✓ אחרי 8 שניות הכדור פוגע בקרקע, במהירות 80 מ׳/ש׳ – כמעט 300 קמ״ש.</div>
+   בפועל התנגדות האוויר מאטה כדור אמיתי, ולכן הוא יפגע לאט יותר.`,
+  scene:()=>tower2(8)},
+
+ {tag:'צבירה',title:'צוברים את המהירויות – ומקבלים את המיקום',
+  body:()=>`בשקף 3 עברנו מהמיקום להפרשים – למהירות. עכשיו נלך בכיוון ההפוך.<br>
+   המהירות (הממוצעת) בכל שנייה היא המרחק שהכדור עבר באותה שנייה. אם <b>צוברים</b> – מחברים את המהירויות של כל השניות עד שנייה מסוימת – מקבלים כמה הכדור נפל עד אז, ומזה את המיקום שלו:
+   <table class="sub" style="font-size:13.5px;margin:4px 0"><tr><th>שנייה</th><th>מהירות בשנייה</th><th>צבירה – נפל עד עכשיו</th><th>המיקום (גובה)</th></tr>
+   ${[1,2,3,4,5,6,7,8].map(k=>`<tr><td><b>${k}</b></td><td>${10*k-5}</td><td>${LT((k<=3?[...Array(k)].map((_,i)=>10*i+5).join(' + '):`5 + 15 + … + ${10*k-5}`)+` = <b>${Dd(k)}</b>`)}</td><td>${LT(`320 − ${Dd(k)} = ${TW-Dd(k)}`)}</td></tr>`).join('')}</table>
+   <div class="tip" style="margin:4px 0">💡 צבירה של המהירויות עד שנייה מסוימת נותנת בחזרה את המיקום באותה שנייה – בדיוק הנקודות של גרף המיקום.</div>`,
+  scene:()=>accumBars(8)},
+
+ {tag:'הצגה חדשה',title:'זוכרים את פונקציות הגדילה?',
+  body:()=>`בפונקציות גדילה ודעיכה למדנו לחשוב <b>צעד אחרי צעד</b>:<br>
+   יש <b>ערך התחלתי</b>, ובכל צעד מקבלים את הערך החדש <b>מהערך הקודם</b>.<br><br>
+   בדולפינים: 256 דולפינים, ובכל שנה מכפילים ב־1.5:
+   ${MB(L_('f(t + 1) = f(t) · 1.5'),L_('f(t) = 256 · 1.5^t'))}
+   <b>בכדור שנופל זו בדיוק אותה צורת מחשבה:</b><br>
+   הערך ההתחלתי – מהירות 0. בכל שנייה מקבלים את המהירות החדשה מהקודמת:
+   ${MB(L_('v(t + 1) = v(t) + 10'))}
+   ${L_('v(t)')} – ההתמדה (הערך הקודם נשמר); ${L_('+ 10')} – הכבידה (מה שנוסף בכל צעד).`,
+  scene:()=>MCARD('דולפינים',COL.purple,L_('f(t + 1) = f(t) · 1.5'),'בכל צעד: כפול 1.5',.1)+MCARD('כדור שנופל',COL.sky,L_('v(t + 1) = v(t) + 10'),'בכל צעד: ועוד 10',.4)+A(.7,`<div class="card" style="font-size:16px;line-height:1.7"><b>אותה שאלה בשני המקרים:</b> מה יהיה בצעד הבא, אם יודעים מה יש עכשיו?<br>ההבדל: בדולפינים <b>כופלים</b>, בכדור <b>מוסיפים</b>.</div>`)},
+
+ {tag:'הצגה חדשה',title:'המהירות: מוסיפים 10 בכל צעד',
+  body:()=>`פותחים את הצעדים מההתחלה:
+   ${MB(L_('v(0) = 0'),L_('v(1) = 0 + 10 = 10'),L_('v(2) = 10 + 10 = 20'),L_('v(3) = 20 + 10 = 30'))}
+   אחרי ${L_('t')} צעדים הוספנו 10 בדיוק ${L_('t')} פעמים:
+   ${MB(L_('v(t) = 0 + 10·t = 10t'))}
+   בגדילה <b>כופלים</b> ${L_('t')} פעמים ומקבלים חזקה (${L_('1.5^t')}). כאן <b>מוסיפים</b> ${L_('t')} פעמים ומקבלים כפל (${L_('10t')}).
+   <div class="tip">💡 המהירות היא פונקציה ממעלה ראשונה – קו ישר, כמו במונית: כל שנייה מוסיפה בדיוק 10.</div>`,
+  scene:()=>A(.2,curve(GVv,[[V,COL.sky,'מהירות']],[{d:1.4,p:[[1,10,''],[2,20,''],[3,30,'(3, 30)'],[8,80,'(8, 80)']]}],.3,280))},
+
+ {tag:'הצגה חדשה',title:'המרחק: התוספת עצמה גדלה',
+  body:()=>`גם המרחק הכולל נבנה צעד אחרי צעד – אבל התוספת <b>לא קבועה</b>, היא גדלה ב־10 בכל צעד:
+   ${MB(L_('d(1) = 0 + 5 = 5'),L_('d(2) = 5 + 15 = 20'),L_('d(3) = 20 + 25 = 45'),L_('d(4) = 45 + 35 = 80'))}
+   התוצאות הן ${L_('5·1², 5·2², 5·3², 5·4²')}, ולכן:
+   ${MB(L_('d(t) = 5t²'))}
+   <div class="tip">💡 המרחק הוא פונקציה ממעלה שנייה: הוא גדל מהר יותר ויותר, כי בכל צעד מוסיפים יותר מבצעד הקודם.</div>`,
+  scene:()=>A(.2,curve(GDd,[[Dd,COL.coral,'מרחק']],[{d:1.6,p:[[1,5,''],[2,20,''],[3,45,'(3, 45)'],[4,80,''],[8,320,'(8, 320)']]}],.3,300))},
+
+ {tag:'השוואה',title:'שלוש דרכים לגדול',
+  body:()=>`<table class="sub"><tr><th>צעד</th><th>מהירות<br>ועוד 10</th><th>מרחק<br>תוספת שגדלה</th><th>גדילה<br>כפול 2</th></tr>
+   ${[0,1,2,3,4,5,6,7,8].map(t=>`<tr><td><b>${t}</b></td><td>${V(t)}</td><td>${Dd(t)}</td><td>${fmt(5*2**t)}</td></tr>`).join('')}</table>
+   <ul class="why"><li><b>מוסיפים מספר קבוע</b> – גדילה בקו ישר (${L_('10t')}).</li>
+   <li><b>מוסיפים תוספת שגדלה</b> – גדילה מהירה יותר, פרבולה (${L_('5t²')}).</li>
+   <li><b>כופלים</b> – פונקציית גדילה (${L_('5·2^t')}): בסוף היא עוקפת את כולן.</li></ul>`,
+  scene:()=>bars2([{v:V(8),lab:'10t',c:COL.sky},{v:Dd(8),lab:'5t²',c:COL.coral,step:false},{v:5*256,lab:'5·2ᵗ',c:COL.purple,step:false}],'')+A(1.6,`<div class="card" style="text-align:center;font-size:15px">הערכים בצעד 8: ${LT('80')}, ${LT('320')}, ${LT('1,280')}</div>`)},
+
+ {tag:'חיבור',title:'מאיפה מגיע האיבר של הכבידה בזריקת הכדור?',
+  body:()=>`בשיעור על זריקת הכדור הגובה היה:
+   ${MB(L_('h(t) = 2 + 15t − 5t²'))}
+   עכשיו ברור מאיפה מגיע ${L_('−5t²')}: זה בדיוק המרחק ${L_('5t²')} שהכבידה "מורידה" – אותו מרחק שכדור נופל בזמן ${L_('t')}.<br>
+   והמהירות ${L_("h'(t) = 15 − 10t")}: ההתמדה שומרת את מהירות הזריקה 15, והכבידה מורידה ממנה 10 בכל שנייה.
+   <div class="tip">💡 גם בזריקה למעלה וגם בנפילה פועלים אותם שני דברים: התמדה וכוח שפועל כל הזמן.</div>`,
+  scene:()=>A(.2,curve({x1:3.5,y0:-62,y1:15,xs:.5,ys:10},[[ND,COL.navy,'']],[{d:1.4,p:[[1,-5,'−5'],[2,-20,'−20'],[3,-45,'−45']]}],.3,280))},
+
+ {tag:'סיכום',title:'מה למדנו?',
+  body:()=>`<ul class="why">
+   <li><b>התמדה:</b> גוף שומר על המהירות שיש לו, כל עוד שום כוח לא משנה אותה.</li>
+   <li><b>כוח הכבידה</b> פועל כל הזמן ומוסיף לכדור 10 מ׳/ש׳ בכל שנייה.</li>
+   <li>יחד: המהירות גדלה בכל שנייה – ${L_('v(t) = 10t')} – והמרחק גדל מהר יותר – ${L_('d(t) = 5t²')}.</li>
+   <li><b>צעד אחרי צעד:</b> כמו בפונקציות גדילה, הערך החדש נבנה מהערך הקודם. בגדילה כופלים, בנפילה מוסיפים.</li></ul>
+   <div class="ans">✓ כדור שנופל מגובה 320 מ׳ פוגע בקרקע אחרי 8 שניות, במהירות 80 מ׳/ש׳.</div>`,
+  scene:()=>tower2(8)},
+];
+
+/* ================= Engine ================= */
+const items=document.getElementById('items'), dots=document.getElementById('dots'), stage=document.getElementById('stage');
+let cur=0, shown=-1;
+function render(isNew){
+  items.innerHTML=STEPS.slice(0,shown+1).map((s,i)=>
+    `<li data-i="${i}" class="${i===cur?'cur':''} ${i>cur?'ahead':''} ${isNew&&i===shown?'new':''}">
+      <span class="chip">${s.tag}</span><h2>${s.title}</h2><div class="body">${i===cur?s.body():''}</div></li>`).join('');
+  dots.innerHTML=STEPS.map((_,i)=>`<i data-i="${i}" class="${i===cur?'on':''}" title="${i+1}"></i>`).join('');
+  document.getElementById('cnt').textContent=`${cur+1} / ${STEPS.length}`;
+  document.getElementById('prev').disabled=cur===0;
+  document.getElementById('next').disabled=cur===STEPS.length-1;
+  const el=items.querySelector('li.cur'); if(el) el.scrollIntoView({block:'center'});
+}
+function showScene(i){ stage.innerHTML=STEPS[i].scene(); stage.scrollTop=0; }
+function go(i,same){
+  if(i<0||i>=STEPS.length) return;
+  const isNew=i>shown&&!same; if(i>shown) shown=i;
+  cur=i; render(isNew); showScene(i);
+  try{history.replaceState(null,'','#'+(i+1));}catch(e){}
+}
+document.getElementById('next').onclick=()=>go(cur+1);
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('replay').onclick=()=>showScene(cur);
+items.onclick=e=>{const li=e.target.closest('ol.items > li'); if(li&&+li.dataset.i!==cur) go(+li.dataset.i);};
+dots.onclick=e=>{const d=e.target.closest('i[data-i]'); if(d) go(+d.dataset.i);};
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='BUTTON'&&e.key===' ') return;
+  if(e.key==='ArrowLeft'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(cur+1);}
+  if(e.key==='ArrowRight'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
+});
+/* URL navigation: file.html#12 opens slide 12 */
+const fromHash=()=>{const n=parseInt((location.hash.match(/\d+/)||[])[0]);return n>=1&&n<=STEPS.length?n-1:0;};
+window.addEventListener('hashchange',()=>{const i=fromHash(); if(i!==cur) go(i);});
+go(fromHash());
+</script>
+</body>
+</html>
