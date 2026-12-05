@@ -39,7 +39,7 @@ The pages are in Hebrew (right-to-left). Each page explains one topic in depth â
 | | `sequences-08-summary-table.html` | Summary table: one row per sequence type, with the same columns for all (definition, recursion, general term, sum, three consecutive terms, monotonicity, how to prove, finding n, common mistakes) |
 | | `sequences-09-homework.html` | Homework to hand in: 60 consolidation-level questions (20 arithmetic, 20 geometric, 20 infinite series), questions only, print-ready |
 | Derivatives of composite functions | `composite-derivatives-01-rules.html` | The chain rule and the rules derived from it, with worked examples |
-| | `composite-derivatives-02-exercises.html` | 25 derivative-only exercises without trigonometric functions, grouped by formula (product, quotient, power, root, reciprocal; five each), questions only |
+| | `composite-derivatives-02-exercises.html` | 50 derivative-only exercises without trigonometric functions, grouped by formula (product, quotient, power, root, reciprocal; ten each, one formula per printed page), questions only |
 | | `composite-derivatives-03-solutions.html` | Answers table and detailed solutions to the 25 exercises, grouped by formula |
 | | `composite-derivatives-04-trig-exercises.html` | 16 graded exercises with sin, cos and tan (questions only) |
 | | `composite-derivatives-05-trig-solutions.html` | Answers table and detailed solutions to the 16 trigonometric exercises |
