@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>דף עבודה: חוקי החזקות והשורשים · 30 שאלות אמריקאיות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap">
+<!-- KaTeX: renders the LaTeX inside \( ... \) in every span.m (pinned version with integrity hashes) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false})"></script>
+<style>
+/* Printable multiple-choice worksheet for basics-01 (laws of exponents and roots):
+   header with name/class, reminder table, answer grid, 30 question cards in 5 parts (stem + 4 options in a 2x2 grid). */
+:root{--bg:#f3f5f7;--paper:#fff;--ink:#1c2633;--muted:#5b6878;--line:#d9dfe6;--accent:#1f6f8b;--accent-soft:#e3f0f5;
+  --f-display:"Frank Ruhl Libre","David",Georgia,serif;--f-body:"Assistant","Arial Hebrew",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.65}
+.wrap{max-width:860px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:18px}
+h1,h2{font-family:var(--f-display);margin:0;line-height:1.25}
+h1{font-size:2rem} h2{font-size:1.4rem;color:var(--accent)}
+p{margin:0}
+.m{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.m .katex{font-size:1.06em}
+header{display:flex;flex-direction:column;gap:8px}
+.back{color:var(--accent);font-weight:600;text-decoration:none;font-size:.95rem;width:fit-content}
+.eyebrow{font-size:.8rem;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.lead{color:var(--muted)}
+.idrow{display:flex;gap:24px;flex-wrap:wrap;font-weight:600}
+.idrow span{flex:1;min-width:200px;border-bottom:1.5px solid var(--ink);padding-bottom:2px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.rules{background:var(--accent-soft);border-radius:10px;padding:12px 16px}
+.rules ul{margin:4px 0 0;padding-inline-start:20px}
+table.laws{border-collapse:collapse;width:100%;font-size:.95rem}
+table.laws th,table.laws td{border:1px solid var(--line);padding:5px 9px;text-align:right}
+table.laws th{background:var(--accent-soft)}
+table.laws td.f{direction:ltr;text-align:left}
+table.grid{border-collapse:collapse;width:100%;table-layout:fixed;font-size:.95rem}
+table.grid th,table.grid td{border:1px solid var(--line);text-align:center;padding:4px 2px;height:34px}
+table.grid th{background:var(--accent-soft);font-weight:700}
+.sec-h{display:flex;align-items:baseline;gap:10px;margin-top:6px;flex-wrap:wrap}
+.sec-h small{color:var(--muted);font-weight:600;font-family:var(--f-body);font-size:.9rem}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 18px 16px;display:flex;flex-direction:column;gap:10px;break-inside:avoid}
+.q-head{display:flex;gap:10px;align-items:baseline}
+.q-num{font-family:var(--f-display);font-weight:700;font-size:1.15rem;color:var(--accent);white-space:nowrap}
+.stem{flex:1}
+.opts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+.opts li{display:flex;gap:10px;align-items:center;padding:3px 8px;border-radius:8px}
+.opts li::before{content:attr(data-l);display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;border:1.5px solid var(--ink);border-radius:50%;font-weight:700;font-size:.9rem}
+@media (max-width:640px){.opts{grid-template-columns:1fr}}
+footer{color:var(--muted);font-size:.9rem}
+@media print{
+  body{background:#fff;font-size:14.5px}
+  .wrap{padding:0;max-width:none;gap:10px}
+  .back{display:none}
+  .q,.card{border-color:#bbb;padding:10px 14px}
+  @page{size:A4;margin:12mm}
+}
+</style>
+<script src="font-size.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <a class="back" href="index.html#basics">→ חזרה לנושא: חומר בסיסי</a>
+  <span class="eyebrow">חומר בסיסי · חוקי החזקות · דף עבודה אישי</span>
+  <h1>דף עבודה: חוקי החזקות והשורשים</h1>
+  <p class="lead">30 שאלות אמריקאיות לפי <a href="basics-01-exponent-laws-presentation.html">מצגת חוקי החזקות</a>: כפל וחילוק חזקות, חזקה של חזקה, מעריך אפס ומעריך שלילי, שורש כחזקה ושורש בתוך שורש.</p>
+  <div class="idrow"><span>שם:</span><span>כיתה:</span><span>תאריך:</span></div>
+</header>
+
+<section class="rules">
+  <b>הוראות</b>
+  <ul>
+    <li>בכל שאלה יש תשובה נכונה אחת. הקיפו אותה, ורשמו את האות בטבלת התשובות.</li>
+    <li>בכל השאלות <span class="m">\(x&gt;0\)</span>.</li>
+    <li>בשאלות עם שורשים: הפכו כל שורש לחזקה עם שבר, ורק אז השתמשו בחוקים. בשורש בתוך שורש עובדים מבפנים החוצה.</li>
+    <li>לא בטוחים? הציבו מספר, למשל <span class="m">\(x=2\)</span> או <span class="m">\(x=4\)</span>, ובדקו איזו תשובה נותנת אותו ערך.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>תזכורת: החוקים</h2>
+  <table class="laws">
+    <tr><th>החוק</th><th>בנוסחה</th></tr>
+    <tr><td>כפל עם אותו בסיס: מחברים מעריכים</td><td class="f"><span class="m">\(x^{m}\cdot x^{n}=x^{m+n}\)</span></td></tr>
+    <tr><td>חילוק עם אותו בסיס: מחסרים מעריכים</td><td class="f"><span class="m">\(\dfrac{x^{m}}{x^{n}}=x^{m-n}\)</span></td></tr>
+    <tr><td>חזקה של חזקה: כופלים מעריכים</td><td class="f"><span class="m">\((x^{m})^{n}=x^{m\cdot n}\)</span></td></tr>
+    <tr><td>חזקה של מכפלה ושל מנה</td><td class="f"><span class="m">\((ax)^{n}=a^{n}x^{n}\qquad\left(\dfrac{x}{a}\right)^{n}=\dfrac{x^{n}}{a^{n}}\)</span></td></tr>
+    <tr><td>מעריך אפס ומעריך שלילי</td><td class="f"><span class="m">\(x^{0}=1\qquad x^{-n}=\dfrac{1}{x^{n}}\)</span></td></tr>
+    <tr><td>שורש של חזקה</td><td class="f"><span class="m">\(\sqrt[n]{x^{m}}=x^{\frac{m}{n}}\)</span></td></tr>
+    <tr><td>שורש בתוך שורש</td><td class="f"><span class="m">\(\sqrt[m]{\sqrt[n]{x}}=\sqrt[m\cdot n]{x}\)</span></td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>טבלת התשובות</h2>
+  <table class="grid"><tr><th>שאלה</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th><th>15</th></tr><tr><th>תשובה</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>
+  <table class="grid"><tr><th>שאלה</th><th>16</th><th>17</th><th>18</th><th>19</th><th>20</th><th>21</th><th>22</th><th>23</th><th>24</th><th>25</th><th>26</th><th>27</th><th>28</th><th>29</th><th>30</th></tr><tr><th>תשובה</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>
+</section>
+
+<h2 class="sec-h">חלק א: כפל וחילוק חזקות <small>שאלות 1–6 · חוקים 1 ו־2</small></h2>
+<div class="q"><div class="q-head"><span class="q-num">1.</span><p class="stem">פשטו: <span class="m">\(x^{4}\cdot x^{3}\)</span></p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(x^{7}\)</span></li><li data-l="ב"><span class="m">\(x^{12}\)</span></li><li data-l="ג"><span class="m">\(2x^{7}\)</span></li><li data-l="ד"><span class="m">\(x^{1}\)</span></li></ul></div>
+<div class="q"><div class="q-head"><span class="q-num">2.</span><p class="stem">פשטו: <span class="m">\(x^{5}\cdot x\cdot x^{2}\)</span></p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(3x^{8}\)</span></li><li data-l="ב"><span class="m">\(x^{7}\)</span></li><li data-l="ג"><span class="m">\(x^{8}\)</span></li><li data-l="ד"><span class="m">\(x^{10}\)</span></li></ul></div>
+<div class="q"><div class="q-head"><span class="q-num">3.</span><p class="stem">פשטו: <span class="m">\(\dfrac{x^{9}}{x^{3}}\)</span></p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(x^{27}\)</span></li><li data-l="ב"><span class="m">\(x^{3}\)</span></li><li data-l="ג"><span class="m">\(x^{12}\)</span></li><li data-l="ד"><span class="m">\(x^{6}\)</span></li></ul></div>
+<div class="q"><div class="q-head"><span class="q-num">4.</span><p class="stem">פשטו: <span class="m">\(\dfrac{x^{6}\cdot x^{2}}{x^{5}}\)</span></p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(x^{3}\)</span></li><li data-l="ב"><span class="m">\(x^{13}\)</span></li><li data-l="ג"><span class="m">\(x^{7}\)</span></li><li data-l="ד"><span class="m">\(x^{-3}\)</span></li></ul></div>
+<div class="q"><div class="q-head"><span class="q-num">5.</span><p class="stem">פשטו: <span class="m">\(3x^{4}\cdot 2x^{5}\)</span></p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(6x^{20}\)</span></li><li data-l="ב"><span class="m">\(6x^{9}\)</span></li><li data-l="ג"><span class="m">\(5x^{20}\)</span></li><li data-l="ד"><span class="m">\(5x^{9}\)</span></li></ul></div>
+<div class="q"><div class="q-head"><span class="q-num">6.</span><p class="stem">פשטו: <span class="m">\(\dfrac{12x^{7}}{4x^{2}}\)</span></p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(3x^{5}\)</span></li><li data-l="ב"><span class="m">\(48x^{9}\)</span></li><li data-l="ג"><span class="m">\(8x^{5}\)</span></li><li data-l="ד"><span class="m">\(3x^{\frac{7}{2}}\)</span></li></ul></div>
+<h2 class="sec-h">חלק ב: חזקה של חזקה, של מכפלה ושל מנה <small>שאלות 7–12 · חוקים 3 ו־4</small></h2>
+<div class="q"><div class="q-head"><span class="q-num">7.</span><p class="stem">פשטו: <span class="m">\((x^{3})^{4}\)</span></p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(4x^{3}\)</span></li><li data-l="ב"><span class="m">\(x^{7}\)</span></li><li data-l="ג"><span class="m">\(x^{12}\)</span></li><li data-l="ד"><span class="m">\(x^{81}\)</span></li></ul></div>
+<div class="q"><div class="q-head"><span class="q-num">8.</span><p class="stem">פשטו: <span class="m">\((2x^{3})^{2}\)</span></p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(4x^{6}\)</span></li><li data-l="ב"><span class="m">\(4x^{5}\)</span></li><li data-l="ג"><span class="m">\(2x^{6}\)</span></li><li data-l="ד"><span class="m">\(2x^{9}\)</span></li></ul></div>
+<div class="q"><div class="q-head"><span class="q-num">9.</span><p class="stem">פשטו: <span class="m">\((x^{2})^{3}\cdot x\)</span></p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(x^{9}\)</span></li><li data-l="ב"><span class="m">\(x^{18}\)</span></li><li data-l="ג"><span class="m">\(x^{6}\)</span></li><li data-l="ד"><span class="m">\(x^{7}\)</span></li></ul></div>
+<div class="q"><div class="q-head"><span class="q-num">10.</span><p class="stem">פשטו: <span class="m">\(\left(\dfrac{x^{4}}{3}\right)^{2}\)</span></p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(\dfrac{x^{6}}{9}\)</span></li><li data-l="ב"><span class="m">\(\dfrac{x^{8}}{9}\)</span></li><li data-l="ג"><span class="m">\(\dfrac{x^{8}}{3}\)</span></li><li data-l="ד"><span class="m">\(\dfrac{x^{16}}{9}\)</span></li></ul></div>
+<div class="q"><div class="q-head"><span class="q-num">11.</span><p class="stem">פשטו: <span class="m">\((-x)^{3}\)</span></p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(x^{-3}\)</span></li><li data-l="ב"><span class="m">\(-3x\)</span></li><li data-l="ג"><span class="m">\(-x^{3}\)</span></li><li data-l="ד"><span class="m">\(x^{3}\)</span></li></ul></div>
+<div class="q"><div class="q-head"><span class="q-num">12.</span><p class="stem">פשטו: <span class="m">\((-2x^{2})^{3}\)</span></p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(-6x^{6}\)</span></li><li data-l="ב"><span class="m">\(-8x^{6}\)</span></li><li data-l="ג"><span class="m">\(-8x^{5}\)</span></li><li data-l="ד"><span class="m">\(8x^{6}\)</span></li></ul></div>
+<h2 class="sec-h">חלק ג: מעריך אפס ומעריך שלילי <small>שאלות 13–18 · חוקים 5 ו־6</small></h2>
+<div class="q"><div class="q-head"><span class="q-num">13.</span><p class="stem">כמה שווה <span class="m">\(x^{0}\)</span> (כאשר <span class="m">\(x\neq0\)</span>)?</p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(0\)</span></li><li data-l="ב"><span class="m">\(1\)</span></li><li data-l="ג"><span class="m">\(-1\)</span></li><li data-l="ד"><span class="m">\(x\)</span></li></ul></div>
+<div class="q"><div class="q-head"><span class="q-num">14.</span><p class="stem">איזה ביטוי שווה ל־<span class="m">\(x^{-3}\)</span>?</p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(-x^{3}\)</span></li><li data-l="ב"><span class="m">\(\dfrac{1}{x^{3}}\)</span></li><li data-l="ג"><span class="m">\(-3x\)</span></li><li data-l="ד"><span class="m">\(\sqrt[3]{x}\)</span></li></ul></div>
+<div class="q"><div class="q-head"><span class="q-num">15.</span><p class="stem">פשטו: <span class="m">\(\dfrac{x^{2}}{x^{6}}\)</span></p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(x^{-4}\)</span></li><li data-l="ב"><span class="m">\(x^{\frac{1}{3}}\)</span></li><li data-l="ג"><span class="m">\(x^{-3}\)</span></li><li data-l="ד"><span class="m">\(x^{4}\)</span></li></ul></div>
+<div class="q"><div class="q-head"><span class="q-num">16.</span><p class="stem">פשטו: <span class="m">\(x^{-2}\cdot x^{5}\)</span></p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(x^{7}\)</span></li><li data-l="ב"><span class="m">\(x^{-10}\)</span></li><li data-l="ג"><span class="m">\(x^{-3}\)</span></li><li data-l="ד"><span class="m">\(x^{3}\)</span></li></ul></div>
+<div class="q"><div class="q-head"><span class="q-num">17.</span><p class="stem">פשטו: <span class="m">\((x^{-2})^{-3}\)</span></p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(x^{5}\)</span></li><li data-l="ב"><span class="m">\(x^{-6}\)</span></li><li data-l="ג"><span class="m">\(x^{6}\)</span></li><li data-l="ד"><span class="m">\(x^{-5}\)</span></li></ul></div>
+<div class="q"><div class="q-head"><span class="q-num">18.</span><p class="stem">פשטו: <span class="m">\(\dfrac{1}{x^{-4}}\)</span></p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(x^{-4}\)</span></li><li data-l="ב"><span class="m">\(x^{4}\)</span></li><li data-l="ג"><span class="m">\(-x^{4}\)</span></li><li data-l="ד"><span class="m">\(-\dfrac{1}{x^{4}}\)</span></li></ul></div>
+<h2 class="sec-h">חלק ד: שורש כחזקה, כפל וחילוק שורשים <small>שאלות 19–24</small></h2>
+<div class="q"><div class="q-head"><span class="q-num">19.</span><p class="stem">איך כותבים את <span class="m">\(\sqrt{x}\)</span> כחזקה?</p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(x^{-2}\)</span></li><li data-l="ב"><span class="m">\(x^{-\frac{1}{2}}\)</span></li><li data-l="ג"><span class="m">\(x^{\frac{1}{2}}\)</span></li><li data-l="ד"><span class="m">\(x^{2}\)</span></li></ul></div>
+<div class="q"><div class="q-head"><span class="q-num">20.</span><p class="stem">פשטו: <span class="m">\(\sqrt[3]{x^{6}}\)</span></p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(x^{2}\)</span></li><li data-l="ב"><span class="m">\(x^{18}\)</span></li><li data-l="ג"><span class="m">\(x^{3}\)</span></li><li data-l="ד"><span class="m">\(x^{\frac{1}{2}}\)</span></li></ul></div>
+<div class="q"><div class="q-head"><span class="q-num">21.</span><p class="stem">איך כותבים את <span class="m">\(\sqrt{x^{5}}\)</span> כחזקה?</p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(x^{\frac{2}{5}}\)</span></li><li data-l="ב"><span class="m">\(x^{\frac{5}{2}}\)</span></li><li data-l="ג"><span class="m">\(x^{3}\)</span></li><li data-l="ד"><span class="m">\(x^{10}\)</span></li></ul></div>
+<div class="q"><div class="q-head"><span class="q-num">22.</span><p class="stem">פשטו: <span class="m">\(\sqrt{x}\cdot\sqrt[3]{x}\)</span></p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(x^{\frac{5}{6}}\)</span></li><li data-l="ב"><span class="m">\(x^{\frac{2}{5}}\)</span></li><li data-l="ג"><span class="m">\(x^{\frac{1}{6}}\)</span></li><li data-l="ד"><span class="m">\(x^{\frac{1}{5}}\)</span></li></ul></div>
+<div class="q"><div class="q-head"><span class="q-num">23.</span><p class="stem">פשטו: <span class="m">\(\dfrac{x^{2}}{\sqrt{x}}\)</span></p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(x^{4}\)</span></li><li data-l="ב"><span class="m">\(x\)</span></li><li data-l="ג"><span class="m">\(x^{\frac{5}{2}}\)</span></li><li data-l="ד"><span class="m">\(x^{\frac{3}{2}}\)</span></li></ul></div>
+<div class="q"><div class="q-head"><span class="q-num">24.</span><p class="stem">איזה שורש שווה ל־<span class="m">\(x^{\frac{3}{4}}\)</span>?</p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(\sqrt[3]{x^{4}}\)</span></li><li data-l="ב"><span class="m">\(\sqrt[4]{x^{3}}\)</span></li><li data-l="ג"><span class="m">\(\dfrac{3}{4}x\)</span></li><li data-l="ד"><span class="m">\(\dfrac{x^{3}}{4}\)</span></li></ul></div>
+<h2 class="sec-h">חלק ה: שורש מרובה (שורש בתוך שורש) <small>שאלות 25–30</small></h2>
+<div class="q"><div class="q-head"><span class="q-num">25.</span><p class="stem">פשטו: <span class="m">\(\sqrt{\sqrt{x}}\)</span></p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(x^{4}\)</span></li><li data-l="ב"><span class="m">\(x\)</span></li><li data-l="ג"><span class="m">\(x^{\frac{1}{4}}\)</span></li><li data-l="ד"><span class="m">\(x^{-\frac{1}{4}}\)</span></li></ul></div>
+<div class="q"><div class="q-head"><span class="q-num">26.</span><p class="stem">פשטו: <span class="m">\(\sqrt[3]{\sqrt{x}}\)</span></p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(x^{\frac{3}{2}}\)</span></li><li data-l="ב"><span class="m">\(x^{\frac{2}{3}}\)</span></li><li data-l="ג"><span class="m">\(\sqrt[6]{x}\)</span></li><li data-l="ד"><span class="m">\(\sqrt[5]{x}\)</span></li></ul></div>
+<div class="q"><div class="q-head"><span class="q-num">27.</span><p class="stem">פשטו: <span class="m">\(\sqrt{x\sqrt{x}}\)</span></p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(x\)</span></li><li data-l="ב"><span class="m">\(x^{\frac{1}{4}}\)</span></li><li data-l="ג"><span class="m">\(x^{\frac{3}{2}}\)</span></li><li data-l="ד"><span class="m">\(x^{\frac{3}{4}}\)</span></li></ul></div>
+<div class="q"><div class="q-head"><span class="q-num">28.</span><p class="stem">פשטו: <span class="m">\(\sqrt{x^{3}\cdot\sqrt[3]{x}}\)</span></p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(x^{\frac{5}{3}}\)</span></li><li data-l="ב"><span class="m">\(x^{\frac{10}{3}}\)</span></li><li data-l="ג"><span class="m">\(x^{\frac{3}{2}}\)</span></li><li data-l="ד"><span class="m">\(x^{2}\)</span></li></ul></div>
+<div class="q"><div class="q-head"><span class="q-num">29.</span><p class="stem">פשטו: <span class="m">\(\sqrt{x\sqrt{x\sqrt{x}}}\)</span></p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(x^{\frac{1}{8}}\)</span></li><li data-l="ב"><span class="m">\(x^{\frac{3}{4}}\)</span></li><li data-l="ג"><span class="m">\(x^{\frac{3}{8}}\)</span></li><li data-l="ד"><span class="m">\(x^{\frac{7}{8}}\)</span></li></ul></div>
+<div class="q"><div class="q-head"><span class="q-num">30.</span><p class="stem">פשטו: <span class="m">\(\dfrac{\sqrt[4]{x^{2}}\cdot\sqrt{x^{3}}}{x}\)</span></p></div>
+<ul class="opts"><li data-l="א"><span class="m">\(x^{2}\)</span></li><li data-l="ב"><span class="m">\(x^{3}\)</span></li><li data-l="ג"><span class="m">\(\sqrt{x}\)</span></li><li data-l="ד"><span class="m">\(x\)</span></li></ul></div>
+
+<footer>חומר בסיסי · דף עבודה לפי מצגת חוקי החזקות והשורשים · מתמטיקה יא׳</footer>
+</div>
+</body>
+</html>

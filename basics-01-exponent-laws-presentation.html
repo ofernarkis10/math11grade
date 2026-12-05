@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מצגת: חוקי החזקות והשורשים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700&family=Assistant:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});window.buildChecks&&buildChecks()"></script>
+<style>
+/* Basic material: laws of exponents and roots, lesson presentation 1024x768.
+   Text sections in the right column (each "next" adds one at the bottom); on the left a board
+   whose lines appear together with the sections (data-s = index of the section that shows them),
+   and a numeric check: pick a value of x and see that both sides of each law give the same number. */
+:root{--bg:#e9edf1;--paper:#fff;--ink:#1c2633;--muted:#5b6878;--line:#d9dfe6;--accent:#1f6f8b;--accent-soft:#e3f0f5;
+  --up:#2f7a4a;--up-soft:#e5f3ea;--down:#b4561e;--down-soft:#fbeee5;--stop:#7a4fb0;--stop-soft:#f0e9f8;
+  --f-display:"Frank Ruhl Libre","David",Georgia,serif;--f-body:"Assistant","Arial Hebrew",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1c2633;overflow:hidden;font-family:var(--f-body);color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1024px;height:768px;background:var(--bg);transform-origin:center;display:flex;flex-direction:column}
+.slide{display:none;flex:1;min-height:0;padding:14px 16px 6px;gap:14px}
+.slide.on{display:flex}
+.txt{width:395px;flex:none;display:flex;flex-direction:column;gap:9px;overflow:hidden}
+.txt h2{font-family:var(--f-display);font-size:26px;line-height:1.2;margin:2px 0 4px;color:var(--accent)}
+.txt .kicker{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.sec{display:none;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 13px;font-size:17px;line-height:1.5;animation:pop .35s ease}
+.sec.on{display:block}
+.sec.key{background:var(--accent-soft);border-color:transparent}
+.sec.up{background:var(--up-soft);border-color:transparent}
+.sec.down{background:var(--down-soft);border-color:transparent}
+.sec.stop{background:var(--stop-soft);border-color:transparent}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.m{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+/* board */
+.board{flex:1;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.board .bt{font-size:14px;font-weight:700;color:var(--muted)}
+.lines{flex:1;display:flex;flex-direction:column;gap:10px;justify-content:flex-start;padding-top:4px}
+.bl{display:none;direction:ltr;text-align:left;font-size:21px;padding:6px 12px;border-radius:8px;animation:pop .35s ease}
+.bl.on{display:block}
+.bl.law{background:var(--accent-soft);font-size:24px;text-align:center}
+.bl.warn{background:var(--down-soft)}
+.bl.note{direction:rtl;text-align:right;font-size:16px;color:var(--muted);background:#f6f8fa}
+.bl.note.ltr{direction:ltr;text-align:left;font-size:18px}
+.bl .katex{font-size:1.05em}
+/* numeric check */
+.chk{border-top:1px dashed var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}
+.chk-h{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:700;color:var(--muted)}
+.chk-h select{font:inherit;font-size:15px;font-weight:700;border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--accent);background:var(--paper)}
+.chk table{border-collapse:collapse;width:100%;font-size:15px}
+.chk th,.chk td{border:1px solid var(--line);padding:4px 8px;text-align:center}
+.chk th{background:var(--accent-soft);font-size:14px}
+.chk td.eq{color:var(--up);font-weight:700}
+/* title */
+.title-box{display:flex;flex-direction:column;gap:12px;justify-content:center;height:100%}
+.title-box h1{font-family:var(--f-display);font-size:38px;line-height:1.15;margin:0}
+/* summary table, right to left */
+.sumtab{border-collapse:collapse;width:100%;font-size:16px}
+.sumtab th,.sumtab td{border:1px solid var(--line);padding:6px 9px;text-align:right;vertical-align:middle}
+.sumtab th{background:var(--accent-soft)}
+.sumtab td.f{direction:ltr;text-align:left}
+nav{display:flex;gap:8px;align-items:center;padding:6px 16px 10px}
+nav button{font:inherit;font-size:15px;font-weight:700;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:99px;padding:5px 16px;cursor:pointer}
+nav button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
+nav .count{color:var(--muted);font-weight:700;font-size:14px;margin-inline-start:auto}
+nav a{color:var(--accent);font-weight:700;font-size:14px;text-decoration:none}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1. What is a power -->
+<section class="slide" data-chk="def">
+  <div class="txt">
+    <span class="kicker">חומר בסיסי · חוקי החזקות</span>
+    <h2>מהי חזקה?</h2>
+    <div class="sec">חזקה היא <b>כפל חוזר</b> של אותו מספר בעצמו.</div>
+    <div class="sec key"><span class="m">\(x^{n}\)</span> פירושו: כופלים את <span class="m">\(x\)</span> בעצמו <span class="m">\(n\)</span> פעמים.<br><span class="m">\(x\)</span> הוא <b>הבסיס</b>, <span class="m">\(n\)</span> הוא <b>המעריך</b>.</div>
+    <div class="sec">דוגמה עם מספר: <span class="m">\(2^{4} = 2\cdot2\cdot2\cdot2 = 16\)</span>.</div>
+    <div class="sec up"><b>הרעיון של כל השיעור:</b> כל חוק של חזקות אפשר <b>להבין</b> אם פותחים את החזקה לכפל חוזר וסופרים כמה פעמים מופיע <span class="m">\(x\)</span>.</div>
+  </div>
+  <div class="board"><span class="bt">הלוח</span><div class="lines">
+    <div class="bl law" data-s="0">\(x^{n}=\underbrace{x\cdot x\cdots x}_{n\ \text{times}}\)</div>
+    <div class="bl" data-s="1">\(x^{4}=x\cdot x\cdot x\cdot x\)</div>
+    <div class="bl" data-s="2">\(2^{4}=2\cdot2\cdot2\cdot2=16\)</div>
+    <div class="bl note" data-s="3">בהמשך: לכל חוק נפתח את החזקה, נספור, ונבדוק עם מספר.</div>
+  </div><div class="chk"></div></div>
+</section>
+
+<!-- 2. Product -->
+<section class="slide" data-chk="mul">
+  <div class="txt">
+    <span class="kicker">חוק 1 · כפל חזקות עם אותו בסיס</span>
+    <h2>בכפל: מחברים את המעריכים</h2>
+    <div class="sec">נכפול <span class="m">\(x^{3}\cdot x^{2}\)</span>. נפתח כל חזקה לכפל חוזר.</div>
+    <div class="sec">יש 3 פעמים <span class="m">\(x\)</span> ועוד 2 פעמים <span class="m">\(x\)</span>: בסך הכול 5.</div>
+    <div class="sec key"><b>החוק:</b> <span class="m">\(x^{m}\cdot x^{n}=x^{m+n}\)</span>.</div>
+    <div class="sec down"><b>זהירות:</b> רק כשהבסיס <b>זהה</b>. ובחיבור אין חוק כזה: <span class="m">\(x^{2}+x^{3}\)</span> נשאר כמו שהוא.</div>
+  </div>
+  <div class="board"><span class="bt">הלוח</span><div class="lines">
+    <div class="bl" data-s="0">\(x^{3}\cdot x^{2}=(x\cdot x\cdot x)\cdot(x\cdot x)\)</div>
+    <div class="bl" data-s="1">\(=x\cdot x\cdot x\cdot x\cdot x=x^{5}=x^{3+2}\)</div>
+    <div class="bl law" data-s="2">\(x^{m}\cdot x^{n}=x^{m+n}\)</div>
+    <div class="bl warn" data-s="3">\(x^{2}+x^{3}\neq x^{5}\qquad x^{2}\cdot x^{3}\neq x^{6}\)</div>
+  </div><div class="chk"></div></div>
+</section>
+
+<!-- 3. Quotient -->
+<section class="slide" data-chk="div">
+  <div class="txt">
+    <span class="kicker">חוק 2 · חילוק חזקות עם אותו בסיס</span>
+    <h2>בחילוק: מחסרים את המעריכים</h2>
+    <div class="sec">נחלק <span class="m">\(\dfrac{x^{5}}{x^{2}}\)</span>. נפתח את המונה ואת המכנה.</div>
+    <div class="sec">כל <span class="m">\(x\)</span> במכנה מצטמצם עם <span class="m">\(x\)</span> במונה. נשארים <span class="m">\(5-2=3\)</span>.</div>
+    <div class="sec key"><b>החוק:</b> <span class="m">\(\dfrac{x^{m}}{x^{n}}=x^{m-n}\)</span> (כאשר <span class="m">\(x\neq0\)</span>).</div>
+    <div class="sec">מחסרים תמיד: <b>מעריך המונה פחות מעריך המכנה</b>.</div>
+  </div>
+  <div class="board"><span class="bt">הלוח</span><div class="lines">
+    <div class="bl" data-s="0">\(\dfrac{x^{5}}{x^{2}}=\dfrac{x\cdot x\cdot x\cdot x\cdot x}{x\cdot x}\)</div>
+    <div class="bl" data-s="1">\(=\dfrac{\cancel{x}\cdot\cancel{x}\cdot x\cdot x\cdot x}{\cancel{x}\cdot\cancel{x}}=x^{3}=x^{5-2}\)</div>
+    <div class="bl law" data-s="2">\(\dfrac{x^{m}}{x^{n}}=x^{m-n}\)</div>
+    <div class="bl" data-s="3">\(\dfrac{x^{9}}{x^{4}}=x^{9-4}=x^{5}\)</div>
+  </div><div class="chk"></div></div>
+</section>
+
+<!-- 4. Power of a power -->
+<section class="slide" data-chk="pow">
+  <div class="txt">
+    <span class="kicker">חוק 3 · חזקה של חזקה</span>
+    <h2>חזקה של חזקה: כופלים את המעריכים</h2>
+    <div class="sec"><span class="m">\((x^{2})^{3}\)</span> פירושו: כופלים את <span class="m">\(x^{2}\)</span> בעצמו 3 פעמים.</div>
+    <div class="sec">לפי חוק 1 מחברים: <span class="m">\(2+2+2=2\cdot3=6\)</span>.</div>
+    <div class="sec key"><b>החוק:</b> <span class="m">\((x^{m})^{n}=x^{m\cdot n}\)</span>.</div>
+    <div class="sec down"><b>זהירות:</b> לא לבלבל עם חוק 1. <span class="m">\((x^{2})^{3}=x^{6}\)</span>, אבל <span class="m">\(x^{2}\cdot x^{3}=x^{5}\)</span>.</div>
+  </div>
+  <div class="board"><span class="bt">הלוח</span><div class="lines">
+    <div class="bl" data-s="0">\((x^{2})^{3}=x^{2}\cdot x^{2}\cdot x^{2}\)</div>
+    <div class="bl" data-s="1">\(=x^{2+2+2}=x^{6}=x^{2\cdot3}\)</div>
+    <div class="bl law" data-s="2">\((x^{m})^{n}=x^{m\cdot n}\)</div>
+    <div class="bl warn" data-s="3">\((x^{2})^{3}=x^{6}\qquad\text{but}\qquad x^{2}\cdot x^{3}=x^{5}\)</div>
+  </div><div class="chk"></div></div>
+</section>
+
+<!-- 5. Power of a product / quotient -->
+<section class="slide" data-chk="prod">
+  <div class="txt">
+    <span class="kicker">חוק 4 · חזקה של מכפלה ושל מנה</span>
+    <h2>החזקה עוברת לכל גורם</h2>
+    <div class="sec"><span class="m">\((2x)^{3}\)</span> פירושו <span class="m">\(2x\cdot2x\cdot2x\)</span>. מסדרים: המספרים לחוד וה־<span class="m">\(x\)</span> לחוד.</div>
+    <div class="sec key"><b>במכפלה:</b> <span class="m">\((a\cdot x)^{n}=a^{n}\cdot x^{n}\)</span>. גם המקדם עולה בחזקה!</div>
+    <div class="sec key"><b>במנה:</b> <span class="m">\(\left(\dfrac{x}{a}\right)^{n}=\dfrac{x^{n}}{a^{n}}\)</span>.</div>
+    <div class="sec down"><b>זהירות:</b> בסכום זה <b>לא</b> עובד: <span class="m">\((x+2)^{2}\neq x^{2}+4\)</span>.</div>
+  </div>
+  <div class="board"><span class="bt">הלוח</span><div class="lines">
+    <div class="bl" data-s="0">\((2x)^{3}=2x\cdot2x\cdot2x=2\cdot2\cdot2\cdot x\cdot x\cdot x\)</div>
+    <div class="bl" data-s="1">\(=2^{3}x^{3}=8x^{3}\)</div>
+    <div class="bl" data-s="2">\(\left(\dfrac{x}{3}\right)^{2}=\dfrac{x}{3}\cdot\dfrac{x}{3}=\dfrac{x^{2}}{9}\)</div>
+    <div class="bl warn" data-s="3">\((x+2)^{2}=x^{2}+4x+4\neq x^{2}+4\)</div>
+  </div><div class="chk"></div></div>
+</section>
+
+<!-- 6. Zero exponent -->
+<section class="slide" data-chk="zero">
+  <div class="txt">
+    <span class="kicker">חוק 5 · מעריך אפס</span>
+    <h2>למה <span class="m">\(x^{0}=1\)</span>?</h2>
+    <div class="sec">נחלק חזקה בעצמה: <span class="m">\(\dfrac{x^{3}}{x^{3}}\)</span>.</div>
+    <div class="sec">לפי חוק החילוק: <span class="m">\(x^{3-3}=x^{0}\)</span>.</div>
+    <div class="sec">אבל כל מספר (שאינו 0) חלקי עצמו שווה 1.</div>
+    <div class="sec key"><b>החוק:</b> <span class="m">\(x^{0}=1\)</span> לכל <span class="m">\(x\neq0\)</span>.</div>
+  </div>
+  <div class="board"><span class="bt">הלוח</span><div class="lines">
+    <div class="bl" data-s="0">\(\dfrac{x^{3}}{x^{3}}=\dfrac{x\cdot x\cdot x}{x\cdot x\cdot x}\)</div>
+    <div class="bl" data-s="1">\(\dfrac{x^{3}}{x^{3}}=x^{3-3}=x^{0}\)</div>
+    <div class="bl" data-s="2">\(\dfrac{x^{3}}{x^{3}}=1\)</div>
+    <div class="bl law" data-s="3">\(x^{0}=1\qquad(x\neq0)\)</div>
+  </div><div class="chk"></div></div>
+</section>
+
+<!-- 7. Negative exponent -->
+<section class="slide" data-chk="neg">
+  <div class="txt">
+    <span class="kicker">חוק 6 · מעריך שלילי</span>
+    <h2>מעריך שלילי: הופכים לשבר</h2>
+    <div class="sec">נחלק <span class="m">\(\dfrac{x^{2}}{x^{5}}\)</span>. לפי חוק החילוק: <span class="m">\(x^{2-5}=x^{-3}\)</span>.</div>
+    <div class="sec">בצמצום רגיל נשארים 3 גורמים של <span class="m">\(x\)</span> <b>במכנה</b>: <span class="m">\(\dfrac{1}{x^{3}}\)</span>.</div>
+    <div class="sec key"><b>החוק:</b> <span class="m">\(x^{-n}=\dfrac{1}{x^{n}}\)</span>, וגם <span class="m">\(\dfrac{1}{x^{-n}}=x^{n}\)</span>.</div>
+    <div class="sec down"><b>זהירות:</b> מעריך שלילי <b>לא</b> הופך את המספר לשלילי: <span class="m">\(2^{-3}=\dfrac18\)</span>, לא <span class="m">\(-8\)</span>.</div>
+  </div>
+  <div class="board"><span class="bt">הלוח</span><div class="lines">
+    <div class="bl" data-s="0">\(\dfrac{x^{2}}{x^{5}}=x^{2-5}=x^{-3}\)</div>
+    <div class="bl" data-s="1">\(\dfrac{x^{2}}{x^{5}}=\dfrac{\cancel{x}\cdot\cancel{x}}{\cancel{x}\cdot\cancel{x}\cdot x\cdot x\cdot x}=\dfrac{1}{x^{3}}\)</div>
+    <div class="bl law" data-s="2">\(x^{-n}=\dfrac{1}{x^{n}}\)</div>
+    <div class="bl warn" data-s="3">\(2^{-3}=\dfrac{1}{2^{3}}=\dfrac18\neq-8\)</div>
+  </div><div class="chk"></div></div>
+</section>
+
+<!-- 8. Root as a power -->
+<section class="slide" data-chk="root">
+  <div class="txt">
+    <span class="kicker">שורשים · שורש הוא חזקה</span>
+    <h2>שורש הוא חזקה עם שבר</h2>
+    <div class="sec"><span class="m">\(\sqrt{x}\)</span> הוא המספר שבריבוע נותן <span class="m">\(x\)</span>: <span class="m">\((\sqrt{x})^{2}=x\)</span>.</div>
+    <div class="sec">איזו חזקה של <span class="m">\(x\)</span> מקיימת את זה? לפי חוק 3: <span class="m">\((x^{\frac12})^{2}=x^{\frac12\cdot2}=x^{1}\)</span>. לכן <span class="m">\(\sqrt{x}=x^{\frac12}\)</span>.</div>
+    <div class="sec key"><b>החוק:</b> <span class="m">\(\sqrt[n]{x}=x^{\frac1n}\)</span>. השורש השלישי: <span class="m">\(\sqrt[3]{x}=x^{\frac13}\)</span>.</div>
+    <div class="sec stop"><b>תחום:</b> שורש זוגי (ריבועי, רביעי…) מוגדר רק ל־<span class="m">\(x\ge0\)</span>. בכל השיעור נניח <span class="m">\(x&gt;0\)</span>.</div>
+  </div>
+  <div class="board"><span class="bt">הלוח</span><div class="lines">
+    <div class="bl" data-s="0">\((\sqrt{x})^{2}=x\)</div>
+    <div class="bl" data-s="1">\((x^{\frac12})^{2}=x^{\frac12\cdot2}=x^{1}\ \Rightarrow\ \sqrt{x}=x^{\frac12}\)</div>
+    <div class="bl law" data-s="2">\(\sqrt[n]{x}=x^{\frac1n}\)</div>
+    <div class="bl note ltr" data-s="3">\(\sqrt{9}=9^{\frac12}=3\) · \(\sqrt[3]{8}=8^{\frac13}=2\)</div>
+  </div><div class="chk"></div></div>
+</section>
+
+<!-- 9. Root of a power -->
+<section class="slide" data-chk="rootpow">
+  <div class="txt">
+    <span class="kicker">שורשים · שורש של חזקה</span>
+    <h2>שורש של חזקה: מעריך חלקי סדר השורש</h2>
+    <div class="sec"><span class="m">\(\sqrt[3]{x^{6}}=(x^{6})^{\frac13}\)</span>. לפי חוק 3 כופלים: <span class="m">\(6\cdot\frac13=2\)</span>.</div>
+    <div class="sec key"><b>החוק:</b> <span class="m">\(\sqrt[n]{x^{m}}=x^{\frac{m}{n}}\)</span>. <b>המעריך במונה, סדר השורש במכנה.</b></div>
+    <div class="sec">כשהשבר לא שלם: <span class="m">\(\sqrt{x^{5}}=x^{\frac52}=x^{2}\cdot x^{\frac12}=x^{2}\sqrt{x}\)</span>.</div>
+    <div class="sec up"><b>ובכיוון ההפוך:</b> <span class="m">\(x^{\frac34}=\sqrt[4]{x^{3}}\)</span>.</div>
+  </div>
+  <div class="board"><span class="bt">הלוח</span><div class="lines">
+    <div class="bl" data-s="0">\(\sqrt[3]{x^{6}}=(x^{6})^{\frac13}=x^{\frac63}=x^{2}\)</div>
+    <div class="bl law" data-s="1">\(\sqrt[n]{x^{m}}=x^{\frac{m}{n}}\)</div>
+    <div class="bl" data-s="2">\(\sqrt{x^{5}}=x^{\frac52}=x^{2+\frac12}=x^{2}\sqrt{x}\)</div>
+    <div class="bl" data-s="3">\(x^{\frac34}=\sqrt[4]{x^{3}}\)</div>
+  </div><div class="chk"></div></div>
+</section>
+
+<!-- 10. Product and quotient of roots -->
+<section class="slide" data-chk="rootmul">
+  <div class="txt">
+    <span class="kicker">שורשים · כפל וחילוק</span>
+    <h2>כופלים שורשים כמו חזקות</h2>
+    <div class="sec">את <span class="m">\(\sqrt{x}\cdot\sqrt[3]{x}\)</span> אי אפשר לכפול "כמו שהוא". <b>הופכים כל שורש לחזקה</b>.</div>
+    <div class="sec">לפי חוק 1 מחברים שברים: <span class="m">\(\frac12+\frac13=\frac36+\frac26=\frac56\)</span>.</div>
+    <div class="sec key">התוצאה: <span class="m">\(x^{\frac56}=\sqrt[6]{x^{5}}\)</span>.</div>
+    <div class="sec">בחילוק מחסרים: <span class="m">\(\dfrac{x}{\sqrt{x}}=x^{1-\frac12}=x^{\frac12}=\sqrt{x}\)</span>.</div>
+  </div>
+  <div class="board"><span class="bt">הלוח</span><div class="lines">
+    <div class="bl" data-s="0">\(\sqrt{x}\cdot\sqrt[3]{x}=x^{\frac12}\cdot x^{\frac13}\)</div>
+    <div class="bl" data-s="1">\(=x^{\frac12+\frac13}=x^{\frac36+\frac26}\)</div>
+    <div class="bl" data-s="2">\(=x^{\frac56}=\sqrt[6]{x^{5}}\)</div>
+    <div class="bl" data-s="3">\(\dfrac{x}{\sqrt{x}}=\dfrac{x^{1}}{x^{\frac12}}=x^{1-\frac12}=x^{\frac12}=\sqrt{x}\)</div>
+  </div><div class="chk"></div></div>
+</section>
+
+<!-- 11. Nested roots -->
+<section class="slide" data-chk="nest">
+  <div class="txt">
+    <span class="kicker">שורש מרובה · שורש בתוך שורש</span>
+    <h2>שורש בתוך שורש: כופלים את הסדרים</h2>
+    <div class="sec"><span class="m">\(\sqrt{\sqrt{x}}\)</span>: השורש הפנימי הוא <span class="m">\(x^{\frac12}\)</span>, והחיצוני מעלה בחזקת <span class="m">\(\frac12\)</span>.</div>
+    <div class="sec">לפי חוק 3: <span class="m">\(\frac12\cdot\frac12=\frac14\)</span>. לכן <span class="m">\(\sqrt{\sqrt{x}}=\sqrt[4]{x}\)</span>.</div>
+    <div class="sec key"><b>החוק:</b> <span class="m">\(\sqrt[m]{\sqrt[n]{x}}=\sqrt[m\cdot n]{x}=x^{\frac{1}{mn}}\)</span>. דוגמה: <span class="m">\(\sqrt[3]{\sqrt{x}}=\sqrt[6]{x}\)</span>.</div>
+    <div class="sec stop"><b>שיטת העבודה:</b> עובדים <b>מבפנים החוצה</b>. כל שורש הופכים לחזקה, ואז משתמשים בחוקים 1 ו־3.</div>
+  </div>
+  <div class="board"><span class="bt">הלוח</span><div class="lines">
+    <div class="bl" data-s="0">\(\sqrt{\sqrt{x}}=\left(x^{\frac12}\right)^{\frac12}\)</div>
+    <div class="bl" data-s="1">\(=x^{\frac12\cdot\frac12}=x^{\frac14}=\sqrt[4]{x}\)</div>
+    <div class="bl law" data-s="2">\(\sqrt[m]{\sqrt[n]{x}}=\sqrt[mn]{x}=x^{\frac{1}{mn}}\)</div>
+    <div class="bl" data-s="2">\(\sqrt[3]{\sqrt{x}}=x^{\frac12\cdot\frac13}=x^{\frac16}=\sqrt[6]{x}\)</div>
+  </div><div class="chk"></div></div>
+</section>
+
+<!-- 12. Nested roots with x inside -->
+<section class="slide" data-chk="nest2">
+  <div class="txt">
+    <span class="kicker">שורש מרובה · כשיש גם x בפנים</span>
+    <h2>מבפנים החוצה, צעד אחר צעד</h2>
+    <div class="sec"><span class="m">\(\sqrt{x\sqrt{x}}\)</span>. <b>צעד 1 (בפנים):</b> <span class="m">\(x\sqrt{x}=x^{1}\cdot x^{\frac12}=x^{\frac32}\)</span>.</div>
+    <div class="sec"><b>צעד 2 (בחוץ):</b> <span class="m">\(\sqrt{x^{\frac32}}=x^{\frac32\cdot\frac12}=x^{\frac34}\)</span>.</div>
+    <div class="sec">שלוש קומות: <span class="m">\(\sqrt{x\sqrt{x\sqrt{x}}}\)</span>. בפנים כבר מצאנו <span class="m">\(\sqrt{x\sqrt{x}}=x^{\frac34}\)</span>.</div>
+    <div class="sec key">ממשיכים: <span class="m">\(x\cdot x^{\frac34}=x^{\frac74}\)</span>, ואז <span class="m">\(\sqrt{x^{\frac74}}=x^{\frac78}\)</span>.</div>
+    <div class="sec up"><b>רואים חוקיות?</b> <span class="m">\(\frac12,\ \frac34,\ \frac78\)</span>: כל קומה מקרבת את המעריך ל־1.</div>
+  </div>
+  <div class="board"><span class="bt">הלוח</span><div class="lines">
+    <div class="bl" data-s="0">\(x\sqrt{x}=x^{1}\cdot x^{\frac12}=x^{\frac32}\)</div>
+    <div class="bl" data-s="1">\(\sqrt{x\sqrt{x}}=\left(x^{\frac32}\right)^{\frac12}=x^{\frac34}\)</div>
+    <div class="bl" data-s="2">\(\sqrt{x\sqrt{x\sqrt{x}}}=\sqrt{x\cdot x^{\frac34}}\)</div>
+    <div class="bl" data-s="3">\(=\sqrt{x^{\frac74}}=x^{\frac74\cdot\frac12}=x^{\frac78}\)</div>
+    <div class="bl note ltr" data-s="4">\(\sqrt{x}=x^{\frac12}\) · \(\sqrt{x\sqrt{x}}=x^{\frac34}\) · \(\sqrt{x\sqrt{x\sqrt{x}}}=x^{\frac78}\)</div>
+  </div><div class="chk"></div></div>
+</section>
+
+<!-- 13. Common mistakes -->
+<section class="slide" data-chk="mist">
+  <div class="txt">
+    <span class="kicker">טעויות נפוצות</span>
+    <h2>חמש טעויות שכדאי להכיר</h2>
+    <div class="sec down"><b>1.</b> בכפל <b>מחברים</b> מעריכים, לא כופלים: <span class="m">\(x^{2}\cdot x^{3}=x^{5}\)</span>.</div>
+    <div class="sec down"><b>2.</b> בחיבור <b>אין</b> חוק חזקות: <span class="m">\(x^{2}+x^{3}\)</span> לא מתכנס לחזקה אחת.</div>
+    <div class="sec down"><b>3.</b> חזקה לא עוברת על סכום: <span class="m">\((x+y)^{2}\neq x^{2}+y^{2}\)</span>.</div>
+    <div class="sec down"><b>4.</b> שורש לא עובר על סכום: <span class="m">\(\sqrt{x+y}\neq\sqrt{x}+\sqrt{y}\)</span>.</div>
+    <div class="sec down"><b>5.</b> הסוגריים חשובים: <span class="m">\(-x^{2}\)</span> שלילי, אבל <span class="m">\((-x)^{2}=x^{2}\)</span>.</div>
+  </div>
+  <div class="board"><span class="bt">הלוח · בדיקה עם מספרים</span><div class="lines">
+    <div class="bl" data-s="0">\(2^{2}\cdot2^{3}=4\cdot8=32=2^{5}\neq2^{6}\)</div>
+    <div class="bl" data-s="1">\(2^{2}+2^{3}=4+8=12\neq2^{5}\)</div>
+    <div class="bl warn" data-s="2">\((3+4)^{2}=49\neq3^{2}+4^{2}=25\)</div>
+    <div class="bl warn" data-s="3">\(\sqrt{9+16}=5\neq\sqrt{9}+\sqrt{16}=7\)</div>
+    <div class="bl" data-s="4">\(-3^{2}=-9\qquad(-3)^{2}=9\)</div>
+  </div><div class="chk"></div></div>
+</section>
+
+<!-- 14. Summary -->
+<section class="slide" data-chk="none">
+  <div class="txt" style="width:100%">
+    <span class="kicker">סיכום</span>
+    <h2>כל החוקים בטבלה אחת</h2>
+    <div class="sec" style="padding:6px">
+      <table class="sumtab">
+        <tr><th>החוק</th><th>בנוסחה</th><th>דוגמה</th></tr>
+        <tr><td>כפל עם אותו בסיס: מחברים מעריכים</td><td class="f">\(x^{m}\cdot x^{n}=x^{m+n}\)</td><td class="f">\(x^{3}\cdot x^{2}=x^{5}\)</td></tr>
+        <tr><td>חילוק עם אותו בסיס: מחסרים מעריכים</td><td class="f">\(\dfrac{x^{m}}{x^{n}}=x^{m-n}\)</td><td class="f">\(\dfrac{x^{5}}{x^{2}}=x^{3}\)</td></tr>
+        <tr><td>חזקה של חזקה: כופלים מעריכים</td><td class="f">\((x^{m})^{n}=x^{mn}\)</td><td class="f">\((x^{2})^{3}=x^{6}\)</td></tr>
+        <tr><td>חזקה של מכפלה ושל מנה</td><td class="f">\((ax)^{n}=a^{n}x^{n}\)</td><td class="f">\((2x)^{3}=8x^{3}\)</td></tr>
+        <tr><td>מעריך אפס</td><td class="f">\(x^{0}=1\)</td><td class="f">\(\dfrac{x^{3}}{x^{3}}=1\)</td></tr>
+        <tr><td>מעריך שלילי</td><td class="f">\(x^{-n}=\dfrac{1}{x^{n}}\)</td><td class="f">\(x^{-3}=\dfrac{1}{x^{3}}\)</td></tr>
+        <tr><td>שורש של חזקה</td><td class="f">\(\sqrt[n]{x^{m}}=x^{\frac{m}{n}}\)</td><td class="f">\(\sqrt{x^{5}}=x^{\frac52}\)</td></tr>
+        <tr><td>שורש בתוך שורש</td><td class="f">\(\sqrt[m]{\sqrt[n]{x}}=\sqrt[mn]{x}\)</td><td class="f">\(\sqrt[3]{\sqrt{x}}=\sqrt[6]{x}\)</td></tr>
+      </table>
+    </div>
+    <div class="sec key"><b>הכלל הגדול:</b> כל שורש הופכים לחזקה עם שבר, ואז משתמשים באותם חוקים. מסיימים בצורה הפשוטה ביותר.</div>
+  </div>
+</section>
+
+<nav>
+  <button id="prev">→ הקודם</button>
+  <button id="next" class="main">הבא ←</button>
+  <button id="fs">מסך מלא</button>
+  <a href="basics-02-exponent-laws-worksheet.html">דף העבודה</a>
+  <a href="index.html#basics">חזרה לנושא</a>
+  <span class="count" id="count"></span>
+</nav>
+</div>
+
+<script>
+(() => {
+/* Numeric checks: for each slide, pairs of expressions that must give the same number for the chosen x. */
+const r = (x, n) => Math.pow(x, 1 / n);
+const CHECKS = {
+  def:  [['x^{4}', 'x\\cdot x\\cdot x\\cdot x', x => x ** 4, x => x * x * x * x]],
+  mul:  [['x^{3}\\cdot x^{2}', 'x^{5}', x => x ** 3 * x ** 2, x => x ** 5],
+         ['x^{2}+x^{3}', 'x^{5}', x => x ** 2 + x ** 3, x => x ** 5]],
+  div:  [['\\frac{x^{5}}{x^{2}}', 'x^{3}', x => x ** 5 / x ** 2, x => x ** 3]],
+  pow:  [['(x^{2})^{3}', 'x^{6}', x => (x ** 2) ** 3, x => x ** 6],
+         ['x^{2}\\cdot x^{3}', 'x^{6}', x => x ** 2 * x ** 3, x => x ** 6]],
+  prod: [['(2x)^{3}', '8x^{3}', x => (2 * x) ** 3, x => 8 * x ** 3],
+         ['(x+2)^{2}', 'x^{2}+4', x => (x + 2) ** 2, x => x ** 2 + 4]],
+  zero: [['\\frac{x^{3}}{x^{3}}', 'x^{0}', x => x ** 3 / x ** 3, x => x ** 0]],
+  neg:  [['\\frac{x^{2}}{x^{5}}', '\\frac{1}{x^{3}}', x => x ** 2 / x ** 5, x => 1 / x ** 3]],
+  root: [['\\sqrt{x}', 'x^{0.5}', x => Math.sqrt(x), x => x ** 0.5],
+         ['\\sqrt[3]{x}', 'x^{1/3}', x => Math.cbrt(x), x => x ** (1 / 3)]],
+  rootpow: [['\\sqrt[3]{x^{6}}', 'x^{2}', x => Math.cbrt(x ** 6), x => x ** 2],
+            ['\\sqrt{x^{5}}', 'x^{2}\\sqrt{x}', x => Math.sqrt(x ** 5), x => x ** 2 * Math.sqrt(x)]],
+  rootmul: [['\\sqrt{x}\\cdot\\sqrt[3]{x}', '\\sqrt[6]{x^{5}}', x => Math.sqrt(x) * Math.cbrt(x), x => r(x ** 5, 6)],
+            ['\\frac{x}{\\sqrt{x}}', '\\sqrt{x}', x => x / Math.sqrt(x), x => Math.sqrt(x)]],
+  nest: [['\\sqrt{\\sqrt{x}}', '\\sqrt[4]{x}', x => Math.sqrt(Math.sqrt(x)), x => r(x, 4)],
+         ['\\sqrt[3]{\\sqrt{x}}', '\\sqrt[6]{x}', x => Math.cbrt(Math.sqrt(x)), x => r(x, 6)]],
+  nest2: [['\\sqrt{x\\sqrt{x}}', 'x^{3/4}', x => Math.sqrt(x * Math.sqrt(x)), x => x ** 0.75],
+          ['\\sqrt{x\\sqrt{x\\sqrt{x}}}', 'x^{7/8}', x => Math.sqrt(x * Math.sqrt(x * Math.sqrt(x))), x => x ** 0.875]],
+  mist: [['(x+1)^{2}', 'x^{2}+1', x => (x + 1) ** 2, x => x ** 2 + 1],
+         ['-x^{2}', '(-x)^{2}', x => -(x ** 2), x => (-x) ** 2]],
+};
+const fmt = v => {
+  const a = Math.abs(v);
+  const s = a >= 1000 ? v.toLocaleString('en-US', {maximumFractionDigits: 2}) : String(+v.toFixed(4));
+  return s;
+};
+const same = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
+const tex = s => { try { return katex.renderToString(s, {throwOnError: false}); } catch (e) { return s; } };
+window.buildChecks = () => {
+  document.querySelectorAll('.slide').forEach(sl => {
+    const box = sl.querySelector('.chk'); const list = CHECKS[sl.dataset.chk];
+    if (!box || !list) return;
+    box.innerHTML = `<div class="chk-h">בדיקה עם מספר: <span class="m">${tex('x=')} <select>${[2, 3, 4, 9, 16, 0.5].map(v => `<option>${v}</option>`).join('')}</select></span></div>
+      <table><tr><th>אגף ימין</th><th>ערך</th><th>ערך</th><th>אגף שמאל</th><th>שווה?</th></tr>
+      ${list.map(c => `<tr><td class="m">${tex(c[1])}</td><td class="v2"></td><td class="v1"></td><td class="m">${tex(c[0])}</td><td class="ok"></td></tr>`).join('')}</table>`;
+    const sel = box.querySelector('select');
+    const upd = () => {
+      const x = +sel.value;
+      [...box.querySelectorAll('tr')].slice(1).forEach((tr, i) => {
+        const a = list[i][2](x), b = list[i][3](x), eq = same(a, b);
+        tr.querySelector('.v1').textContent = fmt(a);
+        tr.querySelector('.v2').textContent = fmt(b);
+        const ok = tr.querySelector('.ok'); ok.textContent = eq ? '✓ כן' : '✗ לא'; ok.className = eq ? 'eq' : '';
+        ok.style.color = eq ? '' : 'var(--down)'; ok.style.fontWeight = '700';
+      });
+    };
+    sel.onchange = upd; upd();
+  });
+};
+
+/* presentation engine */
+const stage = document.getElementById('stage');
+const slides = [...document.querySelectorAll('.slide')];
+let cur = 0;
+function fit(){ const k = Math.min(innerWidth / 1024, innerHeight / 768); stage.style.transform = `translate(-50%,-50%) scale(${k})`; }
+addEventListener('resize', fit); fit();
+const secs = i => [...slides[i].querySelectorAll('.sec')];
+const shown = i => secs(i).filter(s => s.classList.contains('on')).length;
+function board(i, k){ slides[i].querySelectorAll('.bl').forEach(b => b.classList.toggle('on', +b.dataset.s <= k)); }
+function show(i, n){
+  slides.forEach((s, j) => s.classList.toggle('on', j === i));
+  secs(i).forEach((s, j) => s.classList.toggle('on', j < n));
+  cur = i; board(i, n - 1);
+  document.getElementById('count').textContent = `${i + 1} / ${slides.length}`;
+}
+function next(){
+  const all = secs(cur), k = shown(cur);
+  if (k < all.length){ all[k].classList.add('on'); board(cur, k); }
+  else if (cur < slides.length - 1) show(cur + 1, 1);
+}
+function prev(){
+  const k = shown(cur);
+  if (k > 1){ secs(cur)[k - 1].classList.remove('on'); board(cur, k - 2); }
+  else if (cur > 0) show(cur - 1, secs(cur - 1).length);
+}
+document.getElementById('next').onclick = next;
+document.getElementById('prev').onclick = prev;
+document.getElementById('fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+document.addEventListener('keydown', e => {
+  if (['INPUT', 'SELECT'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowLeft' || e.key === ' ' || e.key === 'PageDown'){ e.preventDefault(); next(); }
+  if (e.key === 'ArrowRight' || e.key === 'PageUp'){ e.preventDefault(); prev(); }
+});
+show(0, 1);
+})();
+</script>
+</body>
+</html>
