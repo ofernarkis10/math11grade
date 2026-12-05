@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מצגת: הפולינום ופונקציית הנגזרת · מקום מול כמות · גרסת ניסוי בעיצוב</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700&family=Assistant:wght@400;600;700&display=swap">
+<style>
+/* Presentation: the polynomial and its derivative function (value = place, derivative = amount = slope), 1024x768: text sections in the right column (each "next" adds one at the bottom), simulator on the left.
+   All simulations are drawn on canvas by the script at the bottom. */
+:root{--bg:#e9edf1;--paper:#fff;--ink:#1c2633;--muted:#5b6878;--line:#d9dfe6;--accent:#1f6f8b;--accent-soft:#e3f0f5;
+  --up:#2f7a4a;--up-soft:#e5f3ea;--down:#b4561e;--down-soft:#fbeee5;--stop:#7a4fb0;--stop-soft:#f0e9f8;
+  --f-display:"Frank Ruhl Libre","David",Georgia,serif;--f-body:"Assistant","Arial Hebrew",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1c2633;overflow:hidden;font-family:var(--f-body);color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1024px;height:768px;background:var(--bg);transform-origin:center;display:flex;flex-direction:column}
+.slide{display:none;flex:1;min-height:0;padding:14px 16px 6px;gap:14px}
+.slide.on{display:flex}
+.txt{width:370px;flex:none;display:flex;flex-direction:column;gap:9px;overflow:hidden}
+.txt h2{font-family:var(--f-display);font-size:26px;line-height:1.2;margin:2px 0 4px;color:var(--accent)}
+.txt .kicker{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.sec{display:none;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 13px;font-size:17px;line-height:1.5;animation:pop .35s ease}
+.sec.on{display:block}
+.sec.key{background:var(--accent-soft);border-color:transparent}
+.sec.up{background:var(--up-soft);border-color:transparent}
+.sec.down{background:var(--down-soft);border-color:transparent}
+.sec.stop{background:var(--stop-soft);border-color:transparent}
+.sec b.u{color:var(--up)} .sec b.d{color:var(--down)} .sec b.s{color:var(--stop)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.mx{direction:ltr;unicode-bidi:isolate;font-family:"Cambria Math","Times New Roman",serif;font-style:italic;white-space:nowrap}
+.sim{flex:1;min-width:0;overflow:hidden;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.sim canvas{display:block;border-radius:8px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px}
+.bar button,.bar select{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--paper);color:var(--accent);border-radius:99px;padding:3px 12px;cursor:pointer}
+.bar button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.bar button.neg.on{background:var(--down);border-color:var(--down)}
+.bar input[type=range]{flex:1;min-width:120px;accent-color:var(--accent);direction:ltr}
+.bar .lbl{color:var(--muted);font-weight:700}
+.status{font-size:15px;min-height:24px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.status .u{color:var(--up);font-weight:700}.status .d{color:var(--down);font-weight:700}.status .s{color:var(--stop);font-weight:700}
+.status bdi{font-weight:700}
+.info{font-size:15px;background:var(--accent-soft);border-radius:8px;padding:5px 10px}
+/* title slide */
+.title-box{display:flex;flex-direction:column;gap:12px;justify-content:center;height:100%}
+.title-box h1{font-family:var(--f-display);font-size:38px;line-height:1.15;margin:0;color:var(--ink)}
+.title-box p{font-size:18px;color:var(--muted);margin:0}
+/* summary table */
+.sumtab{border-collapse:collapse;width:100%;font-size:16px}
+.sumtab th,.sumtab td{border:1px solid var(--line);padding:8px 10px;text-align:right;vertical-align:middle}
+.sumtab th{background:var(--accent-soft)}
+.sumtab td:first-child{font-weight:700;color:var(--accent)}
+/* navigation */
+nav{display:flex;gap:8px;align-items:center;padding:6px 16px 10px}
+nav button{font:inherit;font-size:15px;font-weight:700;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:99px;padding:5px 16px;cursor:pointer}
+nav button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
+nav .count{color:var(--muted);font-weight:700;font-size:14px;margin-inline-start:auto}
+nav a{color:var(--accent);font-weight:700;font-size:14px;text-decoration:none}
+.txt.ex .sec{font-size:15.5px;padding:7px 12px;line-height:1.45}
+.txt.ex h2{font-size:24px}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1. Title -->
+<section class="slide" data-sim="intro">
+  <div class="txt">
+    <span class="kicker">שיטת הנחש · מצגת</span>
+    <h2>הפולינום ופונקציית הנגזרת: שני גרפים, סיפור אחד</h2>
+    <div class="sec">לכל פולינום <span class="mx">f</span> יש פונקציה נוספת: <b>פונקציית הנגזרת</b> <span class="mx">f′</span>.</div>
+    <div class="sec">למטה הגרף של <span class="mx">f</span>. למעלה הגרף של <span class="mx">f′</span>. הקו המקווקו עובר באותו <span class="mx">x</span> בשניהם.</div>
+    <div class="sec key">השאלה של היום: <b>מה בדיוק אומר המספר שהנגזרת נותנת?</b> ולמה מציירים אותה עם קווים מתחת לגרף?</div>
+  </div>
+  <div class="sim"></div>
+</section>
+
+<!-- 2. The value of f is a place -->
+<section class="slide" data-sim="value">
+  <div class="txt">
+    <span class="kicker">הערך של הפונקציה</span>
+    <h2>הערך של <span class="mx">f</span> הוא מקום</h2>
+    <div class="sec">הפונקציה <span class="mx">f(x) = x²</span>. מציבים <span class="mx">x = 2</span> ומקבלים <span class="mx">f(2) = 4</span>.</div>
+    <div class="sec">המספר 4 אומר <b>איפה הנקודה נמצאת</b>: בגובה 4 מעל ציר <span class="mx">x</span>.</div>
+    <div class="sec">גם <span class="mx">f(1) = 1</span> הוא מקום: נקודה בגובה 1.</div>
+    <div class="sec key">הערך של הפונקציה עונה על השאלה <b>"איפה?"</b>. הוא לא אומר לאן הגרף הולך ובאיזה קצב.</div>
+  </div>
+  <div class="sim"></div>
+</section>
+
+<!-- 3. The value of f' is an amount -->
+<section class="slide" data-sim="amount">
+  <div class="txt">
+    <span class="kicker">הערך של הנגזרת</span>
+    <h2>הערך של <span class="mx">f′</span> הוא כמות</h2>
+    <div class="sec">הנגזרת של <span class="mx">f(x) = x²</span> היא <span class="mx">f′(x) = 2x</span>.</div>
+    <div class="sec">ב־<span class="mx">x = 0.5</span>: <span class="mx">f′ = 1</span>. צעד של יחידה אחת ימינה מעלה את <span class="mx">f</span> בערך ב־<b>1</b>.</div>
+    <div class="sec">ב־<span class="mx">x = 1</span>: <span class="mx">f′ = 2</span>. אותו צעד מעלה את <span class="mx">f</span> בערך ב־<b>2</b>.</div>
+    <div class="sec">ב־<span class="mx">x = 2</span>: <span class="mx">f′ = 4</span>. אותו צעד מעלה את <span class="mx">f</span> בערך ב־<b>4</b>.</div>
+    <div class="sec key">הערך של הנגזרת עונה על השאלה <b>"כמה הפונקציה משתנה?"</b>: זה <b>קצב השינוי</b> של <span class="mx">f</span>, וזה <b>השיפוע</b> של המשיק.</div>
+  </div>
+  <div class="sim"></div>
+</section>
+
+<!-- 4. Bars -->
+<section class="slide" data-sim="bars">
+  <div class="txt">
+    <span class="kicker">איך מציירים כמות</span>
+    <h2>לכן הנגזרת מצוירת עם קווים</h2>
+    <div class="sec">בגרף של <span class="mx">f</span> מעניינת אותנו <b>הנקודה</b>: איפה היא נמצאת.</div>
+    <div class="sec">בגרף של <span class="mx">f′</span> מעניין אותנו <b>הגובה</b>: כמה גדול הערך. לכן מציירים קו מהציר ועד הגרף.</div>
+    <div class="sec up">קו ארוך כלפי מעלה: <span class="mx">f</span> <b class="u">עולה מהר</b>.</div>
+    <div class="sec down">קו כלפי מטה: <span class="mx">f</span> <b class="d">יורדת</b>, ואורך הקו אומר כמה מהר.</div>
+    <div class="sec key">הקו המודגש למעלה שווה בדיוק לעלייה במשולש השיפוע למטה. <b>אותה כמות, בשני הגרפים.</b></div>
+  </div>
+  <div class="sim"></div>
+</section>
+
+<!-- sign of f' = direction of f -->
+<section class="slide" data-sim="sign">
+  <div class="txt">
+    <span class="kicker">הסימן של הנגזרת</span>
+    <h2>הסימן של <span class="mx">f′</span> הוא הכיוון של <span class="mx">f</span></h2>
+    <div class="sec up">כשהנגזרת <b class="u">מעל הציר</b> (<span class="mx">f′ &gt; 0</span>), הכמות חיובית: <span class="mx">f</span> <b class="u">עולה</b>.</div>
+    <div class="sec down">כשהנגזרת <b class="d">מתחת לציר</b> (<span class="mx">f′ &lt; 0</span>), הכמות שלילית: <span class="mx">f</span> <b class="d">יורדת</b>.</div>
+    <div class="sec">כשהנגזרת עוברת <b>מפלוס למינוס</b>, היא חוצה את הציר ב־0. <span class="mx">f</span> מפסיקה לעלות ומתחילה לרדת: <b class="d">מקסימום</b>.</div>
+    <div class="sec">כשהנגזרת עוברת <b>ממינוס לפלוס</b>, <span class="mx">f</span> מפסיקה לרדת ומתחילה לעלות: <b class="u">מינימום</b>.</div>
+    <div class="sec key"><b>החלפת סימן של <span class="mx">f′</span> = החלפת כיוון של <span class="mx">f</span>.</b> בנקודת ההחלפה עצמה <span class="mx">f′ = 0</span> והמשיק אופקי.</div>
+  </div>
+  <div class="sim"></div>
+</section>
+
+<!-- 5. Size = steepness -->
+<section class="slide" data-sim="steep">
+  <div class="txt">
+    <span class="kicker">גודל הנגזרת</span>
+    <h2>נגזרת גדולה = שיפוע חריף</h2>
+    <div class="sec stop"><span class="mx">f′ = 0</span>: אין שינוי. המשיק <b class="s">אופקי</b>.</div>
+    <div class="sec up">נגזרת קטנה: שינוי קטן בכל צעד. <b>שיפוע מתון</b>.</div>
+    <div class="sec up">נגזרת גדולה: שינוי גדול בכל צעד. <b>שיפוע חריף</b>.</div>
+    <div class="sec down">נגזרת שלילית: הפונקציה יורדת. ככל שהערך המוחלט גדול יותר, הירידה חריפה יותר.</div>
+    <div class="sec key">הגודל של <span class="mx">f′</span> אומר <b>כמה חד</b> השיפוע. הסימן אומר <b>לאיזה כיוון</b>.</div>
+  </div>
+  <div class="sim"></div>
+</section>
+
+<!-- 6. The derivative is a polynomial too -->
+<section class="slide" data-sim="poly">
+  <div class="txt">
+    <span class="kicker">פונקציית הנגזרת</span>
+    <h2>גם הנגזרת היא פולינום</h2>
+    <div class="sec"><span class="mx">f(x) = x³ − 3x</span> היא פולינום ממעלה 3.</div>
+    <div class="sec">גוזרים כל איבר לפי <span class="mx">(xⁿ)′ = n·xⁿ⁻¹</span> ומקבלים <span class="mx">f′(x) = 3x² − 3</span>.</div>
+    <div class="sec key">הנגזרת היא <b>פולינום ממעלה אחת פחות</b>. יש לה גרף, שורשים, סימן וקצוות, כמו לכל פולינום.</div>
+    <div class="sec">את השורשים שלה מוצאים בפירוק: <span class="mx">3(x + 1)(x − 1) = 0</span>.</div>
+    <div class="sec stop">בשורשים של <span class="mx">f′</span> הכמות היא 0: <span class="mx">f</span> לא משתנה שם, והמשיק אופקי.</div>
+  </div>
+  <div class="sim"></div>
+</section>
+
+
+<!-- degree 3 -->
+<section class="slide" data-sim="deg3">
+  <div class="txt">
+    <span class="kicker">מעלה 3 ← נגזרת ממעלה 2</span>
+    <h2>פולינום ממעלה 3</h2>
+    <div class="sec"><span class="mx">f(x) = −x³ + 3x²</span>: האיבר המוביל בחזקה 3, ולכן <b>מעלה 3</b>.</div>
+    <div class="sec">גוזרים כל איבר: <span class="mx">f′(x) = −3x² + 6x = −3x(x − 2)</span>. החזקה הגבוהה ירדה ל־2: <b>הנגזרת ממעלה 2</b>.</div>
+    <div class="sec stop">לנגזרת שני שורשים: <span class="mx">x = 0,  x = 2</span>, ובכל אחד מהם <span class="mx">f′ = 0</span>, והגרף שלה <b>חוצה</b> את הציר.</div>
+    <div class="sec key"><b>בכל שורש כזה הכיוון של f מתחלף:</b> ב־0 מירידה לעלייה (מינימום), וב־2 מעלייה לירידה (מקסימום).</div>
+  </div>
+  <div class="sim"></div>
+</section>
+
+<!-- degree 4 -->
+<section class="slide" data-sim="deg4">
+  <div class="txt">
+    <span class="kicker">מעלה 4 ← נגזרת ממעלה 3</span>
+    <h2>פולינום ממעלה 4</h2>
+    <div class="sec"><span class="mx">f(x) = x⁴ − 2x²</span>: האיבר המוביל בחזקה 4, ולכן <b>מעלה 4</b>.</div>
+    <div class="sec">גוזרים כל איבר: <span class="mx">f′(x) = 4x³ − 4x = 4x(x + 1)(x − 1)</span>. החזקה הגבוהה ירדה ל־3: <b>הנגזרת ממעלה 3</b>.</div>
+    <div class="sec stop">לנגזרת שלושה שורשים: <span class="mx">x = −1,  0,  1</span>, ובכל אחד מהם <span class="mx">f′ = 0</span>, והגרף שלה <b>חוצה</b> את הציר.</div>
+    <div class="sec key"><b>בכל שורש כזה הכיוון של f מתחלף:</b> ירידה, עלייה, ירידה, עלייה: שלוש החלפות כיוון.</div>
+  </div>
+  <div class="sim"></div>
+</section>
+
+<!-- degree 5 -->
+<section class="slide" data-sim="deg5">
+  <div class="txt">
+    <span class="kicker">מעלה 5 ← נגזרת ממעלה 4</span>
+    <h2>פולינום ממעלה 5</h2>
+    <div class="sec"><span class="mx">f(x) = x⁵ − 5x³ + 4x</span>: האיבר המוביל בחזקה 5, ולכן <b>מעלה 5</b>.</div>
+    <div class="sec">גוזרים כל איבר: <span class="mx">f′(x) = 5x⁴ − 15x² + 4</span>. החזקה הגבוהה ירדה ל־4: <b>הנגזרת ממעלה 4</b>.</div>
+    <div class="sec stop">לנגזרת ארבעה שורשים: <span class="mx">x ≈ ±0.54</span> ו־<span class="mx">x ≈ ±1.64</span>, ובכל אחד מהם <span class="mx">f′ = 0</span>, והגרף שלה <b>חוצה</b> את הציר.</div>
+    <div class="sec key"><b>בכל שורש כזה הכיוון של f מתחלף:</b> עלייה, ירידה, עלייה, ירידה, עלייה: ארבע החלפות כיוון.</div>
+  </div>
+  <div class="sim"></div>
+</section>
+
+<!-- degree 6 -->
+<section class="slide" data-sim="deg6">
+  <div class="txt">
+    <span class="kicker">מעלה 6 ← נגזרת ממעלה 5</span>
+    <h2>פולינום ממעלה 6</h2>
+    <div class="sec"><span class="mx">f(x) = x⁶ − 6x⁴ + 9x²</span>: האיבר המוביל בחזקה 6, ולכן <b>מעלה 6</b>.</div>
+    <div class="sec">גוזרים כל איבר: <span class="mx">f′(x) = 6x⁵ − 24x³ + 18x = 6x(x² − 1)(x² − 3)</span>. החזקה הגבוהה ירדה ל־5: <b>הנגזרת ממעלה 5</b>.</div>
+    <div class="sec stop">לנגזרת חמישה שורשים: <span class="mx">x = 0,  ±1,  ±√3</span>, ובכל אחד מהם <span class="mx">f′ = 0</span>, והגרף שלה <b>חוצה</b> את הציר.</div>
+    <div class="sec key"><b>בכל שורש כזה הכיוון של f מתחלף:</b> חמש החלפות כיוון, וחמש נקודות קיצון.</div>
+  </div>
+  <div class="sim"></div>
+</section>
+
+<!-- degree summary -->
+<section class="slide" data-sim="none">
+  <div class="txt">
+    <span class="kicker">מה ראינו</span>
+    <h2>המעלה יורדת באחת</h2>
+    <div class="sec">בכל גזירה החזקה הגבוהה יורדת ב־1: <span class="mx">(xⁿ)′ = n·xⁿ⁻¹</span>. לכן הנגזרת של פולינום ממעלה <span class="mx">n</span> היא פולינום ממעלה <span class="mx">n − 1</span>.</div>
+    <div class="sec">לפולינום ממעלה <span class="mx">n − 1</span> יש <b>לכל היותר</b> <span class="mx">n − 1</span> שורשים, ולכן לגרף של <span class="mx">f</span> יש לכל היותר <span class="mx">n − 1</span> החלפות כיוון.</div>
+    <div class="sec key"><b>כשהנגזרת מתאפסת וחוצה את הציר, הכיוון של f מתחלף:</b> מעלייה לירידה (מקסימום) או מירידה לעלייה (מינימום).</div>
+    <div class="sec stop"><b>תזכורת:</b> אם הנגזרת רק <b>נוגעת</b> בציר וחוזרת (שורש כפול), השיפוע 0 אבל הכיוון <b>לא</b> מתחלף: עצירה והמשך.</div>
+  </div>
+  <div class="sim" style="justify-content:center;padding:18px">
+    <table class="sumtab">
+      <tr><th>הפונקציה <span class="mx">f</span></th><th>הנגזרת <span class="mx">f′</span></th><th>החלפות כיוון של <span class="mx">f</span></th></tr>
+      <tr><td>מעלה 2</td><td>מעלה 1 (ישר)</td><td>לכל היותר 1</td></tr>
+      <tr><td>מעלה 3</td><td>מעלה 2 (פרבולה)</td><td>לכל היותר 2</td></tr>
+      <tr><td>מעלה 4</td><td>מעלה 3</td><td>לכל היותר 3</td></tr>
+      <tr><td>מעלה 5</td><td>מעלה 4</td><td>לכל היותר 4</td></tr>
+      <tr><td>מעלה 6</td><td>מעלה 5</td><td>לכל היותר 5</td></tr>
+      <tr><td>מעלה <span class="mx">n</span></td><td>מעלה <span class="mx">n − 1</span></td><td>לכל היותר <span class="mx">n − 1</span></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 7. Two investigations -->
+<section class="slide" data-sim="none">
+  <div class="txt">
+    <span class="kicker">שתי חקירות</span>
+    <h2>חוקרים את <span class="mx">f′</span> כדי להבין את <span class="mx">f</span></h2>
+    <div class="sec"><b>חקירה 1, של <span class="mx">f′</span>:</b> שורשים, ריבוי, וסימן בכל קטע (הנחש).</div>
+    <div class="sec"><b>חקירה 2, של <span class="mx">f</span>:</b> מתרגמים כל תוצאה למשמעות שלה בגרף של <span class="mx">f</span>.</div>
+    <div class="sec key">בטבלה: מה שרואים בגרף של <span class="mx">f′</span>, ומה זה אומר על <span class="mx">f</span>.</div>
+  </div>
+  <div class="sim" style="justify-content:center;padding:18px">
+    <table class="sumtab">
+      <tr><th>בגרף של <span class="mx">f′</span></th><th>המשמעות בגרף של <span class="mx">f</span></th></tr>
+      <tr><td>הערך <span class="mx">f′(x)</span></td><td>כמה <span class="mx">f</span> משתנה בצעד של יחידה: השיפוע</td></tr>
+      <tr><td>ערך גדול (קו ארוך)</td><td>שיפוע חריף</td></tr>
+      <tr><td>ערך קרוב ל־0 (קו קצר)</td><td>שיפוע מתון, כמעט שטוח</td></tr>
+      <tr><td style="color:var(--up)">מעל הציר</td><td style="color:var(--up);font-weight:700">↗ <span class="mx">f</span> עולה</td></tr>
+      <tr><td style="color:var(--down)">מתחת לציר</td><td style="color:var(--down);font-weight:700">↘ <span class="mx">f</span> יורדת</td></tr>
+      <tr><td>שורש: <span class="mx">f′ = 0</span></td><td style="color:var(--stop)">משיק אופקי, שיפוע 0</td></tr>
+      <tr><td>שורש פשוט (חוצה)</td><td>קיצון: מקסימום או מינימום</td></tr>
+      <tr><td>שורש כפול (נוגע)</td><td>עצירה והמשך</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 8. Lab -->
+<section class="slide" data-sim="lab">
+  <div class="txt">
+    <span class="kicker">נסו בעצמכם</span>
+    <h2>הזיזו את הנקודה וקראו את הכמות</h2>
+    <div class="sec">בחרו פולינום, וגררו את המחוון או הפעילו את התנועה.</div>
+    <div class="sec">למעלה: הקו המודגש הוא <b>הכמות</b> <span class="mx">f′(x)</span>. למטה: המשולש מראה את אותה כמות כשינוי של <span class="mx">f</span> בצעד של יחידה.</div>
+    <div class="sec key">בדקו: איפה הקו הכי ארוך? איפה הוא 0? מה קורה לגרף של <span class="mx">f</span> שם?</div>
+  </div>
+  <div class="sim"></div>
+</section>
+
+<!-- 9. Summary -->
+<section class="slide" data-sim="none">
+  <div class="txt">
+    <span class="kicker">סיכום</span>
+    <h2>מקום מול כמות</h2>
+    <div class="sec"><b>הערך של <span class="mx">f</span></b> הוא מקום: איפה הנקודה נמצאת.</div>
+    <div class="sec"><b>הערך של <span class="mx">f′</span></b> הוא כמות: כמה <span class="mx">f</span> משתנה בכל צעד. זה קצב השינוי, וזה השיפוע.</div>
+    <div class="sec">לכן הנגזרת מצוירת עם קווים מהציר: <b>האורך</b> הוא הכמות, <b>הכיוון</b> הוא הסימן.</div>
+    <div class="sec key">גם הנגזרת היא פולינום. חוקרים אותה, ומתרגמים את מה שמצאנו לגרף של <span class="mx">f</span>: זו שיטת הנחש.</div>
+  </div>
+  <div class="sim" style="justify-content:center;padding:18px">
+    <table class="sumtab">
+      <tr><th></th><th>הפונקציה <span class="mx">f</span></th><th>הנגזרת <span class="mx">f′</span></th></tr>
+      <tr><td>הערך אומר</td><td>איפה? (מקום)</td><td>כמה משתנה? (כמות)</td></tr>
+      <tr><td>מציירים</td><td>נקודות וקו</td><td>קווים מהציר עד הגרף</td></tr>
+      <tr><td>דוגמה</td><td><span class="mx">f(2) = 4</span>: בגובה 4</td><td><span class="mx">f′(2) = 4</span>: עולה בערך 4 לכל יחידה</td></tr>
+      <tr><td>מעלה</td><td><span class="mx">n</span></td><td><span class="mx">n − 1</span></td></tr>
+    </table>
+  </div>
+</section>
+
+<nav>
+  <button id="prev">→ הקודם</button>
+  <button id="next" class="main">הבא ←</button>
+  <button id="fs">מסך מלא</button>
+  <a href="calculus-06-snake-method.html">דף ההסבר</a>
+  <a href="index.html#snake-method">חזרה לנושא</a>
+  <span class="count" id="count"></span>
+</nav>
+</div>
+
+<script>
+(function(){
+/* ================= helpers ================= */
+const C = {ink:'#1c2633', muted:'#5b6878', grid:'#e8edf2', axis:'#8a97a6', acc:'#1f6f8b',
+  up:'#2f7a4a', down:'#b4561e', stop:'#7a4fb0', upA:'rgba(47,122,74,.20)', downA:'rgba(180,86,30,.20)'};
+const FONT = 'Assistant, Arial, sans-serif';
+const SW = 588, SH = 545;            /* canvas size inside the sim column */
+const ev = (c, x) => { let s = 0; for (let i = c.length - 1; i >= 0; i--) s = s * x + c[i]; return s; };
+const mul = (a, b) => { const r = new Array(a.length + b.length - 1).fill(0); a.forEach((x, i) => b.forEach((y, j) => r[i + j] += x * y)); return r; };
+const fromRoots = (lead, roots) => { let d = [lead]; roots.forEach(([r, m]) => { for (let k = 0; k < m; k++) d = mul(d, [-r, 1]); }); return d; };
+const integ = d => [0].concat(d.map((c, k) => c / (k + 1)));
+const fmt = v => { const r = Math.round(v * 100) / 100; return (Object.is(r, -0) ? 0 : r).toString().replace('-', '−'); };
+function niceStep(range, k = 6){ const raw = range / k, p = Math.pow(10, Math.floor(Math.log10(raw))); for (const m of [1, 2, 5, 10]) if (m * p >= raw) return m * p; return 10 * p; }
+function el(tag, cls, parent, html){ const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; }
+function setup(cv, w, h){ cv.width = w * 2; cv.height = h * 2; cv.style.width = w + 'px'; cv.style.height = h + 'px'; const c = cv.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); return c; }
+function yRange(fns, xr, pad = .14){
+  let lo = 0, hi = 0;
+  for (const fn of fns) for (let i = 0; i <= 300; i++){ const y = fn(xr[0] + (xr[1] - xr[0]) * i / 300); if (isFinite(y)){ lo = Math.min(lo, y); hi = Math.max(hi, y); } }
+  if (hi - lo < 1e-9){ lo -= 1; hi += 1; }
+  const p = (hi - lo) * pad; return [lo - p, hi + p];
+}
+function signs(lead, roots){ const s = []; s[roots.length] = Math.sign(lead); for (let i = roots.length - 1; i >= 0; i--) s[i] = roots[i][1] % 2 ? -s[i + 1] : s[i + 1]; return s; }
+const typeOf = (l, r) => l === r ? 'stop' : (l > 0 ? 'max' : 'min');
+const TYPE = {max: 'מקסימום', min: 'מינימום', stop: 'עצירה'};
+const TCOL = {max: C.down, min: C.up, stop: C.stop};
+
+/* ---------- panels ---------- */
+function mapper(box, xr, yr){
+  return {box, xr, yr,
+    X: x => box.x + (x - xr[0]) / (xr[1] - xr[0]) * box.w,
+    Y: y => box.y + box.h - (y - yr[0]) / (yr[1] - yr[0]) * box.h};
+}
+function frame(ctx, M, label){
+  const {box, xr, yr, X, Y} = M;
+  ctx.save();
+  ctx.fillStyle = '#fbfcfd'; ctx.fillRect(box.x, box.y, box.w, box.h);
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+  const xs = niceStep(xr[1] - xr[0], 8), ys = niceStep(yr[1] - yr[0], 5);
+  ctx.font = '11px ' + FONT; ctx.fillStyle = C.muted;
+  for (let v = Math.ceil(xr[0] / xs) * xs; v <= xr[1] + 1e-9; v += xs){
+    ctx.beginPath(); ctx.moveTo(X(v), box.y); ctx.lineTo(X(v), box.y + box.h); ctx.stroke();
+    if (Math.abs(v) > 1e-9){ ctx.textAlign = 'center'; const ty = Math.min(Math.max(Y(0) + 14, box.y + 12), box.y + box.h - 3); ctx.fillText(fmt(v), X(v), ty); }
+  }
+  for (let v = Math.ceil(yr[0] / ys) * ys; v <= yr[1] + 1e-9; v += ys){
+    ctx.beginPath(); ctx.moveTo(box.x, Y(v)); ctx.lineTo(box.x + box.w, Y(v)); ctx.stroke();
+    if (Math.abs(v) > 1e-9){ ctx.textAlign = 'right'; const tx = Math.min(Math.max(X(0) - 4, box.x + 28), box.x + box.w - 3); ctx.fillText(fmt(v), tx, Y(v) + 4); }
+  }
+  ctx.strokeStyle = C.axis; ctx.lineWidth = 1.4;
+  if (yr[0] <= 0 && yr[1] >= 0){ ctx.beginPath(); ctx.moveTo(box.x, Y(0)); ctx.lineTo(box.x + box.w, Y(0)); ctx.stroke(); }
+  if (xr[0] <= 0 && xr[1] >= 0){ ctx.beginPath(); ctx.moveTo(X(0), box.y); ctx.lineTo(X(0), box.y + box.h); ctx.stroke(); }
+  ctx.strokeStyle = C.grid; ctx.strokeRect(box.x, box.y, box.w, box.h);
+  if (label){ ctx.font = 'italic bold 17px "Cambria Math", "Times New Roman", serif'; ctx.fillStyle = C.ink; ctx.textAlign = 'left'; ctx.fillText(label, box.x + 8, box.y + 20); }
+  ctx.restore();
+}
+function clip(ctx, box){ ctx.save(); ctx.beginPath(); ctx.rect(box.x, box.y, box.w, box.h); ctx.clip(); }
+function plotCurve(ctx, M, fn, colorAt, width = 3, dash){
+  const {xr, X, Y, box, yr} = M, N = 500, big = (yr[1] - yr[0]) * 4;
+  clip(ctx, box); ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; if (dash) ctx.setLineDash(dash);
+  let cur = null, started = false;
+  for (let i = 0; i <= N; i++){
+    const x = xr[0] + (xr[1] - xr[0]) * i / N; let y = fn(x); y = Math.max(Math.min(y, yr[1] + big), yr[0] - big);
+    const col = colorAt ? colorAt(x) : C.acc;
+    if (col !== cur){ if (started){ ctx.lineTo(X(x), Y(y)); ctx.stroke(); } ctx.beginPath(); ctx.strokeStyle = col; ctx.moveTo(X(x), Y(y)); cur = col; started = true; }
+    else ctx.lineTo(X(x), Y(y));
+  }
+  ctx.stroke(); ctx.restore();
+}
+function fillSign(ctx, M, fn){
+  const {xr, X, Y, box} = M, N = 400, dx = (xr[1] - xr[0]) / N;
+  clip(ctx, box);
+  for (let i = 0; i < N; i++){
+    const x = xr[0] + dx * (i + .5), y = fn(x); if (Math.abs(y) < 1e-12) continue;
+    ctx.fillStyle = y > 0 ? C.upA : C.downA;
+    const y0 = Y(0), y1 = Y(y); ctx.fillRect(X(xr[0] + dx * i), Math.min(y0, y1), X(dx) - X(0) + .6, Math.abs(y1 - y0));
+  }
+  ctx.restore();
+}
+function dot(ctx, x, y, col, r = 6, ring){
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+  if (ring){ ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke(); }
+}
+function tag(ctx, text, x, y, col, align = 'center', rtl = true, size = 14){
+  ctx.save(); ctx.font = 'bold ' + size + 'px ' + FONT; ctx.direction = rtl ? 'rtl' : 'ltr'; ctx.textAlign = align;
+  ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.strokeText(text, x, y); ctx.fillStyle = col; ctx.fillText(text, x, y); ctx.restore();
+}
+
+/* ---------- the dual view: f' on top, f below ---------- */
+function drawDual(ctx, W, H, m, cx){
+  ctx.clearRect(0, 0, W, H);
+  const top = {x: 8, y: 6, w: W - 16, h: H / 2 - 16}, bot = {x: 8, y: H / 2 + 8, w: W - 16, h: H / 2 - 16};
+  const d = x => ev(m.d, x), f = x => ev(m.f, x);
+  const MT = mapper(top, m.xr, m.yrT || yRange([d], m.xr)), MB = mapper(bot, m.xr, m.yrB || yRange([f], m.xr));
+  m._thr = (MT.yr[1] - MT.yr[0]) * 0.004;
+  frame(ctx, MT, 'f′(x)'); frame(ctx, MB, 'f(x)');
+  fillSign(ctx, MT, d);
+  plotCurve(ctx, MT, d, null, 3);
+  plotCurve(ctx, MB, f, x => { const v = d(x); return Math.abs(v) < 1e-9 ? C.stop : v > 0 ? C.up : C.down; }, 3.6);
+  /* critical points */
+  const s = signs(m.lead, m.roots);
+  m.roots.forEach(([r, mm], i) => {
+    if (r < m.xr[0] || r > m.xr[1]) return;
+    const t = typeOf(s[i], s[i + 1]);
+    ctx.save(); ctx.setLineDash([2, 4]); ctx.strokeStyle = TCOL[t]; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(MT.X(r), MT.Y(0)); ctx.lineTo(MB.X(r), MB.Y(f(r))); ctx.stroke(); ctx.restore();
+    if (MT.Y(0) >= top.y && MT.Y(0) <= top.y + top.h) dot(ctx, MT.X(r), MT.Y(0), C.ink, 4.5);
+    dot(ctx, MB.X(r), MB.Y(f(r)), TCOL[t], 6.5, true);
+    const below = t === 'min';
+    tag(ctx, TYPE[t], MB.X(r), MB.Y(f(r)) + (below ? 24 : -13), TCOL[t]);
+    if (MT.Y(0) >= top.y && MT.Y(0) <= top.y + top.h) tag(ctx, mm === 1 ? 'פשוט' : mm === 2 ? 'כפול' : 'ריבוי ' + mm, MT.X(r), MT.Y(0) + (s[i] > 0 && s[i + 1] > 0 ? 20 : s[i] < 0 && s[i + 1] < 0 ? -10 : 20), C.ink);
+  });
+  /* cursor */
+  if (cx != null){
+    const dv = d(cx), fv = f(cx);
+    ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = C.ink; ctx.globalAlpha = .55; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(MT.X(cx), top.y); ctx.lineTo(MT.X(cx), bot.y + bot.h); ctx.stroke(); ctx.restore();
+    const col = Math.abs(dv) < m._thr ? C.stop : dv > 0 ? C.up : C.down;
+    /* tangent on f */
+    const kx = bot.w / (m.xr[1] - m.xr[0]), ky = bot.h / (MB.yr[1] - MB.yr[0]);
+    let vx = kx, vy = -dv * ky; const L = Math.hypot(vx, vy); vx = vx / L * 70; vy = vy / L * 70;
+    const px = MB.X(cx), py = MB.Y(fv);
+    clip(ctx, bot); ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(px - vx, py - vy); ctx.lineTo(px + vx, py + vy); ctx.stroke(); ctx.restore();
+    /* value bar on f' */
+    clip(ctx, top); ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(MT.X(cx), MT.Y(0)); ctx.lineTo(MT.X(cx), MT.Y(dv)); ctx.stroke(); ctx.restore();
+    dot(ctx, MT.X(cx), MT.Y(dv), col, 6.5, true);
+    dot(ctx, px, py, col, 6.5, true);
+  }
+}
+function statusHTML(m, cx){
+  const dv = ev(m.d, cx), fv = ev(m.f, cx);
+  const st = Math.abs(dv) < (m._thr || 0.01) ? '<span class="s">משיק אופקי</span>' : dv > 0 ? '<span class="u">↗ f עולה</span>' : '<span class="d">↘ f יורדת</span>';
+  return `<bdi dir="ltr">x = ${fmt(cx)}</bdi><bdi dir="ltr">f′(x) = ${fmt(dv)}</bdi><bdi dir="ltr">f(x) = ${fmt(fv)}</bdi>${st}`;
+}
+
+/* ---------- generic dual simulation with play / slider ---------- */
+function dualSim(cfg){
+  return function(sim){
+    const cv = el('canvas', null, sim), ctx = setup(cv, SW, cfg.h || SH);
+    const bar = el('div', 'bar', sim), bar2 = el('div', 'bar', sim), stat = el('div', 'status', sim);
+    const st = Object.assign({play: true, phase: 0, cx: 0}, cfg.state || {});
+    let m;
+    const rebuild = () => { m = cfg.model(st); m.f = m.f || integ(m.d); };
+    const refresh = cfg.controls ? cfg.controls(bar, st, () => { rebuild(); refresh && refresh(); }) : null;
+    const pb = el('button', null, bar2, '❚❚ עצור');
+    const sl = el('input', null, bar2); sl.type = 'range'; sl.min = 0; sl.max = 1000; sl.setAttribute('aria-label', 'מיקום x');
+    pb.onclick = () => {
+      st.play = !st.play;
+      if (st.play){ const [a, b] = m.xr; st.phase = Math.acos(Math.max(-1, Math.min(1, 1 - 2 * (st.cx - a) / (b - a)))); }
+      pb.textContent = st.play ? '❚❚ עצור' : '▶ הפעל';
+    };
+    sl.oninput = () => { st.play = false; pb.textContent = '▶ הפעל'; st.cx = m.xr[0] + (m.xr[1] - m.xr[0]) * sl.value / 1000; };
+    rebuild(); refresh && refresh();
+    return {
+      frame(dt){
+        const [a, b] = m.xr;
+        if (st.play){ st.phase += dt / (cfg.period || 9000) * Math.PI * 2; st.cx = a + (b - a) * (.5 - .5 * Math.cos(st.phase)); sl.value = Math.round((st.cx - a) / (b - a) * 1000); }
+        st.cx = Math.min(Math.max(st.cx, a), b);
+        drawDual(ctx, SW, cfg.h || SH, m, st.cx);
+        stat.innerHTML = statusHTML(m, st.cx) + (m.note ? `<span>${m.note}</span>` : '');
+      },
+      step(k){ if (cfg.steps && cfg.steps[k]) { cfg.steps[k](st); rebuild(); refresh && refresh(); } }
+    };
+  };
+}
+function btnGroup(bar, label, items, get, set){
+  if (label) el('span', 'lbl', bar, label);
+  const bs = items.map(([v, t, cls]) => { const b = el('button', cls || null, bar, t); b.onclick = () => set(v); return [v, b]; });
+  return () => bs.forEach(([v, b]) => b.classList.toggle('on', get() === v));
+}
+
+/* ================= simulations ================= */
+const SIMS = {};
+const derivC = f => f.slice(1).map((c, k) => c * (k + 1));
+const dirColor = (v, thr) => Math.abs(v) < thr ? C.stop : v > 0 ? C.up : C.down;
+const f1 = v => (Math.round(v * 10) / 10).toString().replace('-', '−');
+
+/* relation view: f' on top drawn as vertical bars (amounts), f below with tangent and an optional one-unit slope triangle */
+function drawRel(ctx, W, H, m, xs, o = {}){
+  ctx.clearRect(0, 0, W, H);
+  const d = derivC(m.f), F = x => ev(m.f, x), D = x => ev(d, x);
+  const top = {x: 8, y: 6, w: W - 16, h: H * .42}, bot = {x: 8, y: H * .42 + 16, w: W - 16, h: H * .58 - 22};
+  const MT = mapper(top, m.xr, m.yrT || yRange([D], m.xr)), MB = mapper(bot, m.xr, m.yrB || yRange([F], m.xr));
+  const thr = (MT.yr[1] - MT.yr[0]) * .006;
+  frame(ctx, MT, 'f′(x)'); frame(ctx, MB, 'f(x)');
+  /* bars: every bar is an amount */
+  clip(ctx, top);
+  const nB = 46;
+  for (let k = 0; k <= nB; k++){ const x = m.xr[0] + (m.xr[1] - m.xr[0]) * k / nB, v = D(x);
+    ctx.strokeStyle = v >= 0 ? 'rgba(47,122,74,.45)' : 'rgba(180,86,30,.45)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(MT.X(x), MT.Y(0)); ctx.lineTo(MT.X(x), MT.Y(v)); ctx.stroke(); }
+  ctx.restore();
+  plotCurve(ctx, MT, D, null, 3);
+  plotCurve(ctx, MB, F, x => dirColor(D(x), 1e-9), 3.6);
+  if (o.deg){ tag(ctx, 'מעלה ' + o.deg[1], top.x + top.w - 10, top.y + 22, C.acc, 'right', true, 17); tag(ctx, 'מעלה ' + o.deg[0], bot.x + bot.w - 10, bot.y + 22, C.ink, 'right', true, 17); }
+  if (o.labels){ tag(ctx, o.labels[1], top.x + top.w / 2, top.y + 22, C.acc, 'center', false, 16); tag(ctx, o.labels[0], bot.x + bot.w / 2, bot.y + 22, C.ink, 'center', false, 16); }
+  if (o.roots){
+    o.roots.forEach(r => {
+      ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = C.stop; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(MT.X(r), MT.Y(0)); ctx.lineTo(MB.X(r), MB.Y(F(r))); ctx.stroke(); ctx.restore();
+      dot(ctx, MT.X(r), MT.Y(0), C.stop, 5.5, true);
+      if (o.dir){ dot(ctx, MB.X(r), MB.Y(F(r)), C.stop, 7, true);
+        const up = D(r - .01) > 0, txt = o.types ? (up ? 'מקסימום' : 'מינימום') : 'מתחלף';
+        if (!o.only || o.only.includes(r)) tag(ctx, txt, MB.X(r), MB.Y(F(r)) + (up ? -14 : 24), o.types ? (up ? C.down : C.up) : C.stop, 'center', true, 14);
+        if (o.types && (!o.only || o.only.includes(r))) tag(ctx, up ? 'מפלוס למינוס' : 'ממינוס לפלוס', MT.X(r), MT.Y(0) + (up ? -28 : 30), C.stop, 'center', true, 15); }
+    });
+    if (o.dir){ const ed = [m.xr[0]].concat(o.roots, [m.xr[1]]);
+      for (let i = 0; i < ed.length - 1; i++){ const mid = (ed[i] + ed[i + 1]) / 2, v = D(mid), y = F(mid);
+        tag(ctx, v > 0 ? '↗' : '↘', MB.X(mid), Math.min(Math.max(MB.Y(y) - 18, bot.y + 40), bot.y + bot.h - 8), v > 0 ? C.up : C.down, 'center', false, 26); } }
+  }
+  (m.marks || []).forEach(r => { dot(ctx, MT.X(r), MT.Y(0), C.ink, 4.5); dot(ctx, MB.X(r), MB.Y(F(r)), C.stop, 6, true); });
+  xs.forEach((cx, idx) => {
+    const v = D(cx), y0 = F(cx), col = dirColor(v, thr);
+    if (o.link !== false){ ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = C.ink; ctx.globalAlpha = .45; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(MT.X(cx), top.y); ctx.lineTo(MT.X(cx), bot.y + bot.h); ctx.stroke(); ctx.restore(); }
+    /* the highlighted amount */
+    clip(ctx, top); ctx.strokeStyle = col; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(MT.X(cx), MT.Y(0)); ctx.lineTo(MT.X(cx), MT.Y(v)); ctx.stroke(); ctx.restore();
+    dot(ctx, MT.X(cx), MT.Y(v), col, 6, true);
+    if (o.values) tag(ctx, 'f′ = ' + f1(v), MT.X(cx) + (cx > (m.xr[0] + m.xr[1]) / 2 ? -40 : 40), MT.Y(v) + (v >= 0 ? -12 : 22), col, 'center', false, 15);
+    /* tangent */
+    const kx = bot.w / (m.xr[1] - m.xr[0]), ky = bot.h / (MB.yr[1] - MB.yr[0]);
+    let vx = kx, vy = -v * ky; const L = Math.hypot(vx, vy); vx = vx / L * 70; vy = vy / L * 70;
+    clip(ctx, bot); ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(MB.X(cx) - vx, MB.Y(y0) - vy); ctx.lineTo(MB.X(cx) + vx, MB.Y(y0) + vy); ctx.stroke(); ctx.restore();
+    /* slope triangle: one unit to the right, then f' up or down */
+    if (o.triangle){
+      clip(ctx, bot);
+      ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(MB.X(cx), MB.Y(y0)); ctx.lineTo(MB.X(cx + 1), MB.Y(y0)); ctx.stroke(); ctx.restore();
+      ctx.strokeStyle = col; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(MB.X(cx + 1), MB.Y(y0)); ctx.lineTo(MB.X(cx + 1), MB.Y(y0 + v)); ctx.stroke();
+      ctx.restore();
+      tag(ctx, 'יחידה 1', MB.X(cx + .5), MB.Y(y0) + (v >= 0 ? 18 : -10), C.ink, 'center', true, 14);
+      tag(ctx, Math.abs(v) < thr ? 'אין שינוי' : (v > 0 ? 'עלייה של ' : 'ירידה של ') + f1(Math.abs(v)), MB.X(cx + 1) + 10, MB.Y(y0 + v / 2), col, 'left', true, 15);
+    }
+    dot(ctx, MB.X(cx), MB.Y(y0), col, 6.5, true);
+  });
+  return {thr};
+}
+function relStatus(m, cx){
+  const d = derivC(m.f), v = ev(d, cx), thr = .02;
+  const k = Math.abs(v) < thr ? '<span class="s">משיק אופקי: f לא משתנה</span>' : v > 0 ? `<span class="u">↗ f עולה בערך ב־<bdi dir="ltr">${f1(v)}</bdi> לכל יחידה</span>` : `<span class="d">↘ f יורדת בערך ב־<bdi dir="ltr">${f1(-v)}</bdi> לכל יחידה</span>`;
+  const k2 = Math.abs(v) < .25 ? '<span class="s">כאן f′ = 0: הכיוון של f מתחלף!</span>' : k;
+  return `<bdi dir="ltr">x = ${fmt(cx)}</bdi><bdi dir="ltr">f′(x) = ${fmt(v)}</bdi>${k2}`;
+}
+/* generic simulation: animated or fixed cursor(s), optional controls */
+function relSim(cfg){
+  return function(sim){
+    const cv = el('canvas', null, sim), H = cfg.h || 525, ctx = setup(cv, SW, H);
+    const bar = el('div', 'bar', sim), stat = el('div', 'status', sim);
+    const st = Object.assign({play: true, phase: 0, cx: 0, fixed: null}, cfg.state || {});
+    let m;
+    const rebuild = () => { m = cfg.model(st); };
+    const refresh = cfg.controls ? cfg.controls(bar, st, () => { rebuild(); refresh && refresh(); }) : null;
+    let pb = null, sl = null;
+    if (cfg.player){
+      const b2 = el('div', 'bar', sim); sim.insertBefore(b2, stat);
+      pb = el('button', null, b2, '❚❚ עצור'); sl = el('input', null, b2); sl.type = 'range'; sl.min = 0; sl.max = 1000; sl.setAttribute('aria-label', 'מיקום x');
+      pb.onclick = () => { st.play = !st.play; if (st.play){ const [a, b] = m.xr; st.phase = Math.acos(Math.max(-1, Math.min(1, 1 - 2 * (st.cx - a) / (b - a)))); } pb.textContent = st.play ? '❚❚ עצור' : '▶ הפעל'; };
+      sl.oninput = () => { st.play = false; pb.textContent = '▶ הפעל'; st.cx = m.xr[0] + (m.xr[1] - m.xr[0]) * sl.value / 1000; };
+    }
+    rebuild(); refresh && refresh();
+    return {
+      frame(dt){
+        const [a, b] = m.xr, lim = m.cxr || [a, b];
+        if (st.fixed == null && st.play){ st.phase += dt / (cfg.period || 10000) * Math.PI * 2; st.cx = lim[0] + (lim[1] - lim[0]) * (.5 - .5 * Math.cos(st.phase)); if (sl) sl.value = Math.round((st.cx - a) / (b - a) * 1000); }
+        const xs = st.fixed != null ? [].concat(st.fixed) : [st.cx];
+        drawRel(ctx, SW, H, m, xs, cfg.opts ? cfg.opts(st) : {});
+        stat.innerHTML = xs.length === 1 ? relStatus(m, xs[0]) : (cfg.note ? cfg.note(st) : '');
+      },
+      step(k){ if (cfg.steps && cfg.steps[k]) cfg.steps[k](st); rebuild(); refresh && refresh(); }
+    };
+  };
+}
+
+const PARAB = {f: [0, 0, 1], xr: [-2.4, 2.4], yrT: [-5.2, 5.2], yrB: [-.6, 6.2]};
+const CUBIC = {f: [0, -3, 0, 1], xr: [-2.3, 2.3], yrT: [-4, 13], yrB: [-3.6, 3.6], marks: [-1, 1]};
+
+SIMS.intro = relSim({period: 11000, model: () => Object.assign({}, CUBIC, {marks: []})});
+
+/* value of f: a place */
+SIMS.value = function(sim){
+  const cv = el('canvas', null, sim), W = SW, H = 520, ctx = setup(cv, W, H);
+  const st = {k: 0};
+  return {
+    frame(){
+      ctx.clearRect(0, 0, W, H);
+      const M = mapper({x: 8, y: 6, w: W - 16, h: H - 12}, [-2.4, 2.6], [-.6, 6.2]);
+      frame(ctx, M, 'f(x) = x²');
+      plotCurve(ctx, M, x => x * x, () => C.acc, 3.6);
+      const pts = st.k >= 2 ? [1, 2] : st.k >= 0 ? [2] : [];
+      pts.forEach(x => {
+        const y = x * x;
+        ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(M.X(x), M.Y(0)); ctx.lineTo(M.X(x), M.Y(y)); ctx.moveTo(M.X(0), M.Y(y)); ctx.lineTo(M.X(x), M.Y(y)); ctx.stroke(); ctx.restore();
+        dot(ctx, M.X(x), M.Y(y), C.acc, 8, true);
+        tag(ctx, `(${x}, ${y})`, M.X(x) + 34, M.Y(y) - 10, C.ink, 'center', false, 16);
+        if (st.k >= 1) tag(ctx, 'גובה ' + y, M.X(x) + 8, M.Y(y / 2), C.acc, 'left', true, 16);
+      });
+      if (st.k >= 3) tag(ctx, 'הערך של f: איפה הנקודה נמצאת', W / 2, 40, C.ink, 'center', true, 20);
+    },
+    step(k){ st.k = k; }
+  };
+};
+
+/* value of f': an amount — fixed points 0.5, 1, 2 with the slope triangle */
+SIMS.amount = relSim({model: () => ({f: [0, 0, 1], xr: [-1, 3.4], yrT: [-2.4, 7.4], yrB: [-.8, 9.4]}), state: {fixed: .5}, opts: () => ({triangle: true, values: true}),
+  steps: [st => st.fixed = .5, st => st.fixed = .5, st => st.fixed = 1, st => st.fixed = 2, st => { st.fixed = null; }]});
+
+/* bars */
+SIMS.bars = relSim({period: 12000, model: () => Object.assign({}, CUBIC, {marks: [], cxr: [-2.2, 1.25]}), opts: () => ({triangle: true}), player: true});
+
+/* size = steepness: several points at once */
+SIMS.steep = relSim({model: () => Object.assign({}, CUBIC, {marks: []}), state: {fixed: [1]}, opts: () => ({values: true, link: true}),
+  note: st => 'כמה נקודות יחד: אורך הקו למעלה ↔ חדות השיפוע למטה',
+  steps: [st => st.fixed = [1], st => st.fixed = [1, 1.4], st => st.fixed = [1, 1.4, 2], st => st.fixed = [1, 1.4, 2, -.3], st => st.fixed = [1, 1.4, 2, -.3, -1.9]]});
+
+/* the derivative is a polynomial: show both formulas, roots of f' marked */
+SIMS.poly = relSim({period: 11000, model: st => Object.assign({}, CUBIC, {marks: st.k >= 3 ? [-1, 1] : []}), state: {k: 0},
+  steps: [st => st.k = 0, st => st.k = 1, st => st.k = 2, st => st.k = 3, st => st.k = 4]});
+
+/* lab */
+const PRESETS = [
+  {t: 'f = x²', f: [0, 0, 1], xr: [-2.4, 2.4]},
+  {t: 'f = x³ − 3x', f: [0, -3, 0, 1], xr: [-2.3, 2.3]},
+  {t: 'f = x⁴ − 4x³', f: [0, 0, 0, -4, 1], xr: [-1.4, 4.6]},
+  {t: 'f = −x⁴ + 2x²', f: [0, 0, 2, 0, -1], xr: [-1.8, 1.8]},
+  {t: 'f = x³', f: [0, 0, 0, 1], xr: [-1.8, 1.8]}
+];
+SIMS.lab = relSim({period: 12000, player: true, state: {p: 1, tri: true},
+  model: st => { const p = PRESETS[st.p]; return {f: p.f, xr: p.xr, cxr: [p.xr[0], p.xr[1] - (st.tri ? 1 : 0)]}; },
+  opts: st => ({triangle: st.tri}),
+  controls: (bar, st, upd) => {
+    el('span', 'lbl', bar, 'פולינום:');
+    const sel = el('select', null, bar); sel.style.direction = 'ltr';
+    PRESETS.forEach((p, i) => { const o = el('option', null, sel, p.t); o.value = i; });
+    sel.onchange = () => { st.p = +sel.value; upd(); };
+    const tb = el('button', null, bar, 'משולש שיפוע'); tb.onclick = () => { st.tri = !st.tri; upd(); };
+    return () => { sel.value = st.p; tb.classList.toggle('on', st.tri); };
+  }});
+
+/* degree slides: f of degree n above its derivative of degree n − 1; roots of f' and direction changes appear by step */
+function degSim(f, xr, yrT, roots, deg, labels){
+  return relSim({period: 13000, state: {k: 0}, model: () => ({f, xr, yrT}),
+    opts: st => ({deg: st.k >= 1 ? deg : [deg[0], '?'], labels: [labels[0], st.k >= 1 ? labels[1] : ''], roots: st.k >= 2 ? roots : null, dir: st.k >= 3}),
+    steps: [0, 1, 2, 3].map(k => st => st.k = k)});
+}
+const r5a = Math.sqrt((15 + Math.sqrt(145)) / 10), r5b = Math.sqrt((15 - Math.sqrt(145)) / 10);
+SIMS.deg3 = degSim([0, 0, 3, -1], [-1.2, 3.2], [-12, 5], [0, 2], [3, 2], ['−x³ + 3x²', '−3x² + 6x']);
+SIMS.deg4 = degSim([0, 0, -2, 0, 1], [-1.65, 1.65], [-6, 6], [-1, 0, 1], [4, 3], ['x⁴ − 2x²', '4x³ − 4x']);
+SIMS.deg5 = degSim([0, 4, 0, -5, 0, 1], [-2.05, 2.05], [-8, 12], [-r5a, -r5b, r5b, r5a], [5, 4], ['x⁵ − 5x³ + 4x', '5x⁴ − 15x² + 4']);
+SIMS.deg6 = degSim([0, 0, 9, 0, -6, 0, 1], [-1.95, 1.95], [-14, 14], [-Math.sqrt(3), -1, 0, 1, Math.sqrt(3)], [6, 5], ['x⁶ − 6x⁴ + 9x²', '6x⁵ − 24x³ + 18x']);
+SIMS.sign = relSim({period: 12000, state: {fixed: [1.7], k: 0}, model: () => Object.assign({}, CUBIC, {marks: []}),
+  opts: st => ({roots: st.k >= 2 ? [-1, 1] : null, dir: st.k >= 2, types: true, only: st.k === 2 ? [-1] : st.k === 3 ? [1] : null}),
+  steps: [st => { st.k = 0; st.fixed = [1.7]; }, st => { st.k = 1; st.fixed = [.2]; }, st => { st.k = 2; st.fixed = [-1]; }, st => { st.k = 3; st.fixed = [1]; }, st => { st.k = 4; st.fixed = null; }]});
+SIMS.none = () => ({frame(){}, step(){}});
+
+/* ================= presentation engine ================= */
+const stage = document.getElementById('stage');
+const slides = [...document.querySelectorAll('.slide')];
+const inst = [];
+let cur = 0;
+function fit(){ const k = Math.min(innerWidth / 1024, innerHeight / 768); stage.style.transform = `translate(-50%,-50%) scale(${k})`; }
+addEventListener('resize', fit); fit();
+function secs(i){ return [...slides[i].querySelectorAll('.sec')]; }
+function shown(i){ return secs(i).filter(s => s.classList.contains('on')).length; }
+function sim(i){
+  if (!inst[i]){ const s = slides[i]; const box = s.querySelector('.sim'); const fn = SIMS[s.dataset.sim] || SIMS.none; inst[i] = fn(box); }
+  return inst[i];
+}
+function show(i, nSecs){
+  slides.forEach((s, j) => s.classList.toggle('on', j === i));
+  secs(i).forEach((s, j) => s.classList.toggle('on', j < nSecs));
+  cur = i; sim(i).step(Math.max(0, nSecs - 1));
+  document.getElementById('count').textContent = `${i + 1} / ${slides.length}`;
+}
+function next(){
+  const all = secs(cur), k = shown(cur);
+  if (k < all.length){ all[k].classList.add('on'); sim(cur).step(k); }
+  else if (cur < slides.length - 1) show(cur + 1, 1);
+}
+function prev(){
+  const k = shown(cur);
+  if (k > 1){ secs(cur)[k - 1].classList.remove('on'); sim(cur).step(k - 2); }
+  else if (cur > 0) show(cur - 1, secs(cur - 1).length);
+}
+document.getElementById('next').onclick = next;
+document.getElementById('prev').onclick = prev;
+document.getElementById('fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+document.addEventListener('keydown', e => {
+  if (['INPUT', 'SELECT'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowLeft' || e.key === ' ' || e.key === 'PageDown'){ e.preventDefault(); next(); }
+  if (e.key === 'ArrowRight' || e.key === 'PageUp'){ e.preventDefault(); prev(); }
+});
+show(0, 1);
+let last = performance.now();
+function loop(t){ const dt = Math.min(t - last, 60); last = t; sim(cur).frame(dt); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
