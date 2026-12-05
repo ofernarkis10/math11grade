@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>פתרונות מפורטים: נגזרות של פונקציות מורכבות עם פונקציות טריגונומטריות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Detailed solutions: an answers table, then every question with its full solution shown (thinking, numbered steps, answer) */
+ol.exercises > li > .sol{margin-top:8px;padding:10px 14px;border-inline-start:3px solid var(--mark);background:var(--mark-soft);border-radius:0 6px 6px 0;scroll-margin-top:16px}
+#answers td:first-child{font-weight:700;white-space:nowrap} #answers td a{color:var(--accent);text-decoration:none}
+:root{
+  --bg:#f3f5f7; --paper:#ffffff; --ink:#1c2633; --muted:#5b6878; --line:#d9dfe6;
+  --accent:#1f6f8b; --accent-soft:#e3f0f5; --mark:#b4561e; --mark-soft:#fbeee5; --grid:rgba(31,111,139,.06);
+  --f-display:"Frank Ruhl Libre", "David", Georgia, serif;
+  --f-body:"Assistant", "Arial Hebrew", Arial, sans-serif;
+  --f-math:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12171d; --paper:#1a2129; --ink:#e4e9ef; --muted:#9aa7b6; --line:#2c3642;
+  --accent:#6cbcd6; --accent-soft:#1b313b; --mark:#f0a46f; --mark-soft:#3a2a1f; --grid:rgba(108,188,214,.05); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12171d; --paper:#1a2129; --ink:#e4e9ef; --muted:#9aa7b6; --line:#2c3642;
+  --accent:#6cbcd6; --accent-soft:#1b313b; --mark:#f0a46f; --mark-soft:#3a2a1f; --grid:rgba(108,188,214,.05); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.7;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;}
+.wrap{max-width:860px;margin:0 auto;padding-inline:16px;padding-block:32px 64px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.25;margin:0}
+h1{font-size:2.4rem}
+h2{font-size:1.75rem;color:var(--accent)}
+h3{font-size:1.2rem;margin-top:6px}
+p{margin:0}
+.m{font-family:var(--f-math);direction:ltr;unicode-bidi:isolate;font-size:.92em;white-space:nowrap}
+.lead{color:var(--muted);max-width:65ch}
+header{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:.8rem;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.back{color:var(--accent);font-weight:600;text-decoration:none;font-size:.95rem;width:fit-content}
+.back:hover,.back:focus-visible{text-decoration:underline}
+
+nav{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 20px}
+nav ol{margin:6px 0 0;padding-inline-start:22px;columns:2;column-gap:32px}
+nav a{color:var(--accent);text-decoration:none;font-weight:600}
+nav a:hover,nav a:focus-visible{text-decoration:underline}
+@media (max-width:560px){nav ol{columns:1}}
+
+.tablebox{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.95rem}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+th{background:var(--accent-soft);font-weight:700}
+tr:last-child td{border-bottom:0}
+td .m{font-size:1rem}
+
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:24px 24px 28px;display:flex;flex-direction:column;gap:14px;scroll-margin-top:16px}
+.meaning{max-width:68ch;display:flex;flex-direction:column;gap:10px}
+.formulas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.f{background:var(--accent-soft);border-radius:8px;padding:10px 14px;min-width:0}
+.f b{display:block;font-size:.85rem;color:var(--muted);font-weight:600}
+.f .m{font-size:1.02rem;white-space:normal}
+.big{background:var(--accent-soft);border-radius:10px;padding:16px 18px;text-align:center;display:flex;flex-direction:column;gap:6px}
+.big .m{font-size:1.25rem;font-weight:600;white-space:normal}
+.big small{color:var(--muted);font-size:.92rem}
+.example{border:1px dashed var(--accent);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.example .tag{font-size:.78rem;letter-spacing:.06em;font-weight:700;color:var(--accent)}
+.note{background:var(--mark-soft);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.note strong{color:var(--mark)}
+ul.mistakes{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px}
+ol.exercises{margin:0;padding-inline-start:24px;display:flex;flex-direction:column;gap:14px}
+ol.exercises li::marker{font-weight:700;color:var(--accent)}
+details{margin-top:6px}
+summary{cursor:pointer;color:var(--mark);font-weight:600;font-size:.92rem;width:fit-content}
+summary:focus-visible{outline:2px solid var(--mark);outline-offset:3px;border-radius:4px}
+details .sol{margin-top:6px;padding:10px 14px;border-inline-start:3px solid var(--mark);background:var(--mark-soft);border-radius:0 6px 6px 0}
+.steps{display:flex;flex-direction:column;gap:4px}
+.steps .m{white-space:normal}
+.level h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.level h2 small{font-family:var(--f-body);font-size:.9rem;color:var(--muted);font-weight:600}
+
+/* inner/outer machine diagram, drawn left-to-right like the formula */
+.machine{direction:ltr;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:14px 8px;font-family:var(--f-math);font-size:.95rem}
+.machine .box{border:2px solid var(--accent);border-radius:8px;padding:8px 12px;text-align:center;line-height:1.3;background:var(--paper)}
+.machine .box.out{border-color:var(--mark)}
+.machine .box small{display:block;font-family:var(--f-body);font-size:.75rem;color:var(--muted)}
+.machine .val{padding:6px 10px;background:var(--accent-soft);border-radius:99px}
+.machine .arr{color:var(--muted)}
+.inner{color:var(--accent);font-weight:600}
+.outer{color:var(--mark);font-weight:600}
+
+footer{color:var(--muted);font-size:.9rem;text-align:center}
+@media (max-width:480px){h1{font-size:1.9rem} section.ch{padding:18px 16px 22px}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+@media print{body{background:#fff} details{display:block} details .sol{display:block} summary{display:none} nav{display:none}}
+.lead a{color:var(--accent);font-weight:600}
+/* Every solution: "דרך החשיבה" (how to recognise the structure and choose the rule), numbered steps, and the answer */
+.think{background:var(--paper);border:1px solid var(--line);border-inline-start:3px solid var(--accent);border-radius:0 8px 8px 0;padding:10px 14px;display:flex;flex-direction:column;gap:4px}
+.think-h{font-size:.78rem;letter-spacing:.06em;font-weight:700;color:var(--accent)}
+.think p{margin:0}
+ol.st{margin:6px 0 0;padding-inline-start:24px;display:flex;flex-direction:column;gap:6px}
+ol.st li::marker{font-weight:700;color:var(--mark)}
+ol.st b{color:var(--mark)}
+.sol .ans{font-weight:700;border-top:1px dashed var(--line);padding-top:8px;margin-top:4px}
+</style>
+<!-- KaTeX: renders the LaTeX inside \( ... \) in every span.m (pinned version with integrity hashes) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false})"></script>
+<style>
+/* KaTeX inside the site's math spans: a bit larger than the old monospace, kept left-to-right inside Hebrew text */
+.m .katex{font-size:1.14em;position:relative}
+/* long formulas may wrap at = and operators on narrow screens */
+.m:has(.katex){white-space:normal}
+/* rows that hold a full-size fraction get extra line height */
+*:has(> .m .mfrac){line-height:2.15}
+td .m .katex{font-size:1.2em}
+</style>
+<script src="font-size.js"></script>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html#composite-derivatives">→ חזרה לנושא: נגזרות של פונקציות מורכבות</a>
+<header>
+  <span class="eyebrow">מתמטיקה · 5 יחידות · חשבון דיפרנציאלי · נגזרות של פונקציות מורכבות</span>
+  <h1>פתרונות מפורטים: נגזרות של פונקציות מורכבות עם פונקציות טריגונומטריות</h1>
+  <p class="lead">התשובות והפתרונות המפורטים לשאלות של דף <a href="composite-derivatives-04-trig-exercises.html">התרגילים עם פונקציות טריגונומטריות</a>. קודם טבלת תשובות לבדיקה מהירה, ואחריה כל השאלות עם פתרון מלא: דרך החשיבה, השלבים אחד אחד והתשובה. הכללים נמצאים בדף <a href="composite-derivatives-01-rules.html">כללי הגזירה של פונקציה מורכבת</a>.</p>
+</header>
+
+<nav aria-label="תוכן"><strong>תוכן</strong><ol>
+  <li><a href="#answers">טבלת תשובות</a></li>
+  <li><a href="#lvl1">רמה א׳: בסיס (1–6)</a></li>
+  <li><a href="#lvl2">רמה ב׳: ביסוס (7–12)</a></li>
+  <li><a href="#lvl3">רמה ג׳: רמת בגרות (13–16)</a></li>
+  <li><a href="composite-derivatives-04-trig-exercises.html">דף השאלות</a></li>
+  <li><a href="composite-derivatives-01-rules.html">חזרה לכללי הגזירה</a></li>
+</ol></nav>
+
+<div class="note"><strong>לפני שמתחילים:</strong> בכל שאלה זהו קודם את הפונקציה הפנימית ואת החיצונית. אחר כך גזרו לפי כלל השרשרת: <span class="m">\([f(g(x))]' = f'(g(x)) \cdot g'(x)\)</span>, ופשטו את התשובה.</div>
+
+<section class="ch" id="answers"><h2>טבלת תשובות</h2><p class="lead">התשובה הסופית של כל שאלה. לחיצה על מספר השאלה מובילה לפתרון המפורט.</p><div class="tablebox"><table><tr><th>שאלה</th><th>הפונקציה / השאלה</th><th>תשובה</th></tr>
+<tr><td><a href="#s1">1</a></td><td><span class="m">\(y = {\sin(3x)}\)</span></td><td><span class="m">\(y' = 3\cos(3x)\)</span></td></tr>
+<tr><td><a href="#s2">2</a></td><td><span class="m">\(y = {\cos(x^{2})}\)</span></td><td><span class="m">\(y' = -2x\sin(x^{2})\)</span></td></tr>
+<tr><td><a href="#s3">3</a></td><td><span class="m">\(y = {\sin^{2} x}\)</span></td><td><span class="m">\(y' = 2\sin x\cos x = \sin(2x)\)</span></td></tr>
+<tr><td><a href="#s4">4</a></td><td><span class="m">\(y = {\cos(5x - 1)}\)</span></td><td><span class="m">\(y' = -5\sin(5x-1)\)</span></td></tr>
+<tr><td><a href="#s5">5</a></td><td><span class="m">\(y = {\sin\left(\dfrac{x}{2}\right)}\)</span></td><td><span class="m">\(y' = \tfrac12\cos\left(\tfrac{x}{2}\right)\)</span></td></tr>
+<tr><td><a href="#s6">6</a></td><td><span class="m">\(y = {\tan(x^{2})}\)</span></td><td><span class="m">\(y' = \dfrac{2x}{\cos^{2}(x^{2})}\)</span></td></tr>
+<tr><td><a href="#s7">7</a></td><td><span class="m">\(y = {\tan(2x)}\)</span></td><td><span class="m">\(y' = \dfrac{2}{\cos^{2}(2x)}\)</span></td></tr>
+<tr><td><a href="#s8">8</a></td><td><span class="m">\(y = {\cos^{3}(2x)}\)</span></td><td><span class="m">\(y' = -6\cos^{2}(2x)\sin(2x)\)</span></td></tr>
+<tr><td><a href="#s9">9</a></td><td><span class="m">\(y = x \cdot {\sin(2x)}\)</span></td><td><span class="m">\(y' = \sin(2x) + 2x\cos(2x)\)</span></td></tr>
+<tr><td><a href="#s10">10</a></td><td><span class="m">\(y = {\sin(3x)} \cdot {\cos(3x)}\)</span></td><td><span class="m">\(y' = 3\cos(6x)\)</span></td></tr>
+<tr><td><a href="#s11">11</a></td><td><span class="m">\(y = \sqrt{1 + {\cos^{2} x}}\)</span></td><td><span class="m">\(y' = -\dfrac{\sin x\cos x}{\sqrt{1+\cos^{2}x}}\)</span></td></tr>
+<tr><td><a href="#s12">12</a></td><td><span class="m">\(y = \dfrac{1}{{\sin^{2} x}}\)</span></td><td><span class="m">\(y' = -\dfrac{2\cos x}{\sin^{3}x}\)</span></td></tr>
+<tr><td><a href="#s13">13</a></td><td>גזרו את <span class="m">\(y = \sqrt{{\sin x}}\)</span> ואת <span class="m">\(y = {\sin(\sqrt{x})}\)</span>. מה ההבדל?</td><td>שתי הנגזרות שונות: <span class="m">\(\dfrac{\cos x}{2\sqrt{\sin x}}\)</span> לעומת <span class="m">\(\dfrac{\cos\sqrt{x}}{2\sqrt{x}}\)</span></td></tr>
+<tr><td><a href="#s14">14</a></td><td>גזרו את <span class="m">\(y = ({\sin x} + {\cos x})^{2}\)</span> והראו שהתוצאה שווה ל־<span class="m">\(2{\cos(2x)}\)</span>.</td><td><span class="m">\(y' = 2\cos(2x)\)</span></td></tr>
+<tr><td><a href="#s15">15</a></td><td>מצאו את משוואת המשיק לגרף <span class="m">\(y = {\sin^{2} x}\)</span> בנקודה שבה <span class="m">\(x = \dfrac{{\pi}}{4}\)</span>.</td><td><span class="m">\(y = x-\tfrac{\pi}{4}+\tfrac12\)</span></td></tr>
+<tr><td><a href="#s16">16</a></td><td>מצאו את נקודות הקיצון של <span class="m">\(f(x) = {\sin^{2} x} + {\cos x}\)</span> בתחום <span class="m">\(0 \lt x \lt 2{\pi}\)</span>.</td><td>מקסימום ב־<span class="m">\((\tfrac{\pi}{3},\tfrac54)\)</span> וב־<span class="m">\((\tfrac{5\pi}{3},\tfrac54)\)</span>, מינימום ב־<span class="m">\((\pi,-1)\)</span>.</td></tr>
+</table></div></section>
+
+<section class="ch level" id="lvl1"><h2>רמה א׳: בסיס <small>שאלות 1–6</small></h2><p class="lead">הפעלה ישירה של כלל אחד מהטבלה.</p><ol class="exercises" start="1">
+<li><span class="m">\(y = {\sin(3x)}\)</span><div class="sol steps" id="s1"><div class="think"><span class="think-h">דרך החשיבה</span><p>סינוס של ביטוי. החיצונית היא <span class="m">\(\sin\)</span>, ונגזרתה <span class="m">\(\cos\)</span> של <strong>אותו</strong> ביטוי. אחר כך כופלים בנגזרת של מה שבתוך הסינוס.</p></div><ol class="st"><li><b>זיהוי המבנה:</b> פנימית <span class="m">\(u = 3x\)</span>, חיצונית <span class="m">\(\sin u\)</span>.</li><li><b>נגזרת החיצונית:</b> <span class="m">\(\cos(3x)\)</span></li><li><b>נגזרת הפנימית:</b> <span class="m">\((3x)' = 3\)</span></li><li><b>כפל ופישוט:</b> <span class="m">\(y' = 3\cos(3x)\)</span></li></ol><p class="ans">תשובה: <span class="m">\(y' = 3\cos(3x)\)</span></p></div></li>
+<li><span class="m">\(y = {\cos(x^{2})}\)</span><div class="sol steps" id="s2"><div class="think"><span class="think-h">דרך החשיבה</span><p>קוסינוס של <span class="m">\(x^{2}\)</span>. שימו לב: <span class="m">\(\cos(x^{2})\)</span> (הזווית בריבוע) שונה מ־<span class="m">\(\cos^{2}x\)</span> (התוצאה בריבוע). כאן הריבוע בתוך הקוסינוס, ולכן הוא הפנימית.</p></div><ol class="st"><li><b>זיהוי המבנה:</b> פנימית <span class="m">\(u = x^{2}\)</span>, חיצונית <span class="m">\(\cos u\)</span>.</li><li><b>נגזרת החיצונית:</b> <span class="m">\(-\sin(x^{2})\)</span> — הנגזרת של קוסינוס היא מינוס סינוס.</li><li><b>נגזרת הפנימית:</b> <span class="m">\((x^{2})' = 2x\)</span></li><li><b>כפל ופישוט:</b> <span class="m">\(y' = -\sin(x^{2})\cdot 2x = -2x\sin(x^{2})\)</span></li></ol><p class="ans">תשובה: <span class="m">\(y' = -2x\sin(x^{2})\)</span></p></div></li>
+<li><span class="m">\(y = {\sin^{2} x}\)</span><div class="sol steps" id="s3"><div class="think"><span class="think-h">דרך החשיבה</span><p><span class="m">\(\sin^{2}x\)</span> פירושו <span class="m">\((\sin x)^{2}\)</span>: קודם מחשבים סינוס, ואז מעלים בריבוע. מה שמחושב <strong>אחרון</strong> הוא החיצונית — כאן הריבוע.</p></div><ol class="st"><li><b>כתיבה כחזקה:</b> <span class="m">\(y = (\sin x)^{2}\)</span>. פנימית <span class="m">\(u = \sin x\)</span>, חיצונית <span class="m">\(u^{2}\)</span>.</li><li><b>נגזרת החיצונית:</b> <span class="m">\(2\sin x\)</span></li><li><b>נגזרת הפנימית:</b> <span class="m">\((\sin x)' = \cos x\)</span></li><li><b>כפל ופישוט:</b> <span class="m">\(y' = 2\sin x\cos x = \sin(2x)\)</span> (זהות הזווית הכפולה).</li></ol><p class="ans">תשובה: <span class="m">\(y' = 2\sin x\cos x = \sin(2x)\)</span></p></div></li>
+<li><span class="m">\(y = {\cos(5x - 1)}\)</span><div class="sol steps" id="s4"><div class="think"><span class="think-h">דרך החשיבה</span><p>קוסינוס של ביטוי לינארי. שני דברים לזכור: נגזרת קוסינוס היא <strong>מינוס</strong> סינוס, והזווית בתוך הסינוס נשארת <span class="m">\(5x-1\)</span>.</p></div><ol class="st"><li><b>זיהוי המבנה:</b> פנימית <span class="m">\(u = 5x-1\)</span>, חיצונית <span class="m">\(\cos u\)</span>.</li><li><b>נגזרת החיצונית:</b> <span class="m">\(-\sin(5x-1)\)</span></li><li><b>נגזרת הפנימית:</b> <span class="m">\(5\)</span></li><li><b>כפל ופישוט:</b> <span class="m">\(y' = -5\sin(5x-1)\)</span></li></ol><p class="ans">תשובה: <span class="m">\(y' = -5\sin(5x-1)\)</span></p></div></li>
+<li><span class="m">\(y = {\sin\left(\dfrac{x}{2}\right)}\)</span><div class="sol steps" id="s5"><div class="think"><span class="think-h">דרך החשיבה</span><p>סינוס של <span class="m">\(\tfrac{x}{2}\)</span>. כדאי לראות את <span class="m">\(\tfrac{x}{2}\)</span> כ־<span class="m">\(\tfrac12 x\)</span>: ביטוי לינארי שהנגזרת שלו <span class="m">\(\tfrac12\)</span>.</p></div><ol class="st"><li><b>זיהוי המבנה:</b> פנימית <span class="m">\(u = \tfrac{x}{2}\)</span>, חיצונית <span class="m">\(\sin u\)</span>.</li><li><b>נגזרת החיצונית:</b> <span class="m">\(\cos\left(\tfrac{x}{2}\right)\)</span></li><li><b>נגזרת הפנימית:</b> <span class="m">\(\tfrac12\)</span></li><li><b>כפל ופישוט:</b> <span class="m">\(y' = \tfrac12\cos\left(\tfrac{x}{2}\right)\)</span></li></ol><p class="ans">תשובה: <span class="m">\(y' = \tfrac12\cos\left(\tfrac{x}{2}\right)\)</span></p></div></li>
+<li><span class="m">\(y = {\tan(x^{2})}\)</span><div class="sol steps" id="s6"><div class="think"><span class="think-h">דרך החשיבה</span><p>טנגנס של <span class="m">\(x^{2}\)</span>. הנגזרת של <span class="m">\(\tan u\)</span> היא <span class="m">\(\dfrac{1}{\cos^{2}u}\)</span>, ואת הנגזרת הפנימית מעלים למונה.</p></div><ol class="st"><li><b>זיהוי המבנה:</b> פנימית <span class="m">\(u = x^{2}\)</span>, חיצונית <span class="m">\(\tan u\)</span>.</li><li><b>נגזרת החיצונית:</b> <span class="m">\(\dfrac{1}{\cos^{2}(x^{2})}\)</span></li><li><b>נגזרת הפנימית:</b> <span class="m">\(2x\)</span></li><li><b>כפל ופישוט:</b> <span class="m">\(y' = \dfrac{2x}{\cos^{2}(x^{2})}\)</span></li></ol><p class="ans">תשובה: <span class="m">\(y' = \dfrac{2x}{\cos^{2}(x^{2})}\)</span></p></div></li>
+</ol></section>
+
+<section class="ch level" id="lvl2"><h2>רמה ב׳: ביסוס <small>שאלות 7–12</small></h2><p class="lead">שורשים עם פנימית ריבועית, שילוב עם מכפלה ומנה, ושתי שכבות של הרכבה. פשטו את התשובה.</p><ol class="exercises" start="7">
+<li><span class="m">\(y = {\tan(2x)}\)</span><div class="sol steps" id="s7"><div class="think"><span class="think-h">דרך החשיבה</span><p>טנגנס של <span class="m">\(2x\)</span>: החיצונית <span class="m">\(\tan\)</span> והפנימית לינארית. כמו בשאלה 6, רק שהנגזרת הפנימית היא מספר.</p></div><ol class="st"><li><b>זיהוי המבנה:</b> פנימית <span class="m">\(u = 2x\)</span>, חיצונית <span class="m">\(\tan u\)</span>.</li><li><b>נגזרת החיצונית:</b> <span class="m">\(\dfrac{1}{\cos^{2}(2x)}\)</span></li><li><b>נגזרת הפנימית:</b> <span class="m">\(2\)</span></li><li><b>כפל ופישוט:</b> <span class="m">\(y' = \dfrac{2}{\cos^{2}(2x)}\)</span></li></ol><p class="ans">תשובה: <span class="m">\(y' = \dfrac{2}{\cos^{2}(2x)}\)</span></p></div></li>
+<li><span class="m">\(y = {\cos^{3}(2x)}\)</span><div class="sol steps" id="s8"><div class="think"><span class="think-h">דרך החשיבה</span><p>שלוש שכבות: <span class="m">\(x \to 2x \to \cos(2x) \to (\cos 2x)^{3}\)</span>. גוזרים מבחוץ פנימה, שכבה אחר שכבה, וכופלים את כל הנגזרות.</p></div><ol class="st"><li><b>זיהוי המבנה:</b> חיצונית <span class="m">\(u^{3}\)</span>, אמצעית <span class="m">\(\cos v\)</span>, פנימית <span class="m">\(v = 2x\)</span>.</li><li><b>שכבה חיצונית:</b> <span class="m">\(3\cos^{2}(2x)\)</span></li><li><b>שכבה אמצעית:</b> <span class="m">\(-\sin(2x)\)</span></li><li><b>שכבה פנימית:</b> <span class="m">\(2\)</span></li><li><b>כפל ופישוט:</b> <span class="m">\(y' = 3\cos^{2}(2x)\cdot(-\sin 2x)\cdot 2 = -6\cos^{2}(2x)\sin(2x)\)</span></li></ol><p class="ans">תשובה: <span class="m">\(y' = -6\cos^{2}(2x)\sin(2x)\)</span></p></div></li>
+<li><span class="m">\(y = x \cdot {\sin(2x)}\)</span><div class="sol steps" id="s9"><div class="think"><span class="think-h">דרך החשיבה</span><p>מכפלה של <span class="m">\(x\)</span> בסינוס. כלל המכפלה, והסינוס של <span class="m">\(2x\)</span> נגזר בשרשרת.</p></div><ol class="st"><li><b>זיהוי המבנה:</b> <span class="m">\(f = x\)</span>, <span class="m">\(g = \sin(2x)\)</span>.</li><li><b>הנגזרות של הגורמים:</b> <span class="m">\(f' = 1\)</span>; <span class="m">\(g' = 2\cos(2x)\)</span></li><li><b>הצבה בכלל המכפלה:</b> <span class="m">\(y' = \sin(2x) + 2x\cos(2x)\)</span></li></ol><p class="ans">תשובה: <span class="m">\(y' = \sin(2x) + 2x\cos(2x)\)</span></p></div></li>
+<li><span class="m">\(y = {\sin(3x)} \cdot {\cos(3x)}\)</span><div class="sol steps" id="s10"><div class="think"><span class="think-h">דרך החשיבה</span><p>מכפלה של סינוס בקוסינוס של אותה זווית. אפשר כלל מכפלה, אבל אם מזהים את הזהות <span class="m">\(\sin\alpha\cos\alpha = \tfrac12\sin 2\alpha\)</span>, הפונקציה הופכת לסינוס אחד והגזירה קצרה. כדאי תמיד לבדוק אם פישוט <strong>לפני</strong> הגזירה חוסך עבודה.</p></div><ol class="st"><li><b>דרך א׳: כלל המכפלה:</b> <span class="m">\(y' = 3\cos 3x\cdot\cos 3x + \sin 3x\cdot(-3\sin 3x) = 3(\cos^{2}3x - \sin^{2}3x)\)</span></li><li><b>זהות:</b> <span class="m">\(\cos^{2}\alpha - \sin^{2}\alpha = \cos 2\alpha\)</span>, ולכן <span class="m">\(y' = 3\cos(6x)\)</span></li><li><b>דרך ב׳: פישוט קודם:</b> <span class="m">\(y = \tfrac12\sin(6x) \Rightarrow y' = \tfrac12\cdot 6\cos(6x) = 3\cos(6x)\)</span></li></ol><p class="ans">תשובה: <span class="m">\(y' = 3\cos(6x)\)</span></p></div></li>
+<li><span class="m">\(y = \sqrt{1 + {\cos^{2} x}}\)</span><div class="sol steps" id="s11"><div class="think"><span class="think-h">דרך החשיבה</span><p>שלוש שכבות: שורש ← ריבוע ← קוסינוס. כלומר <span class="m">\(x \to \cos x \to 1+\cos^{2}x \to \sqrt{\ldots}\)</span>. גוזרים מבחוץ פנימה.</p></div><ol class="st"><li><b>שכבה חיצונית (שורש):</b> <span class="m">\(\dfrac{1}{2\sqrt{1+\cos^{2}x}}\)</span></li><li><b>שכבה אמצעית (<span class="m">\(1+u^{2}\)</span>):</b> <span class="m">\(2\cos x\)</span></li><li><b>שכבה פנימית:</b> <span class="m">\((\cos x)' = -\sin x\)</span></li><li><b>כפל ופישוט:</b> <span class="m">\(y' = \dfrac{2\cos x\cdot(-\sin x)}{2\sqrt{1+\cos^{2}x}} = -\dfrac{\sin x\cos x}{\sqrt{1+\cos^{2}x}}\)</span></li></ol><p class="ans">תשובה: <span class="m">\(y' = -\dfrac{\sin x\cos x}{\sqrt{1+\cos^{2}x}}\)</span></p></div></li>
+<li><span class="m">\(y = \dfrac{1}{{\sin^{2} x}}\)</span><div class="sol steps" id="s12"><div class="think"><span class="think-h">דרך החשיבה</span><p>אחד חלקי סינוס בריבוע. כותבים <span class="m">\((\sin x)^{-2}\)</span> — חזקה שלילית של סינוס — וגוזרים בשרשרת.</p></div><ol class="st"><li><b>כתיבה כחזקה:</b> <span class="m">\(y = (\sin x)^{-2}\)</span></li><li><b>נגזרת החיצונית:</b> <span class="m">\(-2(\sin x)^{-3}\)</span></li><li><b>נגזרת הפנימית:</b> <span class="m">\(\cos x\)</span></li><li><b>כפל ופישוט:</b> <span class="m">\(y' = -2(\sin x)^{-3}\cos x = -\dfrac{2\cos x}{\sin^{3}x}\)</span></li></ol><p class="ans">תשובה: <span class="m">\(y' = -\dfrac{2\cos x}{\sin^{3}x}\)</span></p></div></li>
+</ol></section>
+
+<section class="ch level" id="lvl3"><h2>רמה ג׳: רמת בגרות <small>שאלות 13–16</small></h2><p class="lead">כמה שכבות, משיק, נקודות קיצון ונגזרת בנקודה.</p><ol class="exercises" start="13">
+<li>גזרו את <span class="m">\(y = \sqrt{{\sin x}}\)</span> ואת <span class="m">\(y = {\sin(\sqrt{x})}\)</span>. מה ההבדל?<div class="sol steps" id="s13"><div class="think"><span class="think-h">דרך החשיבה</span><p>שתי פונקציות עם אותם "חלקים" — שורש וסינוס — אבל בסדר הפוך. השאלה היא מה מחשבים <strong>אחרון</strong>: זו החיצונית. ב־<span class="m">\(\sqrt{\sin x}\)</span> מחשבים סינוס ואז שורש; ב־<span class="m">\(\sin\sqrt{x}\)</span> מחשבים שורש ואז סינוס.</p></div><ol class="st"><li><b><span class="m">\(y = \sqrt{\sin x}\)</span>:</b> חיצונית שורש, פנימית <span class="m">\(\sin x\)</span>: <span class="m">\(y' = \dfrac{\cos x}{2\sqrt{\sin x}}\)</span></li><li><b><span class="m">\(y = \sin(\sqrt{x})\)</span>:</b> חיצונית סינוס, פנימית <span class="m">\(\sqrt{x}\)</span>: <span class="m">\(y' = \cos(\sqrt{x})\cdot\dfrac{1}{2\sqrt{x}} = \dfrac{\cos\sqrt{x}}{2\sqrt{x}}\)</span></li><li><b>ההבדל:</b> בראשונה הקוסינוס במונה והשורש של <span class="m">\(\sin x\)</span> במכנה; בשנייה הקוסינוס הוא של <span class="m">\(\sqrt{x}\)</span> ובמכנה שורש של <span class="m">\(x\)</span>. סדר ההרכבה משנה את התוצאה.</li></ol><p class="ans">תשובה: שתי הנגזרות שונות: <span class="m">\(\dfrac{\cos x}{2\sqrt{\sin x}}\)</span> לעומת <span class="m">\(\dfrac{\cos\sqrt{x}}{2\sqrt{x}}\)</span></p></div></li>
+<li>גזרו את <span class="m">\(y = ({\sin x} + {\cos x})^{2}\)</span> והראו שהתוצאה שווה ל־<span class="m">\(2{\cos(2x)}\)</span>.<div class="sol steps" id="s14"><div class="think"><span class="think-h">דרך החשיבה</span><p>ביטוי בסוגריים בריבוע — שרשרת. אחרי הגזירה מקבלים מכפלה של סכום בהפרש, שזה בדיוק המבנה <span class="m">\((a+b)(a-b) = a^{2}-b^{2}\)</span>, ואז זהות הזווית הכפולה.</p></div><ol class="st"><li><b>זיהוי המבנה:</b> פנימית <span class="m">\(u = \sin x+\cos x\)</span>, חיצונית <span class="m">\(u^{2}\)</span>.</li><li><b>גזירה:</b> <span class="m">\(y' = 2(\sin x+\cos x)(\cos x-\sin x)\)</span></li><li><b>נוסחת הכפל המקוצר:</b> <span class="m">\((\cos x+\sin x)(\cos x-\sin x) = \cos^{2}x-\sin^{2}x = \cos 2x\)</span></li><li><b>בדיקה בדרך אחרת:</b> <span class="m">\(y = \sin^{2}x+2\sin x\cos x+\cos^{2}x = 1+\sin 2x \Rightarrow y' = 2\cos 2x\)</span> ✓</li></ol><p class="ans">תשובה: <span class="m">\(y' = 2\cos(2x)\)</span></p></div></li>
+<li>מצאו את משוואת המשיק לגרף <span class="m">\(y = {\sin^{2} x}\)</span> בנקודה שבה <span class="m">\(x = \dfrac{{\pi}}{4}\)</span>.<div class="sol steps" id="s15"><div class="think"><span class="think-h">דרך החשיבה</span><p>שוב נקודה ושיפוע. את <span class="m">\(\sin^{2}x\)</span> גוזרים בשרשרת (כמו בשאלה 3), ואת הערכים ב־<span class="m">\(\tfrac{\pi}{4}\)</span> יודעים בעל פה.</p></div><ol class="st"><li><b>הנקודה:</b> <span class="m">\(y\left(\tfrac{\pi}{4}\right) = \left(\tfrac{\sqrt2}{2}\right)^{2} = \tfrac12\)</span></li><li><b>הנגזרת:</b> <span class="m">\(y' = 2\sin x\cos x = \sin(2x)\)</span></li><li><b>השיפוע:</b> <span class="m">\(y'\left(\tfrac{\pi}{4}\right) = \sin\tfrac{\pi}{2} = 1\)</span></li><li><b>משוואת המשיק:</b> <span class="m">\(y-\tfrac12 = x-\tfrac{\pi}{4} \Rightarrow y = x-\tfrac{\pi}{4}+\tfrac12\)</span></li></ol><p class="ans">תשובה: <span class="m">\(y = x-\tfrac{\pi}{4}+\tfrac12\)</span></p></div></li>
+<li>מצאו את נקודות הקיצון של <span class="m">\(f(x) = {\sin^{2} x} + {\cos x}\)</span> בתחום <span class="m">\(0 \lt x \lt 2{\pi}\)</span>.<div class="sol steps" id="s16"><div class="think"><span class="think-h">דרך החשיבה</span><p>הנגזרת יוצאת עם <span class="m">\(\sin x\)</span> בשני האיברים, ולכן מוציאים אותו כגורם משותף. מכפלה שווה לאפס כשאחד הגורמים אפס — כך מקבלים שתי משוואות טריגונומטריות פשוטות. את הסימן בודקים בכל קטע לפי שני הגורמים.</p></div><ol class="st"><li><b>הנגזרת:</b> <span class="m">\(f'(x) = 2\sin x\cos x - \sin x = \sin x(2\cos x-1)\)</span></li><li><b>איפוס:</b> <span class="m">\(\sin x = 0 \Rightarrow x = \pi\)</span>; <span class="m">\(\cos x = \tfrac12 \Rightarrow x = \tfrac{\pi}{3},\ \tfrac{5\pi}{3}\)</span></li><li><b>סימן:</b> <span class="m">\(+\)</span> ב־<span class="m">\((0,\tfrac{\pi}{3})\)</span>, <span class="m">\(-\)</span> ב־<span class="m">\((\tfrac{\pi}{3},\pi)\)</span>, <span class="m">\(+\)</span> ב־<span class="m">\((\pi,\tfrac{5\pi}{3})\)</span>, <span class="m">\(-\)</span> ב־<span class="m">\((\tfrac{5\pi}{3},2\pi)\)</span>.</li><li><b>ערכים:</b> <span class="m">\(f\left(\tfrac{\pi}{3}\right) = \tfrac34+\tfrac12 = \tfrac54\)</span>, <span class="m">\(f(\pi) = 0-1 = -1\)</span>, <span class="m">\(f\left(\tfrac{5\pi}{3}\right) = \tfrac54\)</span>.</li></ol><p class="ans">תשובה: מקסימום ב־<span class="m">\((\tfrac{\pi}{3},\tfrac54)\)</span> וב־<span class="m">\((\tfrac{5\pi}{3},\tfrac54)\)</span>, מינימום ב־<span class="m">\((\pi,-1)\)</span>.</p></div></li>
+</ol></section>
+
+<footer>נגזרות של פונקציות מורכבות עם פונקציות טריגונומטריות · פתרונות מפורטים ל־<a href="composite-derivatives-04-trig-exercises.html">דף התרגילים</a></footer>
+</div>
+</body>
+</html>
