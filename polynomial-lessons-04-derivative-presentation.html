@@ -236,7 +236,40 @@ const I=s=>s.replace(/(?<![A-Za-z])([A-Za-z])(?![A-Za-z])/g,'<i>$1</i>').replace
 const L_=s=>LT(I(s));
 const Y='#E5A800', B2=COL.teal, GT={x1:25,y0:0,y1:80,xs:5,ys:20}, GS={x1:150,y0:-2500,y1:9500,xs:25,ys:2000};
 
+
+/* ===== The problem slide (opens the lesson): a plain 2D picture of the question, before any formula ===== */
+const PB_BOX=`style="background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10)"`;
+const pbT=(x,y,t,c='#24345C',fs=13,fw=700,an='middle',halo=false)=>{const he=/[\u0590-\u05FF]/.test(t); if(he&&an!=='middle') an=an==='start'?'end':'start';
+  return `<text x="${x}" y="${y}" font-size="${fs}" font-weight="${fw}" fill="${c}" text-anchor="${an}"${halo?' paint-order="stroke" stroke="#fff" stroke-width="3"':''}${he?' direction="rtl"':' direction="ltr" unicode-bidi="bidi-override" style="direction:ltr;unicode-bidi:bidi-override"'}>${t}</text>`;};
+const pbN=v=>{const s=(Math.round(v*100)/100).toString();const [a,b]=s.replace('-','−').split('.');return a.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(b?'.'+b:'');};
+const pbG=(d,inner)=>`<g class="a" style="--d:${d}s">${inner}</g>`;
+
+function pbRate(){
+  const W=620,H=440;
+  let g='';
+  const row=(y,title,c,vals,steps,d0,q=false)=>{let s=pbT(600,y-52,title,c,14,700,'end');
+    vals.forEach((v,i)=>{const x=560-i*124;
+      s+=pbG(d0+i*.4,`<rect x="${x-40}" y="${y-22}" width="80" height="40" rx="10" fill="#fff" stroke="${c}" stroke-width="2.5"/>`+pbT(x,y+5,v,'#24345C',15)+pbT(x,y+38,steps[i],'#5D6B86',12,500));
+      if(i) s+=pbG(d0+i*.4+.2,`<path d="M${x+82},${y-2} L${x+44},${y-2}" stroke="${c}" stroke-width="2.5" marker-end="url(#pbArr)"/>`+pbT(x+62,y-30,q?'?':(vals[i]&&'+'+(row.inc)),c,13));
+    });return s;};
+  g+=`<defs><marker id="pbArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5D6B86"/></marker></defs>`;
+  row.inc='2 ₪'; g+=row(80,'🚕 מונית: עוד ק״מ ועוד ק״מ',COL.yellow==='#FFC845'?'#B8860B':COL.yellow,['20 ₪','22 ₪','24 ₪','26 ₪','28 ₪'],['4 ק״מ','5 ק״מ','6 ק״מ','7 ק״מ','8 ק״מ'],.3);
+  row.inc='40 ₪'; g+=row(220,'👕 רווח: עוד חולצה ועוד חולצה',GAIN,['2,000','2,040','2,080','2,120','2,160'],['100 חולצות','101','102','103','104'],2.4);
+  g+=row(360,'👕 אחרי 500 חולצות המחיר יורד ל־30 ₪',LOSS,['18,000','?','?','?','?'],['500 חולצות','501','502','503','504'],4.6,true);
+  return `<svg viewBox="0 0 ${W} ${H}" ${PB_BOX}>${g}</svg>`;
+}
+
 const STEPS=[
+ {tag:'הבעיה',title:'בכמה זה משתנה?',
+  body:()=>`עד עכשיו שאלנו <b>"כמה?"</b> – כמה עולה נסיעה, כמה מרוויחים.<br>
+   היום נשאל שאלה אחרת: <b>"בכמה זה משתנה?"</b>
+   <ul class="why"><li>🚕 עוד קילומטר אחד – בכמה מתייקרת הנסיעה?</li>
+   <li>👕 עוד חולצה אחת – בכמה גדל הרווח?</li>
+   <li>👕 ואם אחרי 500 חולצות בעל החנות מוריד את המחיר ל־30 ₪ – האם הרווח עוד גדל?</li></ul>
+   משמאל: הנסיעה והרווח, צעד אחרי צעד.
+   <div class="tip">💡 נחשו: בשורה האחרונה – בכמה גדל הרווח בכל חולצה, אם החולצה עולה לו 20 ₪ ונמכרת ב־30 ₪? למה בעל חנות יעשה דבר כזה?</div>`,
+  scene:()=>A(.1,pbRate())},
+
  {tag:'פתיחה',title:'שאלה חדשה על אותן פונקציות',
   body:()=>`בשני השיעורים הקודמים בנינו פונקציות:<br>
    🚕 המחיר של נסיעה במונית: ${L_('P(d) = 12 + 2d')}<br>

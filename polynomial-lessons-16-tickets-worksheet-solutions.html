@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>פתרונות מלאים: דף עבודה כרטיסים להצגה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false})"></script>
+<style>
+/* Full worked solutions for polynomial-lessons-15 (tickets MCQ worksheet). A regular public page: every solution is shown, nothing is collapsed.
+   Site solution format: step headings are sentences on the right, every expression on its own line on the left. */
+:root{--bg:#f3f5f7;--paper:#fff;--ink:#1c2633;--muted:#5b6878;--line:#d9dfe6;--accent:#1f6f8b;--accent-soft:#e3f0f5;--mark:#b4561e;--ok:#2f7a4a;--ok-soft:#e5f3ea;
+  --f-display:"Frank Ruhl Libre","David",Georgia,serif;--f-body:"Assistant","Arial Hebrew",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.65}
+.wrap{max-width:860px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:18px}
+h1,h2{font-family:var(--f-display);margin:0;line-height:1.25} h1{font-size:2rem} h2{font-size:1.35rem;color:var(--accent)}
+p{margin:0}
+.m{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.back{color:var(--accent);font-weight:600;text-decoration:none;font-size:.95rem}
+.lead{color:var(--muted)}
+.keytab{border-collapse:collapse;width:100%;table-layout:fixed;background:var(--paper)}
+.keytab th,.keytab td{border:1px solid var(--line);text-align:center;padding:4px}
+.keytab th{background:var(--accent-soft)}
+.keytab td{font-weight:700;color:var(--ok)}
+.sec-h{margin-top:8px}
+section.q{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 18px 16px;break-inside:avoid}
+.qh{display:flex;gap:10px;align-items:baseline;font-weight:700}
+.qh .n{font-family:var(--f-display);color:var(--accent);font-size:1.1rem}
+.qh .a{margin-inline-start:auto;background:var(--ok-soft);color:var(--ok);border-radius:99px;padding:0 12px;font-size:.95rem;white-space:nowrap}
+.stem{color:var(--muted);margin:8px 0 6px}
+ol.st{margin:4px 0 0;padding-inline-start:24px;display:flex;flex-direction:column;gap:8px}
+ol.st li::marker{font-weight:700;color:var(--mark)}
+ol.st .lab{display:block;font-weight:700;color:var(--mark)}
+.ml{display:flex;flex-direction:column;gap:3px}
+.ml-m{direction:ltr;text-align:left;unicode-bidi:isolate;line-height:2.1}
+.ml-t{text-align:right;line-height:2}
+.ans{background:var(--ok-soft);border-radius:6px;padding:6px 12px;font-weight:600;margin-top:8px}
+.ans b{color:var(--ok)}
+.why{font-size:.94rem;color:var(--muted);margin-top:6px}
+.tools{display:flex;gap:8px}
+.tools button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--paper);color:var(--accent);border-radius:99px;padding:3px 14px;cursor:pointer}
+@media print{.tools,.back{display:none}body{background:#fff}section.q{break-inside:avoid}}
+</style>
+<script src="font-size.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header style="display:flex;flex-direction:column;gap:8px">
+  <a class="back" href="index.html#poly-lesson-tickets">→ חזרה לשיעור: כרטיסים להצגה</a>
+  <h1>פתרונות מלאים: דף עבודה כרטיסים להצגה</h1>
+  <p class="lead">הסבר מלא לכל 8 השאלות של <a href="polynomial-lessons-15-tickets-worksheet.html">דף העבודה</a>, כולל למה התשובות האחרות שגויות. המודל: <span class="m">\(q(p) = 600 - 5p\)</span>, <span class="m">\(R(p) = 600p - 5p^{2}\)</span>.</p>
+</header>
+
+<table class="keytab">
+  <tr><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr>
+  <tr><td>ב</td><td>ג</td><td>א</td><td>ד</td><td>ג</td><td>א</td><td>ב</td><td>ד</td></tr>
+</table>
+
+<section class="q"><div class="qh"><span class="n">שאלה 1</span><span class="a">תשובה ב</span></div>
+  <p class="stem">מה ההכנסה כשכרטיס עולה 40 ₪?</p>
+  <ol class="st">
+    <li><span class="lab">מחשבים כמה כרטיסים נמכרים במחיר 40</span><div class="ml"><div class="ml-m"><span class="m">\(q(p) = 600 - 5p\)</span></div><div class="ml-m"><span class="m">\(q(40) = 600 - 5 \cdot 40 = 400\)</span></div></div></li><li><span class="lab">כופלים את המחיר במספר הכרטיסים</span><div class="ml"><div class="ml-m"><span class="m">\(R(p) = p \cdot q(p)\)</span></div><div class="ml-m"><span class="m">\(R(40) = 40 \cdot 400 = 16{,}000\)</span></div></div></li><li><span class="lab">בודקים בפולינום</span><div class="ml"><div class="ml-m"><span class="m">\(R(40) = 600 \cdot 40 - 5 \cdot 40^{2} = 24{,}000 - 8{,}000 = 16{,}000\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> 16,000 ₪.</div>
+  <p class="why">24,000 ₪ מתקבל כששוכחים את האיבר <span class="m">\(-5p^{2}\)</span> – כאילו כל 600 הקונים נשארו. 400 הוא מספר הכרטיסים, לא ההכנסה.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 2</span><span class="a">תשובה ג</span></div>
+  <p class="stem">כמה כרטיסים נמכרים כשכרטיס עולה 80 ₪?</p>
+  <ol class="st">
+    <li><span class="lab">מציבים <span class="m">\(p = 80\)</span> בפונקציית הכרטיסים</span><div class="ml"><div class="ml-m"><span class="m">\(q(p) = 600 - 5p\)</span></div><div class="ml-m"><span class="m">\(q(80) = 600 - 5 \cdot 80 = 600 - 400 = 200\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ג:</b> 200 כרטיסים.</div>
+  <p class="why">520 מתקבל כששוכחים להכפיל ב־5 (<span class="m">\(600 - 80\)</span>). 16,000 היא ההכנסה במחיר 80, לא מספר הכרטיסים.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 3</span><span class="a">תשובה א</span></div>
+  <p class="stem">מה המשמעות של המספר 5 בפונקציה <span class="m">\(q(p) = 600 - 5p\)</span>?</p>
+  <ol class="st">
+    <li><span class="lab">בודקים מה קורה כשהמחיר עולה בשקל</span><div class="ml"><div class="ml-m"><span class="m">\(q(41) - q(40) = 395 - 400 = -5\)</span></div></div></li><li><span class="lab">מפרשים</span><div class="ml"><div class="ml-t">כל שקל במחיר מוריד את מספר הקונים ב־5. המקדם <span class="m">\(-5\)</span> הוא קצב השינוי של מספר הכרטיסים.</div></div></li>
+  </ol>
+  <div class="ans"><b>א:</b> כל שקל נוסף במחיר מוריד 5 קונים.</div>
+  <p class="why">המספר 600 הוא מספר הקונים אילו הכרטיס היה בחינם: <span class="m">\(q(0) = 600\)</span>.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 4</span><span class="a">תשובה ד</span></div>
+  <p class="stem">מה התחום ההגיוני של המחיר?</p>
+  <ol class="st">
+    <li><span class="lab">המחיר אינו שלילי</span><div class="ml"><div class="ml-m"><span class="m">\(p \ge 0\)</span></div></div></li><li><span class="lab">מספר הכרטיסים אינו שלילי</span><div class="ml"><div class="ml-m"><span class="m">\(q(p) \ge 0\)</span></div><div class="ml-m"><span class="m">\(600 - 5p \ge 0\)</span></div><div class="ml-m"><span class="m">\(p \le 120\)</span></div></div></li><li><span class="lab">משלבים את שני התנאים</span><div class="ml"><div class="ml-m"><span class="m">\(0 \le p \le 120\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ד:</b> <span class="m">\(0 \le p \le 120\)</span>.</div>
+  <p class="why">בתשובה ב חסר התנאי על מספר הכרטיסים: במחיר מעל 120 ₪ הפולינום נותן מספר כרטיסים שלילי. 60 ₪ הוא מחיר השיא, לא גבול התחום.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 5</span><span class="a">תשובה ג</span></div>
+  <p class="stem">מה הנגזרת של <span class="m">\(R(p) = 600p - 5p^{2}\)</span>?</p>
+  <ol class="st">
+    <li><span class="lab">גוזרים כל איבר</span><div class="ml"><div class="ml-t">הנגזרת של <span class="m">\(600p\)</span> היא 600, ושל <span class="m">\(-5p^{2}\)</span> היא <span class="m">\(-5 \cdot 2p = -10p\)</span>.</div><div class="ml-m"><span class="m">\(R'(p) = 600 - 10p\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ג:</b> <span class="m">\(R'(p) = 600 - 10p\)</span>.</div>
+  <p class="why">בתשובה א שכחו להכפיל בחזקה 2. בתשובה ד שכחו את הנגזרת של <span class="m">\(600p\)</span>.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 6</span><span class="a">תשובה א</span></div>
+  <p class="stem">מה המשמעות של <span class="m">\(R^{\prime}(40) = 200\)</span>?</p>
+  <ol class="st">
+    <li><span class="lab">מציבים בנגזרת</span><div class="ml"><div class="ml-m"><span class="m">\(R'(p) = 600 - 10p\)</span></div><div class="ml-m"><span class="m">\(R'(40) = 600 - 400 = 200\)</span></div></div></li><li><span class="lab">מפרשים</span><div class="ml"><div class="ml-t">הנגזרת היא קצב השינוי של ההכנסה לפי המחיר: במחיר 40 ₪, כל שקל נוסף מוסיף בערך 200 ₪ להכנסה. הנגזרת חיובית, ולכן ההכנסה גדלה.</div></div></li><li><span class="lab">בודקים בהצבה</span><div class="ml"><div class="ml-m"><span class="m">\(R(41) - R(40) = 16{,}195 - 16{,}000 = 195 \approx 200\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>א:</b> במחיר 40 ₪, העלאת המחיר בשקל מגדילה את ההכנסה בערך ב־200 ₪.</div>
+  <p class="why">ההכנסה במחיר 40 היא <span class="m">\(R(40) = 16{,}000\)</span>, ומספר הכרטיסים הוא 400. ההכנסה הייתה קטנה רק אילו הנגזרת הייתה שלילית.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 7</span><span class="a">תשובה ב</span></div>
+  <p class="stem">באיזה מחיר ההכנסה הגבוהה ביותר, ומה ההכנסה?</p>
+  <ol class="st">
+    <li><span class="lab">בשיא הנגזרת מתאפסת</span><div class="ml"><div class="ml-m"><span class="m">\(R'(p) = 0\)</span></div><div class="ml-m"><span class="m">\(600 - 10p = 0\)</span></div><div class="ml-m"><span class="m">\(p = 60\)</span></div></div></li><li><span class="lab">מציבים בפונקציית ההכנסה</span><div class="ml"><div class="ml-m"><span class="m">\(R(60) = 600 \cdot 60 - 5 \cdot 60^{2} = 36{,}000 - 18{,}000 = 18{,}000\)</span></div></div></li><li><span class="lab">בודקים</span><div class="ml"><div class="ml-t">הקודקוד באמצע בין שני האפסים 0 ו־120: <span class="m">\(\dfrac{0 + 120}{2} = 60\)</span>. במחיר 60 נמכרים <span class="m">\(q(60) = 300\)</span> כרטיסים, ו־<span class="m">\(60 \cdot 300 = 18{,}000\)</span>.</div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> במחיר 60 ₪, הכנסה 18,000 ₪.</div>
+  <p class="why">36,000 ₪ מתקבל כששוכחים את האיבר <span class="m">\(-5p^{2}\)</span>. 300 הוא מספר הכרטיסים במחיר השיא, לא המחיר. במחיר 120 ₪ אף אחד לא קונה.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 8</span><span class="a">תשובה ד</span></div>
+  <p class="stem">כרטיס עולה עכשיו 90 ₪. מה כדאי למפיק לעשות כדי להגדיל את ההכנסה?</p>
+  <ol class="st">
+    <li><span class="lab">מציבים 90 בנגזרת</span><div class="ml"><div class="ml-m"><span class="m">\(R'(90) = 600 - 10 \cdot 90 = -300\)</span></div></div></li><li><span class="lab">מפרשים את הסימן</span><div class="ml"><div class="ml-t">הנגזרת שלילית: העלאת המחיר מקטינה את ההכנסה, ולכן הורדת המחיר מגדילה אותה – עד המחיר 60 ₪, שבו הנגזרת 0.</div></div></li><li><span class="lab">בודקים בהצבה</span><div class="ml"><div class="ml-m"><span class="m">\(R(90) = 90 \cdot 150 = 13{,}500\)</span></div><div class="ml-m"><span class="m">\(R(60) = 18{,}000 > 13{,}500\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ד:</b> להוריד את המחיר, כי הנגזרת שלילית.</div>
+  <p class="why">השיא הוא ב־60 ₪, לא ב־90 ₪. מחיר גבוה יותר מכניס יותר על כל כרטיס, אבל מבריח קונים – מעל 60 ₪ ההפסד מהקונים גדול יותר.</p>
+</section>
+
+</div>
+</body>
+</html>

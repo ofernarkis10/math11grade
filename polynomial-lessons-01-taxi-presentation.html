@@ -225,7 +225,44 @@ const Y='#E5A800', B2=COL.teal;
 const ROWS1=[{d:6,m:'2 ק״מ פחות – 4 ₪ פחות'},{d:8,m:'התשובה שמצאנו',hi:1},{d:10,m:'2 ק״מ יותר – 4 ₪ יותר'},{d:16,m:'פי 2 מרחק – אבל לא פי 2 מחיר'}];
 const ROWS2=[{d:18,m:'נשארים 2 ₪'},{d:19,m:'בדיוק 50 ₪',hi:1},{d:20,m:'52 ₪ – אין מספיק כסף',cl:'loss'}];
 
+
+/* ===== The problem slide (opens the lesson): a plain 2D picture of the question, before any formula ===== */
+const PB_BOX=`style="background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10)"`;
+const pbT=(x,y,t,c='#24345C',fs=13,fw=700,an='middle',halo=false)=>{const he=/[\u0590-\u05FF]/.test(t); if(he&&an!=='middle') an=an==='start'?'end':'start';
+  return `<text x="${x}" y="${y}" font-size="${fs}" font-weight="${fw}" fill="${c}" text-anchor="${an}"${halo?' paint-order="stroke" stroke="#fff" stroke-width="3"':''}${he?' direction="rtl"':' direction="ltr" unicode-bidi="bidi-override" style="direction:ltr;unicode-bidi:bidi-override"'}>${t}</text>`;};
+const pbN=v=>{const s=(Math.round(v*100)/100).toString();const [a,b]=s.replace('-','−').split('.');return a.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(b?'.'+b:'');};
+const pbG=(d,inner)=>`<g class="a" style="--d:${d}s">${inner}</g>`;
+
+function pbTaxi(){
+  const W=620,H=330,X0=50,X1=590,RY=170, sx=d=>X0+d/16*(X1-X0);
+  let g=`<rect x="${X0-20}" y="${RY-18}" width="${X1-X0+40}" height="36" rx="8" fill="#5D6B86"/><line x1="${X0-10}" y1="${RY}" x2="${X1+10}" y2="${RY}" stroke="#fff" stroke-width="3" stroke-dasharray="14 10"/>`;
+  for(let d=0;d<=16;d+=2) g+=`<line x1="${sx(d)}" y1="${RY+18}" x2="${sx(d)}" y2="${RY+26}" stroke="#5D6B86" stroke-width="2"/>`+pbT(sx(d),RY+42,String(d),'#5D6B86',12,500);
+  g+=pbT((X0+X1)/2,RY+62,'מרחק (ק״מ)','#5D6B86',12,500);
+  // the taxi drives 0 → 16 km and loops
+  g+=`<g><animateTransform attributeName="transform" type="translate" values="0,0;${X1-X0},0;${X1-X0},0" keyTimes="0;.85;1" dur="8s" begin="1s" repeatCount="indefinite"/>
+    <rect x="${X0-22}" y="${RY-40}" width="44" height="22" rx="6" fill="${COL.yellow}" stroke="#24345C" stroke-width="1.5"/><rect x="${X0-12}" y="${RY-50}" width="24" height="12" rx="3" fill="${COL.yellow}" stroke="#24345C" stroke-width="1.5"/>
+    <circle cx="${X0-12}" cy="${RY-17}" r="5" fill="#24345C"/><circle cx="${X0+12}" cy="${RY-17}" r="5" fill="#24345C"/></g>`;
+  // company A above the road, company B below
+  [0,4,8,12,16].forEach((d,i)=>{
+    g+=pbG(1.6+i*.5,`<rect x="${sx(d)-26}" y="${RY-104}" width="52" height="28" rx="8" fill="${COL.yellow}"/>`+pbT(sx(d),RY-84,pbN(12+2*d)+' ₪','#24345C',14));
+    g+=pbG(5+i*.5,`<rect x="${sx(d)-26}" y="${RY+78}" width="52" height="28" rx="8" fill="${COL.sky}"/>`+pbT(sx(d),RY+98,pbN(3*d)+' ₪','#fff',14));
+  });
+  g+=pbG(1.4,pbT(X0+10,RY-118,'חברה א','#B8860B',14,700,'start'))+pbG(4.8,pbT(X0+10,RY+128,'חברה ב',COL.sky,14,700,'start'));
+  g+=pbG(8,`<rect x="${sx(12)-32}" y="${RY-110}" width="64" height="222" rx="12" fill="none" stroke="${COL.coral}" stroke-width="3" stroke-dasharray="6 5"/>`);
+  return `<svg viewBox="0 0 ${W} ${H}" ${PB_BOX}>${g}</svg>`;
+}
+
 const STEPS=[
+ {tag:'הבעיה',title:'כמה תעלה הנסיעה?',
+  body:()=>`נוסע עולה למונית. עוד לפני שזזים, המונה כבר מראה <b>12 ₪</b>, ועל כל קילומטר מוסיפים <b>2 ₪</b>.<br><br>
+   <b>הנוסע רוצה לדעת:</b>
+   <ul class="why"><li>כמה תעלה נסיעה של 8 ק״מ?</li>
+   <li>יש לו 50 ₪ בכיס – כמה רחוק הוא יכול לנסוע?</li>
+   <li>חברה אחרת לא גובה דמי פתיחה, אבל כל ק״מ עולה 3 ₪. <b>איזו חברה זולה יותר?</b></li></ul>
+   משמאל: המחיר בכל חברה כשהמונית מגיעה ל־0, 4, 8, 12 ו־16 ק״מ.
+   <div class="tip">💡 נחשו: בנסיעה קצרה איזו חברה כדאית? ובנסיעה ארוכה? מה קורה ב־12 ק״מ?</div>`,
+  scene:()=>A(.1,pbTaxi())+A(.4,`<div class="card" style="font-size:15px;line-height:1.7"><b style="color:#B8860B">חברה א:</b> 12 ₪ דמי פתיחה ועוד 2 ₪ לכל ק״מ.<br><b style="color:${COL.sky}">חברה ב:</b> בלי דמי פתיחה, 3 ₪ לכל ק״מ.</div>`)},
+
  {tag:'פתיחה',title:'מונית: מחיר לפי מרחק',
   body:()=>`נוסע מזמין מונית.<br>
    בתחילת הנסיעה המונה כבר מראה <b>12 ₪</b> – דמי פתיחה.<br>

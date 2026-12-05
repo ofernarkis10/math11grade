@@ -405,7 +405,39 @@ function fallTable(n,showD=true){
   return r+'</table>';
 }
 
+
+/* ===== The problem slide (opens the lesson): a plain 2D picture of the question, before any formula ===== */
+const PB_BOX=`style="background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10)"`;
+const pbT=(x,y,t,c='#24345C',fs=13,fw=700,an='middle',halo=false)=>{const he=/[\u0590-\u05FF]/.test(t); if(he&&an!=='middle') an=an==='start'?'end':'start';
+  return `<text x="${x}" y="${y}" font-size="${fs}" font-weight="${fw}" fill="${c}" text-anchor="${an}"${halo?' paint-order="stroke" stroke="#fff" stroke-width="3"':''}${he?' direction="rtl"':' direction="ltr" unicode-bidi="bidi-override" style="direction:ltr;unicode-bidi:bidi-override"'}>${t}</text>`;};
+const pbN=v=>{const s=(Math.round(v*100)/100).toString();const [a,b]=s.replace('-','−').split('.');return a.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(b?'.'+b:'');};
+const pbG=(d,inner)=>`<g class="a" style="--d:${d}s">${inner}</g>`;
+
+function pbFall(){
+  const W=620,H=470,Y0=40,Y1=420, sy=m=>Y0+m/320*(Y1-Y0);
+  let g='';
+  const col=(cx,title,c,pos,lab)=>{let s=pbT(cx,26,title,c,14)+`<line x1="${cx}" y1="${Y0}" x2="${cx}" y2="${Y1}" stroke="#DCE3EC" stroke-width="10" stroke-linecap="round"/>`;
+    pos.forEach((m,i)=>{const skip=lab&&i===1; s+=pbG(.5+i*.45,`<circle cx="${cx}" cy="${sy(m)}" r="9" fill="${c}" stroke="#fff" stroke-width="2"/>`+(skip?'':pbT(cx-18,sy(m)+4,i+' ש׳','#5D6B86',11,500,'end')+pbT(cx+18,sy(m)+4,pbN(m)+' מ׳',c,11,700,'start')));
+      if(i>1&&lab) s+=pbG(4.6+i*.3,pbT(cx+90,(sy(m)+sy(pos[i-1]))/2+4,'+'+pbN(m-pos[i-1]),GAIN,12,700,'start'));});
+    return s;};
+  g+=col(170,'אסטרואיד בחלל',COL.purple,[0,40,80,120,160,200,240,280,320],false);
+  g+=col(420,'כדור נופל',COL.coral,[0,5,20,45,80,125,180,245,320],true);
+  return `<svg viewBox="0 0 ${W} ${H}" ${PB_BOX}>${g}</svg>`;
+}
+
 const STEPS=[
+ {tag:'הבעיה',title:'למה הכדור נופל מהר יותר ויותר?',
+  body:()=>`מצלמים שני גופים <b>פעם בשנייה</b>:
+   <ul class="why"><li>אסטרואיד שנע בחלל, רחוק מכל כוכב.</li>
+   <li>כדור שנופל ממגדל בגובה 320 מ׳.</li></ul>
+   באסטרואיד המרווחים בין הצילומים <b>שווים</b>. בכדור הם <b>גדלים</b> בכל שנייה.<br><br>
+   <b>שאלות:</b>
+   <ul class="why"><li>למה המרווחים של הכדור גדלים?</li>
+   <li>בכמה הם גדלים בכל שנייה – ויש בזה חוק?</li>
+   <li>אחרי כמה זמן הכדור מגיע לקרקע, ובאיזו מהירות?</li></ul>
+   <div class="tip">💡 הסתכלו על ההפרשים בכדור: 5, 15, 25, 35... מה תהיה ההפרש הבא?</div>`,
+  scene:()=>A(.1,pbFall())},
+
  {tag:'הסיפור',title:'כדור נופל ממגדל',
   body:()=>`מפילים כדור מראש מגדל בגובה <b>320 מ׳</b>. לא זורקים אותו – רק עוזבים.<br><br>
    <b>מה קורה לכדור?</b><br>
@@ -502,11 +534,11 @@ const STEPS=[
    <li><b>כופלים</b> – פונקציית גדילה (${L_('5·2^t')}): בסוף היא עוקפת את כולן.</li></ul>`,
   scene:()=>bars2([{v:V(8),lab:'10t',c:COL.sky},{v:Dd(8),lab:'5t²',c:COL.coral,step:false},{v:5*256,lab:'5·2ᵗ',c:COL.purple,step:false}],'')+A(1.6,`<div class="card" style="text-align:center;font-size:15px">הערכים בצעד 8: ${LT('80')}, ${LT('320')}, ${LT('1,280')}</div>`)},
 
- {tag:'חיבור',title:'מאיפה מגיע האיבר של הכבידה בזריקת הכדור?',
-  body:()=>`בשיעור על זריקת הכדור הגובה היה:
+ {tag:'מבט קדימה',title:'בשיעור הבא: זריקת כדור למעלה',
+  body:()=>`בשיעור הבא נזרוק כדור ישר למעלה. הגובה שלו יהיה:
    ${MB(L_('h(t) = 2 + 15t − 5t²'))}
-   עכשיו ברור מאיפה מגיע ${L_('−5t²')}: זה בדיוק המרחק ${L_('5t²')} שהכבידה "מורידה" – אותו מרחק שכדור נופל בזמן ${L_('t')}.<br>
-   והמהירות ${L_("h'(t) = 15 − 10t")}: ההתמדה שומרת את מהירות הזריקה 15, והכבידה מורידה ממנה 10 בכל שנייה.
+   כבר עכשיו אפשר לזהות את ${L_('−5t²')}: זה בדיוק המרחק ${L_('5t²')} שהכבידה "מורידה" – אותו מרחק שכדור נופל בזמן ${L_('t')}.<br>
+   וגם המהירות תתנהג כמו כאן: ההתמדה שומרת את מהירות הזריקה 15, והכבידה מורידה ממנה 10 בכל שנייה.
    <div class="tip">💡 גם בזריקה למעלה וגם בנפילה פועלים אותם שני דברים: התמדה וכוח שפועל כל הזמן.</div>`,
   scene:()=>A(.2,curve({x1:3.5,y0:-62,y1:15,xs:.5,ys:10},[[ND,COL.navy,'']],[{d:1.4,p:[[1,-5,'−5'],[2,-20,'−20'],[3,-45,'−45']]}],.3,280))},
 

@@ -246,7 +246,41 @@ const ROWS3=[{n:100,m:'800 ₪ פחות'},{n:120,m:'התשובה שמצאנו',h
 const ROWS4=[{n:0,m:'הפסד: רק מחיר המכונה'},{n:25,m:'הפסד: כיסינו חצי'},{n:49,m:'עוד הפסד קטן'},{n:50,m:'איזון',hi:1},{n:51,m:'רווח ראשון'},{n:100,m:'רווח'}];
 const ROWS5=[{n:150,m:'רחוק מהיעד'},{n:199,m:'חסרים 40 ₪ בלבד'},{n:200,m:'בדיוק 6,000 ₪',hi:1},{n:250,m:'יותר מהיעד'}];
 
+
+/* ===== The problem slide (opens the lesson): a plain 2D picture of the question, before any formula ===== */
+const PB_BOX=`style="background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10)"`;
+const pbT=(x,y,t,c='#24345C',fs=13,fw=700,an='middle',halo=false)=>{const he=/[\u0590-\u05FF]/.test(t); if(he&&an!=='middle') an=an==='start'?'end':'start';
+  return `<text x="${x}" y="${y}" font-size="${fs}" font-weight="${fw}" fill="${c}" text-anchor="${an}"${halo?' paint-order="stroke" stroke="#fff" stroke-width="3"':''}${he?' direction="rtl"':' direction="ltr" unicode-bidi="bidi-override" style="direction:ltr;unicode-bidi:bidi-override"'}>${t}</text>`;};
+const pbN=v=>{const s=(Math.round(v*100)/100).toString();const [a,b]=s.replace('-','−').split('.');return a.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(b?'.'+b:'');};
+const pbG=(d,inner)=>`<g class="a" style="--d:${d}s">${inner}</g>`;
+
+function pbShirts(){
+  const W=620,H=420, ns=[10,50,100], cw=W/3, Y0=320, Y1=70, ym=6000, sy=v=>Y0-v/ym*(Y0-Y1);
+  let g='';
+  ns.forEach((n,j)=>{const k=2-j, cx=k*cw+cw/2, out=2000+20*n, inn=60*n, res=inn-out, d=.3+j*.6;
+    g+=pbG(d,`<rect x="${k*cw+8}" y="10" width="${cw-16}" height="${H-20}" rx="12" fill="#F7F9FC" stroke="#E3E9F1"/>`+
+      `<rect x="${cx-48}" y="22" width="96" height="30" rx="9" fill="${COL.yellow}"/>`+pbT(cx,42,pbN(n)+' חולצות','#24345C',14)+
+      `<line x1="${cx-56}" y1="${Y0}" x2="${cx+56}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/>`+
+      `<rect x="${cx-44}" y="${sy(out)}" width="38" height="${Y0-sy(out)}" rx="4" fill="${LOSS}"/>`+pbT(cx-25,sy(out)-7,pbN(out),LOSS,12)+
+      `<rect x="${cx+6}" y="${sy(inn)}" width="38" height="${Y0-sy(inn)}" rx="4" fill="${GAIN}"/>`+pbT(cx+25,sy(inn)-7,pbN(inn),GAIN,12)+
+      pbT(cx-25,Y0+18,'הוצאות',LOSS,12,500)+pbT(cx+25,Y0+18,'הכנסות',GAIN,12,500));
+    g+=pbG(3.4+j*.6,`<rect x="${cx-52}" y="${Y0+32}" width="104" height="32" rx="9" fill="${res<0?LOSS:res>0?GAIN:'#24345C'}"/>`+pbT(cx,Y0+54,(res>0?'+':'')+pbN(res)+' ₪','#fff',15));
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" ${PB_BOX}>${g}</svg>`;
+}
+
 const STEPS=[
+ {tag:'הבעיה',title:'האם כדאי להדפיס חולצות?',
+  body:()=>`לבעל חנות לכלי כתיבה יש רעיון: להדפיס חולצות בחנות ולמכור אותן.<br>
+   אבל קודם צריך לקנות מכונה ב־<b>2,000 ₪</b>. כל חולצה עולה לו <b>20 ₪</b>, והוא מוכר אותה ב־<b>60 ₪</b>.<br><br>
+   <b>הוא שואל את עצמו:</b>
+   <ul class="why"><li>אם אמכור מעט חולצות – אפסיד?</li>
+   <li><b>כמה חולצות</b> צריך למכור כדי לא להפסיד?</li>
+   <li>וכמה ארוויח אם אמכור הרבה?</li></ul>
+   משמאל: ההוצאות וההכנסות ב־10, ב־50 וב־100 חולצות.
+   <div class="tip">💡 נחשו לפני שהתוצאה מופיעה: ב־10 חולצות הוא מרוויח או מפסיד? ומה קורה ב־50?</div>`,
+  scene:()=>A(.1,pbShirts())},
+
  {tag:'פתיחה',title:'הדפסת חולצות: רווח לפי כמות',
   body:()=>`בעל חנות לכלי כתיבה מחליט להדפיס חולצות בחנות, כדי להרוויח יותר כסף.<br>
    הוא קונה מכונת הדפסה ב־<b>2,000 ₪</b>. כל חולצה עולה לו <b>20 ₪</b>, והוא מוכר אותה ב־<b>60 ₪</b>.<br>

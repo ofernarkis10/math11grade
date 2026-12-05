@@ -79,6 +79,12 @@
   .loss{color:var(--red)}.gain{color:var(--green)}
   li.cur table.sub{font-size:16px}
   .legend{display:flex;gap:14px;justify-content:center;font-size:13px;font-weight:700;margin:4px 0}
+  .poly{display:flex;align-items:stretch;justify-content:center;gap:6px;direction:ltr;background:#fff;border-radius:14px;padding:8px 12px 6px;margin:0 0 10px;box-shadow:5px 5px 0 rgba(36,52,92,.10);border:2px solid #E4EAF3}
+  .poly .pp{display:flex;flex-direction:column;align-items:center;border-radius:10px;padding:2px 8px;transition:opacity .3s}
+  .poly .pf{font-family:"Cambria Math","Times New Roman",serif;font-size:30px;font-weight:700;line-height:1.15;white-space:nowrap}
+  .poly .pl{font-size:12px;font-weight:700;direction:rtl;white-space:nowrap}
+  .poly .op{font-family:"Cambria Math","Times New Roman",serif;font-size:30px;font-weight:700;align-self:flex-start;line-height:1.15;padding:2px 0;color:var(--ink)}
+  .poly.focus .pp{opacity:.28}.poly.focus .pp.on{opacity:1;box-shadow:inset 0 0 0 2px currentColor}
 </style>
 </head>
 <body>
@@ -254,6 +260,94 @@ function gparts(k){
   let n=0; s=s.replace(/<path class="draw" style="--d:[^"]*"/g,()=>{n++; return n<k?'<path opacity=".55"':'<path class="draw" style="--d:.3s"';});
   return s;
 }
+
+/* a moving picture of one function of time: on the left a height column with a ball that moves by f(t);
+   on the right the graph of f with a point and a time cursor moving together (0 ≤ t ≤ 3.5, shown twice as slow, loops) */
+function motion(f,c,o,colTitle,note){
+  const W=620,H=420,Y0=370,Y1=30,X0=150,X1=600,CX=60,T=3.5,D=9,END=.78;
+  const sy=v=>Y0-(v-o.y0)/(o.y1-o.y0)*(Y0-Y1), sx=t=>X0+t/T*(X1-X0);
+  const svgT=(x,y,t,a='middle',fs=12,col='#5D6B86',fw=500)=>`<text x="${x}" y="${y}" font-size="${fs}" font-weight="${fw}" fill="${col}" text-anchor="${a}" direction="ltr" unicode-bidi="bidi-override" style="direction:ltr;unicode-bidi:bidi-override">${t}</text>`;
+  let g='';
+  for(let v=Math.ceil(o.y0/o.ys)*o.ys;v<=o.y1;v+=o.ys) g+=`<line x1="${CX-28}" y1="${sy(v)}" x2="${X1}" y2="${sy(v)}" stroke="#EEF2F7"/>`+svgT(X0-8,sy(v)+4,fmt(v),'end');
+  for(let t=0;t<=T;t+=.5) g+=svgT(sx(t),Y0+18,fmt(t));
+  g+=svgT(X1,Y0+36,'t (s)','end');
+  g+=`<line x1="${X0}" y1="${Y1}" x2="${X0}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/>`;
+  if(o.y0<=0&&o.y1>=0) g+=`<line x1="${CX-30}" y1="${sy(0)}" x2="${X1}" y2="${sy(0)}" stroke="#5D6B86" stroke-width="1.5"/>`;
+  // the column
+  g+=`<rect x="${CX-14}" y="${Y1}" width="28" height="${Y0-Y1}" rx="6" fill="#E4ECF5" stroke="#C9D6E6"/>`;
+  g+=`<text x="${CX}" y="${Y1-12}" font-size="13" font-weight="700" fill="${COL.navy}" text-anchor="middle">${colTitle}</text>`;
+  // the graph
+  const N=70; let d='';for(let i=0;i<=N;i++){const t=T*i/N;d+=(i?'L':'M')+sx(t).toFixed(1)+','+sy(f(t)).toFixed(1);}
+  g+=`<path class="draw" style="--d:.3s" pathLength="1" d="${d}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // moving parts, all on the same clock
+  const K=28, ys=[],xs=[],kt=[];
+  for(let i=0;i<=K;i++){const t=T*i/K;ys.push(sy(f(t)).toFixed(1));xs.push(sx(t).toFixed(1));kt.push((END*i/K).toFixed(4));}
+  const Y=ys.join(';')+';'+ys[K], X=xs.join(';')+';'+xs[K], KT=kt.join(';')+';1';
+  const anim=(attr,vals)=>`<animate attributeName="${attr}" dur="${D}s" begin="1.6s" repeatCount="indefinite" values="${vals}" keyTimes="${KT}"/>`;
+  g+=`<line x1="${sx(0)}" y1="${Y1}" x2="${sx(0)}" y2="${Y0}" stroke="${COL.navy}" stroke-width="1.5" stroke-dasharray="4 4" opacity=".55">${anim('x1',X)}${anim('x2',X)}</line>`;
+  g+=`<line x1="${CX}" y1="${sy(f(0))}" x2="${sx(0)}" y2="${sy(f(0))}" stroke="${c}" stroke-width="1.5" stroke-dasharray="3 4" opacity=".7">${anim('y1',Y)}${anim('y2',Y)}${anim('x2',X)}</line>`;
+  g+=`<circle cx="${sx(0)}" cy="${sy(f(0))}" r="7" fill="${c}" stroke="#fff" stroke-width="2">${anim('cx',X)}${anim('cy',Y)}</circle>`;
+  g+=`<circle cx="${CX}" cy="${sy(f(0))}" r="12" fill="${COL.coral}" stroke="#fff" stroke-width="2">${anim('cy',Y)}</circle>`;
+  if(note) g+=svgT((X0+X1)/2+40,Y1+6,note,"middle",14,c,700);
+  return `<svg viewBox="0 0 ${W} ${H}" style="background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10)">${g}</svg>`;
+}
+
+/* building the throw step by step: three runs, each with one more effect. In run k the ball moves only by the effects
+   added so far (1: 2;  2: 2 + 15t;  3: 2 + 15t − 5t²). Earlier curves stay, dimmed. The whole sequence loops. */
+function motionStages(){
+  const W=620,H=420,Y0=370,Y1=30,X0=150,X1=600,CX=60,T=3.5,o={y0:0,y1:56,ys:10};
+  const P=7, MOVE=5, NP=3, D=P*NP+1.5;
+  const sy=v=>Y0-(Math.max(v,0)-o.y0)/(o.y1-o.y0)*(Y0-Y1), sx=t=>X0+t/T*(X1-X0);
+  const svgT=(x,y,t,a='middle',fs=12,col='#5D6B86',fw=500)=>`<text x="${x}" y="${y}" font-size="${fs}" font-weight="${fw}" fill="${col}" text-anchor="${a}" direction="ltr" unicode-bidi="bidi-override" style="direction:ltr;unicode-bidi:bidi-override">${t}</text>`;
+  const ST=[{f:t=>2,c:COL.teal,lab:'h = 2',he:'רק גובה ההתחלה'},{f:t=>2+15*t,c:GAIN,lab:'h = 2 + 15t',he:'ועוד הדחיפה'},{f:t=>Math.max(0,HB(t)),c:R_,lab:'h = 2 + 15t − 5t²',he:'ועוד הכבידה'}];
+  let g='';
+  for(let v=0;v<=o.y1;v+=o.ys) g+=`<line x1="${CX-28}" y1="${sy(v)}" x2="${X1}" y2="${sy(v)}" stroke="#EEF2F7"/>`+svgT(X0-8,sy(v)+4,fmt(v),'end');
+  for(let t=0;t<=T;t+=.5) g+=svgT(sx(t),Y0+18,fmt(t));
+  g+=svgT(X1,Y0+36,'t (s)','end');
+  g+=`<line x1="${X0}" y1="${Y1}" x2="${X0}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/><line x1="${CX-30}" y1="${Y0}" x2="${X1}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/>`;
+  g+=`<rect x="${CX-14}" y="${Y1}" width="28" height="${Y0-Y1}" rx="6" fill="#E4ECF5" stroke="#C9D6E6"/><text x="${CX}" y="${Y1-12}" font-size="13" font-weight="700" fill="${COL.navy}" text-anchor="middle">גובה הכדור</text>`;
+  const kt=a=>a.map(x=>(x/D).toFixed(4)).join(';');
+  ST.forEach((st,k)=>{
+    const s0=k*P+.6, s1=s0+MOVE, e=(k+1)*P+.6;
+    // the curve: appears at s0 (drawn along with the ball), dims when the next run starts, hidden at the loop end
+    let d='';for(let i=0;i<=70;i++){const t=T*i/70;d+=(i?'L':'M')+sx(t).toFixed(1)+','+sy(st.f(t)).toFixed(1);}
+    const opT=[0,s0,s0+.01, k<NP-1?e:D-.6, k<NP-1?e+.01:D-.59, D], opV=[0,0,1, 1, k<NP-1?.3:1, 0];
+    if(k===NP-1){opT.splice(4,1);opV.splice(4,1);}
+    g+=`<path d="${d}" fill="none" stroke="${st.c}" stroke-width="4" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" opacity="0">
+      <animate attributeName="stroke-dashoffset" dur="${D}s" repeatCount="indefinite" values="1;1;0;0" keyTimes="${kt([0,s0,s1,D])}"/>
+      <animate attributeName="opacity" dur="${D}s" repeatCount="indefinite" values="${opV.join(';')}" keyTimes="${kt(opT)}"/></path>`;
+    g+=svgT(X0+230, Y1+32+k*40, st.lab,'end',13,st.c,700).replace('<text','<text opacity="0"').replace('</text>',`<animate attributeName="opacity" dur="${D}s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="${kt([0,s0,s0+.01,D-.6,D])}"/></text>`);
+    g+=`<text x="${X0+230}" y="${Y1+14+k*40}" font-size="13" font-weight="700" fill="${st.c}" direction="rtl" text-anchor="start" opacity="0">${st.he}<animate attributeName="opacity" dur="${D}s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="${kt([0,s0,s0+.01,D-.6,D])}"/></text>`;
+    // the moving point, cursor and ball of this run: only between s0 and e
+    const K=28, tt=[0],ys=[sy(st.f(0))],xs=[sx(0)];
+    tt.push(s0);ys.push(sy(st.f(0)));xs.push(sx(0));
+    for(let i=1;i<=K;i++){const t=T*i/K;tt.push(s0+MOVE*i/K);ys.push(sy(st.f(t)));xs.push(sx(t));}
+    tt.push(D);ys.push(ys[ys.length-1]);xs.push(xs[xs.length-1]);
+    const Y=ys.map(v=>v.toFixed(1)).join(';'), X=xs.map(v=>v.toFixed(1)).join(';'), KT=kt(tt);
+    const an=(a,v)=>`<animate attributeName="${a}" dur="${D}s" repeatCount="indefinite" values="${v}" keyTimes="${KT}"/>`;
+    const vis=`<animate attributeName="opacity" dur="${D}s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="${kt([0,s0-.01,s0,e-.05,e-.04,D])}"/>`;
+    g+=`<g opacity="0">${vis}<line x1="${CX}" y1="${sy(st.f(0))}" x2="${sx(0)}" y2="${sy(st.f(0))}" stroke="${st.c}" stroke-width="1.5" stroke-dasharray="3 4" opacity=".7">${an('y1',Y)}${an('y2',Y)}${an('x2',X)}</line>
+      <circle cx="${sx(0)}" cy="${sy(st.f(0))}" r="7" fill="${st.c}" stroke="#fff" stroke-width="2">${an('cx',X)}${an('cy',Y)}</circle>
+      <circle cx="${CX}" cy="${sy(st.f(0))}" r="12" fill="${COL.coral}" stroke="#fff" stroke-width="2">${an('cy',Y)}</circle></g>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" style="background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10)">${g}</svg>`;
+}
+
+/* plain 2D bars of the height every half second, with the change written between neighbours */
+function halfBars(){
+  const ts=[0,.5,1,1.5,2,2.5,3], W=620,H=380,X0=60,X1=600,Y0=320,Y1=50,ym=16;
+  const sy=v=>Y0-v/ym*(Y0-Y1), cx=i=>X0+(i+.5)*(X1-X0)/ts.length, bw=40;
+  const T=(x,y,t,c=COL.navy,fw=700)=>`<text x="${x}" y="${y}" font-size="13" font-weight="${fw}" fill="${c}" text-anchor="middle" direction="ltr" unicode-bidi="bidi-override" style="direction:ltr;unicode-bidi:bidi-override">${t}</text>`;
+  let g='';
+  for(let v=0;v<=ym;v+=4) g+=`<line x1="${X0}" y1="${sy(v)}" x2="${X1}" y2="${sy(v)}" stroke="#EEF2F7"/><text x="${X0-8}" y="${sy(v)+4}" font-size="11" fill="#5D6B86" text-anchor="end">${v}</text>`;
+  g+=`<line x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/>`;
+  g+=`<text x="${X0+40}" y="${Y1-26}" font-size="13" fill="#5D6B86" text-anchor="middle">גובה (מ׳)</text>`;
+  ts.forEach((t,i)=>{const v=HB(t),d=.3+i*.25;
+    g+=`<g class="a" style="--d:${d}s"><rect x="${cx(i)-bw/2}" y="${sy(v)}" width="${bw}" height="${Y0-sy(v)}" rx="4" fill="${R_}"/>`+T(cx(i),sy(v)-8,fmt(v))+T(cx(i),Y0+20,'t = '+fmt(t),'#5D6B86',500)+`</g>`;
+    if(i){const dv=v-HB(ts[i-1]);g+=`<g class="a" style="--d:${d+.2}s">`+T((cx(i)+cx(i-1))/2,Math.min(sy(v),sy(HB(ts[i-1])))-30,(dv>=0?'+':'−')+fmt(Math.abs(dv)),dv>=0?GAIN:LOSS)+`</g>`;}
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" style="background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10)">${g}</svg>`;
+}
 const GH={x1:3.5,y0:0,y1:15,xs:.5,ys:5}, GV={x1:3.5,y0:-20,y1:15,xs:.5,ys:5};
 const R_=COL.coral, V_=COL.sky;
 function speedTable(ts){
@@ -262,7 +356,37 @@ function speedTable(ts){
 }
 const MODEL=L_('h(t) = 2 + 15t - 5t²');
 
+
+/* ===== The problem slide (opens the lesson): a plain 2D picture of the question, before any formula ===== */
+const PB_BOX=`style="background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10)"`;
+const pbT=(x,y,t,c='#24345C',fs=13,fw=700,an='middle',halo=false)=>{const he=/[\u0590-\u05FF]/.test(t); if(he&&an!=='middle') an=an==='start'?'end':'start';
+  return `<text x="${x}" y="${y}" font-size="${fs}" font-weight="${fw}" fill="${c}" text-anchor="${an}"${halo?' paint-order="stroke" stroke="#fff" stroke-width="3"':''}${he?' direction="rtl"':' direction="ltr" unicode-bidi="bidi-override" style="direction:ltr;unicode-bidi:bidi-override"'}>${t}</text>`;};
+const pbN=v=>{const s=(Math.round(v*100)/100).toString();const [a,b]=s.replace('-','−').split('.');return a.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(b?'.'+b:'');};
+const pbG=(d,inner)=>`<g class="a" style="--d:${d}s">${inner}</g>`;
+
+function pbBall(){
+  const W=620,H=420,X0=90,X1=590,Y0=360,Y1=40, sx=t=>X0+t/3.5*(X1-X0), sy=h=>Y0-h/15*(Y0-Y1), hb=t=>2+15*t-5*t*t;
+  let g=`<rect x="20" y="${Y0}" width="${W-40}" height="10" fill="#C9D6E6"/>`;
+  // the thrower
+  g+=`<circle cx="${X0-34}" cy="${sy(2)-50}" r="10" fill="#24345C"/><line x1="${X0-34}" y1="${sy(2)-40}" x2="${X0-34}" y2="${Y0-30}" stroke="#24345C" stroke-width="4"/><line x1="${X0-34}" y1="${Y0-30}" x2="${X0-44}" y2="${Y0}" stroke="#24345C" stroke-width="4"/><line x1="${X0-34}" y1="${Y0-30}" x2="${X0-24}" y2="${Y0}" stroke="#24345C" stroke-width="4"/><line x1="${X0-34}" y1="${sy(2)-28}" x2="${sx(0)}" y2="${sy(2)}" stroke="#24345C" stroke-width="4"/>`;
+  for(let i=0;i<=6;i++){const t=i/2, h=hb(t);
+    g+=pbG(.4+i*.4,`<line x1="${sx(t)}" y1="${sy(h)}" x2="${sx(t)}" y2="${Y0}" stroke="#DCE3EC" stroke-dasharray="3 4"/><circle cx="${sx(t)}" cy="${sy(h)}" r="11" fill="${COL.coral}" stroke="#fff" stroke-width="2"/>`+pbT(sx(t),Y0+24,pbN(t)+' ש׳','#5D6B86',12,500));}
+  g+=pbG(3.4,`<circle cx="${sx(3.13)}" cy="${Y0-6}" r="11" fill="${COL.coral}" opacity=".5"/>`+pbT(sx(3.13)+4,Y0-28,'?',LOSS,18));
+  g+=pbG(3.8,pbT(sx(1.5),sy(13.25)-22,'כמה גבוה?',COL.navy,14)+pbT(sx(3.13)-10,Y0-70,'מתי נוחת?',LOSS,13));
+  return `<svg viewBox="0 0 ${W} ${H}" ${PB_BOX}>${g}</svg>`;
+}
+
 const STEPS=[
+ {tag:'הבעיה',title:'לאן יגיע הכדור?',
+  body:()=>`ילד זורק כדור ישר למעלה. הכדור עולה, נעצר לרגע – ונופל בחזרה.<br><br>
+   משמאל: צילום של הכדור <b>כל חצי שנייה</b>. בכל צילום הזזנו את המצלמה קצת הצידה, כדי שהכדורים לא יסתירו זה את זה.<br><br>
+   <b>שאלות:</b>
+   <ul class="why"><li>כמה גבוה יגיע הכדור, ומתי?</li>
+   <li>מתי הוא יפגע ברצפה?</li>
+   <li>מתי הוא עולה ומתי יורד – ובאיזו מהירות?</li></ul>
+   <div class="tip">💡 הסתכלו על המרווחים: בהתחלה הכדור עולה הרבה בכל חצי שנייה, ליד השיא כמעט לא זז. למה?</div>`,
+  scene:()=>A(.1,pbBall())},
+
  {tag:'פתיחה',title:'זריקת כדור: גובה לפי זמן',
   body:()=>`ילד זורק כדור ישר למעלה מגובה <b>2 מ׳</b>, במהירות <b>15 מ׳ לשנייה</b>.<br>
    הגובה של הכדור (במטרים) הוא פונקציה של הזמן ${L_('t')} (בשניות):
@@ -275,28 +399,50 @@ const STEPS=[
    זו פונקציה <b>ממעלה שנייה</b>: יש בה ${L_('t²')}. הגרף שלה פרבולה, לא קו ישר.`,
   scene:()=>yard(['h0','up','g'],2)},
 
+ {tag:'התנועה',title:'איך נע הכדור?',
+  body:()=>`לפני שמפרקים את הנוסחה – נסתכל על התנועה עצמה.<br><br>
+   <b>משמאל:</b> עמודה עם הגובה של הכדור. הכדור עולה, נעצר רגע בשיא, יורד – ופוגע ברצפה.<br>
+   <b>מימין:</b> הגרף של הגובה לפי הזמן. הנקודה על הגרף והכדור בעמודה זזים יחד: בכל רגע הם באותו גובה.<br><br>
+   הכדור עולה מהר בהתחלה, מאט, נעצר ויורד מהר יותר ויותר.<br>
+   <div class="tip">💡 בשקפים הבאים נלמד להבין את התנועה הזו – ואיך לחשב אותה: מה הגובה בכל רגע, מתי הכדור בשיא, ומתי הוא פוגע ברצפה.</div>`,
+  scene:()=>A(.1,motion(HC,R_,{y0:0,y1:15,ys:5},'גובה הכדור','h(t) = 2 + 15t − 5t²'))},
+
  {tag:'חלק 1',title:'הגובה שממנו נזרק הכדור',
   body:()=>`החלק הראשון של הפונקציה הוא המספר ${L_('2')}.<br>
    זה הגובה של היד של הילד ברגע הזריקה: ${L_('h(0) = 2')}.<br><br>
    בגרף הוא <b style="color:${COL.teal}">קו אופקי</b> בגובה 2: הוא לא משתנה עם הזמן.<br>
    אילו היה רק החלק הזה, הכדור היה נשאר ביד – בגובה 2 מ׳ כל הזמן.`,
-  scene:()=>A(.1,gparts(1))},
+  scene:()=>A(.1,motion(t=>2,COL.teal,{y0:0,y1:10,ys:2},'חלק 1','2'))},
 
  {tag:'חלק 2',title:'הדחיפה של הזורק',
   body:()=>`החלק השני הוא ${L_('15t')}: הדחיפה שהילד נותן לכדור.<br>
    בכל שנייה הכדור עולה עוד <b>15 מ׳</b>:
    ${MB(L_('t = 1:   15·1 = 15'),L_('t = 2:   15·2 = 30'),L_('t = 3:   15·3 = 45'))}
-   בגרף זה <b style="color:${GAIN}">קו ישר אלכסוני</b> שעולה מהראשית בלי סוף.
+   בגרף זה <b style="color:${GAIN}">קו ישר אלכסוני</b> שעולה מהראשית בלי סוף, ובעמודה הכדור עולה באותו קצב כל הזמן.
    <div class="tip">💡 כך היה עולה הכדור <b>אילו לא הייתה כבידה</b>: לנצח, ובאותו קצב.</div>`,
-  scene:()=>A(.1,gparts(2))},
+  scene:()=>A(.1,motion(t=>15*t,GAIN,{y0:0,y1:55,ys:10},'חלק 2','15t'))},
 
  {tag:'חלק 3',title:'השפעת הכבידה',
   body:()=>`החלק השלישי הוא ${L_('−5t²')}: הכבידה מושכת את הכדור למטה.<br>
    כמה היא מורידה?
    ${MB(L_('t = 1:   −5·1² = −5'),L_('t = 2:   −5·2² = −20'),L_('t = 3:   −5·3² = −45'))}
-   בגרף זו <b style="color:${COL.navy}">פרבולה שיורדת</b>: בהתחלה לאט, ואחר כך מהר יותר ויותר.
+   בגרף זו <b style="color:${COL.navy}">פרבולה שיורדת</b>: בהתחלה לאט, ואחר כך מהר יותר ויותר – וכך גם הכדור בעמודה.
+   זה בדיוק המרחק ${L_('5t²')} שכדור נופל, כמו שראינו בשיעור על כוח הכבידה.
    <div class="tip">💡 ההשפעה של הכבידה גדלה עם ${L_('t²')}: אחרי פי 2 זמן היא מורידה פי 4.</div>`,
-  scene:()=>A(.1,gparts(3))},
+  scene:()=>A(.1,motion(t=>-5*t*t,COL.navy,{y0:-62,y1:5,ys:10},'חלק 3','−5t²'))},
+
+ {tag:'מוסיפים חלק אחרי חלק',title:'בונים את התנועה בהדרגה',
+  body:()=>`עכשיו נבנה את התנועה מהחלקים, אחד אחרי השני. בכל פעם הכדור זז <b>רק לפי החלקים שכבר הוכנסו</b>:
+   <ol class="why"><li><b style="color:${COL.teal}">רק גובה ההתחלה</b> – ${L_('h = 2')}: הכדור לא זז.</li>
+   <li><b style="color:${GAIN}">ועוד הדחיפה</b> – ${L_('h = 2 + 15t')}: הכדור עולה בקו ישר ולא מפסיק. כך היה בלי כבידה.</li>
+   <li><b style="color:${R_}">ועוד הכבידה</b> – ${L_('h = 2 + 15t − 5t²')}: הכבידה מורידה את הכדור, הוא נעצר בשיא ונופל לרצפה.</li></ol>
+   בכל שלב מחשבים את המיקום מחדש. למשל אחרי 2 שניות:
+   <table class="sub"><tr><th>שלב</th><th>החלקים שבפנים</th><th>הגובה אחרי 2 שניות</th></tr>
+   <tr><td>1</td><td>${L_('2')}</td><td>${L_('2')}</td></tr>
+   <tr><td>2</td><td>${L_('2 + 15t')}</td><td>${L_('2 + 15·2 = 32')}</td></tr>
+   <tr class="hi"><td>3</td><td>${L_('2 + 15t − 5t²')}</td><td>${L_('2 + 30 − 20 = 12')}</td></tr></table>
+   <div class="tip">💡 כל חלק שמוסיפים משנה את התנועה – והגובה האמיתי מתקבל רק כשכל שלושת החלקים בפנים.</div>`,
+  scene:()=>A(.1,motionStages())},
 
  {tag:'הסכום',title:'הגובה: שלושת החלקים יחד',
   body:()=>`הגובה של הכדור הוא <b style="color:${R_}">הסכום</b> של שלושת החלקים בכל רגע:
@@ -304,7 +450,7 @@ const STEPS=[
    <table class="sub"><tr><th>${L_('t')}</th><th>${L_('2')}</th><th>${L_('15t')}</th><th>${L_('−5t²')}</th><th>${L_('h(t)')}</th></tr>
    ${[1,2,3].map(t=>`<tr class="${t===2?'hi':''}"><td><b>${t}</b></td><td>2</td><td>${15*t}</td><td>${LT('−'+5*t*t)}</td><td><b>${LT(fmt(HB(t)))}</b></td></tr>`).join('')}</table>
    <div class="tip">💡 בהתחלה הדחיפה גדולה מהכבידה והכדור עולה. הכבידה גדלה עם ${L_('t²')}, עד שהיא "מנצחת" – והכדור מתחיל לרדת.</div>`,
-  scene:()=>A(.1,gparts(4))},
+  scene:()=>A(.1,motion(HC,R_,{y0:0,y1:15,ys:5},'גובה הכדור','h(t) = 2 + 15t − 5t²'))},
 
  {tag:'שאלה 1',title:'באיזה גובה הכדור אחרי שנייה?',
   body:()=>`${TP('הצבה')}<br><b>באיזה גובה הכדור אחרי שנייה אחת?</b>
@@ -312,13 +458,13 @@ const STEPS=[
    <div class="ans">✓ 12 מ׳</div>`,
   scene:()=>yard([],12)+A(.6,curve(GH,[[HC,R_,'גובה']],[{d:1.6,p:[[1,12,'(1, 12)']]}],.3,210))},
 
- {tag:'בדיקה בהצבה',title:'כל שנייה – שינוי אחר',
-  body:()=>`מציבים כל שנייה, ובודקים בכמה השתנה הגובה:
-   ${diffTable('h','t',HB,[0,1,2],'מ׳')}
-   <div class="tip">💡 בשנייה הראשונה הכדור עלה 10 מ׳, בשנייה השנייה – 0 מ׳ (עלה וירד בחזרה), ובשלישית ירד 10 מ׳.<br>
-   <b>השינוי לא קבוע</b> – לא כמו במונית, שבה כל ק״מ הוסיף בדיוק 2 ₪.<br>
-   כדי לדעת כמה מהר הגובה משתנה <b>בכל רגע</b>, צריך את הנגזרת.</div>`,
-  scene:()=>stairs([{v:HB(0),lab:'t = 0',c:R_},{v:HB(1),lab:'t = 1',c:R_},{v:HB(2),lab:'t = 2',c:R_},{v:HB(3),lab:'t = 3',c:R_}],.35,'מ׳')},
+ {tag:'בדיקה בהצבה',title:'כל חצי שנייה – שינוי אחר',
+  body:()=>`מציבים כל חצי שנייה, ובודקים בכמה השתנה הגובה:
+   <table class="sub" style="font-size:14px"><tr><th>${L_('t')}</th><th>${L_('h(t)')}</th><th>${L_('h(t + 0.5)')}</th><th>השינוי בחצי שנייה</th></tr>
+   ${[0,.5,1,1.5,2,2.5].map(t=>{const a=HB(t),b=HB(t+.5),d=b-a;return `<tr><td><b>${fmt(t)}</b></td><td>${LT(fmt(a))}</td><td>${LT(fmt(b))}</td><td class="${d>=0?'gain':'loss'}"><b>${LT((d>=0?'+':'−')+fmt(Math.abs(d)))}</b> מ׳</td></tr>`;}).join('')}</table>
+   <div class="tip">💡 בכל חצי שנייה השינוי קטן ב־2.5 מ׳. בהתחלה הכדור עולה מהר, ליד השיא כמעט לא זז, ואחר כך יורד מהר יותר ויותר.<br>
+   <b>השינוי לא קבוע</b> – לא כמו במונית, שבה כל ק״מ הוסיף בדיוק 2 ₪. כדי לדעת כמה מהר הגובה משתנה <b>בכל רגע</b>, צריך את הנגזרת.</div>`,
+  scene:()=>A(.1,halfBars())},
 
  {tag:'הנגזרת',title:'הנגזרת של הגובה: המהירות',
   body:()=>`גוזרים את פונקציית הגובה:
@@ -396,6 +542,15 @@ const STEPS=[
   scene:()=>yard(['h0'],13.25)+A(.6,curve(GH,[[HC,R_,'גובה']],[{d:1,p:[[1,12,''],[1.5,13.25,'(1.5, 13.25)'],[2,12,''],[T1,0,'']]}],.3,210))},
 ];
 
+
+/* the polynomial and its three parts, shown prominently above every scene; parts in focus are highlighted */
+const PART_OF={'חלק 1':[0],'חלק 2':[1],'חלק 3':[2]};
+function polyBanner(on){
+  const P=[[COL.teal,'2','גובה התחלה'],[GAIN,'15<i>t</i>','הדחיפה'],[COL.navy,'−5<i>t</i>²','הכבידה']];
+  const pp=(k)=>`<div class="pp${on&&on.includes(k)?' on':''}" style="color:${P[k][0]}"><span class="pf">${P[k][1]}</span><span class="pl">${P[k][2]}</span></div>`;
+  return `<div class="poly${on?' focus':''}"><span class="op" style="color:${R_}"><i>h</i>(<i>t</i>) =</span>${pp(0)}<span class="op">+</span>${pp(1)}${pp(2)}</div>`;
+}
+STEPS.forEach(st=>{const f=st.scene; st.scene=()=>polyBanner(PART_OF[st.tag])+f();});
 /* ================= Engine ================= */
 const items=document.getElementById('items'), dots=document.getElementById('dots'), stage=document.getElementById('stage');
 let cur=0, shown=-1;

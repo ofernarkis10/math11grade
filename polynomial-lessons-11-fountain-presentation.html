@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מצגת – מזרקה: גובה הסילון לפי המרחק, והנגזרת כשיפוע</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Layout: 1024×768 class presentation, same style as the ball lesson (polynomial-lessons-07). Text sections on the right (the current one large, earlier ones shrink to their title), the scene on the left: the jet with a moving drop and a height column, bars and graphs (2D SVG). */
+  :root{--ink:#24345C;--muted:#5D6B86;--line:#DCE4EE;--bg:#EEF3F8;--blue:#24345C;--acc:#7C6CF2;--sand:#E4EAF3;--gold:#FFC845;--green:#1E9E78;--red:#E0533D;--sky:#4FA3F7;--coral:#FF7A59}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:"Rubik","Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
+  header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:var(--blue)}
+  header h1{font-size:19px;margin:0;font-weight:500;color:#fff}
+  header a{color:var(--gold);text-decoration:none;font-size:14px}
+  .wrap{flex:1;min-height:0;display:flex;gap:10px;padding:10px}
+  .panel{flex:0 0 47%;overflow-y:auto;padding-left:6px;scroll-behavior:smooth}
+  .panel::after{content:"";display:block;height:40vh}
+  .stage{flex:1;min-width:0;background:#fff;border-radius:14px;padding:12px 14px;overflow-y:auto;box-shadow:0 1px 0 var(--line)}
+  @media (max-width:700px){body{overflow:auto;display:block}.wrap{flex-direction:column}.panel{flex:none;overflow:visible}.stage{order:-1}}
+
+  ol.items{list-style:none;margin:0;padding:0}
+  ol.items > li{background:#fff;border-radius:12px;box-shadow:0 1px 0 var(--line);cursor:pointer}
+  ol.items > li.cur{cursor:default;margin:30px 0;padding:18px 20px;font-size:18px;line-height:1.7;box-shadow:inset 4px 0 0 var(--acc),0 1px 0 var(--line)}
+  ol.items > li.cur h2{font-size:22px;margin:6px 0 8px;color:var(--blue)}
+  ol.items > li.new{animation:pop .5s ease both}
+  ol.items > li:not(.cur){padding:6px 12px;margin-bottom:6px;font-size:14px;opacity:.6}
+  ol.items > li:not(.cur):hover{opacity:.9}
+  ol.items > li:not(.cur) .body{display:none}
+  ol.items > li:not(.cur) h2{display:inline;font-size:15px;font-weight:500;margin:0 6px 0 0;color:var(--blue)}
+  ol.items > li.ahead{opacity:.35}
+  .chip{display:inline-block;font-size:12px;font-weight:500;border-radius:6px;padding:1px 9px;background:#E4ECF1;color:var(--blue)}
+  li.cur .chip{background:var(--acc);color:#fff}
+  .set{background:var(--bg);border-radius:8px;padding:6px 12px;margin:6px 0}
+  .math{direction:ltr;text-align:left;font-family:"Cambria Math","Times New Roman",serif;font-size:18px;background:var(--bg);border-radius:8px;padding:6px 12px;margin:6px 0}
+  .math div{padding:1px 0}
+  .math bdi{font-family:"Rubik","Segoe UI",Arial,sans-serif;font-size:16px}
+  ul.why{margin:4px 0;padding-right:20px}
+  .ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .bar{flex:none;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;padding:7px;flex-wrap:wrap}
+  .bar button{font:inherit;font-size:16px;border:0;border-radius:8px;padding:8px 18px;cursor:pointer;background:var(--sand);color:var(--blue);font-weight:500}
+  .bar button.main{background:var(--acc);color:#fff}
+  .bar button:disabled{opacity:.4;cursor:default}
+  .dots{display:flex;gap:5px}
+  .dots i{width:10px;height:10px;border-radius:50%;background:#E4DCCF;cursor:pointer}
+  .dots i.on{background:var(--acc)}
+  #cnt{color:var(--muted);min-width:50px;text-align:center}
+
+
+  /* ---- scene elements ---- */
+  .a{animation:fadeUp .6s ease both;animation-delay:var(--d,0s)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .rise{animation:rise .7s cubic-bezier(.2,.8,.3,1) both;animation-delay:var(--d,0s);transform-box:fill-box;transform-origin:bottom}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.4s ease forwards;animation-delay:var(--d,0s)}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .stage{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='20'%3E%3Cpath d='M0,10 L17.32,0 L34.64,10 L17.32,20 Z' fill='none' stroke='%23DFE7F0'/%3E%3C/svg%3E")}
+  .stage svg{display:block;width:100%;height:auto;font-family:"Rubik","Segoe UI",Arial,sans-serif}
+  .card{background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10);padding:8px 10px;margin:8px 0}
+  .card h3{margin:0 0 4px;font-size:14px;color:var(--muted)}
+  .mcard{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10);padding:8px 14px;margin:8px 0}
+  .mcard .tg{font-size:13px;font-weight:700;color:#fff;border-radius:8px;padding:2px 10px;flex:none}
+  .mcard .f{flex:1;text-align:left;direction:ltr;font-family:"Cambria Math","Times New Roman",serif;font-size:21px;font-weight:700}
+  .mcard small{display:block;font-size:12px;color:var(--muted);font-family:"Rubik",sans-serif;font-weight:400;direction:rtl;text-align:right}
+  .tp{display:inline-block;border-radius:99px;padding:1px 10px;color:#fff;font-size:13px;font-weight:700;margin-left:4px}
+  .ans{background:#E2F6EF;color:#16735F;border-radius:10px;padding:6px 12px;font-weight:700;margin:8px 0}
+  .tip{background:#EEF0FF;border-radius:10px;padding:6px 12px;margin:8px 0}
+  table.sub{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0}
+  table.sub th{font-size:13px;color:var(--muted);text-align:right;padding:3px 6px;border-bottom:2px solid var(--line);font-weight:500}
+  table.sub td{padding:4px 6px;border-bottom:1px solid #EDF1F6;white-space:nowrap}
+  table.sub td:last-child{white-space:normal}
+  table.sub th .ltr,table.sub td .ltr{white-space:nowrap}
+  table.sub tr.hi td{background:#FFF4D6}
+  .loss{color:var(--red)}.gain{color:var(--green)}
+  li.cur table.sub{font-size:16px}
+  .legend{display:flex;gap:14px;justify-content:center;font-size:13px;font-weight:700;margin:4px 0}
+  .poly{display:flex;align-items:stretch;justify-content:center;gap:6px;direction:ltr;background:#fff;border-radius:14px;padding:8px 12px 6px;margin:0 0 10px;box-shadow:5px 5px 0 rgba(36,52,92,.10);border:2px solid #E4EAF3}
+  .poly .pp{display:flex;flex-direction:column;align-items:center;border-radius:10px;padding:2px 8px;transition:opacity .3s}
+  .poly .pf{font-family:"Cambria Math","Times New Roman",serif;font-size:30px;font-weight:700;line-height:1.15;white-space:nowrap}
+  .poly .pl{font-size:12px;font-weight:700;direction:rtl;white-space:nowrap}
+  .poly .op{font-family:"Cambria Math","Times New Roman",serif;font-size:30px;font-weight:700;align-self:flex-start;line-height:1.15;padding:2px 0;color:var(--ink)}
+  .poly.focus .pp{opacity:.28}.poly.focus .pp.on{opacity:1;box-shadow:inset 0 0 0 2px currentColor}
+</style>
+</head>
+<body>
+<header>
+  <h1>⛲ מזרקה: גובה הסילון לפי המרחק</h1>
+  <a href="index.html#poly-lesson-fountain">→ לשיעורים על פולינומים</a>
+</header>
+<div class="wrap">
+  <section class="panel" id="panel"><ol class="items" id="items"></ol></section>
+  <section class="stage" id="stage"></section>
+</div>
+<div class="bar">
+  <button id="prev">→ הקודם</button>
+  <button id="replay">↻ נגן שוב</button>
+  <div class="dots" id="dots"></div>
+  <span id="cnt"></span>
+  <button id="next" class="main">הבא ←</button>
+</div>
+<script>
+/* ================= The model and the drawing helpers =================
+   y(x) = 0.5 + 2x − 0.5x² : height (m) of the water jet at horizontal distance x (m) from the opening.
+   y'(x) = 2 − x           : the slope of the jet – how many metres the water rises (or falls) per metre forward. */
+const Y=x=>.5+2*x-.5*x*x, YD=x=>2-x, XL=2+Math.sqrt(5);
+const YC=x=>Y(Math.min(x,XL)); YC.xe=XL; YC.bp=Array.from({length:84},(_,i)=>(i+1)*.05).filter(b=>b<XL);
+const fmt=v=>{const s=(Math.round(v*1000)/1000).toString();const [a,b]=s.replace('-','−').split('.');return a.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(b?'.'+b:'');};
+const LT=x=>`<span class="ltr">${x}</span>`;
+const A=(d,html,tag='div',cls='')=>`<${tag} class="a ${cls}" style="--d:${d}s">${html}</${tag}>`;
+const COL={purple:'#7C6CF2',teal:'#2BB3A3',yellow:'#FFC845',navy:'#24345C',coral:'#FF7A59',sky:'#4FA3F7',ground:'#D5E3EF',gray:'#B8C4D6'};
+const LOSS='#E0533D', GAIN='#1E9E78';
+const W_='#1F7FE0', D_=COL.purple;              // the jet (sum) and the derivative
+const TYPE={'הצבה':COL.sky,'משוואה':COL.coral,'פירוש':COL.purple,'תחום':'#5CC97B','קיצון':'#E5A800'};
+const TP=(...t)=>t.map(x=>`<span class="tp" style="background:${TYPE[x]}">${x}</span>`).join('');
+const MB=(...lines)=>`<div class="math">${lines.map(l=>`<div>${l}</div>`).join('')}</div>`;
+const I=s=>s.replace(/(?<![A-Za-z])([A-Za-z])(?![A-Za-z])/g,'<i>$1</i>').replace(/ - /g,' − ').replace(/= -/g,'= −');
+const L_=s=>LT(I(s));
+const MODEL=L_('y(x) = 0.5 + 2x - 0.5x²');
+const SVGBOX=`style="background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10)"`;
+const svgT=(x,y,t,a='middle',fs=12,col='#5D6B86',fw=500)=>`<text x="${x}" y="${y}" font-size="${fs}" font-weight="${fw}" fill="${col}" text-anchor="${a}" direction="ltr" unicode-bidi="bidi-override" style="direction:ltr;unicode-bidi:bidi-override">${t}</text>`;
+const heT=(x,y,t,col=COL.navy,fs=13)=>`<text x="${x}" y="${y}" font-size="${fs}" font-weight="700" fill="${col}" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4"${/[\u0590-\u05FF]/.test(t)?'':' direction="ltr" unicode-bidi="bidi-override" style="direction:ltr;unicode-bidi:bidi-override"'}>${t}</text>`;
+
+/* a graph with point marks, tangents, bands and a horizontal line. o = {x1,y0,y1,xs,ys}; lines [[f,color,label]] (f.xe = where the line ends) */
+function curve(o,lines,marks=[],d0=.2,h=250){
+  const W=620,X0=70,X1=550,Y0=h-30,Y1=26;
+  const sx=x=>X0+x/o.x1*(X1-X0), sy=y=>Y0-(y-o.y0)/(o.y1-o.y0)*(Y0-Y1), zy=o.y0<0?sy(0):Y0;
+  let s=`<svg viewBox="0 0 ${W} ${h}" ${SVGBOX}>`;
+  for(let v=0;v<=o.x1+1e-9;v+=o.xs) s+=`<line x1="${sx(v)}" y1="${Y1}" x2="${sx(v)}" y2="${Y0}" stroke="#EDF1F6"/><text x="${sx(v)}" y="${Y0+18}" font-size="13" text-anchor="middle" fill="#5D6B86">${fmt(v)}</text>`;
+  for(let v=Math.ceil(o.y0/o.ys)*o.ys;v<=o.y1+1e-9;v+=o.ys) s+=`<line x1="${X0}" y1="${sy(v)}" x2="${X1}" y2="${sy(v)}" stroke="#EDF1F6"/><text x="${X0-7}" y="${sy(v)+4}" font-size="13" text-anchor="end" fill="#5D6B86" direction="ltr">${fmt(v)}</text>`;
+  s+=`<line x1="${X0}" y1="${zy}" x2="${X1}" y2="${zy}" stroke="#5D6B86" stroke-width="1.5"/><line x1="${X0}" y1="${Y1}" x2="${X0}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/>`;
+  s+=svgT(X1+8,zy+4,'x','start',14,'#5D6B86',700);
+  lines.forEach(([f,c,he,dy=0],i)=>{const d=d0+i*.8, xe=f.xe??o.x1;
+    let p='';for(let k=0;k<=80;k++){const x=xe*k/80;p+=(k?'L':'M')+sx(x).toFixed(1)+','+sy(f(x)).toFixed(1);}
+    s+=`<path class="draw" style="--d:${d}s" pathLength="1" d="${p}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if(he){const w=he.length*9+16, ex=Math.min(sx(xe)+6,W-w-4); if(sy(f(xe))>Y0-20) dy-=30; s+=`<g class="a" style="--d:${d+1}s"><rect x="${ex}" y="${sy(f(xe))-13+dy}" width="${w}" height="26" rx="7" fill="${c}"/><text x="${ex+w/2}" y="${sy(f(xe))+5+dy}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${he}</text></g>`;}});
+  marks.forEach(m=>{
+    if(m.band) s+=`<rect class="a" style="--d:${m.d}s" x="${sx(m.band[0])}" y="${Y1}" width="${sx(m.band[1])-sx(m.band[0])}" height="${Y0-Y1}" fill="${m.c||GAIN}" fill-opacity=".14"/>`;
+    (m.tan||[]).forEach(([x,c,w=.5])=>{const y=Y(x),k=YD(x),a=Math.max(0,x-w)-x,b=Math.min(XL,x+w)-x;s+=`<line class="a" style="--d:${m.d}s" x1="${sx(x+a)}" y1="${sy(y+k*a)}" x2="${sx(x+b)}" y2="${sy(y+k*b)}" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>`;});
+    if(m.h!=null) s+=`<line class="a" style="--d:${m.d}s" x1="${X0}" y1="${sy(m.h)}" x2="${X1}" y2="${sy(m.h)}" stroke="${COL.coral}" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+    (m.p||[]).forEach(([x,y,l,c,dy=0])=>{s+=`<g class="a" style="--d:${m.d}s"><line x1="${sx(x)}" y1="${sy(y)}" x2="${sx(x)}" y2="${zy}" stroke="${COL.navy}" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${sx(x)}" cy="${sy(y)}" r="7" fill="${c||COL.coral}" stroke="#fff" stroke-width="3"/>${l?`<text x="${sx(x)}" y="${sy(y)-14+dy}" text-anchor="middle" direction="ltr" unicode-bidi="bidi-override" style="direction:ltr;unicode-bidi:bidi-override" font-size="13" font-weight="700" fill="${c||COL.coral}" paint-order="stroke" stroke="#fff" stroke-width="4">${l}</text>`:''}</g>`;});
+  });
+  return s+'</svg>';
+}
+
+/* The fountain scene: on the left a height column whose marker follows the water; on the right the jet (the graph of f)
+   with a drop that runs along it from the opening. Here the graph is the real shape of the jet, so the drop moves along the line.
+   o = {y0,y1,ys}; opt = {xe: where the line ends, water: draw a thick stream and the fountain, marks: [[x,y,label,color]]} */
+function jet(f,c,o,colTitle,note,opt={}){
+  const W=620,H=420,Y0=370,Y1=34,X0=150,X1=600,CX=60,XM=4.5,D=7,END=.8, xe=opt.xe??XM;
+  const sy=v=>Y0-(v-o.y0)/(o.y1-o.y0)*(Y0-Y1), sx=x=>X0+x/XM*(X1-X0);
+  let g='';
+  for(let v=Math.ceil(o.y0/o.ys)*o.ys;v<=o.y1+1e-9;v+=o.ys) g+=`<line x1="${CX-28}" y1="${sy(v)}" x2="${X1}" y2="${sy(v)}" stroke="#EEF2F7"/>`+svgT(X0-8,sy(v)+4,fmt(v),'end');
+  for(let x=0;x<=XM;x+=.5) g+=svgT(sx(x),Y0+18,fmt(x));
+  g+=svgT(X1,Y0+36,'x (m)','end');
+  g+=`<line x1="${X0}" y1="${Y1}" x2="${X0}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/>`;
+  if(o.y0<=0&&o.y1>=0){
+    if(opt.water) g+=`<rect x="${X0}" y="${sy(0)}" width="${X1-X0}" height="8" fill="#C9D6E6"/>`+Array.from({length:18},(_,i)=>`<line x1="${X0+i*25}" y1="${sy(0)+8}" x2="${X0+i*25+10}" y2="${sy(0)}" stroke="#AFC0D6"/>`).join('');
+    g+=`<line x1="${CX-30}" y1="${sy(0)}" x2="${X1}" y2="${sy(0)}" stroke="#5D6B86" stroke-width="1.5"/>`;
+  }
+  // the column
+  g+=`<rect x="${CX-14}" y="${Y1}" width="28" height="${Y0-Y1}" rx="6" fill="#E4ECF5" stroke="#C9D6E6"/>`;
+  g+=`<text x="${CX}" y="${Y1-14}" font-size="13" font-weight="700" fill="${COL.navy}" text-anchor="middle">${colTitle}</text>`;
+  // the line (and the stream)
+  let d='';for(let i=0;i<=80;i++){const x=xe*i/80;d+=(i?'L':'M')+sx(x).toFixed(1)+','+sy(f(x)).toFixed(1);}
+  if(opt.water){
+    g+=`<path class="draw" style="--d:.3s" pathLength="1" d="${d}" fill="none" stroke="#9FD0FF" stroke-width="12" stroke-linecap="round" opacity=".7"/>`;
+    // the fountain: a pipe from the ground to the opening at 0.5 m, and a basin
+    g+=`<rect x="${sx(0)-30}" y="${sy(0)-14}" width="60" height="14" rx="4" fill="#B8C4D6"/><rect x="${sx(0)-6}" y="${sy(.5)}" width="12" height="${sy(0)-sy(.5)}" fill="#8796AE"/>`;
+  }
+  g+=`<path class="draw" style="--d:.3s" pathLength="1" d="${d}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  (opt.marks||[]).forEach(([x,y,l,mc,dy=0],i)=>{g+=`<g class="a" style="--d:${1.2+i*.3}s"><circle cx="${sx(x)}" cy="${sy(y)}" r="6" fill="${mc}" stroke="#fff" stroke-width="2"/>${heT(sx(x),sy(y)-14+dy,l,mc)}</g>`;});
+  // moving parts, all on the same clock: the drop on the line, a guide to the column, and the marker in the column
+  const K=32, ys=[],xs=[],kt=[];
+  for(let i=0;i<=K;i++){const x=xe*i/K;ys.push(sy(f(x)).toFixed(1));xs.push(sx(x).toFixed(1));kt.push((END*i/K).toFixed(4));}
+  const Yv=ys.join(';')+';'+ys[K], Xv=xs.join(';')+';'+xs[K], KT=kt.join(';')+';1';
+  const anim=(attr,vals)=>`<animate attributeName="${attr}" dur="${D}s" begin="1.6s" repeatCount="indefinite" values="${vals}" keyTimes="${KT}"/>`;
+  g+=`<line x1="${sx(0)}" y1="${sy(f(0))}" x2="${sx(0)}" y2="${Y0}" stroke="${COL.navy}" stroke-width="1.5" stroke-dasharray="4 4" opacity=".5">${anim('x1',Xv)}${anim('x2',Xv)}${anim('y1',Yv)}</line>`;
+  g+=`<line x1="${CX}" y1="${sy(f(0))}" x2="${sx(0)}" y2="${sy(f(0))}" stroke="${c}" stroke-width="1.5" stroke-dasharray="3 4" opacity=".7">${anim('y1',Yv)}${anim('y2',Yv)}${anim('x2',Xv)}</line>`;
+  g+=`<circle cx="${sx(0)}" cy="${sy(f(0))}" r="8" fill="${W_}" stroke="#fff" stroke-width="2">${anim('cx',Xv)}${anim('cy',Yv)}</circle>`;
+  g+=`<circle cx="${CX}" cy="${sy(f(0))}" r="12" fill="${W_}" stroke="#fff" stroke-width="2">${anim('cy',Yv)}</circle>`;
+  if(note) g+=svgT((X0+X1)/2+40,Y1+4,note,'middle',14,c,700);
+  return `<svg viewBox="0 0 ${W} ${H}" ${SVGBOX}>${g}</svg>`;
+}
+
+/* building the jet step by step: three runs, each with one more part. In run k the drop moves only by the parts
+   added so far (1: 0.5;  2: 0.5 + 2x;  3: 0.5 + 2x − 0.5x²). Earlier lines stay, dimmed. The whole sequence loops. */
+function jetStages(){
+  const W=620,H=420,Y0=370,Y1=34,X0=150,X1=600,CX=60,XM=4.5,o={y0:0,y1:10,ys:2};
+  const P=7, MOVE=5, NP=3, D=P*NP+1.5;
+  const sy=v=>Y0-(Math.max(v,0)-o.y0)/(o.y1-o.y0)*(Y0-Y1), sx=x=>X0+x/XM*(X1-X0);
+  const ST=[{f:x=>.5,c:COL.teal,lab:'y = 0.5',he:'רק גובה הפתח',xe:XM},{f:x=>.5+2*x,c:GAIN,lab:'y = 0.5 + 2x',he:'ועוד הכיוון של הסילון',xe:XM},{f:Y,c:W_,lab:'y = 0.5 + 2x − 0.5x²',he:'ועוד הכבידה',xe:XL}];
+  let g='';
+  for(let v=0;v<=o.y1;v+=o.ys) g+=`<line x1="${CX-28}" y1="${sy(v)}" x2="${X1}" y2="${sy(v)}" stroke="#EEF2F7"/>`+svgT(X0-8,sy(v)+4,fmt(v),'end');
+  for(let x=0;x<=XM;x+=.5) g+=svgT(sx(x),Y0+18,fmt(x));
+  g+=svgT(X1,Y0+36,'x (m)','end');
+  g+=`<line x1="${X0}" y1="${Y1}" x2="${X0}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/><line x1="${CX-30}" y1="${Y0}" x2="${X1}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/>`;
+  g+=`<rect x="${CX-14}" y="${Y1}" width="28" height="${Y0-Y1}" rx="6" fill="#E4ECF5" stroke="#C9D6E6"/><text x="${CX}" y="${Y1-14}" font-size="13" font-weight="700" fill="${COL.navy}" text-anchor="middle">גובה המים</text>`;
+  const kt=a=>a.map(x=>(x/D).toFixed(4)).join(';');
+  ST.forEach((st,k)=>{
+    const s0=k*P+.6, s1=s0+MOVE, e=(k+1)*P+.6;
+    let d='';for(let i=0;i<=80;i++){const x=st.xe*i/80;d+=(i?'L':'M')+sx(x).toFixed(1)+','+sy(st.f(x)).toFixed(1);}
+    const opT=[0,s0,s0+.01, k<NP-1?e:D-.6, k<NP-1?e+.01:D-.59, D], opV=[0,0,1, 1, k<NP-1?.3:1, 0];
+    if(k===NP-1){opT.splice(4,1);opV.splice(4,1);}
+    g+=`<path d="${d}" fill="none" stroke="${st.c}" stroke-width="4" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" opacity="0">
+      <animate attributeName="stroke-dashoffset" dur="${D}s" repeatCount="indefinite" values="1;1;0;0" keyTimes="${kt([0,s0,s1,D])}"/>
+      <animate attributeName="opacity" dur="${D}s" repeatCount="indefinite" values="${opV.join(';')}" keyTimes="${kt(opT)}"/></path>`;
+    const lx=X0+250, ly=Y1+30+k*44;
+    g+=svgT(lx, ly+18, st.lab,'end',13,st.c,700).replace('<text','<text opacity="0"').replace('</text>',`<animate attributeName="opacity" dur="${D}s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="${kt([0,s0,s0+.01,D-.6,D])}"/></text>`);
+    g+=`<text x="${lx}" y="${ly}" font-size="13" font-weight="700" fill="${st.c}" direction="rtl" text-anchor="start" opacity="0">${st.he}<animate attributeName="opacity" dur="${D}s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="${kt([0,s0,s0+.01,D-.6,D])}"/></text>`;
+    const K=32, tt=[0,s0],ys=[sy(st.f(0)),sy(st.f(0))],xs=[sx(0),sx(0)];
+    for(let i=1;i<=K;i++){const x=st.xe*i/K;tt.push(s0+MOVE*i/K);ys.push(sy(st.f(x)));xs.push(sx(x));}
+    tt.push(D);ys.push(ys[ys.length-1]);xs.push(xs[xs.length-1]);
+    const Yv=ys.map(v=>v.toFixed(1)).join(';'), Xv=xs.map(v=>v.toFixed(1)).join(';'), KT=kt(tt);
+    const an=(a,v)=>`<animate attributeName="${a}" dur="${D}s" repeatCount="indefinite" values="${v}" keyTimes="${KT}"/>`;
+    const vis=`<animate attributeName="opacity" dur="${D}s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="${kt([0,s0-.01,s0,e-.05,e-.04,D])}"/>`;
+    g+=`<g opacity="0">${vis}<line x1="${CX}" y1="${sy(st.f(0))}" x2="${sx(0)}" y2="${sy(st.f(0))}" stroke="${st.c}" stroke-width="1.5" stroke-dasharray="3 4" opacity=".7">${an('y1',Yv)}${an('y2',Yv)}${an('x2',Xv)}</line>
+      <circle cx="${sx(0)}" cy="${sy(st.f(0))}" r="8" fill="${W_}" stroke="#fff" stroke-width="2">${an('cx',Xv)}${an('cy',Yv)}</circle>
+      <circle cx="${CX}" cy="${sy(st.f(0))}" r="12" fill="${W_}" stroke="#fff" stroke-width="2">${an('cy',Yv)}</circle></g>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" ${SVGBOX}>${g}</svg>`;
+}
+
+/* plain 2D bars of the height at the given distances, with the change written between neighbours */
+function hbars(xs,ym,step,h=380){
+  const W=620,X0=60,X1=600,Y0=h-60,Y1=50;
+  const sy=v=>Y0-v/ym*(Y0-Y1), cx=i=>X0+(i+.5)*(X1-X0)/xs.length, bw=Math.min(46,(X1-X0)/xs.length*.62);
+  const T=(x,y,t,c=COL.navy,fw=700,fs=13)=>`<text x="${x}" y="${y}" font-size="${fs}" font-weight="${fw}" fill="${c}" text-anchor="middle" direction="ltr" unicode-bidi="bidi-override" style="direction:ltr;unicode-bidi:bidi-override">${t}</text>`;
+  let g='';
+  for(let v=0;v<=ym+1e-9;v+=step) g+=`<line x1="${X0}" y1="${sy(v)}" x2="${X1}" y2="${sy(v)}" stroke="#EEF2F7"/><text x="${X0-8}" y="${sy(v)+4}" font-size="11" fill="#5D6B86" text-anchor="end">${fmt(v)}</text>`;
+  g+=`<line x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/>`;
+  g+=`<text x="${X0+40}" y="${Y1-28}" font-size="13" fill="#5D6B86" text-anchor="middle">גובה (מ׳)</text>`;
+  xs.forEach((x,i)=>{const v=Y(x),d=.3+i*.22;
+    g+=`<g class="a" style="--d:${d}s"><rect x="${cx(i)-bw/2}" y="${sy(v)}" width="${bw}" height="${Y0-sy(v)}" rx="4" fill="${W_}"/>`+T(cx(i),sy(v)-8,fmt(v),COL.navy,700,12)+T(cx(i),Y0+20,'x = '+fmt(x),'#5D6B86',500,12)+`</g>`;
+    if(i){const dv=v-Y(xs[i-1]);g+=`<g class="a" style="--d:${d+.2}s">`+T((cx(i)+cx(i-1))/2,Math.min(sy(v),sy(Y(xs[i-1])))-34,(dv>=0?'+':'−')+fmt(Math.abs(dv)),dv>=0?GAIN:LOSS,700,12)+`</g>`;}
+  });
+  return `<svg viewBox="0 0 ${W} ${h}" ${SVGBOX}>${g}</svg>`;
+}
+const GY={x1:4.5,y0:0,y1:3,xs:.5,ys:.5}, GD={x1:4.5,y0:-3,y1:3,xs:.5,ys:1};
+const YDf=x=>YD(x); YDf.xe=4.5;
+function slopeTable(xs){
+  return `<table class="sub"><tr><th>${L_('x')}</th><th>${L_('y(x)')}</th><th>${L_("y'(x) = 2 - x")}</th><th>מה עושה הסילון</th></tr>`+
+    xs.map(x=>{const v=YD(x);return `<tr class="${v===0?'hi':''}"><td><b>${fmt(x)}</b></td><td>${LT(fmt(Y(x)))}</td><td class="${v>0?'gain':v<0?'loss':''}"><b>${LT(fmt(v))}</b></td><td class="${v>0?'gain':v<0?'loss':''}">${v>0?'עולה':v<0?'יורד':'בשיא – לא עולה ולא יורד'}</td></tr>`;}).join('')+`</table>`;
+}
+const JET=(marks,note='y(x) = 0.5 + 2x − 0.5x²')=>jet(YC,W_,{y0:0,y1:3,ys:.5},'גובה המים',note,{xe:XL,water:true,marks});
+
+
+/* ===== The problem slide (opens the lesson): a plain 2D picture of the question, before any formula ===== */
+const PB_BOX=`style="background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10)"`;
+const pbT=(x,y,t,c='#24345C',fs=13,fw=700,an='middle',halo=false)=>{const he=/[\u0590-\u05FF]/.test(t); if(he&&an!=='middle') an=an==='start'?'end':'start';
+  return `<text x="${x}" y="${y}" font-size="${fs}" font-weight="${fw}" fill="${c}" text-anchor="${an}"${halo?' paint-order="stroke" stroke="#fff" stroke-width="3"':''}${he?' direction="rtl"':' direction="ltr" unicode-bidi="bidi-override" style="direction:ltr;unicode-bidi:bidi-override"'}>${t}</text>`;};
+const pbN=v=>{const s=(Math.round(v*100)/100).toString();const [a,b]=s.replace('-','−').split('.');return a.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(b?'.'+b:'');};
+const pbG=(d,inner)=>`<g class="a" style="--d:${d}s">${inner}</g>`;
+
+function pbFountain(){
+  const W=620,H=420,X0=70,X1=590,Y0=360,Y1=60, sx=x=>X0+x/4.6*(X1-X0), sy=y=>Y0-y/3*(Y0-Y1), yf=x=>.5+2*x-.5*x*x, XL=2+Math.sqrt(5);
+  let g=`<rect x="20" y="${Y0}" width="${W-40}" height="10" fill="#C9D6E6"/><rect x="${sx(0)-26}" y="${Y0-12}" width="52" height="12" rx="4" fill="#B8C4D6"/><rect x="${sx(0)-6}" y="${sy(.5)}" width="12" height="${Y0-sy(.5)}" fill="#8796AE"/>`;
+  let d='';for(let i=0;i<=60;i++){const x=XL*i/60;d+=(i?'L':'M')+sx(x).toFixed(1)+','+sy(yf(x)).toFixed(1);}
+  g+=`<path class="draw" style="--d:.3s" pathLength="1" d="${d}" fill="none" stroke="#9FD0FF" stroke-width="12" stroke-linecap="round"/><path class="draw" style="--d:.3s" pathLength="1" d="${d}" fill="none" stroke="#1F7FE0" stroke-width="3"/>`;
+  // a person 2 m tall at three places
+  const man=(x,dry,dd)=>{const cx=sx(x), top=sy(2), c=dry?GAIN:LOSS;
+    return pbG(dd,`<line x1="${cx-30}" y1="${top}" x2="${cx+30}" y2="${top}" stroke="${COL.coral}" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="${cx}" cy="${top+12}" r="11" fill="${c}"/><line x1="${cx}" y1="${top+23}" x2="${cx}" y2="${Y0-55}" stroke="${c}" stroke-width="6" stroke-linecap="round"/><line x1="${cx}" y1="${Y0-55}" x2="${cx-12}" y2="${Y0}" stroke="${c}" stroke-width="6" stroke-linecap="round"/><line x1="${cx}" y1="${Y0-55}" x2="${cx+12}" y2="${Y0}" stroke="${c}" stroke-width="6" stroke-linecap="round"/><line x1="${cx-18}" y1="${top+50}" x2="${cx+18}" y2="${top+50}" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`)+
+      pbG(dd+2,`<rect x="${cx-34}" y="${Y0+16}" width="68" height="26" rx="8" fill="${c}"/>`+pbT(cx,Y0+34,dry?'יבש':'נרטב','#fff',14));};
+  g+=man(.6,false,1.4)+man(2,true,1.9)+man(3.7,false,2.4);
+  g+=pbG(1.2,pbT(sx(.6)-40,sy(2)+4,'2 מ׳',COL.coral,12,700,'end'));
+  return `<svg viewBox="0 0 ${W} ${H}" ${PB_BOX}>${g}</svg>`;
+}
+
+const STEPS=[
+ {tag:'הבעיה',title:'איפה אפשר לעבור בלי להירטב?',
+  body:()=>`במזרקה בכיכר יוצא סילון מים מפתח נמוך, עולה בקשת ונוחת על המרצפות.<br>
+   אדם בגובה <b>2 מ׳</b> רוצה לעבור <b>מתחת</b> לסילון בלי להירטב.<br><br>
+   משמאל: אותו אדם בשלושה מקומות. קרוב לפתח הוא נרטב, באמצע הוא יבש, וקרוב לנחיתה שוב נרטב.<br><br>
+   <b>שאלות:</b>
+   <ul class="why"><li>מה הגובה המקסימלי של הסילון, ובאיזה מרחק מהפתח?</li>
+   <li>איפה המים פוגעים בקרקע?</li>
+   <li><b>בדיוק בין אילו מרחקים</b> האדם יכול לעמוד?</li></ul>
+   <div class="tip">💡 נחשו: איפה עובר הגבול בין "נרטב" ל"יבש"? ואיך אפשר למצוא אותו בדיוק, בלי לנסות כל נקודה?</div>`,
+  scene:()=>A(.1,pbFountain())},
+
+ {tag:'פתיחה',title:'מזרקה: גובה הסילון לפי המרחק',
+  body:()=>`במזרקה בכיכר יוצא סילון מים מפתח בגובה <b>0.5 מ׳</b> ונוחת על המרצפות.<br>
+   הגובה ${L_('y')} של המים (במטרים) הוא פונקציה של המרחק האופקי ${L_('x')} מהפתח (במטרים):
+   ${MB(MODEL)}
+   <b>הסילון בנוי משלושה חלקים:</b>
+   <ol class="why"><li><b>גובה הפתח</b> – 0.5 מ׳. ליד הפתח ${L_('y(0) = 0.5')}.</li>
+   <li><b>הכיוון שבו המים יוצאים</b> – האיבר ${L_('2x')}. על כל מטר קדימה המים עולים 2 מ׳. בלי כבידה הם היו ממשיכים כך בקו ישר.</li>
+   <li><b>השפעת הכבידה</b> – האיבר ${L_('−0.5x²')}. הכבידה מעקמת את הסילון למטה, וככל שהמים מתרחקים – יותר.</li></ol>
+   זו פונקציה <b>ממעלה שנייה</b>, כמו בזריקת הכדור. הגרף שלה פרבולה.`,
+  scene:()=>A(.1,JET([[2,2.5,'שיא',COL.navy],[XL,0,'נחיתה',LOSS,-4]]))},
+
+ {tag:'הסילון',title:'הגרף הוא הצורה של הסילון',
+  body:()=>`בזריקת הכדור הגרף היה <b>גובה לפי זמן</b>: הכדור זז רק למעלה ולמטה, והגרף הראה את התנועה לאורך הזמן.<br><br>
+   כאן המשתנה הוא <b>המרחק</b> ${L_('x')}. לכן הגרף הוא <b>בדיוק הצורה של הסילון</b>: כל טיפה יוצאת מהפתח ועוברת לאורך הקו.<br><br>
+   <b>משמאל:</b> עמודה עם הגובה של הטיפה. היא עולה, מגיעה לשיא ויורדת עד המרצפות.<br>
+   <div class="tip">💡 בשקפים הבאים נפרק את הנוסחה לחלקים, ונלמד לחשב: מה הגובה בכל מרחק, איפה השיא, איפה המים נוחתים ואיפה אפשר לעבור מתחת לסילון.</div>`,
+  scene:()=>A(.1,JET([]))},
+
+ {tag:'חלק 1',title:'גובה הפתח',
+  body:()=>`החלק הראשון של הפונקציה הוא המספר ${L_('0.5')}.<br>
+   זה הגובה של הפתח שממנו יוצאים המים: ${L_('y(0) = 0.5')}.<br><br>
+   בגרף הוא <b style="color:${COL.teal}">קו אופקי</b> בגובה 0.5: הוא לא משתנה עם המרחק.<br>
+   אילו היה רק החלק הזה, המים היו זורמים קדימה בגובה הפתח כל הזמן.`,
+  scene:()=>A(.1,jet(x=>.5,COL.teal,{y0:0,y1:2,ys:.5},'חלק 1','0.5'))},
+
+ {tag:'חלק 2',title:'הכיוון שבו יוצאים המים',
+  body:()=>`החלק השני הוא ${L_('2x')}: הכיוון שבו המים יוצאים מהפתח.<br>
+   על כל מטר קדימה המים עולים <b>2 מ׳</b>:
+   ${MB(L_('x = 1:   2·1 = 2'),L_('x = 2:   2·2 = 4'),L_('x = 3:   2·3 = 6'))}
+   בגרף זה <b style="color:${GAIN}">קו ישר אלכסוני</b> עם שיפוע 2.
+   <div class="tip">💡 כך היו נעים המים <b>אילו לא הייתה כבידה</b>: בקו ישר, למעלה וקדימה, בלי סוף. השיפוע 2 הוא הכיוון של הסילון ממש ליד הפתח.</div>`,
+  scene:()=>A(.1,jet(x=>2*x,GAIN,{y0:0,y1:10,ys:2},'חלק 2','2x'))},
+
+ {tag:'חלק 3',title:'השפעת הכבידה',
+  body:()=>`החלק השלישי הוא ${L_('−0.5x²')}: הכבידה מושכת את המים למטה.<br>
+   כמה היא מורידה?
+   ${MB(L_('x = 1:   −0.5·1² = −0.5'),L_('x = 2:   −0.5·2² = −2'),L_('x = 3:   −0.5·3² = −4.5'),L_('x = 4:   −0.5·4² = −8'))}
+   בגרף זו <b style="color:${COL.navy}">פרבולה שיורדת</b>: בהתחלה לאט, ואחר כך מהר יותר ויותר.
+   <div class="tip">💡 כמו ${L_('−5t²')} בזריקת הכדור: המים מתקדמים קדימה בקצב קבוע, ולכן המרחק גדל יחד עם הזמן – וההשפעה של הכבידה גדלה עם <b>הריבוע</b> של המרחק. פי 2 מרחק – פי 4 ירידה.</div>`,
+  scene:()=>A(.1,jet(x=>-.5*x*x,COL.navy,{y0:-10,y1:1,ys:2},'חלק 3','−0.5x²'))},
+
+ {tag:'מוסיפים חלק אחרי חלק',title:'בונים את הסילון בהדרגה',
+  body:()=>`עכשיו נבנה את הסילון מהחלקים, אחד אחרי השני. בכל פעם הטיפה זזה <b>רק לפי החלקים שכבר הוכנסו</b>:
+   <ol class="why"><li><b style="color:${COL.teal}">רק גובה הפתח</b> – ${L_('y = 0.5')}: המים זורמים ישר קדימה.</li>
+   <li><b style="color:${GAIN}">ועוד הכיוון</b> – ${L_('y = 0.5 + 2x')}: המים עולים בקו ישר ולא מפסיקים. כך היה בלי כבידה.</li>
+   <li><b style="color:${W_}">ועוד הכבידה</b> – ${L_('y = 0.5 + 2x − 0.5x²')}: הסילון מתעקם, מגיע לשיא ונוחת על המרצפות.</li></ol>
+   בכל שלב מחשבים את הגובה מחדש. למשל במרחק 2 מ׳:
+   <table class="sub"><tr><th>שלב</th><th>החלקים שבפנים</th><th>הגובה במרחק 2 מ׳</th></tr>
+   <tr><td>1</td><td>${L_('0.5')}</td><td>${L_('0.5')}</td></tr>
+   <tr><td>2</td><td>${L_('0.5 + 2x')}</td><td>${L_('0.5 + 2·2 = 4.5')}</td></tr>
+   <tr class="hi"><td>3</td><td>${L_('0.5 + 2x − 0.5x²')}</td><td>${L_('0.5 + 4 − 2 = 2.5')}</td></tr></table>`,
+  scene:()=>A(.1,jetStages())},
+
+ {tag:'הסכום',title:'הגובה: שלושת החלקים יחד',
+  body:()=>`הגובה של המים הוא <b style="color:${W_}">הסכום</b> של שלושת החלקים בכל מרחק:
+   ${MB(MODEL)}
+   <table class="sub"><tr><th>${L_('x')}</th><th>${L_('0.5')}</th><th>${L_('2x')}</th><th>${L_('−0.5x²')}</th><th>${L_('y(x)')}</th></tr>
+   ${[1,2,3,4].map(x=>`<tr class="${x===2?'hi':''}"><td><b>${x}</b></td><td>0.5</td><td>${2*x}</td><td>${LT('−'+fmt(.5*x*x))}</td><td><b>${LT(fmt(Y(x)))}</b></td></tr>`).join('')}</table>
+   <div class="tip">💡 בהתחלה הכיוון למעלה חזק מהכבידה והמים עולים. הכבידה גדלה עם ${L_('x²')}, עד שהיא "מנצחת" – והסילון מתחיל לרדת.</div>`,
+  scene:()=>A(.1,JET([[1,2,'2',COL.navy],[2,2.5,'2.5',COL.navy],[3,2,'2',COL.navy],[4,.5,'0.5',COL.navy]]))},
+
+ {tag:'שאלה 1',title:'מה גובה המים במרחק 1 מ׳?',
+  body:()=>`${TP('הצבה')}<br><b>מה גובה המים במרחק 1 מ׳ מהפתח? ובמרחק 3 מ׳?</b>
+   ${MB(MODEL,L_('y(1) = 0.5 + 2·1 - 0.5·1² = 2'),L_('y(3) = 0.5 + 2·3 - 0.5·3² = 2'))}
+   <div class="ans">✓ בשני המרחקים הגובה 2 מ׳</div>
+   <div class="tip">💡 אותו גובה פעמיים: פעם בדרך למעלה ופעם בדרך למטה. הסילון סימטרי סביב השיא.</div>`,
+  scene:()=>A(.1,curve(GY,[[YC,W_,'']],[{d:1.4,p:[[1,2,'(1, 2)'],[3,2,'(3, 2)']]}],.3,330))},
+
+ {tag:'בדיקה בהצבה',title:'כל חצי מטר – שינוי אחר',
+  body:()=>`מציבים כל חצי מטר, ובודקים בכמה השתנה הגובה:
+   <table class="sub" style="font-size:14px"><tr><th>${L_('x')}</th><th>${L_('y(x)')}</th><th>${L_('y(x + 0.5)')}</th><th>השינוי בחצי מטר</th></tr>
+   ${[0,.5,1,1.5,2,2.5,3,3.5].map(x=>{const a=Y(x),b=Y(x+.5),d=b-a;return `<tr><td><b>${fmt(x)}</b></td><td>${LT(fmt(a))}</td><td>${LT(fmt(b))}</td><td class="${d>=0?'gain':'loss'}"><b>${LT((d>=0?'+':'−')+fmt(Math.abs(d)))}</b> מ׳</td></tr>`;}).join('')}</table>
+   <div class="tip">💡 בכל חצי מטר השינוי קטן ב־0.25 מ׳. ליד הפתח הסילון תלול, ליד השיא כמעט שטוח, ואחר כך יורד תלול יותר ויותר.<br>
+   <b>השינוי לא קבוע.</b> כדי לדעת כמה תלול הסילון <b>בכל נקודה</b>, צריך את הנגזרת.</div>`,
+  scene:()=>A(.1,hbars([0,.5,1,1.5,2,2.5,3,3.5,4],3,.5))},
+
+ {tag:'הנגזרת',title:'הנגזרת: השיפוע של הסילון',
+  body:()=>`גוזרים את פונקציית הגובה:
+   ${MB(MODEL,L_("y'(x) = 0 + 2 - 0.5·2x"),L_("y'(x) = 2 - x"))}
+   <b>מה המשמעות?</b> הנגזרת היא קצב השינוי של הגובה לפי המרחק – <b>השיפוע של הסילון</b>: כמה מטרים המים עולים (או יורדים) על כל מטר קדימה.
+   <ul class="why"><li>${L_("y'(0) = 2")} – ליד הפתח השיפוע 2: זה בדיוק החלק ${L_('2x')}, הכיוון שבו המים יוצאים.</li>
+   <li>${L_('−x')} – על כל מטר קדימה השיפוע קטן ב־1: הכבידה מעקמת את הסילון.</li></ul>
+   <div class="tip">💡 בזריקת הכדור הנגזרת הייתה <b>מהירות</b> (מטרים לשנייה). כאן היא <b>שיפוע</b> (מטרים גובה למטר מרחק) – כי המשתנה הוא מרחק ולא זמן.</div>`,
+  scene:()=>A(.1,`<div class="card" style="padding:4px 10px;font-size:14px;font-weight:700;color:${W_}">הפונקציה: הגובה ${MODEL}</div>`)+A(.2,curve(GY,[[YC,W_,'גובה']],[{d:1.6,tan:[[.5,GAIN],[2,COL.navy],[3.5,LOSS]],p:[[.5,Y(.5),'עולה',GAIN],[2,2.5,'שיא',COL.navy],[3.5,Y(3.5),'יורד',LOSS]]}],.3,220))
+   +A(1.2,`<div class="card" style="padding:4px 10px;font-size:14px;font-weight:700;color:${D_}">הנגזרת: השיפוע ${L_("y'(x) = 2 - x")}</div>`)+A(1.3,curve(GD,[[YDf,D_,'שיפוע']],[{d:2.4,band:[0,2],c:GAIN},{d:2.4,band:[2,4.5],c:LOSS},{d:2.6,p:[[.5,1.5,'+1.5',GAIN],[2,0,'0',COL.navy],[3.5,-1.5,'−1.5',LOSS]]}],1.4,220))
+   +A(3,`<div class="card" style="text-align:center;font-size:14px">השיפוע של הסילון בכל נקודה = הערך של הנגזרת באותה נקודה</div>`)},
+
+ {tag:'בדיקה בהצבה',title:'הסימן של השיפוע',
+  body:()=>`מציבים מרחקים בנגזרת:
+   ${slopeTable([0,1,2,3,4])}
+   <div class="tip">💡 <b>נגזרת חיובית</b> – הגובה גדל: הסילון עולה.<br>
+   <b>נגזרת שלילית</b> – הגובה קטן: הסילון יורד.<br>
+   <b>נגזרת 0</b> – נקודה אחת שבה הסילון לא עולה ולא יורד: השיא.</div>`,
+  scene:()=>A(.1,curve(GY,[[YC,W_,'']],[{d:1.2,tan:[[0,GAIN,.4],[1,GAIN,.4],[2,COL.navy,.4],[3,LOSS,.4],[4,LOSS,.3]]},{d:1.6,p:[[0,.5,'+2',GAIN,-6],[1,2,'+1',GAIN],[2,2.5,'0',COL.navy],[3,2,'−1',LOSS],[4,.5,'−2',LOSS,-6]]}],.3,330))},
+
+ {tag:'שאלה 2',title:'מה הגובה המקסימלי של הסילון?',
+  body:()=>`${TP('קיצון')}<br><b>מה הגובה המקסימלי של סילון המים, ובאיזה מרחק מהפתח?</b><br>
+   בשיא השיפוע הוא 0 – הנגזרת מתאפסת:
+   ${MB(L_("y'(x) = 0"),L_('2 - x = 0'),L_('x = 2'))}
+   מציבים בפונקציית הגובה:
+   ${MB(L_('y(2) = 0.5 + 2·2 - 0.5·2²'),L_('y(2) = 0.5 + 4 - 2 = 2.5'))}
+   אותה תשובה מתקבלת מנוסחת הקודקוד: ${L_('x = -b / 2a = -2 / (2·(-0.5)) = 2')}.
+   <div class="ans">✓ הגובה המקסימלי 2.5 מ׳, במרחק 2 מ׳ מהפתח</div>`,
+  scene:()=>A(.1,JET([[2,2.5,'(2, 2.5)',COL.navy]]))},
+
+ {tag:'בדיקה בהצבה',title:'קצת לפני השיא וקצת אחריו',
+  body:()=>`מציבים מרחקים משני צדי ${L_('x = 2')}:
+   ${slopeTable([1.5,2,2.5])}
+   <div class="tip">💡 לפני השיא הגובה קטן מ־2.5 והסילון עולה; אחרי השיא הגובה שוב קטן והסילון יורד.<br>
+   הנגזרת עברה מ<b>חיובית</b> ל<b>שלילית</b> – לכן ב־${L_('x = 2')} יש <b>מקסימום</b>.</div>`,
+  scene:()=>A(.1,hbars([1.5,2,2.5],3,.5,340))+A(1.2,`<div class="card" style="text-align:center;font-size:15px">השיפוע: ${LT('+0.5')} ← ${LT('0')} ← ${LT('−0.5')}</div>`)},
+
+ {tag:'שאלה 3',title:'איפה המים פוגעים בקרקע?',
+  body:()=>`${TP('משוואה','תחום')}<br><b>באיזה מרחק מהפתח המים פוגעים בקרקע? מה התחום ההגיוני של המודל?</b>
+   ${MB(L_('0.5 + 2x - 0.5x² = 0'),L_('x² - 4x - 1 = 0'),L_('x = (4 ± √20) / 2 = 2 ± √5'),L_('x ≈ 4.24   (x ≈ -0.24 < 0)'))}
+   מרחק שלילי – מאחורי הפתח – נפסל.<br>
+   <b>התחום:</b> ${L_('0 ≤ x ≤ 4.24')}.<br>
+   <b>באיזה שיפוע המים נוחתים?</b>
+   ${MB(L_("y'(4.24) = 2 - 4.24 = -2.24"))}
+   <div class="ans">✓ במרחק של כ־4.24 מ׳. בנחיתה הסילון תלול יותר מאשר ביציאה (2.24 מול 2), כי הוא נוחת נמוך מהפתח.</div>`,
+  scene:()=>A(.1,curve(GY,[[YC,W_,'']],[{d:.8,band:[0,XL],c:GAIN},{d:1.2,tan:[[0,GAIN,.35],[XL,LOSS,.22]]},{d:1.4,p:[[XL,0,'(4.24, 0)',COL.coral,-34]]}],.3,330))},
+
+ {tag:'שאלה 4',title:'איפה אפשר לעבור מתחת לסילון?',
+  body:()=>`${TP('משוואה','פירוש')}<br><b>אדם בגובה 2 מ׳ רוצה לעבור מתחת לסילון בלי להירטב. באיזה קטע של מרחקים הוא יכול לעמוד?</b>
+   ${MB(L_('0.5 + 2x - 0.5x² ≥ 2'),L_('x² - 4x + 3 ≤ 0'),L_('(x - 1)(x - 3) ≤ 0'),L_('1 ≤ x ≤ 3'))}
+   <b>הנגזרת בשתי נקודות הגבול:</b>
+   ${MB(L_("y'(1) = 2 - 1 = 1"),L_("y'(3) = 2 - 3 = -1"))}
+   <div class="ans">✓ בין 1 מ׳ ל־3 מ׳ מהפתח. ב־${L_('x = 1')} הסילון עוד עולה, וב־${L_('x = 3')} הוא כבר יורד – באותו שיפוע, בכיוון הפוך.</div>`,
+  scene:()=>A(.1,curve(GY,[[YC,W_,'']],[{d:.8,h:2},{d:1.1,band:[1,3],c:GAIN},{d:1.4,tan:[[1,GAIN,.4],[3,LOSS,.4]]},{d:1.6,p:[[1,2,'עולה',GAIN,-4],[3,2,'יורד',LOSS,-4]]}],.3,330))},
+
+ {tag:'השוואה',title:'זריקת כדור מול מזרקה',
+  body:()=>`<table class="sub" style="font-size:14px"><tr><th></th><th>זריקת כדור</th><th>מזרקה</th></tr>
+   <tr><td>הפונקציה</td><td>${L_('h(t) = 2 + 15t - 5t²')}</td><td>${MODEL}</td></tr>
+   <tr><td>המשתנה</td><td>זמן ${L_('t')} (שניות)</td><td>מרחק ${L_('x')} (מטרים)</td></tr>
+   <tr><td>האיבר הקבוע</td><td>גובה היד</td><td>גובה הפתח</td></tr>
+   <tr><td>האיבר ממעלה 1</td><td>הדחיפה למעלה</td><td>הכיוון של הסילון</td></tr>
+   <tr><td>האיבר ממעלה 2</td><td>הכבידה</td><td>הכבידה</td></tr>
+   <tr><td>הנגזרת</td><td>${L_("h'(t) = 15 - 10t")}<br>מהירות</td><td>${L_("y'(x) = 2 - x")}<br>שיפוע</td></tr>
+   <tr><td>הגרף</td><td>התנועה לאורך הזמן</td><td>הצורה של הסילון</td></tr></table>
+   <div class="tip">💡 אותו מבנה של פולינום ממעלה שנייה, ואותה דרך לפתור: הצבה, השוואה ל־0 של הנגזרת בשיא, ומשוואה ריבועית לגובה נתון.</div>`,
+  scene:()=>A(.2,JET([[2,2.5,'שיא',COL.navy]]))},
+
+ {tag:'סיכום',title:'מה למדנו מהמזרקה?',
+  body:()=>`<ul class="why">
+   <li>${TP('הצבה')} נותנת את הגובה במרחק מסוים: ${L_('y(1) = 2')}.</li>
+   <li>${TP('קיצון')} בשיא הנגזרת (השיפוע) היא 0: ${L_("y'(x) = 0")} ⇐ ${L_('x = 2')}, גובה 2.5 מ׳.</li>
+   <li>${TP('תחום')} המים נוחתים ב־${L_('x ≈ 4.24')}, ולכן ${L_('0 ≤ x ≤ 4.24')}.</li>
+   <li>${TP('פירוש')} מעל גובה 2 מ׳ הסילון בין ${L_('x = 1')} ל־${L_('x = 3')}: שם אפשר לעבור בלי להירטב.</li></ul>
+   <div class="tip">💡 <b>הנגזרת של הגובה לפי המרחק היא השיפוע של הסילון.</b> בכל נקודה אפשר לשאול: האם המים עולים או יורדים, וכמה תלול הסילון כאן?</div>`,
+  scene:()=>A(.1,JET([[1,2,'',COL.navy],[2,2.5,'(2, 2.5)',COL.navy],[3,2,'',COL.navy],[XL,0,'',LOSS]]))},
+];
+
+/* the polynomial and its three parts, shown prominently above every scene; parts in focus are highlighted */
+const PART_OF={'חלק 1':[0],'חלק 2':[1],'חלק 3':[2]};
+function polyBanner(on){
+  const P=[[COL.teal,'0.5','גובה הפתח'],[GAIN,'2<i>x</i>','הכיוון של הסילון'],[COL.navy,'−0.5<i>x</i>²','הכבידה']];
+  const pp=(k)=>`<div class="pp${on&&on.includes(k)?' on':''}" style="color:${P[k][0]}"><span class="pf">${P[k][1]}</span><span class="pl">${P[k][2]}</span></div>`;
+  return `<div class="poly${on?' focus':''}"><span class="op" style="color:${W_}"><i>y</i>(<i>x</i>) =</span>${pp(0)}<span class="op">+</span>${pp(1)}${pp(2)}</div>`;
+}
+STEPS.forEach(st=>{const f=st.scene; st.scene=()=>polyBanner(PART_OF[st.tag])+f();});
+/* ================= Engine ================= */
+const items=document.getElementById('items'), dots=document.getElementById('dots'), stage=document.getElementById('stage');
+let cur=0, shown=-1;
+function render(isNew){
+  items.innerHTML=STEPS.slice(0,shown+1).map((s,i)=>
+    `<li data-i="${i}" class="${i===cur?'cur':''} ${i>cur?'ahead':''} ${isNew&&i===shown?'new':''}">
+      <span class="chip">${s.tag}</span><h2>${s.title}</h2><div class="body">${i===cur?s.body():''}</div></li>`).join('');
+  dots.innerHTML=STEPS.map((_,i)=>`<i data-i="${i}" class="${i===cur?'on':''}" title="${i+1}"></i>`).join('');
+  document.getElementById('cnt').textContent=`${cur+1} / ${STEPS.length}`;
+  document.getElementById('prev').disabled=cur===0;
+  document.getElementById('next').disabled=cur===STEPS.length-1;
+  const el=items.querySelector('li.cur'); if(el) el.scrollIntoView({block:'center'});
+}
+function showScene(i){ stage.innerHTML=STEPS[i].scene(); stage.scrollTop=0; }
+function go(i,same){
+  if(i<0||i>=STEPS.length) return;
+  const isNew=i>shown&&!same; if(i>shown) shown=i;
+  cur=i; render(isNew); showScene(i);
+  try{history.replaceState(null,'','#'+(i+1));}catch(e){}
+}
+document.getElementById('next').onclick=()=>go(cur+1);
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('replay').onclick=()=>showScene(cur);
+items.onclick=e=>{const li=e.target.closest('ol.items > li'); if(li&&+li.dataset.i!==cur) go(+li.dataset.i);};
+dots.onclick=e=>{const d=e.target.closest('i[data-i]'); if(d) go(+d.dataset.i);};
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='BUTTON'&&e.key===' ') return;
+  if(e.key==='ArrowLeft'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(cur+1);}
+  if(e.key==='ArrowRight'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
+});
+/* URL navigation: file.html#12 opens slide 12 */
+const fromHash=()=>{const n=parseInt((location.hash.match(/\d+/)||[])[0]);return n>=1&&n<=STEPS.length?n-1:0;};
+window.addEventListener('hashchange',()=>{const i=fromHash(); if(i!==cur) go(i);});
+go(fromHash());
+</script>
+</body>
+</html>
