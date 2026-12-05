@@ -296,7 +296,7 @@ function posSteps(n){
 }
 
 /* from the falling ball to the graph: the tower on the left and the graph on the right share the same height scale.
-   Shown twice: first the ball keeps falling while each second's copy slides to its column; 5 s later, again – this time stopping every second. */
+   Shown twice: first stopping every second; 5 s later, again without stopping – this time stopping every second. */
 function towerToGraph(n=8){
   const W=620,H=440,Y0=395,Y1=45,X0=170,X1=600,BX=112,sy=h=>Y0-h/TW*(Y0-Y1),sx=t=>X0+t/n*(X1-X0),HT=t=>TW-Dd(t);
   let g=`<rect x="0" y="${Y0}" width="${W}" height="${H-Y0}" fill="#D5E3EF"/>`;
@@ -324,7 +324,7 @@ function towerToGraph(n=8){
         q+=`<g opacity="0"><set attributeName="opacity" to="1" begin="${B(at+.9)}" fill="freeze"/><line x1="${sx(k-1)}" y1="${yp}" x2="${x}" y2="${yp}" stroke="${COL.navy}" stroke-dasharray="3 3"/><line x1="${x}" y1="${yp}" x2="${x}" y2="${y}" stroke="${LOSS}" stroke-width="3"/>`+TX(x+(k===n?-6:6),(yp+y)/2+4,'−'+(10*k-5),{c:LOSS,fs:12,a:k===n?'end':'start'})+`</g>`;}
     }
     let d='';for(let i=0;i<=60;i++){const t=n*i/60;d+=(i?'L':'M')+sx(t).toFixed(1)+','+sy(HT(t)).toFixed(1);}
-    q+=`<path d="${d}" fill="none" stroke="${COL.coral}" stroke-width="3.5" opacity="0"><animate attributeName="opacity" from="0" to="1" begin="${B(TOT+.6)}" dur="1s" fill="freeze"/></path>`;
+    if(!stop) q+=`<path d="${d}" fill="none" stroke="${COL.coral}" stroke-width="3.5" opacity="0"><animate attributeName="opacity" from="0" to="1" begin="${B(TOT+.6)}" dur="1s" fill="freeze"/></path>`;
     q+=`<circle cx="${BX}" cy="${sy(TW)}" r="11" fill="${COL.coral}"><animate attributeName="cy" begin="${B(off)}" dur="${(TOT-off).toFixed(2)}s" fill="freeze" values="${vals.map(v=>v.toFixed(1)).join(';')}" keyTimes="${kts.map(x=>(x/(TOT-off)).toFixed(4)).join(';')}"/></circle>`;
     return [q,TOT+1.6];
   }
@@ -338,33 +338,54 @@ function towerToGraph(n=8){
     }
     return q;
   }
-  const [qa,ea]=pass(0,false), endA=ea+BACK, hide=endA+5, [qb,eb]=pass(hide+.3,true);
+  const [qa,ea]=pass(0,true), endA=ea+BACK, hide=endA+5, [qb,eb]=pass(hide+.3,false);
   const backA=backAnim(ea), back=backAnim(eb);
   g+=`<g>${qa}${backA}<set attributeName="opacity" to="0" begin="${B(hide)}" fill="freeze"/></g>`;
   g+=`<g opacity="0"><set attributeName="opacity" to="1" begin="${B(hide+.3)}" fill="freeze"/>${qb}${back}</g>`;
-  g+=`<g opacity="0"><set attributeName="opacity" to="1" begin="${B(endA)}" fill="freeze"/><set attributeName="opacity" to="0" begin="${B(hide)}" fill="freeze"/>`+HE(350,Y0+38,'עוד מעט – שוב, והפעם עוצרים בכל שנייה',{fs:14,c:COL.navy})+`</g>`;
+  g+=`<g opacity="0"><set attributeName="opacity" to="1" begin="${B(endA)}" fill="freeze"/><set attributeName="opacity" to="0" begin="${B(hide)}" fill="freeze"/>`+HE(350,Y0+38,'עוד מעט – שוב, והפעם בלי לעצור',{fs:14,c:COL.navy})+`</g>`;
   return SV(W,H,g);
 }
 
-/* accumulation: in column k the distances of seconds 1..k are stacked; the top of the stack is the distance fallen d(k) = 5k² */
+/* accumulation, hanging from the top of the tower: in column k the distances of seconds 1..k are stacked downwards from 320;
+   the bottom of the column is the ball's height after k seconds, 320 − 5k² */
 function accumBars(n){
-  const W=620,H=430,X0=60,X1=600,Y0=380,Y1=40,ym=TW,sy=v=>Y0-v/ym*(Y0-Y1),cx=k=>X0+(k-.5)*(X1-X0)/n,bw=(X1-X0)/n*.6;
+  const W=620,H=430,X0=60,X1=600,Y0=380,Y1=40,sy=v=>Y0-v/TW*(Y0-Y1),cx=k=>X0+(k-.5)*(X1-X0)/n,bw=(X1-X0)/n*.6;
   const cols=['#4FA3F7','#7C6CF2','#2BB3A3','#FFC845','#FF7A59','#5CC97B','#E5A800','#E0533D'];
   let g='';
-  for(let v=0;v<=ym;v+=40) g+=`<line x1="${X0}" y1="${sy(v)}" x2="${X1}" y2="${sy(v)}" stroke="#EEF2F7"/>`+TX(X0-7,sy(v)+4,String(v),{a:'end',fw:500,fs:11,c:'#5D6B86'});
-  g+=`<line x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/><line x1="${X0}" y1="${Y1}" x2="${X0}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/>`;
-  g+=HE(X0+80,Y1-16,'נפל עד עכשיו (מ׳)',{fs:13,fw:500,c:'#5D6B86'})+TX(X1,Y0+36,'t (s)',{a:'end',fw:500,fs:12,c:'#5D6B86'});
+  for(let v=0;v<=TW;v+=40) g+=`<line x1="${X0}" y1="${sy(v)}" x2="${X1}" y2="${sy(v)}" stroke="#EEF2F7"/>`+TX(X0-7,sy(v)+4,String(v),{a:'end',fw:500,fs:11,c:'#5D6B86'});
+  g+=`<line x1="${X0}" y1="${sy(TW)}" x2="${X1}" y2="${sy(TW)}" stroke="#5D6B86" stroke-width="2"/><line x1="${X0}" y1="${Y1}" x2="${X0}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/><rect x="${X0}" y="${Y0}" width="${X1-X0}" height="6" fill="#D5E3EF"/>`;
+  g+=HE(X0+70,Y1-16,'גובה (מ׳)',{fs:13,fw:500,c:'#5D6B86'})+HE(X1-90,Y1-16,'ראש המגדל: 320',{fs:13,fw:500,c:'#5D6B86'})+TX(X1,Y0+36,'t (s)',{a:'end',fw:500,fs:12,c:'#5D6B86'});
   for(let k=1;k<=n;k++){let base=0;const d0=.3+k*.6;
-    g+=TX(cx(k),Y0+18,String(k),{a:'middle',fw:500,fs:12,c:'#5D6B86'});
-    for(let i=1;i<=k;i++){const v=10*i-5, y=sy(base+v);
-      g+=`<rect class="a" style="--d:${(d0+i*.06).toFixed(2)}s" x="${cx(k)-bw/2}" y="${y}" width="${bw}" height="${sy(base)-y}" fill="${cols[i-1]}" stroke="#fff" stroke-width="1"/>`;
+    g+=TX(cx(k),Y0+20,String(k),{a:'middle',fw:500,fs:12,c:'#5D6B86'});
+    for(let i=1;i<=k;i++){const v=10*i-5, y1=sy(TW-base), y2=sy(TW-base-v);
+      g+=`<rect class="a" style="--d:${(d0+i*.06).toFixed(2)}s" x="${cx(k)-bw/2}" y="${y1}" width="${bw}" height="${y2-y1}" fill="${cols[i-1]}" stroke="#fff" stroke-width="1"/>`;
       base+=v;}
-    g+=`<g class="a" style="--d:${(d0+.5).toFixed(2)}s">`+TX(cx(k),sy(base)-8,String(base),{a:'middle',fs:12})+`</g>`;
+    g+=`<g class="a" style="--d:${(d0+.5).toFixed(2)}s"><circle cx="${cx(k)}" cy="${sy(TW-base)}" r="5" fill="${COL.navy}"/>`+(TW-base<30?TX(cx(k)+bw/2+4,sy(TW-base)-4,String(TW-base),{fs:12}):TX(cx(k),sy(TW-base)+18,String(TW-base),{a:'middle',fs:12}))+`</g>`;
   }
-  let d='';for(let i=0;i<=60;i++){const t=n*i/60;d+=(i?'L':'M')+(X0+t/n*(X1-X0)).toFixed(1)+','+sy(Dd(t)).toFixed(1);}
+  let d='';for(let i=0;i<=60;i++){const t=.5+(n-.5)*i/60;d+=(i?'L':'M')+cx(t).toFixed(1)+','+sy(TW-Dd(t)).toFixed(1);}
   g+=`<g class="a" style="--d:${(.6+n*.6).toFixed(2)}s"><path d="${d}" fill="none" stroke="${COL.navy}" stroke-width="2" stroke-dasharray="6 4"/></g>`;
-  let lg='';[1,2,3].forEach((i,j)=>{lg+=`<rect x="${X0+170}" y="${Y1+10+j*20}" width="14" height="12" fill="${cols[i-1]}"/>`+HE(X0+162,Y1+20+j*20,`שנייה ${i}: ${10*i-5} מ׳`,{a:'start',fs:12,fw:500});});
+  let lg='';[1,2,3].forEach((i,j)=>{lg+=`<rect x="${X0+170}" y="${Y0-90+j*20}" width="14" height="12" fill="${cols[i-1]}"/>`+HE(X0+162,Y0-80+j*20,`שנייה ${i}: ${10*i-5} מ׳`,{a:'start',fs:12,fw:500});});
   return SV(W,H,g+lg);
+}
+
+/* a ball on top of a tower in space: it stays still; then the Earth appears below and pulls it down (loops every 11 s) */
+function spaceTower(){
+  const W=620,H=330,TX0=250,yT=58,yS=262,D=11;
+  let st='';for(let i=0;i<50;i++){const x=(i*113)%W, yy=(i*71)%H, r=(i%3)*.5+.6;st+=`<circle cx="${x}" cy="${yy}" r="${r}" fill="#fff" opacity="${.35+(i%4)*.15}"/>`;}
+  const kt=[0,.32,.42,.45,.75,.95,1], key=kt.join(';');
+  const fallV=[],fallK=[];
+  fallV.push(yT,yT);fallK.push(0,.45);
+  for(let j=1;j<=12;j++){fallV.push((yT+(yS-yT)*(j/12)**2).toFixed(1));fallK.push((.45+.3*j/12).toFixed(3));}
+  fallV.push(yS,yS,yT);fallK.push(.95,.995,1);
+  let g=`<rect width="${W}" height="${H}" rx="14" fill="#141B33"/>`+st;
+  g+=`<g opacity="0"><animate attributeName="opacity" dur="${D}s" repeatCount="indefinite" values="0;0;1;1;1;1;0" keyTimes="${key}"/><animateTransform attributeName="transform" type="translate" dur="${D}s" repeatCount="indefinite" values="0 80;0 80;0 0;0 0;0 0;0 0;0 80" keyTimes="${key}"/>
+     <ellipse cx="${W/2}" cy="${H+330}" rx="560" ry="${330+50}" fill="#2F7FD8"/><ellipse cx="${W/2-120}" cy="${yS+40}" rx="90" ry="18" fill="#3FAE6B" opacity=".9"/><ellipse cx="${W/2+170}" cy="${yS+52}" rx="70" ry="14" fill="#3FAE6B" opacity=".9"/>`
+    +HE(W-90,H-14,'כדור הארץ',{fs:14,c:'#fff'})+`</g>`;
+  g+=`<rect x="${TX0-22}" y="${yT+14}" width="44" height="150" fill="#8C97AD" stroke="#5E6A80"/><rect x="${TX0-30}" y="${yT+10}" width="60" height="8" fill="#A9B3C6"/>`;
+  g+=`<circle cx="${TX0+54}" cy="${yT}" r="12" fill="${COL.coral}" stroke="#fff" stroke-width="2"><animate attributeName="cy" dur="${D}s" repeatCount="indefinite" values="${fallV.join(';')}" keyTimes="${fallK.join(';')}"/></circle>`;
+  g+=`<g><animate attributeName="opacity" dur="${D}s" repeatCount="indefinite" values="1;1;0;0;0;0;1" keyTimes="${key}"/>`+HE(450,120,'אין שום כוח –',{fs:15,c:'#DDE6F5'})+HE(450,142,'הכדור נשאר במקום',{fs:15,c:'#DDE6F5',fw:500})+`</g>`;
+  g+=`<g opacity="0"><animate attributeName="opacity" dur="${D}s" repeatCount="indefinite" values="0;0;0;1;1;1;0" keyTimes="${key}"/>`+HE(450,120,'כדור הארץ מושך את הכדור –',{fs:15,c:'#FFD27A'})+HE(450,142,'והוא מתחיל ליפול, מהר יותר ויותר',{fs:15,c:'#FFD27A',fw:500})+`</g>`;
+  return `<svg viewBox="0 0 ${W} ${H}" style="border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10);margin-top:10px">${g}</svg>`;
 }
 /* plain bar chart: rows {v, lab, c}; the step between neighbours is written above */
 function bars2(rows,unit){
@@ -399,13 +420,15 @@ const STEPS=[
   body:()=>`<b>התמדה</b>: גוף שזז ממשיך לזוז <b>באותה מהירות ובאותו כיוון</b>, כל עוד שום כוח לא משנה את התנועה שלו.<br><br>
    דוגמה: אסטרואיד בחלל. בחלל אין אוויר שמאט אותו, ושום דבר לא דוחף אותו.<br>
    האסטרואיד עובר 10 ק״מ בכל שנייה. אם מצלמים אותו כל שנייה, המרחקים בין התמונות <b>שווים</b>: הוא לא מאיץ ולא מאט – וכך הוא ימשיך לנוע מיליוני שנים.
-   <div class="tip">💡 בלי כוח – המהירות לא משתנה. הגוף "זוכר" את המהירות שהייתה לו.</div>`,
-  scene:()=>space2()},
+   <div class="tip">💡 בלי כוח – המהירות לא משתנה. הגוף "זוכר" את המהירות שהייתה לו.</div>
+   <b>ועכשיו:</b> שמים כדור בראש מגדל בחלל. אין שום כוח, ולכן הכדור <b>נשאר במקום</b> – גם המהירות 0 נשמרת.<br>
+   פתאום מופיע מתחתיו <b>כדור הארץ</b> – ומתחיל למשוך את הכדור. רק עכשיו, כשיש כוח, הכדור מתחיל לזוז.`,
+  scene:()=>space2()+spaceTower()},
 
  {tag:'כוח הכבידה',title:'מהנפילה במגדל לגרף',
   body:()=>`כדור הארץ מושך את הכדור <b>בכל רגע</b> ומוסיף לו <b>10 מ׳/ש׳ בכל שנייה</b>; ההתמדה שומרת את המהירות שנצברה.<br>
    <b>מהמגדל לגרף:</b> במגדל הכדור נופל <b>במקום אחד</b> – רואים רק את הגובה שלו, ולא את הזמן.<br>
-   לכן בכל שנייה מעבירים את הכדור <b>ימינה</b> לעמודה של אותה שנייה בגרף. באנימציה – פעם אחת בלי לעצור ופעם שנייה עם עצירה בכל שנייה; בסוף כל פעם – בחזרה: כל נקודה בגרף מסמנת את המקום של הכדור במגדל:
+   לכן בכל שנייה מעבירים את הכדור <b>ימינה</b> לעמודה של אותה שנייה בגרף. באנימציה – פעם אחת עם עצירה בכל שנייה ופעם שנייה בלי לעצור; בסוף כל פעם – בחזרה: כל נקודה בגרף מסמנת את המקום של הכדור במגדל:
    <ul class="why"><li><b>הגובה</b> נשאר אותו גובה – ציר אנכי.</li>
    <li><b>הזמן</b> הוא המרחק ימינה – ציר אופקי: כל שנייה עמודה חדשה.</li></ul>
    הכדור נופל ישר למטה, אבל בגרף הקו <b>נוטה לצד</b>: בכל שנייה זזים ימינה וגם יורדים.<br>
@@ -440,7 +463,7 @@ const STEPS=[
    המהירות (הממוצעת) בכל שנייה היא המרחק שהכדור עבר באותה שנייה. אם <b>צוברים</b> – מחברים את המהירויות של כל השניות עד שנייה מסוימת – מקבלים כמה הכדור נפל עד אז, ומזה את המיקום שלו:
    <table class="sub" style="font-size:13.5px;margin:4px 0"><tr><th>שנייה</th><th>מהירות בשנייה</th><th>צבירה – נפל עד עכשיו</th><th>המיקום (גובה)</th></tr>
    ${[1,2,3,4,5,6,7,8].map(k=>`<tr><td><b>${k}</b></td><td>${10*k-5}</td><td>${LT((k<=3?[...Array(k)].map((_,i)=>10*i+5).join(' + '):`5 + 15 + … + ${10*k-5}`)+` = <b>${Dd(k)}</b>`)}</td><td>${LT(`320 − ${Dd(k)} = ${TW-Dd(k)}`)}</td></tr>`).join('')}</table>
-   <div class="tip" style="margin:4px 0">💡 צבירה של המהירויות עד שנייה מסוימת נותנת בחזרה את המיקום באותה שנייה – בדיוק הנקודות של גרף המיקום.</div>`,
+   <div class="tip" style="margin:4px 0">💡 בגרף העמודות יורדות מראש המגדל: כל עמודה בנויה מהמהירויות שנצברו, והתחתית שלה היא המיקום של הכדור – בדיוק הנקודות של גרף המיקום.</div>`,
   scene:()=>accumBars(8)},
 
  {tag:'הצגה חדשה',title:'זוכרים את פונקציות הגדילה?',
