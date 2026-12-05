@@ -129,22 +129,36 @@ td .m .katex{font-size:1.2em}
 <header>
   <span class="eyebrow">מתמטיקה · 5 יחידות · חשבון דיפרנציאלי · נגזרות של פונקציות מורכבות</span>
   <h1>תרגילים: נגזרות של פונקציות מורכבות</h1>
-  <p class="lead">50 תרגילים של חישוב נגזרת, מסודרים לפי נוסחה: לכל נוסחה כותרת עם הנוסחה עצמה, ואחריה עשרה תרגילים. בהדפסה כל נוסחה ותרגיליה בדף נפרד. בלי פונקציות טריגונומטריות ובלי חקירה. הכללים וההסברים נמצאים בדף <a href="composite-derivatives-01-rules.html">כללי הגזירה של פונקציה מורכבת</a>. התשובות והפתרונות המפורטים נמצאים בדף נפרד: <a href="composite-derivatives-03-solutions.html">פתרונות מפורטים</a>.</p>
+  <p class="lead">60 תרגילים של חישוב נגזרת, מסודרים לפי נוסחה: לכל נוסחה כותרת עם הנוסחה עצמה, ואחריה עשרה תרגילים. הסדרה הראשונה היא על כלל השרשרת עצמו: נתונות פונקציה חיצונית ופונקציה פנימית, ומרכיבים וגוזרים. בהדפסה כל נוסחה ותרגיליה בדף נפרד. בלי פונקציות טריגונומטריות ובלי חקירה. הכללים וההסברים נמצאים בדף <a href="composite-derivatives-01-rules.html">כללי הגזירה של פונקציה מורכבת</a>. התשובות והפתרונות המפורטים נמצאים בדף נפרד: <a href="composite-derivatives-03-solutions.html">פתרונות מפורטים</a>.</p>
 </header>
 
 <nav aria-label="תוכן"><strong>תוכן</strong><ol>
-  <li><a href="#f1">נוסחה 1: מכפלה (1–10)</a></li>
-  <li><a href="#f2">נוסחה 2: מנה (11–20)</a></li>
-  <li><a href="#f3">נוסחה 3: חזקה של ביטוי (21–30)</a></li>
-  <li><a href="#f4">נוסחה 4: שורש של ביטוי (31–40)</a></li>
-  <li><a href="#f5">נוסחה 5: אחד חלקי ביטוי (41–50)</a></li>
+  <li><a href="#f1">נוסחה 1: כלל השרשרת (1–10)</a></li>
+  <li><a href="#f2">נוסחה 2: מכפלה (11–20)</a></li>
+  <li><a href="#f3">נוסחה 3: מנה (21–30)</a></li>
+  <li><a href="#f4">נוסחה 4: חזקה של ביטוי (31–40)</a></li>
+  <li><a href="#f5">נוסחה 5: שורש של ביטוי (41–50)</a></li>
+  <li><a href="#f6">נוסחה 6: אחד חלקי ביטוי (51–60)</a></li>
   <li><a href="composite-derivatives-03-solutions.html">פתרונות מפורטים</a></li>
   <li><a href="composite-derivatives-01-rules.html">חזרה לכללי הגזירה</a></li>
 </ol></nav>
 
 <div class="note"><strong>לפני שמתחילים:</strong> בכל שאלה זהו קודם את הפונקציה הפנימית ואת החיצונית. אחר כך גזרו לפי כלל השרשרת: <span class="m">\([f(g(x))]' = f'(g(x)) \cdot g'(x)\)</span>, ופשטו את התשובה.</div>
 
-<section class="ch level fhead" id="f1"><h2>נוסחה 1: מכפלה <small>תרגילים 1–10</small></h2><div class="big"><span class="m">\((f\cdot g)' = f'\cdot g + f\cdot g'\)</span><small>כל גורם שהוא פונקציה מורכבת נגזר בכלל השרשרת. בסוף מוציאים את הגורם המשותף הגדול ביותר: מכל ביטוי את החזקה הנמוכה.</small></div><p class="lead">גזרו את הפונקציות ופשטו את התשובה.</p><ol class="exercises" start="1">
+<section class="ch level fhead" id="f1"><h2>נוסחה 1: כלל השרשרת <small>תרגילים 1–10</small></h2><div class="big"><span class="m">\(\big[f(g(x))\big]' = f'(g(x))\cdot g'(x)\)</span><small>פונקציה מורכבת היא הצבה של פונקציה פנימית <span class="m">\(g\)</span> בתוך פונקציה חיצונית <span class="m">\(f\)</span>. גוזרים את החיצונית, מציבים בה את הפנימית, וכופלים בנגזרת של הפנימית. כל שאר הנוסחאות בדף הן מקרים של הכלל הזה.</small></div><p class="lead">רשמו את הפונקציה המורכבת <span class="m">\(y = f(g(x))\)</span> וגזרו אותה לפי כלל השרשרת.</p><ol class="exercises" start="1">
+<li><span class="m">\(f(x) = x^{2},\qquad g(x) = 3x+1\)</span></li>
+<li><span class="m">\(f(x) = x^{3},\qquad g(x) = x^{2}+2\)</span></li>
+<li><span class="m">\(f(x) = \sqrt{x},\qquad g(x) = 4x+1\)</span></li>
+<li><span class="m">\(f(x) = \dfrac{1}{x},\qquad g(x) = x^{2}+3\)</span></li>
+<li><span class="m">\(f(x) = x^{2}+5x,\qquad g(x) = 2x\)</span></li>
+<li><span class="m">\(f(x) = 3x-1,\qquad g(x) = x^{3}\)</span></li>
+<li><span class="m">\(f(x) = x^{4},\qquad g(x) = 1-2x\)</span></li>
+<li><span class="m">\(f(x) = 2x^{2}-x,\qquad g(x) = x+1\)</span></li>
+<li><span class="m">\(f(x) = \sqrt{x},\qquad g(x) = x^{2}-6x\)</span></li>
+<li><span class="m">\(f(x) = \dfrac{1}{x^{2}},\qquad g(x) = 5x-2\)</span></li>
+</ol></section>
+
+<section class="ch level fhead" id="f2"><h2>נוסחה 2: מכפלה <small>תרגילים 11–20</small></h2><div class="big"><span class="m">\((f\cdot g)' = f'\cdot g + f\cdot g'\)</span><small>כל גורם שהוא פונקציה מורכבת נגזר בכלל השרשרת. בסוף מוציאים את הגורם המשותף הגדול ביותר: מכל ביטוי את החזקה הנמוכה.</small></div><p class="lead">גזרו את הפונקציות ופשטו את התשובה.</p><ol class="exercises" start="11">
 <li><span class="m">\(y = x(2x + 1)^{3}\)</span></li>
 <li><span class="m">\(y = x\sqrt{1 - x}\)</span></li>
 <li><span class="m">\(y = x^{2}(x - 3)^{4}\)</span></li>
@@ -157,7 +171,7 @@ td .m .katex{font-size:1.2em}
 <li><span class="m">\(y = (x^{2} - 1)^{2}(x + 2)\)</span></li>
 </ol></section>
 
-<section class="ch level fhead" id="f2"><h2>נוסחה 2: מנה <small>תרגילים 11–20</small></h2><div class="big"><span class="m">\(\left(\dfrac{g}{h}\right)' = \dfrac{g'h - gh'}{h^{2}}\)</span><small>g הוא המונה ו־h המכנה. ביטוי בחזקה או שורש נגזרים בכלל השרשרת, ואחרי ההצבה מוציאים גורם משותף ומצמצמים.</small></div><p class="lead">גזרו את הפונקציות ופשטו את התשובה.</p><ol class="exercises" start="11">
+<section class="ch level fhead" id="f3"><h2>נוסחה 3: מנה <small>תרגילים 21–30</small></h2><div class="big"><span class="m">\(\left(\dfrac{g}{h}\right)' = \dfrac{g'h - gh'}{h^{2}}\)</span><small>g הוא המונה ו־h המכנה. ביטוי בחזקה או שורש נגזרים בכלל השרשרת, ואחרי ההצבה מוציאים גורם משותף ומצמצמים.</small></div><p class="lead">גזרו את הפונקציות ופשטו את התשובה.</p><ol class="exercises" start="21">
 <li><span class="m">\(y = \dfrac{x}{(x^{2} + 1)^{2}}\)</span></li>
 <li><span class="m">\(y = \dfrac{x + 2}{(x - 1)^{2}}\)</span></li>
 <li><span class="m">\(y = \dfrac{(3x - 1)^{2}}{x + 1}\)</span></li>
@@ -170,7 +184,7 @@ td .m .katex{font-size:1.2em}
 <li><span class="m">\(y = \dfrac{x^{2} + 1}{(x + 1)^{2}}\)</span></li>
 </ol></section>
 
-<section class="ch level fhead" id="f3"><h2>נוסחה 3: חזקה של ביטוי <small>תרגילים 21–30</small></h2><div class="big"><span class="m">\([u^{n}]' = n\cdot u^{n-1}\cdot u'\)</span><small>גוזרים את החזקה כרגיל, משאירים את הביטוי בסוגריים כמו שהוא, וכופלים בנגזרת של מה שבתוך הסוגריים.</small></div><p class="lead">גזרו את הפונקציות ופשטו את התשובה.</p><ol class="exercises" start="21">
+<section class="ch level fhead" id="f4"><h2>נוסחה 4: חזקה של ביטוי <small>תרגילים 31–40</small></h2><div class="big"><span class="m">\([u^{n}]' = n\cdot u^{n-1}\cdot u'\)</span><small>גוזרים את החזקה כרגיל, משאירים את הביטוי בסוגריים כמו שהוא, וכופלים בנגזרת של מה שבתוך הסוגריים.</small></div><p class="lead">גזרו את הפונקציות ופשטו את התשובה.</p><ol class="exercises" start="31">
 <li><span class="m">\(y = (3x - 2)^{5}\)</span></li>
 <li><span class="m">\(y = (5 - 2x)^{6}\)</span></li>
 <li><span class="m">\(y = (4 - x)^{3}\)</span></li>
@@ -183,7 +197,7 @@ td .m .katex{font-size:1.2em}
 <li><span class="m">\(y = (x^{2} + 3x - 1)^{6}\)</span></li>
 </ol></section>
 
-<section class="ch level fhead" id="f4"><h2>נוסחה 4: שורש של ביטוי <small>תרגילים 31–40</small></h2><div class="big"><span class="m">\((\sqrt{u})' = \dfrac{u'}{2\sqrt{u}}\)</span><small>הנגזרת הפנימית עולה למונה, ובמכנה פעמיים השורש עצמו. שורש מסדר אחר (למשל שורש שלישי) כותבים כחזקה ומשתמשים בכלל החזקה.</small></div><p class="lead">גזרו את הפונקציות ופשטו את התשובה.</p><ol class="exercises" start="31">
+<section class="ch level fhead" id="f5"><h2>נוסחה 5: שורש של ביטוי <small>תרגילים 41–50</small></h2><div class="big"><span class="m">\((\sqrt{u})' = \dfrac{u'}{2\sqrt{u}}\)</span><small>הנגזרת הפנימית עולה למונה, ובמכנה פעמיים השורש עצמו. שורש מסדר אחר (למשל שורש שלישי) כותבים כחזקה ומשתמשים בכלל החזקה.</small></div><p class="lead">גזרו את הפונקציות ופשטו את התשובה.</p><ol class="exercises" start="41">
 <li><span class="m">\(y = \sqrt{4x + 1}\)</span></li>
 <li><span class="m">\(y = \sqrt{x^{2} + 16}\)</span></li>
 <li><span class="m">\(y = \sqrt{x^{2} - 6x + 10}\)</span></li>
@@ -196,7 +210,7 @@ td .m .katex{font-size:1.2em}
 <li><span class="m">\(y = \sqrt[3]{x^{2} + 1}\)</span></li>
 </ol></section>
 
-<section class="ch level fhead" id="f5"><h2>נוסחה 5: אחד חלקי ביטוי <small>תרגילים 41–50</small></h2><div class="big"><span class="m">\(\left(\dfrac{1}{u^{n}}\right)' = (u^{-n})' = -\dfrac{n\cdot u'}{u^{n+1}}\)</span><small>מעלים את המכנה למונה עם חזקה שלילית, וגוזרים כחזקה של ביטוי. מספר במונה הוא מקדם ונשאר.</small></div><p class="lead">גזרו את הפונקציות ופשטו את התשובה.</p><ol class="exercises" start="41">
+<section class="ch level fhead" id="f6"><h2>נוסחה 6: אחד חלקי ביטוי <small>תרגילים 51–60</small></h2><div class="big"><span class="m">\(\left(\dfrac{1}{u^{n}}\right)' = (u^{-n})' = -\dfrac{n\cdot u'}{u^{n+1}}\)</span><small>מעלים את המכנה למונה עם חזקה שלילית, וגוזרים כחזקה של ביטוי. מספר במונה הוא מקדם ונשאר.</small></div><p class="lead">גזרו את הפונקציות ופשטו את התשובה.</p><ol class="exercises" start="51">
 <li><span class="m">\(y = \dfrac{1}{(2x - 5)^{3}}\)</span></li>
 <li><span class="m">\(y = \dfrac{1}{(3x + 1)^{2}}\)</span></li>
 <li><span class="m">\(y = \dfrac{1}{x^{2} + 1}\)</span></li>
