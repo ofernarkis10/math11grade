@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>פתרונות מלאים: דף עבודה הנגזרת ומשמעותה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false})"></script>
+<style>
+/* Full worked solutions for polynomial-lessons-05 (derivative MCQ worksheet). A regular public page: every solution is shown, nothing is collapsed.
+   Site solution format: step headings are sentences on the right, every expression on its own line on the left. */
+:root{--bg:#f3f5f7;--paper:#fff;--ink:#1c2633;--muted:#5b6878;--line:#d9dfe6;--accent:#1f6f8b;--accent-soft:#e3f0f5;--mark:#b4561e;--ok:#2f7a4a;--ok-soft:#e5f3ea;
+  --f-display:"Frank Ruhl Libre","David",Georgia,serif;--f-body:"Assistant","Arial Hebrew",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.65}
+.wrap{max-width:860px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:18px}
+h1,h2{font-family:var(--f-display);margin:0;line-height:1.25} h1{font-size:2rem} h2{font-size:1.35rem;color:var(--accent)}
+p{margin:0}
+.m{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.back{color:var(--accent);font-weight:600;text-decoration:none;font-size:.95rem}
+.lead{color:var(--muted)}
+.keytab{border-collapse:collapse;width:100%;table-layout:fixed;background:var(--paper)}
+.keytab th,.keytab td{border:1px solid var(--line);text-align:center;padding:4px}
+.keytab th{background:var(--accent-soft)}
+.keytab td{font-weight:700;color:var(--ok)}
+.sec-h{margin-top:8px}
+section.q{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 18px 16px;break-inside:avoid}
+.qh{display:flex;gap:10px;align-items:baseline;font-weight:700}
+.qh .n{font-family:var(--f-display);color:var(--accent);font-size:1.1rem}
+.qh .a{margin-inline-start:auto;background:var(--ok-soft);color:var(--ok);border-radius:99px;padding:0 12px;font-size:.95rem;white-space:nowrap}
+.stem{color:var(--muted);margin:8px 0 6px}
+ol.st{margin:4px 0 0;padding-inline-start:24px;display:flex;flex-direction:column;gap:8px}
+ol.st li::marker{font-weight:700;color:var(--mark)}
+ol.st .lab{display:block;font-weight:700;color:var(--mark)}
+.ml{display:flex;flex-direction:column;gap:3px}
+.ml-m{direction:ltr;text-align:left;unicode-bidi:isolate;line-height:2.1}
+.ml-t{text-align:right;line-height:2}
+.ans{background:var(--ok-soft);border-radius:6px;padding:6px 12px;font-weight:600;margin-top:8px}
+.ans b{color:var(--ok)}
+.why{font-size:.94rem;color:var(--muted);margin-top:6px}
+.tools{display:flex;gap:8px}
+.tools button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--paper);color:var(--accent);border-radius:99px;padding:3px 14px;cursor:pointer}
+@media print{.tools,.back{display:none}body{background:#fff}section.q{break-inside:avoid}}
+</style>
+<script src="font-size.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header style="display:flex;flex-direction:column;gap:8px">
+  <a class="back" href="index.html#poly-lesson-derivative">→ חזרה לשיעור: הנגזרת ומשמעותה</a>
+  <h1>פתרונות מלאים: דף עבודה הנגזרת ומשמעותה</h1>
+  <p class="lead">הסבר מלא לכל 8 השאלות של <a href="polynomial-lessons-05-derivative-worksheet.html">דף העבודה</a>, כולל למה התשובות האחרות שגויות.</p>
+</header>
+
+<table class="keytab">
+  <tr><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr>
+  <tr><td>ב</td><td>ב</td><td>ב</td><td>ב</td><td>ג</td><td>ב</td><td>א</td><td>ב</td></tr>
+</table>
+
+<section class="q"><div class="qh"><span class="n">שאלה 1</span><span class="a">תשובה ב</span></div>
+  <p class="stem">מה הנגזרת של <span class="m">\(P(d) = 12 + 2d\)</span>?</p>
+  <ol class="st">
+    <li><span class="lab">גוזרים כל איבר: הנגזרת של מספר קבוע היא 0, והנגזרת של <span class="m">\(2d\)</span> היא 2</span><div class="ml"><div class="ml-m"><span class="m">\(P(d) = 12 + 2d\)</span></div><div class="ml-m"><span class="m">\(P'(d) = 0 + 2 = 2\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> <span class="m">\(P'(d) = 2\)</span>.</div>
+  <p class="why">12 הוא מספר קבוע, ולכן הנגזרת שלו 0. <span class="m">\(2d\)</span> הוא הפונקציה המקורית בלי דמי הפתיחה – לא הנגזרת.</p>
+</section>
+
+<section class="q"><div class="qh"><span class="n">שאלה 2</span><span class="a">תשובה ב</span></div>
+  <p class="stem">מה המשמעות של <span class="m">\(P'(d) = 2\)</span> במונית?</p>
+  <ol class="st">
+    <li><span class="lab">הנגזרת היא קצב השינוי</span><div class="ml"><div class="ml-t">הנגזרת אומרת בכמה המחיר משתנה כשהמרחק גדל ב־1 ק״מ.</div></div></li>
+    <li><span class="lab">בודקים בהצבה</span><div class="ml"><div class="ml-m"><span class="m">\(P(9) - P(8) = 30 - 28 = 2\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> כל ק״מ נוסף מייקר את הנסיעה ב־2 ₪.</div>
+  <p class="why">דמי הפתיחה (12 ₪) לא מופיעים בנגזרת בכלל.</p>
+</section>
+
+<section class="q"><div class="qh"><span class="n">שאלה 3</span><span class="a">תשובה ב</span></div>
+  <p class="stem">מה הנגזרת של <span class="m">\(C(n) = 2{,}000 + 20n\)</span>?</p>
+  <ol class="st">
+    <li><span class="lab">גוזרים</span><div class="ml"><div class="ml-m"><span class="m">\(C(n) = 2{,}000 + 20n\)</span></div><div class="ml-m"><span class="m">\(C'(n) = 0 + 20 = 20\)</span></div></div></li>
+    <li><span class="lab">מפרשים</span><div class="ml"><div class="ml-t">כל חולצה נוספת מוסיפה לעלות 20 ₪. מחיר המכונה לא משתנה כשמדפיסים עוד חולצה.</div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> <span class="m">\(C'(n) = 20\)</span>.</div>
+  <p class="why">2,000 הוא מספר קבוע – הנגזרת שלו 0, ולכן הוא לא מופיע בנגזרת.</p>
+</section>
+
+<section class="q"><div class="qh"><span class="n">שאלה 4</span><span class="a">תשובה ב</span></div>
+  <p class="stem">מה הנגזרת של פונקציית הרווח <span class="m">\(P(n) = 60n - (2{,}000 + 20n)\)</span>?</p>
+  <ol class="st">
+    <li><span class="lab">גוזרים בלי לצמצם קודם</span><div class="ml"><div class="ml-m"><span class="m">\(P(n) = 60n - (2{,}000 + 20n)\)</span></div><div class="ml-m"><span class="m">\(P'(n) = 60 - (0 + 20)\)</span></div><div class="ml-m"><span class="m">\(P'(n) = 60 - 20 = 40\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> <span class="m">\(P'(n) = 40\)</span>.</div>
+  <p class="why">60 היא רק הנגזרת של ההכנסה. 80 מתקבל משגיאה בסימן: <span class="m">\(60 + 20\)</span>. <span class="m">\(-1{,}960\)</span> מתקבל מחיבור מספרים בלי לגזור.</p>
+</section>
+
+<section class="q"><div class="qh"><span class="n">שאלה 5</span><span class="a">תשובה ג</span></div>
+  <p class="stem">מה המשמעות של <span class="m">\(P'(n) = 40\)</span>?</p>
+  <ol class="st">
+    <li><span class="lab">הנגזרת היא קצב השינוי של הרווח</span><div class="ml"><div class="ml-t">על כל חולצה נוספת: ההכנסה גדלה ב־60 ₪ והעלות ב־20 ₪.</div><div class="ml-m"><span class="m">\(P'(n) = R'(n) - C'(n) = 60 - 20 = 40\)</span></div></div></li>
+    <li><span class="lab">בודקים בהצבה</span><div class="ml"><div class="ml-m"><span class="m">\(P(121) - P(120) = 2{,}840 - 2{,}800 = 40\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ג:</b> כל חולצה נוספת מוסיפה לרווח 40 ₪.</div>
+  <p class="why">נקודת האיזון היא 50 חולצות, לא 40. כל חולצה עולה 20 ₪.</p>
+</section>
+
+<section class="q"><div class="qh"><span class="n">שאלה 6</span><span class="a">תשובה ב</span></div>
+  <p class="stem">למה מחיר המכונה (2,000 ₪) לא מופיע בנגזרת של הרווח?</p>
+  <ol class="st">
+    <li><span class="lab">הנגזרת של מספר קבוע היא 0</span><div class="ml"><div class="ml-t">מחיר המכונה משולם פעם אחת. כשמדפיסים חולצה נוספת הוא לא משתנה, ולכן הוא לא משפיע על קצב השינוי של הרווח.</div><div class="ml-m"><span class="m">\((2{,}000)' = 0\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> כי הוא מספר קבוע – הוא לא משתנה כשמדפיסים עוד חולצה.</div>
+  <p class="why">המכונה כן משפיעה על הרווח עצמו (היא הסיבה להפסד בהתחלה), אבל לא על השינוי מחולצה לחולצה.</p>
+</section>
+
+<section class="q"><div class="qh"><span class="n">שאלה 7</span><span class="a">תשובה א</span></div>
+  <p class="stem">בחברה א <span class="m">\(P(d) = 12 + 2d\)</span>, ובחברה ב <span class="m">\(Q(d) = 3d\)</span>. מה נכון?</p>
+  <ol class="st">
+    <li><span class="lab">גוזרים את שתי הפונקציות</span><div class="ml"><div class="ml-m"><span class="m">\(P'(d) = 2\)</span></div><div class="ml-m"><span class="m">\(Q'(d) = 3\)</span></div></div></li>
+    <li><span class="lab">משווים</span><div class="ml"><div class="ml-t">בחברה ב כל ק״מ מייקר ב־3 ₪, ובחברה א ב־2 ₪. חברה ב מתחילה זולה יותר (בלי דמי פתיחה), אבל אחרי 12 ק״מ היא נעשית יקרה יותר.</div></div></li>
+  </ol>
+  <div class="ans"><b>א:</b> <span class="m">\(Q'(d) = 3 > P'(d) = 2\)</span> – המחיר בחברה ב עולה מהר יותר.</div>
+  <p class="why">ד לא נכון: מעל 12 ק״מ חברה ב יקרה יותר, בגלל הנגזרת הגדולה שלה.</p>
+</section>
+
+<section class="q"><div class="qh"><span class="n">שאלה 8</span><span class="a">תשובה ב</span></div>
+  <p class="stem">אם חולצה הייתה נמכרת ב־15 ₪, הרווח היה <span class="m">\(P(n) = 15n - (2{,}000 + 20n)\)</span>. מה המשמעות של הנגזרת?</p>
+  <ol class="st">
+    <li><span class="lab">גוזרים</span><div class="ml"><div class="ml-m"><span class="m">\(P'(n) = 15 - (0 + 20)\)</span></div><div class="ml-m"><span class="m">\(P'(n) = 15 - 20 = -5\)</span></div></div></li>
+    <li><span class="lab">מפרשים את הסימן</span><div class="ml"><div class="ml-t">הנגזרת שלילית: כל חולצה נוספת מורידה את הרווח ב־5 ₪ – ההפסד רק גדל. במצב כזה לא כדאי להדפיס עוד חולצות.</div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> <span class="m">\(P'(n) = -5\)</span> – כל חולצה מגדילה את ההפסד ב־5 ₪.</div>
+  <p class="why">בתשובה א הסימן הפוך. 15 היא רק הנגזרת של ההכנסה.</p>
+</section>
+
+</div>
+</body>
+</html>

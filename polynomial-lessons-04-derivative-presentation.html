@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מצגת – הנגזרת במונית ובהדפסת החולצות: מה היא אומרת</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Layout: 1024×768 class presentation, same style as the T-shirt lesson (polynomial-functions-06). Text sections on the right (the current one large, earlier ones shrink to their title), the scene on the left: isometric infographic drawings (SVG), bars and a graph. */
+  :root{--ink:#24345C;--muted:#5D6B86;--line:#DCE4EE;--bg:#EEF3F8;--blue:#24345C;--acc:#7C6CF2;--sand:#E4EAF3;--gold:#FFC845;--green:#1E9E78;--red:#E0533D;--sky:#4FA3F7;--coral:#FF7A59}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:"Rubik","Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
+  header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:var(--blue)}
+  header h1{font-size:19px;margin:0;font-weight:500;color:#fff}
+  header a{color:var(--gold);text-decoration:none;font-size:14px}
+  .wrap{flex:1;min-height:0;display:flex;gap:10px;padding:10px}
+  .panel{flex:0 0 47%;overflow-y:auto;padding-left:6px;scroll-behavior:smooth}
+  .panel::after{content:"";display:block;height:40vh}
+  .stage{flex:1;min-width:0;background:#fff;border-radius:14px;padding:12px 14px;overflow-y:auto;box-shadow:0 1px 0 var(--line)}
+  @media (max-width:700px){body{overflow:auto;display:block}.wrap{flex-direction:column}.panel{flex:none;overflow:visible}.stage{order:-1}}
+
+  ol.items{list-style:none;margin:0;padding:0}
+  ol.items > li{background:#fff;border-radius:12px;box-shadow:0 1px 0 var(--line);cursor:pointer}
+  ol.items > li.cur{cursor:default;margin:30px 0;padding:18px 20px;font-size:18px;line-height:1.7;box-shadow:inset 4px 0 0 var(--acc),0 1px 0 var(--line)}
+  ol.items > li.cur h2{font-size:22px;margin:6px 0 8px;color:var(--blue)}
+  ol.items > li.new{animation:pop .5s ease both}
+  ol.items > li:not(.cur){padding:6px 12px;margin-bottom:6px;font-size:14px;opacity:.6}
+  ol.items > li:not(.cur):hover{opacity:.9}
+  ol.items > li:not(.cur) .body{display:none}
+  ol.items > li:not(.cur) h2{display:inline;font-size:15px;font-weight:500;margin:0 6px 0 0;color:var(--blue)}
+  ol.items > li.ahead{opacity:.35}
+  .chip{display:inline-block;font-size:12px;font-weight:500;border-radius:6px;padding:1px 9px;background:#E4ECF1;color:var(--blue)}
+  li.cur .chip{background:var(--acc);color:#fff}
+  .set{background:var(--bg);border-radius:8px;padding:6px 12px;margin:6px 0}
+  .math{direction:ltr;text-align:left;font-family:"Cambria Math","Times New Roman",serif;font-size:18px;background:var(--bg);border-radius:8px;padding:6px 12px;margin:6px 0}
+  .math div{padding:1px 0}
+  .math bdi{font-family:"Rubik","Segoe UI",Arial,sans-serif;font-size:16px}
+  ul.why{margin:4px 0;padding-right:20px}
+  .ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .bar{flex:none;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;padding:7px;flex-wrap:wrap}
+  .bar button{font:inherit;font-size:16px;border:0;border-radius:8px;padding:8px 18px;cursor:pointer;background:var(--sand);color:var(--blue);font-weight:500}
+  .bar button.main{background:var(--acc);color:#fff}
+  .bar button:disabled{opacity:.4;cursor:default}
+  .dots{display:flex;gap:5px}
+  .dots i{width:10px;height:10px;border-radius:50%;background:#E4DCCF;cursor:pointer}
+  .dots i.on{background:var(--acc)}
+  #cnt{color:var(--muted);min-width:50px;text-align:center}
+
+
+  /* ---- scene elements ---- */
+  .a{animation:fadeUp .6s ease both;animation-delay:var(--d,0s)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .rise{animation:rise .7s cubic-bezier(.2,.8,.3,1) both;animation-delay:var(--d,0s);transform-box:fill-box;transform-origin:bottom}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.4s ease forwards;animation-delay:var(--d,0s)}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .stage{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='20'%3E%3Cpath d='M0,10 L17.32,0 L34.64,10 L17.32,20 Z' fill='none' stroke='%23DFE7F0'/%3E%3C/svg%3E")}
+  .stage svg{display:block;width:100%;height:auto;font-family:"Rubik","Segoe UI",Arial,sans-serif}
+  .card{background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10);padding:8px 10px;margin:8px 0}
+  .card h3{margin:0 0 4px;font-size:14px;color:var(--muted)}
+  .mcard{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10);padding:8px 14px;margin:8px 0}
+  .mcard .tg{font-size:13px;font-weight:700;color:#fff;border-radius:8px;padding:2px 10px;flex:none}
+  .mcard .f{flex:1;text-align:left;direction:ltr;font-family:"Cambria Math","Times New Roman",serif;font-size:21px;font-weight:700}
+  .mcard small{display:block;font-size:12px;color:var(--muted);font-family:"Rubik",sans-serif;font-weight:400;direction:rtl;text-align:right}
+  .tp{display:inline-block;border-radius:99px;padding:1px 10px;color:#fff;font-size:13px;font-weight:700;margin-left:4px}
+  .ans{background:#E2F6EF;color:#16735F;border-radius:10px;padding:6px 12px;font-weight:700;margin:8px 0}
+  .tip{background:#EEF0FF;border-radius:10px;padding:6px 12px;margin:8px 0}
+  table.sub{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0}
+  table.sub th{font-size:13px;color:var(--muted);text-align:right;padding:3px 6px;border-bottom:2px solid var(--line);font-weight:500}
+  table.sub td{padding:4px 6px;border-bottom:1px solid #EDF1F6;white-space:nowrap}
+  table.sub td:last-child{white-space:normal}
+  table.sub th .ltr{white-space:nowrap}
+  table.sub tr.hi td{background:#FFF4D6}
+  .loss{color:var(--red)}.gain{color:var(--green)}
+  li.cur table.sub{font-size:16px}
+  .legend{display:flex;gap:14px;justify-content:center;font-size:13px;font-weight:700;margin:4px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>📐 הנגזרת: בכמה משתנה הפונקציה?</h1>
+  <a href="index.html#poly-lesson-derivative">→ לשיעורים על פולינומים</a>
+</header>
+<div class="wrap">
+  <section class="panel" id="panel"><ol class="items" id="items"></ol></section>
+  <section class="stage" id="stage"></section>
+</div>
+<div class="bar">
+  <button id="prev">→ הקודם</button>
+  <button id="replay">↻ נגן שוב</button>
+  <div class="dots" id="dots"></div>
+  <span id="cnt"></span>
+  <button id="next" class="main">הבא ←</button>
+</div>
+<script>
+/* ================= The models and the drawing helpers =================
+   Taxi:   P(d) = 12 + 2d,  Q(d) = 3d          → P'(d) = 2,  Q'(d) = 3
+   Shirts: C(n) = 2,000 + 20n, R(n) = 60n, P(n) = 60n − (2,000 + 20n)  → C' = 20, R' = 60, P' = 40
+   The lesson: the derivative of a first-degree function is its rate of change – how much it grows when the variable grows by 1. */
+const SP30=n=>n<=500?60*n-(2000+20*n):60*500+30*(n-500)-(2000+20*n); SP30.bp=[500];
+const TX=d=>12+2*d, QX=d=>3*d, SC=n=>2000+20*n, SR=n=>60*n, SP=n=>60*n-(2000+20*n);
+const fmt=v=>{const s=(Math.round(v*100)/100).toString();const [a,b]=s.replace('-','−').split('.');return a.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(b?'.'+b:'');};
+const LT=x=>`<span class="ltr">${x}</span>`;
+const A=(d,html,tag='div',cls='')=>`<${tag} class="a ${cls}" style="--d:${d}s">${html}</${tag}>`;
+const COL={purple:'#7C6CF2',teal:'#2BB3A3',yellow:'#FFC845',navy:'#24345C',coral:'#FF7A59',sky:'#4FA3F7',ground:'#D5E3EF',gray:'#B8C4D6'};
+const LOSS='#E0533D', GAIN='#1E9E78';
+const sgn=v=>v<0?LOSS:v>0?GAIN:COL.navy;
+const cls=v=>v<0?'loss':v>0?'gain':'';
+const TYPE={'הצבה':COL.sky,'משוואה':COL.coral,'פירוש':COL.purple,'תחום':'#5CC97B','קיצון':'#E5A800'};
+const TP=(...t)=>t.map(x=>`<span class="tp" style="background:${TYPE[x]}">${x}</span>`).join('');
+/* a math block: each expression on its own line, left aligned */
+const MB=(...lines)=>`<div class="math">${lines.map(l=>`<div>${l}</div>`).join('')}</div>`;
+
+function shade(h,f){const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
+  const m=v=>Math.round(f>0?v+(255-v)*f:v*(1+f));return '#'+[m(r),m(g),m(b)].map(v=>v.toString(16).padStart(2,'0')).join('');}
+
+/* isometric projection inside an SVG of size VW×VH */
+const VW=640, VH=400;
+let ISO={ox:0,oy:0,s:24};
+const P=(x,y,z=0)=>[ISO.ox+(x-y)*0.866*ISO.s, ISO.oy+(x+y)*0.5*ISO.s-z*ISO.s];
+function setIso(x0,x1,y0,y1,z1,box=[20,20,VW-20,VH-20]){
+  const [L,T,R,B]=box, X=x1-x0, Y=y1-y0;
+  ISO.s=Math.min((R-L)/((X+Y)*0.866),(B-T)/((X+Y)*0.5+z1));
+  const w=(X+Y)*0.866*ISO.s, h=((X+Y)*0.5+z1)*ISO.s;
+  ISO.ox=L+((R-L)-w)/2-(x0-y1)*0.866*ISO.s;
+  ISO.oy=T+((B-T)-h)/2-(x0+y0)*0.5*ISO.s+z1*ISO.s;
+}
+const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+function box(x,y,z,w,d,h,c){
+  const top=[P(x,y,z+h),P(x+w,y,z+h),P(x+w,y+d,z+h),P(x,y+d,z+h)];
+  const lf=[P(x,y+d,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x,y+d,z+h)];
+  const rt=[P(x+w,y,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x+w,y,z+h)];
+  return `<polygon points="${pts(lf)}" fill="${c}"/><polygon points="${pts(rt)}" fill="${shade(c,-.22)}"/><polygon points="${pts(top)}" fill="${shade(c,.22)}"/>`;
+}
+function tile(x,y,w,d,c,z=0){return `<polygon points="${pts([P(x,y,z),P(x+w,y,z),P(x+w,y+d,z),P(x,y+d,z)])}" fill="${c}"/>`;}
+function cyl(cx,cy,z,r,h,c){
+  const [bx,by]=P(cx,cy,z),[tx,ty]=P(cx,cy,z+h),rx=r*ISO.s*1.2247,ry=r*ISO.s*0.7071;
+  return `<path d="M${tx-rx},${ty} L${bx-rx},${by} A${rx},${ry} 0 0 0 ${bx+rx},${by} L${tx+rx},${ty} Z" fill="${shade(c,-.12)}"/><ellipse cx="${tx}" cy="${ty}" rx="${rx}" ry="${ry}" fill="${shade(c,.2)}"/>`;
+}
+const G=(d,inner)=>`<g class="rise" style="--d:${d}s">${inner}</g>`;
+/* an infographic label: a dashed leader from an iso point to a white tag (Hebrew text, right to left) */
+function tag(anchor,off,text,d,c=COL.navy,size=15){
+  const [ax,ay]=P(...anchor), lx=ax+off[0], ly=ay+off[1], w=text.length*size*.56+20;
+  return `<g class="a" style="--d:${d}s"><line x1="${ax}" y1="${ay}" x2="${lx}" y2="${ly}" stroke="${c}" stroke-width="2" stroke-dasharray="4 3"/><circle cx="${ax}" cy="${ay}" r="5" fill="#fff" stroke="${c}" stroke-width="3"/>
+    <rect x="${lx-w/2}" y="${ly-15}" width="${w}" height="30" rx="9" fill="#fff" stroke="#E3E9F1"/><rect x="${lx-w/2}" y="${ly+12}" width="${w}" height="3" fill="${c}"/>
+    <text x="${lx}" y="${ly+5}" text-anchor="middle" direction="rtl" font-size="${size}" font-weight="500" fill="${COL.navy}">${text}</text></g>`;
+}
+/* a number tag (LTR) */
+function ntag(x,y,text,c,d,size=15,bold=true){const w=text.length*size*.6+16;
+  return `<g class="a" style="--d:${d}s"><rect x="${x-w/2}" y="${y-14}" width="${w}" height="28" rx="8" fill="#fff" stroke="#E3E9F1"/><rect x="${x-w/2}" y="${y+11}" width="${w}" height="3" fill="${c}"/><text x="${x}" y="${y+5}" text-anchor="middle" direction="ltr" font-size="${size}" font-weight="${bold?700:500}" fill="${c}">${text}</text></g>`;}
+
+
+/* the street: road, km posts, the taxi and its meter */
+function street(labels=[],moveTo=0){
+  setIso(-1,15,0,10,3);let s=box(-1,0,-.7,16,10,.7,COL.ground);
+  s+=G(.1,box(0,0,0,2.2,2,2.6,'#C7D6E8')+box(3,0,0,2,2,1.8,'#A9C4E4')+box(6,0,0,2.4,2,3,'#C7D6E8')+box(9.5,0,0,2,2,2.2,'#B6CDE6')+box(12.4,0,0,2,2,1.5,'#C7D6E8'));
+  let road=tile(-1,4,16,3.2,'#56657E');for(let i=0;i<15;i+=1.4)road+=tile(i,5.5,.7,.2,'#fff');
+  s+=G(.2,road);
+  let posts='';for(let k=0;k<=12;k+=2)posts+=box(k,7.5,0,.25,.25,.9,COL.coral);
+  s+=G(.4,posts);
+  const dx=moveTo;
+  s+=G(.6,box(dx,4.6,0,2.6,1.5,.75,COL.yellow)+box(dx+.55,4.8,.75,1.4,1.1,.55,'#FFD978')+box(dx+1.05,5.15,1.3,.45,.35,.28,COL.navy));
+  const L={fee:()=>tag([dx+1.3,5.4,1.6],[-30,-80],'דמי פתיחה: 12 ₪',1,'#D69A00'),
+           km:()=>tag([6,7.6,.9],[40,70],'2 ₪ לכל ק״מ',1.3,COL.coral),
+           d:()=>tag([10,5.6,0],[70,-70],'d – המרחק בק״מ',1.6,COL.navy)};
+  labels.forEach(k=>s+=L[k]());
+  return `<svg viewBox="0 0 ${VW} ${VH}">${s}</svg>`;
+}
+
+/* the printing workshop */
+function workshop(labels=[]){
+  setIso(0,13,0,10,4);let s=box(0,0,-.7,13,10,.7,COL.ground);
+  s+=G(.1,box(1,1.5,0,3.4,2.6,2.6,COL.purple)+box(1.6,1.5,2.6,2.2,1.6,.7,'#9D91F7')+box(4.4,2.3,1.1,.3,1.2,.25,COL.navy));
+  s+=G(.3,box(4.7,2.2,0,5.6,1.4,.7,'#9AA9C0')+tile(4.7,2.2,5.6,1.4,'#C9D3E0',.7));
+  let st='';for(let i=0;i<6;i++)st+=box(6.8,6,i*.22,1.8,1.5,.2,i%2?COL.teal:'#4CC7B8');
+  s+=G(.5,st);
+  s+=G(.7,cyl(10.6,6.6,0,.6,.5,COL.yellow)+cyl(10.6,6.6,.5,.6,.5,COL.yellow)+cyl(10.6,6.6,1,.6,.5,COL.yellow)+cyl(11.2,8.4,0,.6,.5,COL.yellow)+cyl(11.2,8.4,.5,.6,.5,COL.yellow));
+  s+=G(.9,box(10.4,.2,0,2.4,1,3,'#C99A6B')+box(10.4,.2,1,2.4,1.05,.12,'#A87B4F')+box(10.4,.2,2,2.4,1.05,.12,'#A87B4F')+box(10.6,.3,1.12,.35,.6,.6,COL.coral)+box(11.1,.3,1.12,.35,.6,.75,COL.sky)+box(11.6,.3,1.12,.35,.6,.5,COL.yellow)+box(12.1,.3,1.12,.35,.6,.7,COL.teal)+box(10.7,.3,2.12,.6,.6,.45,COL.purple)+box(11.5,.3,2.12,.6,.6,.55,COL.coral)+box(12.2,.3,2.12,.4,.6,.4,COL.sky));
+  const L={shop:()=>tag([11.6,.7,3],[70,-40],'חנות לכלי כתיבה',.8,COL.navy),
+           machine:()=>tag([2.5,2.6,3.3],[-10,-50],'מכונה: 2,000 ₪ – פעם אחת',1,COL.purple),
+           shirt:()=>tag([7.7,6.8,1.3],[-150,60],'כל חולצה עולה 20 ₪',1.3,COL.teal),
+           sell:()=>tag([10.8,7,1.5],[40,-80],'נמכרת ב־60 ₪',1.6,'#D69A00')};
+  labels.forEach(k=>s+=L[k]());
+  return `<svg viewBox="0 0 ${VW} ${VH}">${s}</svg>`;
+}
+
+
+/* isometric "staircase" bars: values in a row, with the step between neighbours marked */
+function stairs(rows,k,unit,d0=.2){
+  const N=rows.length, SPC=2.5, L=N*SPC+.4, D=2.6, mn=Math.min(0,...rows.map(r=>r.v));
+  const H=v=>(v-mn)*k, top=Math.max(...rows.map(r=>H(r.v)))+1.3;
+  setIso(0,L,0,D,top,[60,24,VW-60,VH-40]);
+  const X=i=>.7+i*SPC;
+  let s=box(0,0,-.35,L,D,.35,'#C9D6E6'), lab='';
+  rows.forEach((r,i)=>{const d=d0+i*.3;
+    s+=G(d,box(X(i),.6,0,1.2,1.2,Math.max(H(r.v),.05),r.c||COL.purple));
+    const [nx,ny]=P(X(i)+.6,D,0); lab+=ntag(nx-16,ny+20,r.lab,COL.navy,d,14);
+    const [vx,vy]=P(X(i)+.6,1.2,H(r.v)); lab+=ntag(vx,vy-20,fmt(r.v)+(unit?' '+unit:''),COL.navy,d+.3,15);
+    if(i){const [px,py]=P(X(i-1)+1.2,.6,H(rows[i-1].v)), [qx,qy]=P(X(i),.6,H(r.v));const mx=(px+qx)/2,my=Math.min(py,qy)-34;
+      lab+=ntag(mx,my,(r.v-rows[i-1].v>=0?'+':'−')+fmt(Math.abs(r.v-rows[i-1].v)),r.v-rows[i-1].v>=0?GAIN:LOSS,d+.6,15);}
+  });
+  return `<svg viewBox="0 0 ${VW} ${VH}">${s}${lab}</svg>`;
+}
+
+/* a graph with slope triangles. o = {x1,y0,y1,xs,ys}; lines [[f,color,label]]; tri [{x,dx,f,c,t}] */
+function graph(o,lines,tri=[],d0=.2,h=260){
+  const W=620,X0=70,X1=550,Y0=h-30,Y1=26;
+  const sx=x=>X0+x/o.x1*(X1-X0), sy=y=>Y0-(y-o.y0)/(o.y1-o.y0)*(Y0-Y1);
+  let s=`<svg viewBox="0 0 ${W} ${h}" style="background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10)">`;
+  for(let v=0;v<=o.x1;v+=o.xs) s+=`<line x1="${sx(v)}" y1="${Y1}" x2="${sx(v)}" y2="${Y0}" stroke="#EDF1F6"/><text x="${sx(v)}" y="${Y0+18}" font-size="13" text-anchor="middle" fill="#5D6B86">${fmt(v)}</text>`;
+  for(let v=Math.ceil(o.y0/o.ys)*o.ys;v<=o.y1;v+=o.ys) s+=`<line x1="${X0}" y1="${sy(v)}" x2="${X1}" y2="${sy(v)}" stroke="#EDF1F6"/><text x="${X0-7}" y="${sy(v)+4}" font-size="13" text-anchor="end" fill="#5D6B86" direction="ltr">${fmt(v)}</text>`;
+  const zy=o.y0<0?sy(0):Y0;
+  s+=`<line x1="${X0}" y1="${zy}" x2="${X1}" y2="${zy}" stroke="#5D6B86" stroke-width="1.5"/><line x1="${X0}" y1="${Y1}" x2="${X0}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/>`;
+  lines.forEach(([f,c,he,dy=0],i)=>{const d=d0+i*.8;
+    let xe=o.x1; if(f(xe)>o.y1){const a=f(1)-f(0); xe=(o.y1-f(0))/a;}
+    const xs=[0,...(f.bp||[]).filter(b=>b<xe),xe];
+    s+=`<path class="draw" style="--d:${d}s" pathLength="1" d="M${xs.map(x=>sx(x)+','+sy(f(x))).join(' L')}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if(he){const w=he.length*9+16; s+=`<g class="a" style="--d:${d+1}s"><rect x="${sx(xe)+6}" y="${sy(f(xe))-13+dy}" width="${w}" height="26" rx="7" fill="${c}"/><text x="${sx(xe)+6+w/2}" y="${sy(f(xe))+5+dy}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${he}</text></g>`;}});
+  tri.forEach((t,i)=>{const d=d0+lines.length*.8+.4+i*.4, x=t.x, x2=t.x+t.dx, y=t.f(x), y2=t.f(x2);
+    s+=`<g class="a" style="--d:${d}s"><path d="M${sx(x)},${sy(y)} L${sx(x2)},${sy(y)} L${sx(x2)},${sy(y2)}" fill="${t.c}" fill-opacity=".12" stroke="${t.c}" stroke-width="2.5"/>
+      <text x="${(sx(x)+sx(x2))/2}" y="${sy(y)+(y2>=y?18:-8)}" text-anchor="middle" font-size="13" font-weight="700" fill="${COL.navy}" direction="ltr" paint-order="stroke" stroke="#fff" stroke-width="4">+${fmt(t.dx)}</text>
+      <text x="${sx(x2)+6}" y="${(sy(y)+sy(y2))/2+5}" font-size="14" font-weight="700" fill="${t.c}" direction="ltr" paint-order="stroke" stroke="#fff" stroke-width="4">${t.t}</text></g>`;});
+  return s+'</svg>';
+}
+const MCARD=(tg,c,f,small,d)=>A(d,`<div class="mcard"><span class="tg" style="background:${c}">${tg}</span><div class="f">${f}${small?`<small>${small}</small>`:''}</div></div>`);
+function diffTable(name,vname,f,xs,unit){
+  return `<table class="sub"><tr><th>${LT(`<i>${vname}</i>`)}</th><th>${LT(`<i>${name}</i>(<i>${vname}</i>)`)}</th><th>${LT(`<i>${name}</i>(<i>${vname}</i> + 1)`)}</th><th>השינוי</th></tr>`+
+    xs.map(x=>{const a=f(x),b=f(x+1);return `<tr><td><b>${fmt(x)}</b></td><td>${LT(fmt(a))}</td><td>${LT(fmt(b))}</td><td class="${b-a>=0?'gain':'loss'}"><b>${LT((b-a>=0?'+':'−')+fmt(Math.abs(b-a)))}</b> ${unit}</td></tr>`;}).join('')+`</table>`;
+}
+const I=s=>s.replace(/(?<![A-Za-z])([A-Za-z])(?![A-Za-z])/g,'<i>$1</i>').replace(/ - /g,' − ').replace(/= -/g,'= −');
+const L_=s=>LT(I(s));
+const Y='#E5A800', B2=COL.teal, GT={x1:25,y0:0,y1:80,xs:5,ys:20}, GS={x1:150,y0:-2500,y1:9500,xs:25,ys:2000};
+
+const STEPS=[
+ {tag:'פתיחה',title:'שאלה חדשה על אותן פונקציות',
+  body:()=>`בשני השיעורים הקודמים בנינו פונקציות:<br>
+   🚕 המחיר של נסיעה במונית: ${L_('P(d) = 12 + 2d')}<br>
+   👕 העלות, ההכנסה והרווח בהדפסת חולצות.<br><br>
+   היום נשאל על כל פונקציה שאלה חדשה:<br>
+   <b>בכמה היא משתנה כשהמשתנה גדל ב־1?</b><br>
+   כמה מתייקרת הנסיעה בכל ק״מ נוסף? כמה גדל הרווח בכל חולצה נוספת?<br><br>
+   את התשובה נותנת <b>הנגזרת</b>.`,
+  scene:()=>street(['fee','km'])},
+
+ {tag:'תזכורת',title:'הנגזרת של פונקציה ממעלה ראשונה',
+  body:()=>`פונקציה ממעלה ראשונה נראית כך:
+   ${MB(L_('f(x) = ax + b'))}
+   הנגזרת שלה היא המקדם של ${L_('x')}:
+   ${MB(L_("f'(x) = a"))}
+   <ul class="why"><li>הנגזרת של ${L_('ax')} היא ${L_('a')}.</li>
+   <li>הנגזרת של מספר קבוע (${L_('b')}) היא 0: מספר קבוע לא משתנה.</li></ul>
+   <div class="tip">💡 <b>המשמעות:</b> הנגזרת היא <b>קצב השינוי</b> של הפונקציה – בכמה ${L_('f')} גדלה כש־${L_('x')} גדל ב־1.<br>
+   בגרף זה <b>השיפוע</b> של הקו. בקו ישר השיפוע זהה בכל מקום, ולכן הנגזרת היא מספר קבוע.</div>`,
+  scene:()=>A(.2,graph({x1:10,y0:0,y1:25,xs:2,ys:5},[[x=>4+2*x,COL.purple,'f']],[{x:2,dx:1,f:x=>4+2*x,c:COL.coral,t:'+2'},{x:6,dx:1,f:x=>4+2*x,c:COL.coral,t:'+2'}],.3,300))+A(1.4,`<div class="card" style="text-align:center">דוגמה: ${L_('f(x) = 4 + 2x')}, ולכן ${L_("f'(x) = 2")}: הקו עולה ב־2 על כל 1 ימינה – בכל מקום.</div>`)},
+
+ {tag:'מונית',title:'הנגזרת של מחיר הנסיעה',
+  body:()=>`גוזרים את פונקציית המחיר:
+   ${MB(L_('P(d) = 12 + 2d'),L_("P'(d) = 0 + 2"),L_("P'(d) = 2"))}
+   <b>מה המשמעות?</b>
+   <ul class="why"><li>${L_("P'(d) = 2")}: כל ק״מ נוסף מייקר את הנסיעה ב־<b>2 ₪</b>.</li>
+   <li>היחידות של הנגזרת: <b>₪ לק״מ</b> – שקלים חלקי קילומטרים.</li>
+   <li>דמי הפתיחה (12) נעלמו בגזירה: הם לא תלויים במרחק, ולכן לא משפיעים על השינוי.</li></ul>`,
+  scene:()=>MCARD('מחיר',Y,L_('P(d) = 12 + 2d'),'',.1)+MCARD('נגזרת',COL.coral,L_("P'(d) = 2"),'₪ לכל ק״מ נוסף',.4)+A(.6,graph(GT,[[TX,Y,'מחיר']],[{x:5,dx:1,f:TX,c:COL.coral,t:'+2'},{x:15,dx:1,f:TX,c:COL.coral,t:'+2'}],.8,250))},
+
+ {tag:'בדיקה בהצבה',title:'האם באמת כל ק״מ מוסיף 2 ₪?',
+  body:()=>`מציבים מרחק, ואחריו מרחק ארוך ב־1 ק״מ:
+   ${diffTable('P','d',TX,[3,8,19],'₪')}
+   <div class="tip">💡 בכל מקום השינוי הוא 2 ₪ – בדיוק ${L_("P'(d) = 2")}.<br>
+   כשהנגזרת קבועה, הפונקציה משתנה באותו קצב לאורך כל הדרך, והגרף הוא קו ישר.</div>`,
+  scene:()=>stairs([{v:TX(8),lab:'d = 8',c:Y},{v:TX(9),lab:'d = 9',c:Y},{v:TX(10),lab:'d = 10',c:Y},{v:TX(11),lab:'d = 11',c:Y}],.09,'₪')},
+
+ {tag:'מונית',title:'שתי חברות, שתי נגזרות',
+  body:()=>`בחברה ב המחיר הוא ${L_('Q(d) = 3d')}, ולכן:
+   ${MB(L_("Q'(d) = 3"))}
+   <ul class="why"><li>בחברה א כל ק״מ מוסיף <b>2 ₪</b>; בחברה ב – <b>3 ₪</b>.</li>
+   <li>חברה ב מתחילה ב־0, אבל המחיר שלה עולה מהר יותר: הנגזרת שלה גדולה יותר.</li>
+   <li>לכן בכל ק״מ ההפרש בין החברות קטן ב־${L_('3 - 2 = 1')} ₪. אחרי 12 ק״מ ההפרש של 12 ₪ נסגר – וזו נקודת המפגש ${L_('(12, 36)')}.</li></ul>
+   <div class="tip">💡 נגזרת גדולה יותר = שיפוע תלול יותר = הקו עולה מהר יותר.</div>`,
+  scene:()=>MCARD('חברה א',Y,L_("P'(d) = 2"),'',.1)+MCARD('חברה ב',B2,L_("Q'(d) = 3"),'',.3)+A(.5,graph(GT,[[TX,Y,'חברה א'],[QX,B2,'חברה ב']],[{x:4,dx:1,f:TX,c:Y,t:'+2'},{x:18,dx:1,f:QX,c:B2,t:'+3'}],.7,260))},
+
+ {tag:'חולצות',title:'הנגזרות של העלות ושל ההכנסה',
+  body:()=>`גוזרים את פונקציית העלות:
+   ${MB(L_('C(n) = 2,000 + 20n'),L_("C'(n) = 0 + 20 = 20"))}
+   כל חולצה נוספת מוסיפה לעלות <b>20 ₪</b>. מחיר המכונה (2,000) נעלם: משלמים אותו פעם אחת, והוא לא משתנה כשמדפיסים עוד חולצה.<br>
+   גוזרים את פונקציית ההכנסה:
+   ${MB(L_('R(n) = 60n'),L_("R'(n) = 60"))}
+   כל חולצה נוספת מוסיפה להכנסה <b>60 ₪</b>.`,
+  scene:()=>workshop(['shirt','sell'])+MCARD('עלות',COL.teal,L_("C'(n) = 20"),'₪ לכל חולצה נוספת',1.2)+MCARD('הכנסה','#D69A00',L_("R'(n) = 60"),'₪ לכל חולצה נוספת',1.5)},
+
+ {tag:'חולצות',title:'הנגזרת של הרווח',
+  body:()=>`גוזרים את פונקציית הרווח, בלי לצמצם קודם:
+   ${MB(L_('P(n) = 60n - (2,000 + 20n)'),L_("P'(n) = 60 - (0 + 20)"),L_("P'(n) = 60 - 20 = 40"))}
+   זו בדיוק ההכנסה פחות העלות של חולצה אחת:
+   ${MB(L_("P'(n) = R'(n) - C'(n) = 60 - 20 = 40"))}
+   <b>המשמעות:</b> כל חולצה נוספת מוסיפה לרווח <b>40 ₪</b>.<br>
+   היחידות: ₪ לחולצה.`,
+  scene:()=>MCARD('רווח',COL.purple,L_('P(n) = 60n - (2,000 + 20n)'),'',.1)+MCARD('נגזרת',COL.coral,L_("P'(n) = 40"),'₪ לכל חולצה נוספת',.4)+A(.6,graph(GS,[[SR,'#D69A00','הכנסה'],[SC,COL.teal,'עלות',-12],[SP,COL.purple,'רווח',14]],[{x:100,dx:25,f:SP,c:COL.purple,t:'+1,000'}],.8,260))+A(3,`<div class="card" style="text-align:center;font-size:15px">25 חולצות נוספות: ${L_('25 · 40 = 1,000')} ₪ רווח נוסף</div>`)},
+
+ {tag:'בדיקה בהצבה',title:'האם באמת כל חולצה מוסיפה 40 ₪?',
+  body:()=>`מציבים מספר חולצות, ואחריו חולצה אחת נוספת:
+   ${diffTable('P','n',SP,[10,50,120],'₪')}
+   <div class="tip">💡 גם כשיש הפסד (10 חולצות) וגם כשיש רווח (120 חולצות) – כל חולצה מוסיפה 40 ₪.<br>
+   ב־10 חולצות ההפסד <b>קטן</b> ב־40 ₪; ב־120 חולצות הרווח <b>גדל</b> ב־40 ₪.</div>`,
+  scene:()=>stairs([{v:SP(49),lab:'n = 49',c:LOSS},{v:SP(50),lab:'n = 50',c:COL.gray},{v:SP(51),lab:'n = 51',c:GAIN},{v:SP(52),lab:'n = 52',c:GAIN}],.012,'₪')},
+
+ {tag:'הסימן של הנגזרת',title:'ואם החולצה הייתה נמכרת ב־15 ₪?',
+  body:()=>`הנגזרת ${L_("P'(n) = 40")} <b>חיובית</b>: כל חולצה מגדילה את הרווח, ולכן כדאי למכור כמה שיותר.<br>
+   נניח שבעל החנות היה מוכר חולצה ב־15 ₪ בלבד – פחות ממה שהיא עולה לו:
+   ${MB(L_('P(n) = 15n - (2,000 + 20n)'),L_("P'(n) = 15 - 20 = -5"))}
+   הנגזרת <b>שלילית</b>: כל חולצה נוספת מגדילה את ההפסד ב־5 ₪. כאן כל חולצה נוספת רק מזיקה.
+   <div class="tip">💡 <b>נגזרת חיובית</b> – הפונקציה עולה. <b>נגזרת שלילית</b> – הפונקציה יורדת.<br>
+   הסימן של הנגזרת אומר אם כדאי להגדיל את המשתנה.</div>`,
+  scene:()=>MCARD('מחיר 60 ₪',GAIN,L_("P'(n) = 40 > 0"),'הרווח עולה',.1)+MCARD('מחיר 15 ₪',LOSS,L_("P'(n) = -5 < 0"),'ההפסד גדל',.3)+A(.5,graph({x1:150,y0:-3000,y1:4500,xs:25,ys:1500},[[SP,GAIN,'60 ₪'],[n=>15*n-(2000+20*n),LOSS,'15 ₪']],[{x:25,dx:25,f:SP,c:GAIN,t:'+1,000'},{x:100,dx:25,f:n=>15*n-(2000+20*n),c:LOSS,t:'−125'}],.7,280))},
+
+ {tag:'החלטה של בעל החנות',title:'אחרי 500 חולצות: מוכרים ב־30 ₪ במקום 60 ₪',
+  body:()=>`בעל החנות מכר 500 חולצות ב־60 ₪. הרווח עד עכשיו:
+   ${MB(L_('P(500) = 60·500 - (2,000 + 20·500)'),L_('P(500) = 30,000 - 12,000 = 18,000'))}
+   עכשיו הוא מוריד את המחיר של כל חולצה <b>נוספת</b> ל־30 ₪. האם הוא עדיין מרוויח?<br>
+   הנגזרת עונה: בכמה משתנה הרווח בכל חולצה נוספת?
+   ${MB(L_("P'(n) = 30 - 20 = 10"))}
+   <div class="ans">✓ הנגזרת חיובית: כל חולצה נוספת עדיין מוסיפה לרווח <b>10 ₪</b> – פחות מ־40 ₪, אבל עדיין רווח.</div>
+   בדיקה בהצבה – מוכרים עוד 100 חולצות ב־30 ₪:
+   ${MB(L_('P(600) = 18,000 + 100·30 - 100·20'),L_('P(600) = 18,000 + 3,000 - 2,000 = 19,000'))}
+   הרווח גדל ב־1,000 ₪ – בדיוק ${L_('100·10')}.`,
+  scene:()=>MCARD('עד 500 חולצות',GAIN,L_("P'(n) = 60 - 20 = 40"),'₪ לכל חולצה',.1)+MCARD('אחרי 500 חולצות',COL.sky,L_("P'(n) = 30 - 20 = 10"),'₪ לכל חולצה',.3)+A(.5,graph({x1:700,y0:-2500,y1:22000,xs:100,ys:5000},[[SP30,COL.purple,'רווח']],[{x:200,dx:100,f:SP30,c:GAIN,t:'+4,000'},{x:510,dx:100,f:SP30,c:COL.sky,t:'+1,000'}],.7,280))+A(3,`<div class="card" style="text-align:center;font-size:15px">אחרי 500 חולצות הקו ממשיך לעלות, אבל בשיפוע קטן יותר: הנגזרת ירדה מ־40 ל־10.</div>`)},
+
+ {tag:'החלטה של בעל החנות',title:'למה שיעשה דבר כזה?',
+  body:()=>`<ul class="why"><li><b>הקונים כבר קנו:</b> מי שרצה חולצה ב־60 ₪ כבר קנה. במחיר 30 ₪ יבואו קונים חדשים, שלא היו קונים ב־60 ₪.</li>
+   <li><b>המכונה כבר שולמה:</b> מחיר המכונה (2,000 ₪) לא משתנה אם ימכור עוד חולצה – ולכן הוא לא מופיע בנגזרת ולא צריך להשפיע על ההחלטה.</li>
+   <li><b>מה שקובע:</b> רק מה שקורה בכל חולצה נוספת – מקבל 30 ₪, מוציא 20 ₪, נשארים 10 ₪.</li></ul>
+   <div class="tip">💡 <b>הכלל:</b> כדאי למכור עוד חולצה כל עוד הנגזרת חיובית – כלומר כל עוד המחיר גבוה מהעלות של חולצה אחת (20 ₪).<br>
+   ב־30 ₪: ${L_("P'(n) = 10 > 0")} – כדאי. ב־15 ₪: ${L_("P'(n) = -5 < 0")} – לא כדאי.</div>
+   ${diffTable('P','n',SP30,[500,600],'₪')}`,
+  scene:()=>stairs([{v:SP30(498),lab:'n = 498',c:GAIN},{v:SP30(499),lab:'n = 499',c:GAIN},{v:SP30(500),lab:'n = 500',c:GAIN},{v:SP30(501),lab:'n = 501',c:COL.sky},{v:SP30(502),lab:'n = 502',c:COL.sky}],.00006,'₪')},
+
+ {tag:'סיכום',title:'מה הנגזרת אומרת בכל דוגמה?',
+  body:()=>`<table class="sub"><tr><th>הפונקציה</th><th>הנגזרת</th><th>המשמעות</th></tr>
+   <tr><td>${L_('P(d) = 12 + 2d')}</td><td>${L_("P'(d) = 2")}</td><td>כל ק״מ מייקר ב־2 ₪</td></tr>
+   <tr><td>${L_('Q(d) = 3d')}</td><td>${L_("Q'(d) = 3")}</td><td>כל ק״מ מייקר ב־3 ₪</td></tr>
+   <tr><td>${L_('C(n) = 2,000 + 20n')}</td><td>${L_("C'(n) = 20")}</td><td>כל חולצה עולה עוד 20 ₪</td></tr>
+   <tr><td>${L_('R(n) = 60n')}</td><td>${L_("R'(n) = 60")}</td><td>כל חולצה מכניסה עוד 60 ₪</td></tr>
+   <tr><td>${L_('P(n) = 60n - (2,000 + 20n)')}</td><td>${L_("P'(n) = 40")}</td><td>כל חולצה מוסיפה 40 ₪ רווח</td></tr></table>
+   <div class="tip">💡 הנגזרת היא <b>קצב השינוי</b> – בכמה הפונקציה משתנה כשהמשתנה גדל ב־1; בגרף – השיפוע. מספר קבוע נעלם בגזירה, והסימן אומר אם הפונקציה עולה או יורדת.</div>`,
+  scene:()=>A(.2,graph(GT,[[TX,Y,'חברה א'],[QX,B2,'חברה ב']],[{x:4,dx:1,f:TX,c:Y,t:'+2'},{x:18,dx:1,f:QX,c:B2,t:'+3'}],.3,240))+A(.8,graph(GS,[[SP,COL.purple,'רווח']],[{x:75,dx:25,f:SP,c:COL.purple,t:'+1,000'}],1,240))},
+];
+
+/* ================= Engine ================= */
+const items=document.getElementById('items'), dots=document.getElementById('dots'), stage=document.getElementById('stage');
+let cur=0, shown=-1;
+function render(isNew){
+  items.innerHTML=STEPS.slice(0,shown+1).map((s,i)=>
+    `<li data-i="${i}" class="${i===cur?'cur':''} ${i>cur?'ahead':''} ${isNew&&i===shown?'new':''}">
+      <span class="chip">${s.tag}</span><h2>${s.title}</h2><div class="body">${i===cur?s.body():''}</div></li>`).join('');
+  dots.innerHTML=STEPS.map((_,i)=>`<i data-i="${i}" class="${i===cur?'on':''}" title="${i+1}"></i>`).join('');
+  document.getElementById('cnt').textContent=`${cur+1} / ${STEPS.length}`;
+  document.getElementById('prev').disabled=cur===0;
+  document.getElementById('next').disabled=cur===STEPS.length-1;
+  const el=items.querySelector('li.cur'); if(el) el.scrollIntoView({block:'center'});
+}
+function showScene(i){ stage.innerHTML=STEPS[i].scene(); stage.scrollTop=0; }
+function go(i,same){
+  if(i<0||i>=STEPS.length) return;
+  const isNew=i>shown&&!same; if(i>shown) shown=i;
+  cur=i; render(isNew); showScene(i);
+  try{history.replaceState(null,'','#'+(i+1));}catch(e){}
+}
+document.getElementById('next').onclick=()=>go(cur+1);
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('replay').onclick=()=>showScene(cur);
+items.onclick=e=>{const li=e.target.closest('ol.items > li'); if(li&&+li.dataset.i!==cur) go(+li.dataset.i);};
+dots.onclick=e=>{const d=e.target.closest('i[data-i]'); if(d) go(+d.dataset.i);};
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='BUTTON'&&e.key===' ') return;
+  if(e.key==='ArrowLeft'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(cur+1);}
+  if(e.key==='ArrowRight'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
+});
+/* URL navigation: file.html#12 opens slide 12 */
+const fromHash=()=>{const n=parseInt((location.hash.match(/\d+/)||[])[0]);return n>=1&&n<=STEPS.length?n-1:0;};
+window.addEventListener('hashchange',()=>{const i=fromHash(); if(i!==cur) go(i);});
+go(fromHash());
+</script>
+</body>
+</html>

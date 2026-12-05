@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מצגת – מחיר נסיעה במונית לפי מרחק, עם בדיקה בהצבה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Layout: 1024×768 class presentation, same style as the T-shirt lesson (polynomial-functions-06). Text sections on the right (the current one large, earlier ones shrink to their title), the scene on the left: isometric infographic drawings (SVG), bars and a graph. */
+  :root{--ink:#24345C;--muted:#5D6B86;--line:#DCE4EE;--bg:#EEF3F8;--blue:#24345C;--acc:#7C6CF2;--sand:#E4EAF3;--gold:#FFC845;--green:#1E9E78;--red:#E0533D;--sky:#4FA3F7;--coral:#FF7A59}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:"Rubik","Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
+  header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:var(--blue)}
+  header h1{font-size:19px;margin:0;font-weight:500;color:#fff}
+  header a{color:var(--gold);text-decoration:none;font-size:14px}
+  .wrap{flex:1;min-height:0;display:flex;gap:10px;padding:10px}
+  .panel{flex:0 0 47%;overflow-y:auto;padding-left:6px;scroll-behavior:smooth}
+  .panel::after{content:"";display:block;height:40vh}
+  .stage{flex:1;min-width:0;background:#fff;border-radius:14px;padding:12px 14px;overflow-y:auto;box-shadow:0 1px 0 var(--line)}
+  @media (max-width:700px){body{overflow:auto;display:block}.wrap{flex-direction:column}.panel{flex:none;overflow:visible}.stage{order:-1}}
+
+  ol.items{list-style:none;margin:0;padding:0}
+  ol.items > li{background:#fff;border-radius:12px;box-shadow:0 1px 0 var(--line);cursor:pointer}
+  ol.items > li.cur{cursor:default;margin:30px 0;padding:18px 20px;font-size:18px;line-height:1.7;box-shadow:inset 4px 0 0 var(--acc),0 1px 0 var(--line)}
+  ol.items > li.cur h2{font-size:22px;margin:6px 0 8px;color:var(--blue)}
+  ol.items > li.new{animation:pop .5s ease both}
+  ol.items > li:not(.cur){padding:6px 12px;margin-bottom:6px;font-size:14px;opacity:.6}
+  ol.items > li:not(.cur):hover{opacity:.9}
+  ol.items > li:not(.cur) .body{display:none}
+  ol.items > li:not(.cur) h2{display:inline;font-size:15px;font-weight:500;margin:0 6px 0 0;color:var(--blue)}
+  ol.items > li.ahead{opacity:.35}
+  .chip{display:inline-block;font-size:12px;font-weight:500;border-radius:6px;padding:1px 9px;background:#E4ECF1;color:var(--blue)}
+  li.cur .chip{background:var(--acc);color:#fff}
+  .set{background:var(--bg);border-radius:8px;padding:6px 12px;margin:6px 0}
+  .math{direction:ltr;text-align:left;font-family:"Cambria Math","Times New Roman",serif;font-size:18px;background:var(--bg);border-radius:8px;padding:6px 12px;margin:6px 0}
+  .math div{padding:1px 0}
+  .math bdi{font-family:"Rubik","Segoe UI",Arial,sans-serif;font-size:16px}
+  ul.why{margin:4px 0;padding-right:20px}
+  .ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .bar{flex:none;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;padding:7px;flex-wrap:wrap}
+  .bar button{font:inherit;font-size:16px;border:0;border-radius:8px;padding:8px 18px;cursor:pointer;background:var(--sand);color:var(--blue);font-weight:500}
+  .bar button.main{background:var(--acc);color:#fff}
+  .bar button:disabled{opacity:.4;cursor:default}
+  .dots{display:flex;gap:5px}
+  .dots i{width:10px;height:10px;border-radius:50%;background:#E4DCCF;cursor:pointer}
+  .dots i.on{background:var(--acc)}
+  #cnt{color:var(--muted);min-width:50px;text-align:center}
+
+
+  /* ---- scene elements ---- */
+  .a{animation:fadeUp .6s ease both;animation-delay:var(--d,0s)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .rise{animation:rise .7s cubic-bezier(.2,.8,.3,1) both;animation-delay:var(--d,0s);transform-box:fill-box;transform-origin:bottom}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.4s ease forwards;animation-delay:var(--d,0s)}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .stage{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='20'%3E%3Cpath d='M0,10 L17.32,0 L34.64,10 L17.32,20 Z' fill='none' stroke='%23DFE7F0'/%3E%3C/svg%3E")}
+  .stage svg{display:block;width:100%;height:auto;font-family:"Rubik","Segoe UI",Arial,sans-serif}
+  .card{background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10);padding:8px 10px;margin:8px 0}
+  .card h3{margin:0 0 4px;font-size:14px;color:var(--muted)}
+  .mcard{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10);padding:8px 14px;margin:8px 0}
+  .mcard .tg{font-size:13px;font-weight:700;color:#fff;border-radius:8px;padding:2px 10px;flex:none}
+  .mcard .f{flex:1;text-align:left;direction:ltr;font-family:"Cambria Math","Times New Roman",serif;font-size:21px;font-weight:700}
+  .mcard small{display:block;font-size:12px;color:var(--muted);font-family:"Rubik",sans-serif;font-weight:400;direction:rtl;text-align:right}
+  .tp{display:inline-block;border-radius:99px;padding:1px 10px;color:#fff;font-size:13px;font-weight:700;margin-left:4px}
+  .ans{background:#E2F6EF;color:#16735F;border-radius:10px;padding:6px 12px;font-weight:700;margin:8px 0}
+  .tip{background:#EEF0FF;border-radius:10px;padding:6px 12px;margin:8px 0}
+  table.sub{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0}
+  table.sub th{font-size:13px;color:var(--muted);text-align:right;padding:3px 6px;border-bottom:2px solid var(--line);font-weight:500}
+  table.sub td{padding:4px 6px;border-bottom:1px solid #EDF1F6;white-space:nowrap}
+  table.sub td:last-child{white-space:normal}
+  table.sub th .ltr{white-space:nowrap}
+  table.sub tr.hi td{background:#FFF4D6}
+  .loss{color:var(--red)}.gain{color:var(--green)}
+  li.cur table.sub{font-size:16px}
+  .legend{display:flex;gap:14px;justify-content:center;font-size:13px;font-weight:700;margin:4px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>🚕 מונית: מחיר לפי מרחק</h1>
+  <a href="index.html#poly-lesson-taxi">→ לשיעורים על פונקציות של פולינומים</a>
+</header>
+<div class="wrap">
+  <section class="panel" id="panel"><ol class="items" id="items"></ol></section>
+  <section class="stage" id="stage"></section>
+</div>
+<div class="bar">
+  <button id="prev">→ הקודם</button>
+  <button id="replay">↻ נגן שוב</button>
+  <div class="dots" id="dots"></div>
+  <span id="cnt"></span>
+  <button id="next" class="main">הבא ←</button>
+</div>
+<script>
+/* ================= The model and the drawing helpers =================
+   P(d) = 12 + 2d : the price (₪) of a taxi ride of d km – 12 ₪ opening fee and 2 ₪ per km.
+   Q(d) = 3d      : another company, no opening fee and 3 ₪ per km (question 3). */
+const PF=d=>12+2*d, QF=d=>3*d;
+const fmt=v=>{const s=(Math.round(v*100)/100).toString();const [a,b]=s.replace('-','−').split('.');return a.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(b?'.'+b:'');};
+const LT=x=>`<span class="ltr">${x}</span>`;
+const A=(d,html,tag='div',cls='')=>`<${tag} class="a ${cls}" style="--d:${d}s">${html}</${tag}>`;
+const COL={purple:'#7C6CF2',teal:'#2BB3A3',yellow:'#FFC845',navy:'#24345C',coral:'#FF7A59',sky:'#4FA3F7',ground:'#D5E3EF',gray:'#B8C4D6'};
+const LOSS='#E0533D', GAIN='#1E9E78';
+const sgn=v=>v<0?LOSS:v>0?GAIN:COL.navy;
+const cls=v=>v<0?'loss':v>0?'gain':'';
+const TYPE={'הצבה':COL.sky,'משוואה':COL.coral,'פירוש':COL.purple,'תחום':'#5CC97B','קיצון':'#E5A800'};
+const TP=(...t)=>t.map(x=>`<span class="tp" style="background:${TYPE[x]}">${x}</span>`).join('');
+/* a math block: each expression on its own line, left aligned */
+const MB=(...lines)=>`<div class="math">${lines.map(l=>`<div>${l}</div>`).join('')}</div>`;
+
+function shade(h,f){const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
+  const m=v=>Math.round(f>0?v+(255-v)*f:v*(1+f));return '#'+[m(r),m(g),m(b)].map(v=>v.toString(16).padStart(2,'0')).join('');}
+
+/* isometric projection inside an SVG of size VW×VH */
+const VW=640, VH=400;
+let ISO={ox:0,oy:0,s:24};
+const P=(x,y,z=0)=>[ISO.ox+(x-y)*0.866*ISO.s, ISO.oy+(x+y)*0.5*ISO.s-z*ISO.s];
+function setIso(x0,x1,y0,y1,z1,box=[20,20,VW-20,VH-20]){
+  const [L,T,R,B]=box, X=x1-x0, Y=y1-y0;
+  ISO.s=Math.min((R-L)/((X+Y)*0.866),(B-T)/((X+Y)*0.5+z1));
+  const w=(X+Y)*0.866*ISO.s, h=((X+Y)*0.5+z1)*ISO.s;
+  ISO.ox=L+((R-L)-w)/2-(x0-y1)*0.866*ISO.s;
+  ISO.oy=T+((B-T)-h)/2-(x0+y0)*0.5*ISO.s+z1*ISO.s;
+}
+const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+function box(x,y,z,w,d,h,c){
+  const top=[P(x,y,z+h),P(x+w,y,z+h),P(x+w,y+d,z+h),P(x,y+d,z+h)];
+  const lf=[P(x,y+d,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x,y+d,z+h)];
+  const rt=[P(x+w,y,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x+w,y,z+h)];
+  return `<polygon points="${pts(lf)}" fill="${c}"/><polygon points="${pts(rt)}" fill="${shade(c,-.22)}"/><polygon points="${pts(top)}" fill="${shade(c,.22)}"/>`;
+}
+function tile(x,y,w,d,c,z=0){return `<polygon points="${pts([P(x,y,z),P(x+w,y,z),P(x+w,y+d,z),P(x,y+d,z)])}" fill="${c}"/>`;}
+function cyl(cx,cy,z,r,h,c){
+  const [bx,by]=P(cx,cy,z),[tx,ty]=P(cx,cy,z+h),rx=r*ISO.s*1.2247,ry=r*ISO.s*0.7071;
+  return `<path d="M${tx-rx},${ty} L${bx-rx},${by} A${rx},${ry} 0 0 0 ${bx+rx},${by} L${tx+rx},${ty} Z" fill="${shade(c,-.12)}"/><ellipse cx="${tx}" cy="${ty}" rx="${rx}" ry="${ry}" fill="${shade(c,.2)}"/>`;
+}
+const G=(d,inner)=>`<g class="rise" style="--d:${d}s">${inner}</g>`;
+/* an infographic label: a dashed leader from an iso point to a white tag (Hebrew text, right to left) */
+function tag(anchor,off,text,d,c=COL.navy,size=15){
+  const [ax,ay]=P(...anchor), lx=ax+off[0], ly=ay+off[1], w=text.length*size*.56+20;
+  return `<g class="a" style="--d:${d}s"><line x1="${ax}" y1="${ay}" x2="${lx}" y2="${ly}" stroke="${c}" stroke-width="2" stroke-dasharray="4 3"/><circle cx="${ax}" cy="${ay}" r="5" fill="#fff" stroke="${c}" stroke-width="3"/>
+    <rect x="${lx-w/2}" y="${ly-15}" width="${w}" height="30" rx="9" fill="#fff" stroke="#E3E9F1"/><rect x="${lx-w/2}" y="${ly+12}" width="${w}" height="3" fill="${c}"/>
+    <text x="${lx}" y="${ly+5}" text-anchor="middle" direction="rtl" font-size="${size}" font-weight="500" fill="${COL.navy}">${text}</text></g>`;
+}
+/* a number tag (LTR) */
+function ntag(x,y,text,c,d,size=15,bold=true){const w=text.length*size*.6+16;
+  return `<g class="a" style="--d:${d}s"><rect x="${x-w/2}" y="${y-14}" width="${w}" height="28" rx="8" fill="#fff" stroke="#E3E9F1"/><rect x="${x-w/2}" y="${y+11}" width="${w}" height="3" fill="${c}"/><text x="${x}" y="${y+5}" text-anchor="middle" direction="ltr" font-size="${size}" font-weight="${bold?700:500}" fill="${c}">${text}</text></g>`;}
+
+
+/* the street: road, km posts, the taxi and its meter */
+function street(labels=[],moveTo=0){
+  setIso(-1,15,0,10,3);let s=box(-1,0,-.7,16,10,.7,COL.ground);
+  s+=G(.1,box(0,0,0,2.2,2,2.6,'#C7D6E8')+box(3,0,0,2,2,1.8,'#A9C4E4')+box(6,0,0,2.4,2,3,'#C7D6E8')+box(9.5,0,0,2,2,2.2,'#B6CDE6')+box(12.4,0,0,2,2,1.5,'#C7D6E8'));
+  let road=tile(-1,4,16,3.2,'#56657E');for(let i=0;i<15;i+=1.4)road+=tile(i,5.5,.7,.2,'#fff');
+  s+=G(.2,road);
+  let posts='';for(let k=0;k<=12;k+=2)posts+=box(k,7.5,0,.25,.25,.9,COL.coral);
+  s+=G(.4,posts);
+  const dx=moveTo;
+  s+=G(.6,box(dx,4.6,0,2.6,1.5,.75,COL.yellow)+box(dx+.55,4.8,.75,1.4,1.1,.55,'#FFD978')+box(dx+1.05,5.15,1.3,.45,.35,.28,COL.navy));
+  const L={fee:()=>tag([dx+1.3,5.4,1.6],[-30,-80],'דמי פתיחה: 12 ₪',1,'#D69A00'),
+           km:()=>tag([6,7.6,.9],[40,70],'2 ₪ לכל ק״מ',1.3,COL.coral),
+           d:()=>tag([10,5.6,0],[70,-70],'d – המרחק בק״מ',1.6,COL.navy)};
+  labels.forEach(k=>s+=L[k]());
+  return `<svg viewBox="0 0 ${VW} ${VH}">${s}</svg>`;
+}
+
+/* isometric bars of prices; each row {d, f, c, lab} */
+function bars(rows,k,limit,d0=.2){
+  const N=rows.length, SP=N>4?2.9:2.5, L=N*SP+.4, D=2.6, H=v=>v*k/10;
+  const top=Math.max(...rows.map(r=>H(r.f(r.d))),limit!=null?H(limit):0)+.9;
+  setIso(0,L,0,D,top,[60,24,VW-90,VH-36]);
+  const X=i=>.7+i*SP;
+  let s=box(0,0,-.35,L,D,.35,'#C9D6E6'), lab='';
+  rows.forEach((r,i)=>{const v=r.f(r.d),d=d0+i*.25;
+    s+=G(d,box(X(i),.6,0,1.2,1.2,Math.max(H(v),.05),r.c||COL.yellow));
+    const [nx,ny]=P(X(i)+.6,D,0); lab+=ntag(nx-16,ny+20,r.lab||('d = '+fmt(r.d)),COL.navy,d,14,r.hi);
+    const [vx,vy]=P(X(i)+.6,1.2,H(v)); lab+=ntag(vx,vy-20,fmt(v)+' ₪',r.vc||COL.navy,d+.4,15);
+  });
+  if(limit!=null){const z=H(limit);const [tx,ty]=P(L,0,z);const txt=fmt(limit)+' ₪';const w=txt.length*8.4+18;
+    lab+=`<g class="a" style="--d:${d0}s"><polygon points="${pts([P(0,0,z),P(L,0,z),P(L,D,z),P(0,D,z)])}" fill="${COL.coral}" fill-opacity=".14" stroke="${COL.coral}" stroke-width="2" stroke-dasharray="7 5"/>
+      <rect x="${tx+6}" y="${ty-14}" width="${w}" height="28" rx="8" fill="#fff" stroke="${COL.coral}"/><text x="${tx+6+w/2}" y="${ty+5}" text-anchor="middle" font-size="14" font-weight="700" fill="${COL.coral}">${txt}</text></g>`;}
+  return `<svg viewBox="0 0 ${VW} ${VH}">${s}${lab}</svg>`;
+}
+
+/* graph: price against distance; lines [[f,color,label]] */
+function graph(lines,marks=[],d0=.2,h=230,x1=25,y1=80){
+  const W=620,X0=62,X1=560,Y0=h-30,Y1=26;
+  const sx=x=>X0+x/x1*(X1-X0), sy=y=>Y0-y/y1*(Y0-Y1);
+  let s=`<svg viewBox="0 0 ${W} ${h}" style="background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10)">`;
+  for(let v=0;v<=x1;v+=5) s+=`<line x1="${sx(v)}" y1="${Y1}" x2="${sx(v)}" y2="${Y0}" stroke="#EDF1F6"/><text x="${sx(v)}" y="${Y0+18}" font-size="13" text-anchor="middle" fill="#5D6B86">${v}</text>`;
+  for(let v=0;v<=y1;v+=20) s+=`<line x1="${X0}" y1="${sy(v)}" x2="${X1}" y2="${sy(v)}" stroke="#EDF1F6"/><text x="${X0-7}" y="${sy(v)+4}" font-size="13" text-anchor="end" fill="#5D6B86">${v}</text>`;
+  marks.filter(m=>m.band).forEach(m=>{s+=`<rect class="a" style="--d:${m.d}s" x="${sx(m.band[0])}" y="${Y1}" width="${sx(m.band[1])-sx(m.band[0])}" height="${Y0-Y1}" fill="${m.c}" fill-opacity=".15"/>`;});
+  s+=`<line x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/><line x1="${X0}" y1="${Y1}" x2="${X0}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/>`;
+  s+=`<text x="${X1}" y="${Y0-8}" font-size="14" text-anchor="end" fill="#5D6B86" font-style="italic" font-family="Cambria Math,Times New Roman,serif">d</text><text x="${X0+8}" y="${Y1-8}" font-size="14" fill="#5D6B86">₪</text>`;
+  lines.forEach(([f,c,he],i)=>{const d=d0+i*.8, xe=Math.min(x1,(y1-f(0))/((f(1)-f(0))||1e-9));
+    s+=`<path class="draw" style="--d:${d}s" pathLength="1" d="M${sx(0)},${sy(f(0))} L${sx(xe)},${sy(f(xe))}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`;
+    if(he) s+=`<g class="a" style="--d:${d+1}s"><rect x="${sx(xe)+6}" y="${sy(f(xe))-13}" width="${he.length*9+16}" height="26" rx="7" fill="${c}"/><text x="${sx(xe)+6+(he.length*9+16)/2}" y="${sy(f(xe))+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${he}</text></g>`;});
+  marks.forEach(m=>{
+    if(m.h!=null) s+=`<line class="a" style="--d:${m.d}s" x1="${X0}" y1="${sy(m.h)}" x2="${X1}" y2="${sy(m.h)}" stroke="${COL.coral}" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+    (m.p||[]).forEach(([x,y,l,c])=>{s+=`<g class="a" style="--d:${m.d}s"><line x1="${sx(x)}" y1="${sy(y)}" x2="${sx(x)}" y2="${Y0}" stroke="${COL.navy}" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${sx(x)}" cy="${sy(y)}" r="7" fill="${c||COL.coral}" stroke="#fff" stroke-width="3"/>${l?`<text x="${sx(x)-10}" y="${sy(y)-14}" text-anchor="end" direction="ltr" font-size="13" font-weight="700" fill="${c||COL.coral}" paint-order="stroke" stroke="#fff" stroke-width="4">${l}</text>`:''}</g>`;});
+  });
+  return s+'</svg>';
+}
+const MCARD=(tg,c,f,small,d)=>A(d,`<div class="mcard"><span class="tg" style="background:${c}">${tg}</span><div class="f">${f}${small?`<small>${small}</small>`:''}</div></div>`);
+
+/* substitution table: d | opening fee | ride 2d | price */
+function subTable(rows){
+  return `<table class="sub"><tr><th>${LT('<i>d</i>')}</th><th>דמי פתיחה</th><th>נסיעה<br>${LT('2<i>d</i>')}</th><th>מחיר<br>${LT('<i>P</i>(<i>d</i>)')}</th><th>מה זה אומר</th></tr>`+
+    rows.map(r=>`<tr class="${r.hi?'hi':''}"><td><b>${fmt(r.d)}</b></td><td>12</td><td>${LT(fmt(2*r.d))}</td><td class="${r.cl||''}"><b>${LT(fmt(PF(r.d)))}</b></td><td class="${r.cl||''}">${r.m}</td></tr>`).join('')+`</table>
+    <div style="font-size:14px;color:var(--muted)">בכל שורה: ${LT('<i>P</i>(<i>d</i>) = 12 + 2<i>d</i>')} – דמי פתיחה ועוד 2 ₪ לכל ק״מ.</div>`;
+}
+function cmpTable(rows){
+  return `<table class="sub"><tr><th>${LT('<i>d</i>')}</th><th>חברה א<br>${LT('<i>P</i>(<i>d</i>) = 12 + 2<i>d</i>')}</th><th>חברה ב<br>${LT('<i>Q</i>(<i>d</i>) = 3<i>d</i>')}</th><th>מה כדאי?</th></tr>`+
+    rows.map(r=>{const p=PF(r.d),q=QF(r.d);return `<tr class="${r.hi?'hi':''}"><td><b>${r.d}</b></td><td class="${p<q?'gain':''}">${LT(`12 + 2·${r.d} = ${p}`)}</td><td class="${q<p?'gain':''}">${LT(`3·${r.d} = ${q}`)}</td><td>${p<q?'חברה א זולה יותר':q<p?'חברה ב זולה יותר':'אותו מחיר'}</td></tr>`;}).join('')+`</table>`;
+}
+
+const MODEL=LT('<i>P</i>(<i>d</i>) = 12 + 2<i>d</i>');
+const Y='#E5A800', B2=COL.teal;
+const ROWS1=[{d:6,m:'2 ק״מ פחות – 4 ₪ פחות'},{d:8,m:'התשובה שמצאנו',hi:1},{d:10,m:'2 ק״מ יותר – 4 ₪ יותר'},{d:16,m:'פי 2 מרחק – אבל לא פי 2 מחיר'}];
+const ROWS2=[{d:18,m:'נשארים 2 ₪'},{d:19,m:'בדיוק 50 ₪',hi:1},{d:20,m:'52 ₪ – אין מספיק כסף',cl:'loss'}];
+
+const STEPS=[
+ {tag:'פתיחה',title:'מונית: מחיר לפי מרחק',
+  body:()=>`נוסע מזמין מונית.<br>
+   בתחילת הנסיעה המונה כבר מראה <b>12 ₪</b> – דמי פתיחה.<br>
+   על כל קילומטר של נסיעה מוסיפים <b>2 ₪</b>.<br>
+   ${LT('<i>d</i>')} – המרחק בקילומטרים.<br><br>
+   נבנה פונקציה שמתארת את המחיר, ונשאל עליה שלוש שאלות.<br>
+   <b>אחרי כל תשובה נציב עוד ערכים</b> – מרחק קצר יותר ומרחק ארוך יותר – כדי להבין מה התשובה אומרת.`,
+  scene:()=>street(['fee','km','d'])},
+
+ {tag:'המודל',title:'שני חלקים במחיר',
+  body:()=>`המחיר בנוי משני חלקים:<br>
+   <b>חלק קבוע</b> – דמי הפתיחה, 12 ₪. משלמים אותם גם אם נוסעים רק מטר אחד.<br>
+   <b>חלק משתנה</b> – 2 ₪ על כל ק״מ: ${LT('2<i>d</i>')}.
+   ${MB(LT('<i>P</i>(<i>d</i>) = 12 + 2<i>d</i>'))}
+   שם הפונקציה ${LT('<i>P</i>')} מגיע מהמילה באנגלית ${LT('<b>P</b>rice')} – מחיר.<br>
+   למשל, נסיעה של 3 ק״מ:
+   ${MB(LT('<i>P</i>(3) = 12 + 2·3 = 18'))}`,
+  scene:()=>street(['fee','km'])+MCARD('מחיר',Y,MODEL,'קבוע: דמי פתיחה · משתנה: 2 ₪ לכל ק״מ',1.6)},
+
+ {tag:'המודל',title:'פונקציה ממעלה ראשונה',
+  body:()=>`<b>המשמעות של כל חלק:</b>
+   <ul class="why"><li>${LT('12')} – המחיר לפני שנסענו: ${LT('<i>P</i>(0) = 12 + 2·0 = 12')}. בגרף זו נקודת ההתחלה על הציר האנכי.</li>
+   <li>${LT('2')} – כל ק״מ מוסיף 2 ₪. בגרף זה השיפוע: הקו עולה ב־2 על כל 1 ימינה.</li></ul>
+   <div class="tip">📈 <b>זו פונקציה ממעלה ראשונה – פונקציה פשוטה יחסית.</b><br>
+   ${LT('<i>d</i>')} מופיע בה רק בחזקה 1: אין ${LT('<i>d</i>²')} ואין חזקות גבוהות יותר.<br>
+   לכן המחיר עולה בקצב קבוע – 2 ₪ לכל ק״מ – והגרף שלה הוא קו ישר.</div>`,
+  scene:()=>MCARD('מחיר',Y,MODEL,'מחיר (₪) של נסיעה באורך d ק״מ',.1)+A(.3,graph([[PF,Y,'מחיר']],[{d:1.6,p:[[0,12,'(0, 12)']]},{d:2.2,p:[[10,32,'(10, 32)']]}],.4,300))},
+
+ {tag:'שאלה 1',title:'כמה עולה נסיעה של 8 ק״מ?',
+  body:()=>`${TP('הצבה')}<br><b>כמה עולה נסיעה של 8 ק״מ?</b><br>
+   מציבים ${LT('<i>d</i> = 8')} בפונקציה:
+   ${MB(LT('<i>P</i>(<i>d</i>) = 12 + 2<i>d</i>'),LT('<i>P</i>(8) = 12 + 2·8'),LT('<i>P</i>(8) = 12 + 16 = 28'))}
+   דמי פתיחה 12 ₪ ועוד 16 ₪ על הנסיעה.
+   <div class="ans">✓ 28 ₪</div>`,
+  scene:()=>street([],8)+A(.6,graph([[PF,Y,'']],[{d:1,p:[[8,28,'(8, 28)']]}],.2,200))},
+
+ {tag:'בדיקה בהצבה',title:'ומה אם נוסעים 6, 10 או 16 ק״מ?',
+  body:()=>`מציבים עוד ערכים, קרובים לתשובה:
+   ${subTable(ROWS1)}
+   <div class="tip">💡 כל ק״מ מוסיף 2 ₪: 2 ק״מ יותר – 4 ₪ יותר.<br>
+   אבל 16 ק״מ (פי 2 מ־8) עולים 44 ₪ ולא ${LT('2·28 = 56')}: את דמי הפתיחה משלמים רק פעם אחת.</div>`,
+  scene:()=>bars(ROWS1.map(r=>({d:r.d,f:PF,c:Y,hi:r.hi})),.9)+A(.6,graph([[PF,Y,'']],[{d:.8,p:[[6,24,''],[8,28,''],[10,32,''],[16,44,'(16, 44)']]}],.2,200))},
+
+ {tag:'שאלה 2',title:'יש 50 ₪ בכיס',
+  body:()=>`${TP('משוואה')}<br><b>לנוסע יש 50 ₪. מה המרחק הגדול ביותר שהוא יכול לנסוע?</b><br>
+   משווים את המחיר ל־50:
+   ${MB(LT('<i>P</i>(<i>d</i>) = 50'),LT('12 + 2<i>d</i> = 50'),LT('2<i>d</i> = 38'),LT('<i>d</i> = 19'))}
+   בדיקה: ${LT('12 + 2·19 = 12 + 38 = 50')}.
+   <div class="ans">✓ 19 ק״מ</div>`,
+  scene:()=>bars([{d:19,f:PF,c:Y,hi:1}],.9,50)+A(.6,graph([[PF,Y,'']],[{d:.6,h:50},{d:1,p:[[19,50,'(19, 50)']]}],.2,200))},
+
+ {tag:'בדיקה בהצבה',title:'קצת פחות מ־19 ק״מ, או קצת יותר?',
+  body:()=>`מציבים ערכים לפני התשובה ואחריה:
+   ${subTable(ROWS2)}
+   <div class="tip">💡 עם 50 ₪ אפשר לנסוע <b>עד</b> 19 ק״מ: ${LT('<i>d</i> ≤ 19')}.<br>
+   כל מרחק קצר יותר עולה פחות מ־50 ₪, וכל מרחק ארוך יותר עולה יותר.</div>`,
+  scene:()=>bars(ROWS2.map(r=>({d:r.d,f:PF,c:r.cl?LOSS:Y,hi:r.hi,vc:r.cl?LOSS:COL.navy})),.9,50)+A(.6,graph([[PF,Y,'']],[{d:.6,h:50},{d:2,band:[0,19],c:GAIN},{d:.8,p:[[18,48,''],[19,50,'(19, 50)'],[20,52,'',LOSS]]}],.2,200))},
+
+ {tag:'המודל',title:'חברת מוניות אחרת',
+  body:()=>`חברה ב לא גובה דמי פתיחה, אבל כל ק״מ עולה <b>3 ₪</b>:
+   ${MB(LT('<i>Q</i>(<i>d</i>) = 3<i>d</i>'))}
+   (קראנו לה ${LT('<i>Q</i>')} – האות שאחרי ${LT('<i>P</i>')}.)<br>
+   <b>מה רואים בגרף?</b>
+   <ul class="why"><li>קו חברה ב מתחיל ב־0, אבל עולה מהר יותר: 3 ₪ לק״מ.</li>
+   <li>קו חברה א מתחיל ב־12, ועולה לאט יותר: 2 ₪ לק״מ.</li>
+   <li>לכן בשלב מסוים הקווים נפגשים – ושם המחיר שווה.</li></ul>`,
+  scene:()=>MCARD('חברה א',Y,MODEL,'',.1)+MCARD('חברה ב',B2,LT('<i>Q</i>(<i>d</i>) = 3<i>d</i>'),'',.3)+A(.5,graph([[PF,Y,'חברה א'],[QF,B2,'חברה ב']],[],.7,300))},
+
+ {tag:'שאלה 3',title:'מתי שתי החברות גובות אותו מחיר?',
+  body:()=>`${TP('משוואה','פירוש')}<br><b>באיזה מרחק המחיר בשתי החברות שווה?</b><br>
+   משווים את שתי הפונקציות:
+   ${MB(LT('<i>P</i>(<i>d</i>) = <i>Q</i>(<i>d</i>)'),LT('12 + 2<i>d</i> = 3<i>d</i>'),LT('12 = <i>d</i>'))}
+   מציבים כדי למצוא את המחיר:
+   ${MB(LT('<i>P</i>(12) = 12 + 2·12 = 36'),LT('<i>Q</i>(12) = 3·12 = 36'))}
+   <div class="ans">✓ בנסיעה של 12 ק״מ שתי החברות גובות 36 ₪. הקווים נפגשים ב־${LT('(12, 36)')}.</div>`,
+  scene:()=>MCARD('חברה א',Y,MODEL,'',.1)+MCARD('חברה ב',B2,LT('<i>Q</i>(<i>d</i>) = 3<i>d</i>'),'',.2)+A(.4,graph([[PF,Y,'חברה א'],[QF,B2,'חברה ב']],[{d:2.4,p:[[12,36,'(12, 36)']]}],.5,300))},
+
+ {tag:'בדיקה בהצבה',title:'נסיעה קצרה ונסיעה ארוכה',
+  body:()=>`מציבים מרחק קצר ומרחק ארוך בשתי הפונקציות:
+   ${cmpTable([{d:5},{d:12,hi:1},{d:20}])}
+   <div class="tip">💡 <b>עד 12 ק״מ</b> – חברה ב זולה יותר: אין דמי פתיחה.<br>
+   <b>מעל 12 ק״מ</b> – חברה א זולה יותר: כל ק״מ זול יותר, והחיסכון מכסה את דמי הפתיחה.</div>`,
+  scene:()=>bars([{d:5,f:PF,c:Y,lab:'א · 5'},{d:5,f:QF,c:B2,lab:'ב · 5'},{d:20,f:PF,c:Y,lab:'א · 20'},{d:20,f:QF,c:B2,lab:'ב · 20'}],.9)+A(.6,graph([[PF,Y,'חברה א'],[QF,B2,'חברה ב']],[{d:2,band:[0,12],c:B2},{d:2,band:[12,25],c:Y},{d:.8,p:[[5,22,''],[5,15,'',B2],[12,36,'(12, 36)'],[20,52,''],[20,60,'',B2]]}],.2,200))},
+
+ {tag:'סיכום',title:'מה למדנו מההצבות?',
+  body:()=>`<ul class="why">
+   <li>${TP('הצבה')} עונה על "כמה זה יעלה?": מציבים ${LT('<i>d</i>')} ומקבלים את המחיר.</li>
+   <li>${TP('משוואה')} מוצאת את הנקודה המיוחדת: המרחק המקסימלי (${LT('<i>d</i> = 19')}) או המרחק שבו המחירים שווים (${LT('<i>d</i> = 12')}).</li>
+   <li>${TP('פירוש')} הצבה של ערכים קרובים, לפני ואחרי, מסבירה את התשובה: עד 19 ק״מ יש מספיק כסף; עד 12 ק״מ חברה ב זולה יותר.</li>
+   <li>${LT('<i>P</i>')} היא פונקציה ממעלה ראשונה: כל ק״מ מוסיף 2 ₪, והגרף הוא קו ישר שמתחיל ב־12.</li></ul>
+   <div class="tip">💡 <b>טיפ:</b> אחרי כל תשובה, הציבו ערך קצת קטן יותר וקצת גדול יותר – ובדקו שהתשובה הגיונית.</div>`,
+  scene:()=>street(['fee','km'])+A(.6,graph([[PF,Y,'חברה א'],[QF,B2,'חברה ב']],[{d:.8,p:[[8,28,''],[19,50,'(19, 50)'],[12,36,'']]}],.2,200))},
+];
+
+/* ================= Engine ================= */
+const items=document.getElementById('items'), dots=document.getElementById('dots'), stage=document.getElementById('stage');
+let cur=0, shown=-1;
+function render(isNew){
+  items.innerHTML=STEPS.slice(0,shown+1).map((s,i)=>
+    `<li data-i="${i}" class="${i===cur?'cur':''} ${i>cur?'ahead':''} ${isNew&&i===shown?'new':''}">
+      <span class="chip">${s.tag}</span><h2>${s.title}</h2><div class="body">${i===cur?s.body():''}</div></li>`).join('');
+  dots.innerHTML=STEPS.map((_,i)=>`<i data-i="${i}" class="${i===cur?'on':''}" title="${i+1}"></i>`).join('');
+  document.getElementById('cnt').textContent=`${cur+1} / ${STEPS.length}`;
+  document.getElementById('prev').disabled=cur===0;
+  document.getElementById('next').disabled=cur===STEPS.length-1;
+  const el=items.querySelector('li.cur'); if(el) el.scrollIntoView({block:'center'});
+}
+function showScene(i){ stage.innerHTML=STEPS[i].scene(); stage.scrollTop=0; }
+function go(i,same){
+  if(i<0||i>=STEPS.length) return;
+  const isNew=i>shown&&!same; if(i>shown) shown=i;
+  cur=i; render(isNew); showScene(i);
+  try{history.replaceState(null,'','#'+(i+1));}catch(e){}
+}
+document.getElementById('next').onclick=()=>go(cur+1);
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('replay').onclick=()=>showScene(cur);
+items.onclick=e=>{const li=e.target.closest('ol.items > li'); if(li&&+li.dataset.i!==cur) go(+li.dataset.i);};
+dots.onclick=e=>{const d=e.target.closest('i[data-i]'); if(d) go(+d.dataset.i);};
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='BUTTON'&&e.key===' ') return;
+  if(e.key==='ArrowLeft'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(cur+1);}
+  if(e.key==='ArrowRight'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
+});
+/* URL navigation: file.html#12 opens slide 12 */
+const fromHash=()=>{const n=parseInt((location.hash.match(/\d+/)||[])[0]);return n>=1&&n<=STEPS.length?n-1:0;};
+window.addEventListener('hashchange',()=>{const i=fromHash(); if(i!==cur) go(i);});
+go(fromHash());
+</script>
+</body>
+</html>

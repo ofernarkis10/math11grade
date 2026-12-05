@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מצגת – זריקת כדור: גובה לפי זמן, והנגזרת כמהירות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Layout: 1024×768 class presentation, same style as the T-shirt lesson (polynomial-functions-06). Text sections on the right (the current one large, earlier ones shrink to their title), the scene on the left: isometric infographic drawings (SVG), bars and a graph. */
+  :root{--ink:#24345C;--muted:#5D6B86;--line:#DCE4EE;--bg:#EEF3F8;--blue:#24345C;--acc:#7C6CF2;--sand:#E4EAF3;--gold:#FFC845;--green:#1E9E78;--red:#E0533D;--sky:#4FA3F7;--coral:#FF7A59}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:"Rubik","Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
+  header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:var(--blue)}
+  header h1{font-size:19px;margin:0;font-weight:500;color:#fff}
+  header a{color:var(--gold);text-decoration:none;font-size:14px}
+  .wrap{flex:1;min-height:0;display:flex;gap:10px;padding:10px}
+  .panel{flex:0 0 47%;overflow-y:auto;padding-left:6px;scroll-behavior:smooth}
+  .panel::after{content:"";display:block;height:40vh}
+  .stage{flex:1;min-width:0;background:#fff;border-radius:14px;padding:12px 14px;overflow-y:auto;box-shadow:0 1px 0 var(--line)}
+  @media (max-width:700px){body{overflow:auto;display:block}.wrap{flex-direction:column}.panel{flex:none;overflow:visible}.stage{order:-1}}
+
+  ol.items{list-style:none;margin:0;padding:0}
+  ol.items > li{background:#fff;border-radius:12px;box-shadow:0 1px 0 var(--line);cursor:pointer}
+  ol.items > li.cur{cursor:default;margin:30px 0;padding:18px 20px;font-size:18px;line-height:1.7;box-shadow:inset 4px 0 0 var(--acc),0 1px 0 var(--line)}
+  ol.items > li.cur h2{font-size:22px;margin:6px 0 8px;color:var(--blue)}
+  ol.items > li.new{animation:pop .5s ease both}
+  ol.items > li:not(.cur){padding:6px 12px;margin-bottom:6px;font-size:14px;opacity:.6}
+  ol.items > li:not(.cur):hover{opacity:.9}
+  ol.items > li:not(.cur) .body{display:none}
+  ol.items > li:not(.cur) h2{display:inline;font-size:15px;font-weight:500;margin:0 6px 0 0;color:var(--blue)}
+  ol.items > li.ahead{opacity:.35}
+  .chip{display:inline-block;font-size:12px;font-weight:500;border-radius:6px;padding:1px 9px;background:#E4ECF1;color:var(--blue)}
+  li.cur .chip{background:var(--acc);color:#fff}
+  .set{background:var(--bg);border-radius:8px;padding:6px 12px;margin:6px 0}
+  .math{direction:ltr;text-align:left;font-family:"Cambria Math","Times New Roman",serif;font-size:18px;background:var(--bg);border-radius:8px;padding:6px 12px;margin:6px 0}
+  .math div{padding:1px 0}
+  .math bdi{font-family:"Rubik","Segoe UI",Arial,sans-serif;font-size:16px}
+  ul.why{margin:4px 0;padding-right:20px}
+  .ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .bar{flex:none;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;padding:7px;flex-wrap:wrap}
+  .bar button{font:inherit;font-size:16px;border:0;border-radius:8px;padding:8px 18px;cursor:pointer;background:var(--sand);color:var(--blue);font-weight:500}
+  .bar button.main{background:var(--acc);color:#fff}
+  .bar button:disabled{opacity:.4;cursor:default}
+  .dots{display:flex;gap:5px}
+  .dots i{width:10px;height:10px;border-radius:50%;background:#E4DCCF;cursor:pointer}
+  .dots i.on{background:var(--acc)}
+  #cnt{color:var(--muted);min-width:50px;text-align:center}
+
+
+  /* ---- scene elements ---- */
+  .a{animation:fadeUp .6s ease both;animation-delay:var(--d,0s)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .rise{animation:rise .7s cubic-bezier(.2,.8,.3,1) both;animation-delay:var(--d,0s);transform-box:fill-box;transform-origin:bottom}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.4s ease forwards;animation-delay:var(--d,0s)}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .stage{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='20'%3E%3Cpath d='M0,10 L17.32,0 L34.64,10 L17.32,20 Z' fill='none' stroke='%23DFE7F0'/%3E%3C/svg%3E")}
+  .stage svg{display:block;width:100%;height:auto;font-family:"Rubik","Segoe UI",Arial,sans-serif}
+  .card{background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10);padding:8px 10px;margin:8px 0}
+  .card h3{margin:0 0 4px;font-size:14px;color:var(--muted)}
+  .mcard{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10);padding:8px 14px;margin:8px 0}
+  .mcard .tg{font-size:13px;font-weight:700;color:#fff;border-radius:8px;padding:2px 10px;flex:none}
+  .mcard .f{flex:1;text-align:left;direction:ltr;font-family:"Cambria Math","Times New Roman",serif;font-size:21px;font-weight:700}
+  .mcard small{display:block;font-size:12px;color:var(--muted);font-family:"Rubik",sans-serif;font-weight:400;direction:rtl;text-align:right}
+  .tp{display:inline-block;border-radius:99px;padding:1px 10px;color:#fff;font-size:13px;font-weight:700;margin-left:4px}
+  .ans{background:#E2F6EF;color:#16735F;border-radius:10px;padding:6px 12px;font-weight:700;margin:8px 0}
+  .tip{background:#EEF0FF;border-radius:10px;padding:6px 12px;margin:8px 0}
+  table.sub{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0}
+  table.sub th{font-size:13px;color:var(--muted);text-align:right;padding:3px 6px;border-bottom:2px solid var(--line);font-weight:500}
+  table.sub td{padding:4px 6px;border-bottom:1px solid #EDF1F6;white-space:nowrap}
+  table.sub td:last-child{white-space:normal}
+  table.sub th .ltr{white-space:nowrap}
+  table.sub tr.hi td{background:#FFF4D6}
+  .loss{color:var(--red)}.gain{color:var(--green)}
+  li.cur table.sub{font-size:16px}
+  .legend{display:flex;gap:14px;justify-content:center;font-size:13px;font-weight:700;margin:4px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏀 זריקת כדור: גובה לפי זמן</h1>
+  <a href="index.html#poly-lesson-ball">→ לשיעורים על פולינומים</a>
+</header>
+<div class="wrap">
+  <section class="panel" id="panel"><ol class="items" id="items"></ol></section>
+  <section class="stage" id="stage"></section>
+</div>
+<div class="bar">
+  <button id="prev">→ הקודם</button>
+  <button id="replay">↻ נגן שוב</button>
+  <div class="dots" id="dots"></div>
+  <span id="cnt"></span>
+  <button id="next" class="main">הבא ←</button>
+</div>
+<script>
+/* ================= The model and the drawing helpers =================
+   h(t) = 2 + 15t − 5t² : height (m) of a ball thrown straight up from 2 m at 15 m/s, t in seconds.
+   h'(t) = 15 − 10t     : the vertical speed (m/s) – positive while rising, 0 at the top, negative while falling. */
+const HB=t=>2+15*t-5*t*t, HC=t=>Math.max(0,HB(t)), HD=t=>15-10*t;
+HC.bp=Array.from({length:70},(_,i)=>(i+1)*.05);
+const T1=3.13;
+const fmt=v=>{const s=(Math.round(v*100)/100).toString();const [a,b]=s.replace('-','−').split('.');return a.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(b?'.'+b:'');};
+const LT=x=>`<span class="ltr">${x}</span>`;
+const A=(d,html,tag='div',cls='')=>`<${tag} class="a ${cls}" style="--d:${d}s">${html}</${tag}>`;
+const COL={purple:'#7C6CF2',teal:'#2BB3A3',yellow:'#FFC845',navy:'#24345C',coral:'#FF7A59',sky:'#4FA3F7',ground:'#D5E3EF',gray:'#B8C4D6'};
+const LOSS='#E0533D', GAIN='#1E9E78';
+const sgn=v=>v<0?LOSS:v>0?GAIN:COL.navy;
+const cls=v=>v<0?'loss':v>0?'gain':'';
+const TYPE={'הצבה':COL.sky,'משוואה':COL.coral,'פירוש':COL.purple,'תחום':'#5CC97B','קיצון':'#E5A800'};
+const TP=(...t)=>t.map(x=>`<span class="tp" style="background:${TYPE[x]}">${x}</span>`).join('');
+/* a math block: each expression on its own line, left aligned */
+const MB=(...lines)=>`<div class="math">${lines.map(l=>`<div>${l}</div>`).join('')}</div>`;
+
+function shade(h,f){const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
+  const m=v=>Math.round(f>0?v+(255-v)*f:v*(1+f));return '#'+[m(r),m(g),m(b)].map(v=>v.toString(16).padStart(2,'0')).join('');}
+
+/* isometric projection inside an SVG of size VW×VH */
+const VW=640, VH=400;
+let ISO={ox:0,oy:0,s:24};
+const P=(x,y,z=0)=>[ISO.ox+(x-y)*0.866*ISO.s, ISO.oy+(x+y)*0.5*ISO.s-z*ISO.s];
+function setIso(x0,x1,y0,y1,z1,box=[20,20,VW-20,VH-20]){
+  const [L,T,R,B]=box, X=x1-x0, Y=y1-y0;
+  ISO.s=Math.min((R-L)/((X+Y)*0.866),(B-T)/((X+Y)*0.5+z1));
+  const w=(X+Y)*0.866*ISO.s, h=((X+Y)*0.5+z1)*ISO.s;
+  ISO.ox=L+((R-L)-w)/2-(x0-y1)*0.866*ISO.s;
+  ISO.oy=T+((B-T)-h)/2-(x0+y0)*0.5*ISO.s+z1*ISO.s;
+}
+const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+function box(x,y,z,w,d,h,c){
+  const top=[P(x,y,z+h),P(x+w,y,z+h),P(x+w,y+d,z+h),P(x,y+d,z+h)];
+  const lf=[P(x,y+d,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x,y+d,z+h)];
+  const rt=[P(x+w,y,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x+w,y,z+h)];
+  return `<polygon points="${pts(lf)}" fill="${c}"/><polygon points="${pts(rt)}" fill="${shade(c,-.22)}"/><polygon points="${pts(top)}" fill="${shade(c,.22)}"/>`;
+}
+function tile(x,y,w,d,c,z=0){return `<polygon points="${pts([P(x,y,z),P(x+w,y,z),P(x+w,y+d,z),P(x,y+d,z)])}" fill="${c}"/>`;}
+function cyl(cx,cy,z,r,h,c){
+  const [bx,by]=P(cx,cy,z),[tx,ty]=P(cx,cy,z+h),rx=r*ISO.s*1.2247,ry=r*ISO.s*0.7071;
+  return `<path d="M${tx-rx},${ty} L${bx-rx},${by} A${rx},${ry} 0 0 0 ${bx+rx},${by} L${tx+rx},${ty} Z" fill="${shade(c,-.12)}"/><ellipse cx="${tx}" cy="${ty}" rx="${rx}" ry="${ry}" fill="${shade(c,.2)}"/>`;
+}
+const G=(d,inner)=>`<g class="rise" style="--d:${d}s">${inner}</g>`;
+/* an infographic label: a dashed leader from an iso point to a white tag (Hebrew text, right to left) */
+function tag(anchor,off,text,d,c=COL.navy,size=15){
+  const [ax,ay]=P(...anchor), lx=ax+off[0], ly=ay+off[1], w=text.length*size*.56+20;
+  return `<g class="a" style="--d:${d}s"><line x1="${ax}" y1="${ay}" x2="${lx}" y2="${ly}" stroke="${c}" stroke-width="2" stroke-dasharray="4 3"/><circle cx="${ax}" cy="${ay}" r="5" fill="#fff" stroke="${c}" stroke-width="3"/>
+    <rect x="${lx-w/2}" y="${ly-15}" width="${w}" height="30" rx="9" fill="#fff" stroke="#E3E9F1"/><rect x="${lx-w/2}" y="${ly+12}" width="${w}" height="3" fill="${c}"/>
+    <text x="${lx}" y="${ly+5}" text-anchor="middle" direction="rtl" font-size="${size}" font-weight="500" fill="${COL.navy}">${text}</text></g>`;
+}
+/* a number tag (LTR) */
+function ntag(x,y,text,c,d,size=15,bold=true){const w=text.length*size*.6+16;
+  return `<g class="a" style="--d:${d}s"><rect x="${x-w/2}" y="${y-14}" width="${w}" height="28" rx="8" fill="#fff" stroke="#E3E9F1"/><rect x="${x-w/2}" y="${y+11}" width="${w}" height="3" fill="${c}"/><text x="${x}" y="${y+5}" text-anchor="middle" direction="ltr" font-size="${size}" font-weight="${bold?700:500}" fill="${c}">${text}</text></g>`;}
+
+
+
+function ballG(cx,cy,z,r,c){const [x,y]=P(cx,cy,z);const R=r*ISO.s;
+  return `<circle cx="${x}" cy="${y}" r="${R}" fill="${c}"/><circle cx="${x-R*.3}" cy="${y-R*.3}" r="${R*.35}" fill="#fff" opacity=".45"/>`;}
+/* the yard: a measuring pole, the thrower, the ball at height z (m) */
+function yard(labels=[],z=2,arrow=0){
+  const K=.5; setIso(0,10,0,10,15*K,[10,6,VW-10,VH-6]);let s=box(0,0,-.7,10,10,.7,COL.ground);
+  let pole=box(7,3,0,.3,.3,14*K,'#9AA9C0');for(let k=2;k<=14;k+=2)pole+=box(6.7,3.3,k*K,.6,.12,.07,COL.navy);
+  s+=G(.1,pole);
+  s+=G(.3,cyl(4.6,6,0,.32,1.3,COL.teal)+ballG(4.6,6,1.55,.3,'#F2C29B'));
+  s+=`<g class="a" style="--d:.6s">${ballG(4.9,5.4,z*K,.42,COL.coral)}</g>`;
+  for(let k=2;k<=14;k+=4){const [x,y]=P(7.6,3.3,k*K);s+=`<text class="a" style="--d:.2s" x="${x+8}" y="${y+5}" font-size="12" fill="${COL.navy}" direction="ltr">${k} m</text>`;}
+  if(arrow){const [x,y]=P(4.9,5.4,z*K);const L=Math.min(70,Math.abs(arrow)*5),dir=arrow>0?-1:1;
+    s+=`<g class="a" style="--d:1s"><line x1="${x+26}" y1="${y}" x2="${x+26}" y2="${y+dir*L}" stroke="${arrow>0?GAIN:LOSS}" stroke-width="4"/><path d="M${x+18},${y+dir*(L-10)} L${x+26},${y+dir*L} L${x+34},${y+dir*(L-10)}" fill="none" stroke="${arrow>0?GAIN:LOSS}" stroke-width="4"/></g>`;}
+  const L={h0:()=>tag([4.9,5.4,2*K],[-120,30],'1. גובה התחלה 2 מ׳',1,COL.teal),
+           up:()=>tag([4.9,5.4,6*K],[-130,-20],'2. הדחיפה של הזורק',1.3,COL.coral),
+           g:()=>tag([7.15,3.15,12*K],[90,0],'3. הכבידה מושכת למטה',1.6,COL.navy)};
+  labels.forEach(k=>s+=L[k]());
+  return `<svg viewBox="0 0 ${VW} ${VH}">${s}</svg>`;
+}
+/* isometric "staircase" bars: values in a row, with the step between neighbours marked */
+function stairs(rows,k,unit,d0=.2,base=null){
+  const N=rows.length, SPC=2.5, L=N*SPC+.4, D=2.6, mn=base!=null?base:Math.min(0,...rows.map(r=>r.v));
+  const H=v=>(v-mn)*k, top=Math.max(...rows.map(r=>H(r.v)))+1.3;
+  setIso(0,L,0,D,top,[60,24,VW-60,VH-40]);
+  const X=i=>.7+i*SPC;
+  let s=box(0,0,-.35,L,D,.35,'#C9D6E6'), lab='';
+  rows.forEach((r,i)=>{const d=d0+i*.3;
+    s+=G(d,box(X(i),.6,0,1.2,1.2,Math.max(H(r.v),.05),r.c||COL.purple));
+    const [nx,ny]=P(X(i)+.6,D,0); lab+=ntag(nx-16,ny+20,r.lab,COL.navy,d,14);
+    const [vx,vy]=P(X(i)+.6,1.2,H(r.v)); lab+=ntag(vx,vy-20,fmt(r.v)+(unit?' '+unit:''),COL.navy,d+.3,15);
+    if(i){const [px,py]=P(X(i-1)+1.2,.6,H(rows[i-1].v)), [qx,qy]=P(X(i),.6,H(r.v));const mx=(px+qx)/2,my=Math.min(py,qy)-34;
+      lab+=ntag(mx,my,(r.v-rows[i-1].v>=0?'+':'−')+fmt(Math.abs(r.v-rows[i-1].v)),r.v-rows[i-1].v>=0?GAIN:LOSS,d+.6,15);}
+  });
+  return `<svg viewBox="0 0 ${VW} ${VH}">${s}${lab}</svg>`;
+}
+
+/* a graph with slope triangles. o = {x1,y0,y1,xs,ys}; lines [[f,color,label]]; tri [{x,dx,f,c,t}] */
+function graph(o,lines,tri=[],d0=.2,h=260){
+  const W=620,X0=70,X1=550,Y0=h-30,Y1=26;
+  const sx=x=>X0+x/o.x1*(X1-X0), sy=y=>Y0-(y-o.y0)/(o.y1-o.y0)*(Y0-Y1);
+  let s=`<svg viewBox="0 0 ${W} ${h}" style="background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10)">`;
+  for(let v=0;v<=o.x1;v+=o.xs) s+=`<line x1="${sx(v)}" y1="${Y1}" x2="${sx(v)}" y2="${Y0}" stroke="#EDF1F6"/><text x="${sx(v)}" y="${Y0+18}" font-size="13" text-anchor="middle" fill="#5D6B86">${fmt(v)}</text>`;
+  for(let v=Math.ceil(o.y0/o.ys)*o.ys;v<=o.y1;v+=o.ys) s+=`<line x1="${X0}" y1="${sy(v)}" x2="${X1}" y2="${sy(v)}" stroke="#EDF1F6"/><text x="${X0-7}" y="${sy(v)+4}" font-size="13" text-anchor="end" fill="#5D6B86" direction="ltr">${fmt(v)}</text>`;
+  const zy=o.y0<0?sy(0):Y0;
+  s+=`<line x1="${X0}" y1="${zy}" x2="${X1}" y2="${zy}" stroke="#5D6B86" stroke-width="1.5"/><line x1="${X0}" y1="${Y1}" x2="${X0}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/>`;
+  lines.forEach(([f,c,he,dy=0],i)=>{const d=d0+i*.8;
+    let xe=o.x1; if(f(xe)>o.y1){const a=f(1)-f(0); xe=(o.y1-f(0))/a;}
+    const xs=[0,...(f.bp||[]).filter(b=>b<xe),xe];
+    s+=`<path class="draw" style="--d:${d}s" pathLength="1" d="M${xs.map(x=>sx(x)+','+sy(f(x))).join(' L')}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if(he){const w=he.length*9+16; s+=`<g class="a" style="--d:${d+1}s"><rect x="${sx(xe)+6}" y="${sy(f(xe))-13+dy}" width="${w}" height="26" rx="7" fill="${c}"/><text x="${sx(xe)+6+w/2}" y="${sy(f(xe))+5+dy}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${he}</text></g>`;}});
+  tri.forEach((t,i)=>{const d=d0+lines.length*.8+.4+i*.4, x=t.x, x2=t.x+t.dx, y=t.f(x), y2=t.f(x2);
+    s+=`<g class="a" style="--d:${d}s"><path d="M${sx(x)},${sy(y)} L${sx(x2)},${sy(y)} L${sx(x2)},${sy(y2)}" fill="${t.c}" fill-opacity=".12" stroke="${t.c}" stroke-width="2.5"/>
+      <text x="${(sx(x)+sx(x2))/2}" y="${sy(y)+(y2>=y?18:-8)}" text-anchor="middle" font-size="13" font-weight="700" fill="${COL.navy}" direction="ltr" paint-order="stroke" stroke="#fff" stroke-width="4">+${fmt(t.dx)}</text>
+      <text x="${sx(x2)+6}" y="${(sy(y)+sy(y2))/2+5}" font-size="14" font-weight="700" fill="${t.c}" direction="ltr" paint-order="stroke" stroke="#fff" stroke-width="4">${t.t}</text></g>`;});
+  return s+'</svg>';
+}
+const MCARD=(tg,c,f,small,d)=>A(d,`<div class="mcard"><span class="tg" style="background:${c}">${tg}</span><div class="f">${f}${small?`<small>${small}</small>`:''}</div></div>`);
+function diffTable(name,vname,f,xs,unit){
+  return `<table class="sub"><tr><th>${LT(`<i>${vname}</i>`)}</th><th>${LT(`<i>${name}</i>(<i>${vname}</i>)`)}</th><th>${LT(`<i>${name}</i>(<i>${vname}</i> + 1)`)}</th><th>השינוי</th></tr>`+
+    xs.map(x=>{const a=f(x),b=f(x+1);return `<tr><td><b>${fmt(x)}</b></td><td>${LT(fmt(a))}</td><td>${LT(fmt(b))}</td><td class="${b-a>=0?'gain':'loss'}"><b>${LT((b-a>=0?'+':'−')+fmt(Math.abs(b-a)))}</b> ${unit}</td></tr>`;}).join('')+`</table>`;
+}
+const I=s=>s.replace(/(?<![A-Za-z])([A-Za-z])(?![A-Za-z])/g,'<i>$1</i>').replace(/ - /g,' − ').replace(/= -/g,'= −');
+const L_=s=>LT(I(s));
+
+function curve(o,lines,marks=[],d0=.2,h=250){
+  /* like graph(), plus point marks [{d,p:[[x,y,label,color]]}] and a horizontal line {h} */
+  let s=graph(o,lines,[],d0,h);
+  const W=620,X0=70,X1=550,Y0=h-30,Y1=26, sx=x=>X0+x/o.x1*(X1-X0), sy=y=>Y0-(y-o.y0)/(o.y1-o.y0)*(Y0-Y1), zy=o.y0<0?sy(0):Y0;
+  let add='';
+  marks.forEach(m=>{
+    if(m.band) add+=`<rect class="a" style="--d:${m.d}s" x="${sx(m.band[0])}" y="${Y1}" width="${sx(m.band[1])-sx(m.band[0])}" height="${Y0-Y1}" fill="${m.c||GAIN}" fill-opacity=".14"/>`;
+    (m.tan||[]).forEach(([x,f,df,c])=>{const w=.4,y=f(x),k=df(x);add+=`<line class="a" style="--d:${m.d}s" x1="${sx(x-w)}" y1="${sy(y-k*w)}" x2="${sx(x+w)}" y2="${sy(y+k*w)}" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>`;});
+    if(m.h!=null) add+=`<line class="a" style="--d:${m.d}s" x1="${X0}" y1="${sy(m.h)}" x2="${X1}" y2="${sy(m.h)}" stroke="${COL.coral}" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+    (m.p||[]).forEach(([x,y,l,c])=>{add+=`<g class="a" style="--d:${m.d}s"><line x1="${sx(x)}" y1="${sy(y)}" x2="${sx(x)}" y2="${zy}" stroke="${COL.navy}" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${sx(x)}" cy="${sy(y)}" r="7" fill="${c||COL.coral}" stroke="#fff" stroke-width="3"/>${l?`<text x="${sx(x)}" y="${sy(y)-14}" text-anchor="middle" direction="ltr" font-size="13" font-weight="700" fill="${c||COL.coral}" paint-order="stroke" stroke="#fff" stroke-width="4">${l}</text>`:''}</g>`;});
+  });
+  return s.replace('</svg>',add+'</svg>');
+}
+
+/* the three parts of the throw on one graph: 2, 2 + 15t (no gravity), 2 + 15t − 5t², with gravity gaps */
+function gparts(k){
+  /* k = 1..4: how many parts are drawn – 1 start height, 2 push, 3 gravity, 4 the sum. The newest one is drawn now; earlier ones are already there. */
+  const o={x1:3.5,y0:-62,y1:56,xs:.5,ys:20}, h=430, X0=70,X1=550,Y0=h-30,Y1=26;
+  const sx=x=>X0+x/o.x1*(X1-X0), sy=y=>Y0-(y-o.y0)/(o.y1-o.y0)*(Y0-Y1);
+  const f0=t=>2, f1=t=>15*t, f2=t=>-5*t*t, fs=t=>HB(t); f0.bp=[]; f1.bp=[];
+  const many=Array.from({length:70},(_,i)=>(i+1)*.05); f2.bp=many; fs.bp=many;
+  const L=[[f0,COL.teal,''],[f1,GAIN,''],[f2,COL.navy,''],[fs,R_,'']].slice(0,k);
+  let s=graph(o,L,[],-50,h);                      // all lines already drawn…
+  const lab=(x,y,t,c,op=1)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="14" font-weight="700" fill="${c}" opacity="${op}" paint-order="stroke" stroke="#fff" stroke-width="4">${t}</text>`;
+  const LB=[()=>lab(sx(2.65),sy(2)+20,'גובה התחלה',COL.teal),()=>lab(sx(2.6),sy(f1(2.6))-14,'הדחיפה לבד',GAIN),()=>lab(sx(2.2),sy(f2(2.6))+4,'הכבידה לבד',COL.navy),()=>lab(sx(1.1),sy(HB(1.1))-16,'הגובה: סכום השלושה',R_)];
+  let add='';
+  for(let i=0;i<k;i++) add+= i<k-1 ? `<g opacity=".55">${LB[i]()}</g>` : `<g class="a" style="--d:1.4s">${LB[i]()}</g>`;
+  const t=2, pts=[[2,COL.teal,'2'],[30,GAIN,'30'],[-20,COL.navy,'−20'],[12,R_,'12']].slice(0,k);
+  add+=`<g class="a" style="--d:1.8s"><line x1="${sx(t)}" y1="${sy(Math.max(...pts.map(p=>p[0])))}" x2="${sx(t)}" y2="${sy(Math.min(...pts.map(p=>p[0])))}" stroke="#9AA9C0" stroke-dasharray="4 3"/>
+    ${pts.map(([v,c,tx])=>`<circle cx="${sx(t)}" cy="${sy(v)}" r="6" fill="${c}" stroke="#fff" stroke-width="2"/><text x="${sx(t)+10}" y="${sy(v)+(v===2?16:5)}" direction="ltr" unicode-bidi="bidi-override" text-anchor="start" style="direction:ltr;unicode-bidi:bidi-override" font-size="13" font-weight="700" fill="${c}" paint-order="stroke" stroke="#fff" stroke-width="4">${tx}</text>`).join('')}</g>`;
+  s=s.replace('</svg>',add+'</svg>');
+  /* …then dim the earlier lines and re-animate the newest */
+  let n=0; s=s.replace(/<path class="draw" style="--d:[^"]*"/g,()=>{n++; return n<k?'<path opacity=".55"':'<path class="draw" style="--d:.3s"';});
+  return s;
+}
+const GH={x1:3.5,y0:0,y1:15,xs:.5,ys:5}, GV={x1:3.5,y0:-20,y1:15,xs:.5,ys:5};
+const R_=COL.coral, V_=COL.sky;
+function speedTable(ts){
+  return `<table class="sub"><tr><th>${L_('t')}</th><th>${L_('h(t)')}</th><th>${L_("h'(t) = 15 - 10t")}</th><th>מה קורה לכדור</th></tr>`+
+    ts.map(t=>{const v=HD(t);return `<tr class="${v===0?'hi':''}"><td><b>${fmt(t)}</b></td><td>${LT(fmt(HB(t)))}</td><td class="${v>0?'gain':v<0?'loss':''}"><b>${LT(fmt(v))}</b></td><td class="${v>0?'gain':v<0?'loss':''}">${v>0?'עולה':v<0?'יורד':'בשיא – רגע של עצירה'}</td></tr>`;}).join('')+`</table>`;
+}
+const MODEL=L_('h(t) = 2 + 15t - 5t²');
+
+const STEPS=[
+ {tag:'פתיחה',title:'זריקת כדור: גובה לפי זמן',
+  body:()=>`ילד זורק כדור ישר למעלה מגובה <b>2 מ׳</b>, במהירות <b>15 מ׳ לשנייה</b>.<br>
+   הגובה של הכדור (במטרים) הוא פונקציה של הזמן ${L_('t')} (בשניות):
+   ${MB(MODEL)}
+   שם הפונקציה ${L_('h')} מגיע מהמילה באנגלית ${LT('<b>h</b>eight')} – גובה.<br>
+   <b>התנועה בנויה משלושה חלקים:</b>
+   <ol class="why"><li><b>הגובה שממנו נזרק הכדור</b> – 2 מ׳. ברגע הזריקה ${L_('h(0) = 2')}.</li>
+   <li><b>הדחיפה של הזורק</b> – האיבר ${L_('15t')}. בכל שנייה הכדור עולה עוד 15 מ׳. אילו לא הייתה כבידה, הכדור היה ממשיך לעלות כך בלי סוף.</li>
+   <li><b>השפעת הכבידה</b> – האיבר ${L_('−5t²')}. הכבידה מושכת את הכדור למטה, וככל שעובר הזמן – יותר.</li></ol>
+   זו פונקציה <b>ממעלה שנייה</b>: יש בה ${L_('t²')}. הגרף שלה פרבולה, לא קו ישר.`,
+  scene:()=>yard(['h0','up','g'],2)},
+
+ {tag:'חלק 1',title:'הגובה שממנו נזרק הכדור',
+  body:()=>`החלק הראשון של הפונקציה הוא המספר ${L_('2')}.<br>
+   זה הגובה של היד של הילד ברגע הזריקה: ${L_('h(0) = 2')}.<br><br>
+   בגרף הוא <b style="color:${COL.teal}">קו אופקי</b> בגובה 2: הוא לא משתנה עם הזמן.<br>
+   אילו היה רק החלק הזה, הכדור היה נשאר ביד – בגובה 2 מ׳ כל הזמן.`,
+  scene:()=>A(.1,gparts(1))},
+
+ {tag:'חלק 2',title:'הדחיפה של הזורק',
+  body:()=>`החלק השני הוא ${L_('15t')}: הדחיפה שהילד נותן לכדור.<br>
+   בכל שנייה הכדור עולה עוד <b>15 מ׳</b>:
+   ${MB(L_('t = 1:   15·1 = 15'),L_('t = 2:   15·2 = 30'),L_('t = 3:   15·3 = 45'))}
+   בגרף זה <b style="color:${GAIN}">קו ישר אלכסוני</b> שעולה מהראשית בלי סוף.
+   <div class="tip">💡 כך היה עולה הכדור <b>אילו לא הייתה כבידה</b>: לנצח, ובאותו קצב.</div>`,
+  scene:()=>A(.1,gparts(2))},
+
+ {tag:'חלק 3',title:'השפעת הכבידה',
+  body:()=>`החלק השלישי הוא ${L_('−5t²')}: הכבידה מושכת את הכדור למטה.<br>
+   כמה היא מורידה?
+   ${MB(L_('t = 1:   −5·1² = −5'),L_('t = 2:   −5·2² = −20'),L_('t = 3:   −5·3² = −45'))}
+   בגרף זו <b style="color:${COL.navy}">פרבולה שיורדת</b>: בהתחלה לאט, ואחר כך מהר יותר ויותר.
+   <div class="tip">💡 ההשפעה של הכבידה גדלה עם ${L_('t²')}: אחרי פי 2 זמן היא מורידה פי 4.</div>`,
+  scene:()=>A(.1,gparts(3))},
+
+ {tag:'הסכום',title:'הגובה: שלושת החלקים יחד',
+  body:()=>`הגובה של הכדור הוא <b style="color:${R_}">הסכום</b> של שלושת החלקים בכל רגע:
+   ${MB(MODEL)}
+   <table class="sub"><tr><th>${L_('t')}</th><th>${L_('2')}</th><th>${L_('15t')}</th><th>${L_('−5t²')}</th><th>${L_('h(t)')}</th></tr>
+   ${[1,2,3].map(t=>`<tr class="${t===2?'hi':''}"><td><b>${t}</b></td><td>2</td><td>${15*t}</td><td>${LT('−'+5*t*t)}</td><td><b>${LT(fmt(HB(t)))}</b></td></tr>`).join('')}</table>
+   <div class="tip">💡 בהתחלה הדחיפה גדולה מהכבידה והכדור עולה. הכבידה גדלה עם ${L_('t²')}, עד שהיא "מנצחת" – והכדור מתחיל לרדת.</div>`,
+  scene:()=>A(.1,gparts(4))},
+
+ {tag:'שאלה 1',title:'באיזה גובה הכדור אחרי שנייה?',
+  body:()=>`${TP('הצבה')}<br><b>באיזה גובה הכדור אחרי שנייה אחת?</b>
+   ${MB(MODEL,L_('h(1) = 2 + 15·1 - 5·1²'),L_('h(1) = 2 + 15 - 5 = 12'))}
+   <div class="ans">✓ 12 מ׳</div>`,
+  scene:()=>yard([],12)+A(.6,curve(GH,[[HC,R_,'גובה']],[{d:1.6,p:[[1,12,'(1, 12)']]}],.3,210))},
+
+ {tag:'בדיקה בהצבה',title:'כל שנייה – שינוי אחר',
+  body:()=>`מציבים כל שנייה, ובודקים בכמה השתנה הגובה:
+   ${diffTable('h','t',HB,[0,1,2],'מ׳')}
+   <div class="tip">💡 בשנייה הראשונה הכדור עלה 10 מ׳, בשנייה השנייה – 0 מ׳ (עלה וירד בחזרה), ובשלישית ירד 10 מ׳.<br>
+   <b>השינוי לא קבוע</b> – לא כמו במונית, שבה כל ק״מ הוסיף בדיוק 2 ₪.<br>
+   כדי לדעת כמה מהר הגובה משתנה <b>בכל רגע</b>, צריך את הנגזרת.</div>`,
+  scene:()=>stairs([{v:HB(0),lab:'t = 0',c:R_},{v:HB(1),lab:'t = 1',c:R_},{v:HB(2),lab:'t = 2',c:R_},{v:HB(3),lab:'t = 3',c:R_}],.35,'מ׳')},
+
+ {tag:'הנגזרת',title:'הנגזרת של הגובה: המהירות',
+  body:()=>`גוזרים את פונקציית הגובה:
+   ${MB(MODEL,L_("h'(t) = 0 + 15 - 5·2t"),L_("h'(t) = 15 - 10t"))}
+   <b>מה המשמעות?</b> הנגזרת היא קצב השינוי של הגובה – <b>המהירות</b> של הכדור למעלה או למטה.<br>
+   היחידות: מטרים לשנייה (מ׳/ש׳).
+   <ul class="why"><li>${L_("h'(0) = 15")} – מהירות הזריקה: 15 מ׳/ש׳ למעלה.</li>
+   <li>${L_('-10t')} – בכל שנייה המהירות קטנה ב־10 מ׳/ש׳: כוח המשיכה מאט את הכדור.</li></ul>
+   <div class="tip">💡 בפונקציה ממעלה שנייה <b>הנגזרת משתנה</b>: היא פונקציה של ${L_('t')}, ולא מספר קבוע. לכן השיפוע של הפרבולה שונה בכל נקודה.</div>`,
+  scene:()=>A(.1,`<div class="card" style="padding:4px 10px;font-size:14px;font-weight:700;color:${R_}">הפונקציה: הגובה ${MODEL}</div>`)+A(.2,curve(GH,[[HC,R_,'גובה']],[{d:1.6,tan:[[.5,HB,HD,GAIN],[1.5,HB,HD,COL.navy],[2.5,HB,HD,LOSS]],p:[[.5,HB(.5),'עולה',GAIN],[1.5,HB(1.5),'שיא',COL.navy],[2.5,HB(2.5),'יורד',LOSS]]}],.3,230))
+   +A(1.2,`<div class="card" style="padding:4px 10px;font-size:14px;font-weight:700;color:${V_}">הנגזרת: המהירות ${L_("h'(t) = 15 - 10t")}</div>`)+A(1.3,curve(GV,[[HD,V_,'מהירות']],[{d:2.4,band:[0,1.5],c:GAIN},{d:2.4,band:[1.5,3.5],c:LOSS},{d:2.6,p:[[.5,10,'+10',GAIN],[1.5,0,'0',COL.navy],[2.5,-10,'−10',LOSS]]}],1.4,230))
+   +A(3,`<div class="card" style="text-align:center;font-size:14px">השיפוע של הפרבולה בכל רגע = הערך של הנגזרת באותו רגע</div>`)},
+
+ {tag:'בדיקה בהצבה',title:'הסימן של המהירות',
+  body:()=>`מציבים זמנים בנגזרת:
+   ${speedTable([0,1,1.5,2,3])}
+   <div class="tip">💡 <b>נגזרת חיובית</b> – הגובה גדל: הכדור עולה.<br>
+   <b>נגזרת שלילית</b> – הגובה קטן: הכדור יורד.<br>
+   <b>נגזרת 0</b> – רגע אחד שבו הכדור לא עולה ולא יורד: השיא.</div>`,
+  scene:()=>yard([],13.25)+A(.6,curve(GV,[[HD,V_,'מהירות']],[{d:.9,band:[0,1.5],c:GAIN},{d:.9,band:[1.5,3.5],c:LOSS},{d:1.4,p:[[1,5,'+5',GAIN],[1.5,0,'0',COL.navy],[2,-5,'−5',LOSS]]}],.3,210))},
+
+ {tag:'שאלה 2',title:'מתי הכדור בגובה המקסימלי?',
+  body:()=>`${TP('קיצון')}<br><b>מתי הכדור מגיע לגובה המקסימלי, ומה הגובה הזה?</b><br>
+   בשיא המהירות היא 0 – הנגזרת מתאפסת:
+   ${MB(L_("h'(t) = 0"),L_('15 - 10t = 0'),L_('t = 1.5'))}
+   מציבים בפונקציית הגובה:
+   ${MB(L_('h(1.5) = 2 + 15·1.5 - 5·1.5²'),L_('h(1.5) = 2 + 22.5 - 11.25 = 13.25'))}
+   אותה תשובה מתקבלת מנוסחת הקודקוד: ${L_('t = -b / 2a = -15 / (2·(-5)) = 1.5')}.
+   <div class="ans">✓ אחרי 1.5 שניות, בגובה 13.25 מ׳</div>`,
+  scene:()=>yard([],13.25)+A(.6,curve(GH,[[HC,R_,'גובה']],[{d:1.6,p:[[1.5,13.25,'(1.5, 13.25)']]}],.3,210))},
+
+ {tag:'בדיקה בהצבה',title:'רגע לפני השיא ורגע אחריו',
+  body:()=>`מציבים זמנים קרובים ל־1.5:
+   ${speedTable([1.4,1.5,1.6])}
+   <div class="tip">💡 לפני השיא הגובה קטן מ־13.25 והכדור עולה; אחרי השיא הגובה שוב קטן והכדור יורד.<br>
+   הנגזרת עברה מ<b>חיובית</b> ל<b>שלילית</b> – לכן ב־${L_('t = 1.5')} יש <b>מקסימום</b>.</div>`,
+  scene:()=>stairs([{v:HB(1.4),lab:'t = 1.4',c:GAIN},{v:HB(1.5),lab:'t = 1.5',c:COL.gray},{v:HB(1.6),lab:'t = 1.6',c:LOSS}],10,'מ׳',.2,13)},
+
+ {tag:'שאלה 3',title:'מתי הכדור בגובה 12 מ׳?',
+  body:()=>`${TP('משוואה','פירוש')}<br><b>מתי הכדור בגובה 12 מ׳? למה יש שתי תשובות?</b>
+   ${MB(L_('2 + 15t - 5t² = 12'),L_('-5t² + 15t - 10 = 0'),L_('t² - 3t + 2 = 0'),L_('(t - 1)(t - 2) = 0'),L_('t = 1 ,  t = 2'))}
+   <b>הנגזרת מסבירה את שתי התשובות:</b>
+   ${MB(L_("h'(1) = 15 - 10 = 5"),L_("h'(2) = 15 - 20 = -5"))}
+   <div class="ans">✓ ב־${L_('t = 1')} הכדור עולה (מהירות 5 מ׳/ש׳ למעלה), וב־${L_('t = 2')} הוא יורד (5 מ׳/ש׳ למטה).</div>`,
+  scene:()=>yard([],12,5)+A(.6,curve(GH,[[HC,R_,'גובה']],[{d:.8,h:12},{d:1.4,p:[[1,12,'עולה',GAIN],[2,12,'יורד',LOSS]]}],.3,210))},
+
+ {tag:'שאלה 4',title:'מתי הכדור פוגע ברצפה?',
+  body:()=>`${TP('משוואה','תחום')}<br><b>מתי הכדור פוגע ברצפה? מה התחום ההגיוני של המודל?</b>
+   ${MB(L_('2 + 15t - 5t² = 0'),L_('5t² - 15t - 2 = 0'),L_('t = (15 ± √265) / 10'),L_('t ≈ 3.13   (t ≈ -0.13 < 0)'))}
+   הפתרון השלילי נפסל: הזמן מתחיל ב־0.<br>
+   <b>התחום:</b> ${L_('0 ≤ t ≤ 3.13')}. אחרי שהכדור פוגע ברצפה, המודל כבר לא מתאר אותו.<br>
+   <b>באיזו מהירות הוא פוגע?</b>
+   ${MB(L_("h'(3.13) = 15 - 10·3.13 = -16.3"))}
+   <div class="ans">✓ אחרי כ־3.13 שניות, במהירות של כ־16.3 מ׳/ש׳ למטה – יותר ממהירות הזריקה, כי הוא התחיל מגובה 2 מ׳.</div>`,
+  scene:()=>yard([],0,-16)+A(.6,curve(GH,[[HC,R_,'גובה']],[{d:.8,band:[0,T1],c:GAIN},{d:1.4,p:[[T1,0,'(3.13, 0)']]}],.3,210))},
+
+ {tag:'השוואה',title:'קו ישר מול פרבולה',
+  body:()=>`<table class="sub"><tr><th></th><th>מונית</th><th>זריקת כדור</th></tr>
+   <tr><td>הפונקציה</td><td>${L_('P(d) = 12 + 2d')}</td><td>${MODEL}</td></tr>
+   <tr><td>המעלה</td><td>ראשונה</td><td>שנייה</td></tr>
+   <tr><td>הנגזרת</td><td>${L_("P'(d) = 2")}</td><td>${L_("h'(t) = 15 - 10t")}</td></tr>
+   <tr><td>קצב השינוי</td><td>קבוע</td><td>משתנה בכל רגע</td></tr>
+   <tr><td>הגרף</td><td>קו ישר</td><td>פרבולה</td></tr></table>
+   <div class="tip">💡 בפונקציה ממעלה ראשונה הנגזרת היא מספר, והשיפוע זהה בכל מקום.<br>
+   בפונקציה ממעלה שנייה הנגזרת היא פונקציה ממעלה ראשונה – השיפוע שונה בכל נקודה, ובשיא הוא 0.</div>`,
+  scene:()=>A(.2,curve(GH,[[HC,R_,'גובה']],[],.3,220))+A(.8,curve(GV,[[HD,V_,'מהירות']],[{d:1.6,p:[[1.5,0,'',COL.navy]]}],.9,220))},
+
+ {tag:'סיכום',title:'מה למדנו מזריקת הכדור?',
+  body:()=>`<ul class="why">
+   <li>${TP('הצבה')} נותנת את הגובה ברגע מסוים: ${L_('h(1) = 12')}.</li>
+   <li>${TP('קיצון')} בשיא הנגזרת (המהירות) היא 0: ${L_("h'(t) = 0")} ⇐ ${L_('t = 1.5')}, גובה 13.25 מ׳.</li>
+   <li>${TP('פירוש')} הסימן של הנגזרת אומר אם הכדור עולה או יורד – ולכן לגובה 12 מ׳ יש שתי תשובות.</li>
+   <li>${TP('תחום')} המודל נכון רק עד שהכדור פוגע ברצפה: ${L_('0 ≤ t ≤ 3.13')}.</li></ul>
+   <div class="tip">💡 <b>הנגזרת של הגובה היא המהירות.</b> בכל שאלה על המודל אפשר לשאול גם: מה המהירות ברגע הזה, ולאן הכדור זז?</div>`,
+  scene:()=>yard(['h0'],13.25)+A(.6,curve(GH,[[HC,R_,'גובה']],[{d:1,p:[[1,12,''],[1.5,13.25,'(1.5, 13.25)'],[2,12,''],[T1,0,'']]}],.3,210))},
+];
+
+/* ================= Engine ================= */
+const items=document.getElementById('items'), dots=document.getElementById('dots'), stage=document.getElementById('stage');
+let cur=0, shown=-1;
+function render(isNew){
+  items.innerHTML=STEPS.slice(0,shown+1).map((s,i)=>
+    `<li data-i="${i}" class="${i===cur?'cur':''} ${i>cur?'ahead':''} ${isNew&&i===shown?'new':''}">
+      <span class="chip">${s.tag}</span><h2>${s.title}</h2><div class="body">${i===cur?s.body():''}</div></li>`).join('');
+  dots.innerHTML=STEPS.map((_,i)=>`<i data-i="${i}" class="${i===cur?'on':''}" title="${i+1}"></i>`).join('');
+  document.getElementById('cnt').textContent=`${cur+1} / ${STEPS.length}`;
+  document.getElementById('prev').disabled=cur===0;
+  document.getElementById('next').disabled=cur===STEPS.length-1;
+  const el=items.querySelector('li.cur'); if(el) el.scrollIntoView({block:'center'});
+}
+function showScene(i){ stage.innerHTML=STEPS[i].scene(); stage.scrollTop=0; }
+function go(i,same){
+  if(i<0||i>=STEPS.length) return;
+  const isNew=i>shown&&!same; if(i>shown) shown=i;
+  cur=i; render(isNew); showScene(i);
+  try{history.replaceState(null,'','#'+(i+1));}catch(e){}
+}
+document.getElementById('next').onclick=()=>go(cur+1);
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('replay').onclick=()=>showScene(cur);
+items.onclick=e=>{const li=e.target.closest('ol.items > li'); if(li&&+li.dataset.i!==cur) go(+li.dataset.i);};
+dots.onclick=e=>{const d=e.target.closest('i[data-i]'); if(d) go(+d.dataset.i);};
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='BUTTON'&&e.key===' ') return;
+  if(e.key==='ArrowLeft'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(cur+1);}
+  if(e.key==='ArrowRight'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
+});
+/* URL navigation: file.html#12 opens slide 12 */
+const fromHash=()=>{const n=parseInt((location.hash.match(/\d+/)||[])[0]);return n>=1&&n<=STEPS.length?n-1:0;};
+window.addEventListener('hashchange',()=>{const i=fromHash(); if(i!==cur) go(i);});
+go(fromHash());
+</script>
+</body>
+</html>

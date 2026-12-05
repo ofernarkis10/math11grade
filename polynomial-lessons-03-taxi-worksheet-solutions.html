@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>פתרונות מלאים: דף עבודה מחיר נסיעה במונית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false})"></script>
+<style>
+/* Full worked solutions for polynomial-lessons-02 (taxi MCQ worksheet). A regular public page: every solution is shown, nothing is collapsed.
+   Site solution format: step headings are sentences on the right, every expression on its own line on the left. */
+:root{--bg:#f3f5f7;--paper:#fff;--ink:#1c2633;--muted:#5b6878;--line:#d9dfe6;--accent:#1f6f8b;--accent-soft:#e3f0f5;--mark:#b4561e;--ok:#2f7a4a;--ok-soft:#e5f3ea;
+  --f-display:"Frank Ruhl Libre","David",Georgia,serif;--f-body:"Assistant","Arial Hebrew",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.65}
+.wrap{max-width:860px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:18px}
+h1,h2{font-family:var(--f-display);margin:0;line-height:1.25} h1{font-size:2rem} h2{font-size:1.35rem;color:var(--accent)}
+p{margin:0}
+.m{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.back{color:var(--accent);font-weight:600;text-decoration:none;font-size:.95rem}
+.lead{color:var(--muted)}
+.keytab{border-collapse:collapse;width:100%;table-layout:fixed;background:var(--paper)}
+.keytab th,.keytab td{border:1px solid var(--line);text-align:center;padding:4px}
+.keytab th{background:var(--accent-soft)}
+.keytab td{font-weight:700;color:var(--ok)}
+.sec-h{margin-top:8px}
+section.q{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 18px 16px;break-inside:avoid}
+.qh{display:flex;gap:10px;align-items:baseline;font-weight:700}
+.qh .n{font-family:var(--f-display);color:var(--accent);font-size:1.1rem}
+.qh .a{margin-inline-start:auto;background:var(--ok-soft);color:var(--ok);border-radius:99px;padding:0 12px;font-size:.95rem;white-space:nowrap}
+.stem{color:var(--muted);margin:8px 0 6px}
+ol.st{margin:4px 0 0;padding-inline-start:24px;display:flex;flex-direction:column;gap:8px}
+ol.st li::marker{font-weight:700;color:var(--mark)}
+ol.st .lab{display:block;font-weight:700;color:var(--mark)}
+.ml{display:flex;flex-direction:column;gap:3px}
+.ml-m{direction:ltr;text-align:left;unicode-bidi:isolate;line-height:2.1}
+.ml-t{text-align:right;line-height:2}
+.ans{background:var(--ok-soft);border-radius:6px;padding:6px 12px;font-weight:600;margin-top:8px}
+.ans b{color:var(--ok)}
+.why{font-size:.94rem;color:var(--muted);margin-top:6px}
+.tools{display:flex;gap:8px}
+.tools button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--paper);color:var(--accent);border-radius:99px;padding:3px 14px;cursor:pointer}
+@media print{.tools,.back{display:none}body{background:#fff}section.q{break-inside:avoid}}
+</style>
+<script src="font-size.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header style="display:flex;flex-direction:column;gap:8px">
+  <a class="back" href="index.html#poly-lesson-taxi">→ חזרה לשיעורים על פונקציות של פולינומים</a>
+  <h1>פתרונות מלאים: דף עבודה מחיר נסיעה במונית</h1>
+  <p class="lead">הסבר מלא לכל 8 השאלות של <a href="polynomial-lessons-02-taxi-worksheet.html">דף העבודה</a>, כולל למה התשובות האחרות שגויות.</p>
+</header>
+
+<table class="keytab">
+  <tr><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr>
+  <tr><td>ב</td><td>ג</td><td>ג</td><td>ב</td><td>ב</td><td>ב</td><td>ב</td><td>ב</td></tr>
+</table>
+
+<section class="q"><div class="qh"><span class="n">שאלה 1</span><span class="a">תשובה ב</span></div>
+  <p class="stem">איזו פונקציה מתארת את <b>המחיר</b> של נסיעה באורך <span class="m">\(d\)</span> ק״מ?</p>
+  <ol class="st">
+    <li><span class="lab">המחיר בנוי מחלק קבוע ומחלק משתנה</span><div class="ml"><div class="ml-t">דמי הפתיחה, 12 ₪, משלמים פעם אחת – זה החלק הקבוע.</div><div class="ml-t">על כל ק״מ משלמים 2 ₪ – זה החלק המשתנה: <span class="m">\(2d\)</span>.</div><div class="ml-m"><span class="m">\(P(d) = 12 + 2d\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> <span class="m">\(P(d) = 12 + 2d\)</span>.</div>
+  <p class="why">בתשובה א החלקים התחלפו: 12 ₪ לכל ק״מ. ג מתקבל מחיבור <span class="m">\(12 + 2 = 14\)</span> – אבל את דמי הפתיחה לא כופלים במרחק.</p>
+</section>
+
+<section class="q"><div class="qh"><span class="n">שאלה 2</span><span class="a">תשובה ג</span></div>
+  <p class="stem">כמה עולה נסיעה של 15 ק״מ?</p>
+  <ol class="st">
+    <li><span class="lab">כותבים את הפונקציה</span><div class="ml"><div class="ml-m"><span class="m">\(P(d) = 12 + 2d\)</span></div></div></li>
+    <li><span class="lab">מציבים <span class="m">\(d = 15\)</span></span><div class="ml"><div class="ml-m"><span class="m">\(P(15) = 12 + 2 \cdot 15\)</span></div><div class="ml-m"><span class="m">\(P(15) = 12 + 30 = 42\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ג:</b> 42 ₪.</div>
+  <p class="why">30 ₪ הוא רק מחיר הנסיעה, בלי דמי הפתיחה. 180 ₪ מתקבל מ־<span class="m">\(12 \cdot 15\)</span>.</p>
+</section>
+
+<section class="q"><div class="qh"><span class="n">שאלה 3</span><span class="a">תשובה ג</span></div>
+  <p class="stem">מה המשמעות של המספר 12 בפונקציה <span class="m">\(P(d) = 12 + 2d\)</span>?</p>
+  <ol class="st">
+    <li><span class="lab">מציבים <span class="m">\(d = 0\)</span>: עוד לא נסענו</span><div class="ml"><div class="ml-m"><span class="m">\(P(0) = 12 + 2 \cdot 0 = 12\)</span></div></div></li>
+    <li><span class="lab">מפרשים</span><div class="ml"><div class="ml-t">12 ₪ הוא המחיר שהמונה מראה לפני הנסיעה – דמי הפתיחה. בגרף זו הנקודה שבה הקו חותך את הציר האנכי.</div></div></li>
+  </ol>
+  <div class="ans"><b>ג:</b> המחיר לפני שהמונית נסעה – דמי הפתיחה.</div>
+  <p class="why">המחיר של כל ק״מ הוא 2 – המקדם של <span class="m">\(d\)</span>.</p>
+</section>
+
+<section class="q"><div class="qh"><span class="n">שאלה 4</span><span class="a">תשובה ב</span></div>
+  <p class="stem">לנוסע יש 40 ₪. מה המרחק הגדול ביותר שהוא יכול לנסוע?</p>
+  <ol class="st">
+    <li><span class="lab">משווים את המחיר ל־40</span><div class="ml"><div class="ml-m"><span class="m">\(P(d) = 40\)</span></div><div class="ml-m"><span class="m">\(12 + 2d = 40\)</span></div><div class="ml-m"><span class="m">\(2d = 28\)</span></div><div class="ml-m"><span class="m">\(d = 14\)</span></div></div></li>
+    <li><span class="lab">בודקים בהצבה</span><div class="ml"><div class="ml-m"><span class="m">\(P(14) = 12 + 28 = 40\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> 14 ק״מ.</div>
+  <p class="why">20 ק״מ מתקבל מ־<span class="m">\(40 \div 2\)</span>, כששוכחים את דמי הפתיחה: <span class="m">\(P(20) = 52\)</span>, יותר מ־40 ₪.</p>
+</section>
+
+<section class="q"><div class="qh"><span class="n">שאלה 5</span><span class="a">תשובה ב</span></div>
+  <p class="stem">נסיעה של 10 ק״מ ונסיעה של 20 ק״מ. מה נכון?</p>
+  <ol class="st">
+    <li><span class="lab">מציבים את שני המרחקים</span><div class="ml"><div class="ml-m"><span class="m">\(P(10) = 12 + 2 \cdot 10 = 32\)</span></div><div class="ml-m"><span class="m">\(P(20) = 12 + 2 \cdot 20 = 52\)</span></div></div></li>
+    <li><span class="lab">משווים</span><div class="ml"><div class="ml-t">ההפרש: <span class="m">\(52 - 32 = 20\)</span>. כל ק״מ נוסף מוסיף 2 ₪, ו־10 ק״מ נוספים מוסיפים 20 ₪.</div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> הנסיעה של 20 ק״מ עולה 20 ₪ יותר.</div>
+  <p class="why">זה לא פי 2: <span class="m">\(2 \cdot 32 = 64 \ne 52\)</span>. את דמי הפתיחה משלמים פעם אחת בלבד.</p>
+</section>
+
+<section class="q"><div class="qh"><span class="n">שאלה 6</span><span class="a">תשובה ב</span></div>
+  <p class="stem">חברה ב גובה <span class="m">\(Q(d) = 3d\)</span> (בלי דמי פתיחה). באיזו נקודה נפגשים הגרפים של שתי החברות?</p>
+  <ol class="st">
+    <li><span class="lab">בנקודת המפגש המחירים שווים</span><div class="ml"><div class="ml-m"><span class="m">\(P(d) = Q(d)\)</span></div><div class="ml-m"><span class="m">\(12 + 2d = 3d\)</span></div><div class="ml-m"><span class="m">\(d = 12\)</span></div></div></li>
+    <li><span class="lab">מציבים כדי למצוא את המחיר</span><div class="ml"><div class="ml-m"><span class="m">\(P(12) = 12 + 24 = 36\)</span></div><div class="ml-m"><span class="m">\(Q(12) = 3 \cdot 12 = 36\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> <span class="m">\((12,\ 36)\)</span> – בנסיעה של 12 ק״מ שתי החברות גובות 36 ₪.</div>
+  <p class="why">ב־<span class="m">\((36,\ 12)\)</span> הקואורדינטות התחלפו: הראשונה היא המרחק והשנייה המחיר.</p>
+</section>
+
+<section class="q"><div class="qh"><span class="n">שאלה 7</span><span class="a">תשובה ב</span></div>
+  <p class="stem">נסיעה של 5 ק״מ. איזו חברה זולה יותר, ובכמה?</p>
+  <ol class="st">
+    <li><span class="lab">מציבים <span class="m">\(d = 5\)</span> בשתי הפונקציות</span><div class="ml"><div class="ml-m"><span class="m">\(P(5) = 12 + 2 \cdot 5 = 22\)</span></div><div class="ml-m"><span class="m">\(Q(5) = 3 \cdot 5 = 15\)</span></div></div></li>
+    <li><span class="lab">משווים</span><div class="ml"><div class="ml-t">חברה ב זולה יותר: <span class="m">\(22 - 15 = 7\)</span>. בנסיעה קצרה (פחות מ־12 ק״מ) לחברה ב משתלם, כי אין בה דמי פתיחה.</div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> חברה ב, ב־7 ₪.</div>
+  <p class="why">12 ₪ הם דמי הפתיחה, אבל בחברה ב כל ק״מ יקר יותר ב־1 ₪, ולכן ההפרש קטן מ־12.</p>
+</section>
+
+<section class="q"><div class="qh"><span class="n">שאלה 8</span><span class="a">תשובה ב</span></div>
+  <p class="stem">נסיעה בחברה א עלתה 34 ₪. כמה ק״מ נסעו?</p>
+  <ol class="st">
+    <li><span class="lab">משווים את המחיר ל־34</span><div class="ml"><div class="ml-m"><span class="m">\(P(d) = 34\)</span></div><div class="ml-m"><span class="m">\(12 + 2d = 34\)</span></div><div class="ml-m"><span class="m">\(2d = 22\)</span></div><div class="ml-m"><span class="m">\(d = 11\)</span></div></div></li>
+    <li><span class="lab">בודקים בהצבה</span><div class="ml"><div class="ml-m"><span class="m">\(P(11) = 12 + 22 = 34\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> 11 ק״מ.</div>
+  <p class="why">17 מתקבל מ־<span class="m">\(34 \div 2\)</span> בלי להוריד את דמי הפתיחה. 22 הוא <span class="m">\(2d\)</span> – מחיר הנסיעה בלבד, ולא המרחק.</p>
+</section>
+
+</div>
+</body>
+</html>
