@@ -97,7 +97,7 @@ nav.topicnav a:hover,nav.topicnav a:focus-visible{border-color:var(--accent);out
 </style>
 <style>
 /* Single-page site: every list lives in this file. The part of the URL after # picks the view:
-   (empty) topic cards · #<topic-id> one topic · #homework all homework · #q=<text> search results */
+   (empty) main-topic cards · #<group-id> lists of one main topic · #<topic-id> one topic · #homework all homework · #q=<text> search results */
 :root{--hl:#ffe9a8}
 @media (prefers-color-scheme: dark){:root{--hl:#5a4a1c}}
 mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
@@ -122,6 +122,12 @@ mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 ul.topics .tt mark{font-size:inherit}
 .about{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}
 .hwlist .hwtag{display:none}
+/* Main-topic cards on the home page, the list names inside them, and the breadcrumb */
+ul.topics.main a{border-top-width:5px}
+ul.topics .tl{font-size:.86rem;color:var(--accent);font-weight:600;line-height:1.5}
+nav.crumbs{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;color:var(--muted)}
+nav.crumbs a:first-child::before{content:"→ "}
+.group h2 .gpre{color:var(--muted);font-weight:500;font-size:.85em}
 </style>
 </head>
 <body>
@@ -149,8 +155,8 @@ ul.topics .tt mark{font-size:inherit}
    - Strings: double quotes, a comma after every entry, Hebrew ׳ and ״ instead of plain quotes.
      Math only inside <span class=\"m\">\\( ... \\)</span>: quotes escaped, backslashes doubled.
    - Pages link back with  href="index.html#<topic-id>".
-   - Topic group:  group:"<id>" moves the topic's card from the main list to that group's
-                   separate block on the home page (groups are defined in GROUPS below).
+   - Main topic:   every topic id must also appear in the  topics  of one main topic in GROUPS
+                   (below TOPICS); the home page shows only the main topics.
    - After every change: open the page; a blank page means a missing comma or quote here.
    ================================================================ */
 const TOPICS = [
@@ -330,7 +336,7 @@ const TOPICS = [
     { no:"03", href:"trigonometry-09-unit-circle-presentation.html", t:"מצגת: הזוויות הידועות על מעגל היחידה, ומהמעגל לגרפים של sin, cos ו־tan", q:"מצגת · 7 שקפים",
       d:"קרן יוצאת מהמרכז ב־0° ומסתובבת סיבוב שלם, ועוצרת בכל זווית ידועה: כפולות של 30°, 45°, 60° ו־90° (17 עצירות). בכל עצירה רואים על המעגל את הנקודה P, את הקוסינוס (קטע ירוק על ציר x) ואת הסינוס (קטע סגול), ואת הערכים המדויקים והמקורבים של cos, sin ו־tan. ליד הסימולציה טבלה של כל הזוויות עם רדיאנים, cos, sin ו־tan, והשורה של הזווית המוצגת צבועה. סיבוב אוטומטי או מעבר ידני (הבא, הקודם, לחיצה על שורה בטבלה או על זווית בשרטוט, חיצים במקלדת), עם בחירת מהירות וזמן עצירה. שקף 2: הקרן מסתובבת 7 סיבובים, 2 בערכי x שליליים ו־5 בחיוביים, ולצידה נבנה הגרף של y = sin x בזמן התנועה, עם קו שמחבר את גובה הנקודה על המעגל לנקודה על הגרף. ציר x ברדיאנים (−4π עד 10π) או במעלות (−720° עד 1800°) לבחירה, סימון של כל סיבוב, מחוון לגרירת הזווית ובחירת מהירות. שקף 3: סינוס מקרוב, סיבוב שלילי אחד וסיבוב חיובי אחד, עם מעגל גדול, סימון כל π/2 (או 90°) וקווי עזר ב־±0.5 כדי לקרוא את הערכים. בשקף מוצג ש־sin אי־זוגית: נקודה חלולה ב־−x בגובה −sin x, קו דרך הראשית ובדיקה מספרית sin(−x) = −sin x. שקף 4: אותו דבר לקוסינוס. הקטע הירוק על ציר x מסתובב לציר y, וגובהו עובר לגרף של y = cos x. שקף 5: קוסינוס מקרוב, כמו שקף 3, ומוצג ש־cos זוגית: הנקודה ב־−x באותו גובה, שיקוף בציר y ובדיקה cos(−x) = cos x. שקף 6: טנגנס. הרדיוס נמשך עד הישר x = 1, הגובה של נקודת הפגישה עובר לגרף של y = tan x, ובגרף מסומנות האסימפטוטות. שקף 7: טנגנס מקרוב, סיבוב שלילי אחד וסיבוב חיובי אחד עם סימון כל π/2 וציר y מ־−8 עד 8, ומוצג ש־tan אי־זוגית: tan(−x) = −tan x והגרף סימטרי לראשית." },
   ]},
-{ id:"circle-motion-basics", group:"wheel", title:"תנועה על מעגל - בסיס", count:"6 דפים · 61 שאלות",
+{ id:"circle-motion-basics", title:"תנועה על מעגל - בסיס", count:"6 דפים · 61 שאלות",
   desc:"מערכת צירים קוטבית, sin ו־cos והגלגל המסתובב, תנועה לינארית מול תנועה על גלגל, נקודה על גלגל מסתובב ועל גלגל שזז, תרגול ועבודת בית.",
   lead:"מערכת צירים קוטבית, sin ו־cos והגלגל המסתובב, תנועה לינארית מול תנועה על גלגל באותם חמישה שלבים, נקודה על גלגל מסתובב ועל גלגל שזז, תרגול ועבודת בית.",
   items:[
@@ -347,7 +353,7 @@ const TOPICS = [
     { no:"05", href:"trigonometry-07-moving-wheel-exercises.html", t:"תרגול: נקודה על גלגל שזז", q:"20 שאלות",
       d:"מיקום = מיקום המרכז (קו ישר) ועוד מיקום ביחס למרכז (מעגל). שלוש רמות: דיסקה על עגלה שלא נוגעת בקרקע (כולל מבט מלמעלה ומרכז שעולה אנכית), גלגל שמתגלגל בלי להחליק (מהירות, מיקום, ממרחק לזווית, שתי נקודות על אותו גלגל), ובעיות הפוכות ושאלות ארוכות. בכל פתרון: הנתונים בכתיבה מתמטית, דרך החשיבה, הפתרון, התשובה, בדיקה והסבר." },
   ]},
-{ id:"wheel-motion", group:"wheel", title:"תנועה על גלגל ועל גלגל מתגלגל", count:"15 דפים · 156 שאלות",
+{ id:"wheel-motion", title:"תנועה על גלגל ועל גלגל מתגלגל", count:"15 דפים · 156 שאלות",
   desc:"נקודה על גלגל שזז ומסתובב: משוואה לינארית למרכז, משוואת סיבוב במעלות, והנוסחה הכללית שמחברת אותן. גלגל מתגלגל בלי החלקה, מהירות העגלה מתוך תנועת הגלגל, מהגובה לזווית ולזמן, תרגול הצבה, תרגול מציאת רכיבים, סימולטור, דף נוסחאות וטבלת נתונים להדפסה.",
   lead:"נקודה על גלגל שזז ומסתובב. מתחילים משתי משוואות: משוואה לינארית של מרכז הגלגל ומשוואת סיבוב לפי מעלות, ומחברים אותן לנוסחה הכללית של מיקום נקודה על הגלגל. הדגש: לרשום את הנוסחאות ולמצוא את כל הרכיבים שלהן מתוך הנתונים. אחר כך גלגל שמתגלגל בלי החלקה, שבו מהירות המרכז נקבעת מהסיבוב.",
   items:[
@@ -382,7 +388,7 @@ const TOPICS = [
     { no:"14", href:"wheel-motion-14-homework-2.html", t:"עבודת בית 2: נקודה על גלגל, עם תבנית לפתרון", q:"6 שאלות", homework:true,
       d:"6 שאלות בשתי רמות: בעיה הפוכה מהגובה לזמן וזווית התחלה מתוך נקודה, וגלגל של עגלה בתנועה. מתחת לכל שאלה תבנית לפתרון עם קווים להשלמה, כמו בעבודת בית 1." },
   ]},
-{ id:"wheel-presentations", group:"wheel", title:"מצגות תנועה על גלגל", count:"14 מצגות ו־2 דפי עבודה",
+{ id:"wheel-presentations", title:"מצגות תנועה על גלגל", count:"14 מצגות ו־2 דפי עבודה",
   desc:"מצגות מונפשות שמפרקות שאלה על תנועה על גלגל לנתונים ולסעיפים, ומסמנות כל אחד מהם בסימולטור.",
   lead:"מצגות מונפשות להצגה בכיתה (מחשב או טאבלט, 1024×768). השאלה מתפרקת לנתונים ולסעיפים, וכל לחיצה על \"הבא\" מוסיפה סעיף לעמודה הימנית ומסמנת את המשמעות שלו בסימולטור משמאל.",
   items:[
@@ -550,7 +556,7 @@ const TOPICS = [
     { no:"07", href:"bagrut-571-07-calc-trig.html", t:"שאלות בגרות: חשבון דיפרנציאלי ואינטגרלי – פונקציות טריגונומטריות", q:"12 שאלות",
       d:"שאלות מבחינות הבגרות בשאלון 35571 (2022–2026) בנושא חקירת פונקציות טריגונומטריות, שטחים ואינטגרלים, מהבחינה החדשה לישנה, ומתחת לכל שאלה התשובה הסופית של משרד החינוך, מוסתרת." },
   ]},
-{ id:"polynomial-functions", group:"polynomials", title:"פונקציות של פולינומים", count:"דף הסבר, 2 דפי תרגול, בנק רעיונות וסרט · 33 שאלות ו־11 רעיונות",
+{ id:"polynomial-functions", title:"פונקציות של פולינומים", count:"דף הסבר, 2 דפי תרגול, בנק רעיונות וסרט · 33 שאלות ו־11 רעיונות",
   desc:"פולינומים כפונקציות שמתארות פעילות בעולם האמיתי: דף הסבר על פולינום וסוגי השאלות, תרגול במעלה ראשונה ושנייה ובמעלה שלישית ומעלה, ובנק רעיונות לשאלות.",
   lead:"פולינום הוא כלל שמתאר איך גודל אחד משתנה לפי גודל אחר. בנושא: דוגמאות אמיתיות לפולינומים שמתארים פעילות, המשמעות של כל מקדם, התחום ההגיוני של מודל, ושאלות הצבה, משוואה, פירוש, תחום וקיצון. דף הסבר מהו פולינום ומהם סוגי השאלות, דף תרגול למעלה ראשונה ושנייה, דף תרגול למעלות גבוהות ובנק רעיונות לבניית שאלות חדשות.",
   items:[
@@ -565,7 +571,7 @@ const TOPICS = [
     { no:"04", href:"polynomial-functions-04-film-isometric.html", t:"סרט: השאלות על פולינומים ממעלה ראשונה ושנייה", q:"סרט · 4:29 דקות",
       d:"סרט בסגנון אינפוגרפיקה איזומטרית על 21 השאלות של דף התרגול למעלה ראשונה ושנייה: לכל פעילות (מונית, חולצות, כדור, מזרקה, מרחק עצירה, כרטיסים, גדר) איור עם תוויות שמסבירות כל חלק בנוסחה, המודל וגרף; כל שאלה מופיעה עם הסוג שלה, ואחריה הפתרון, התשובה והנקודה על הגרף. אפשר לעצור כשהשאלה מופיעה ולתת לתלמידים לפתור. עם פרקים." },
   ]},
-{ id:"poly-lesson-taxi", group:"polynomials", title:"שיעור: מונית – מחיר לפי מרחק", count:"מצגת, דף עבודה ופתרונות · 8 שאלות",
+{ id:"poly-lesson-taxi", title:"שיעור: מונית – מחיר לפי מרחק", count:"מצגת, דף עבודה ופתרונות · 8 שאלות",
   desc:"פונקציה ממעלה ראשונה – דמי פתיחה ועוד 2 ₪ לכל ק״מ: מצגת לכיתה עם בדיקה בהצבה, דף עבודה עם 8 שאלות אמריקאיות ופתרונות מלאים.",
   lead:"שיעור על פונקציית המחיר של נסיעה במונית: דמי פתיחה של 12 ₪ ועוד 2 ₪ לכל ק״מ. בונים את הפונקציה מהחלק הקבוע ומהחלק המשתנה, פותרים שלוש שאלות, ואחרי כל תשובה מציבים עוד ערכים כדי להבין מה היא אומרת. בסוף משווים לחברת מוניות אחרת.",
   items:[
@@ -576,7 +582,7 @@ const TOPICS = [
     { no:"03", href:"polynomial-lessons-03-taxi-worksheet-solutions.html", t:"פתרונות מלאים: דף העבודה מחיר נסיעה במונית", q:"פתרונות · 8 שאלות",
       d:"פתרון מלא לכל 8 השאלות של דף העבודה על המונית: כל השלבים, הנוסחה הכללית לפני ההצבה, בדיקה בהצבה, ולמה כל תשובה שגויה לא נכונה." },
   ]},
-{ id:"poly-lesson-shirts", group:"polynomials", title:"שיעור: הדפסת חולצות – רווח לפי כמות", count:"סרט, מצגת, דף עבודה, תשובות ופתרונות · 8 שאלות",
+{ id:"poly-lesson-shirts", title:"שיעור: הדפסת חולצות – רווח לפי כמות", count:"סרט, מצגת, דף עבודה, תשובות ופתרונות · 8 שאלות",
   desc:"שלוש פונקציות – עלות, הכנסה ורווח: סרט, מצגת לכיתה עם בדיקה בהצבה, דף עבודה עם 8 שאלות אמריקאיות, תשובות ופתרונות מלאים.",
   lead:"שיעור על בעל חנות לכלי כתיבה שמתחיל להדפיס חולצות: פונקציית העלות, פונקציית ההכנסה, הגרף שמראה מתי הן שוות, ופונקציית הרווח. שלוש שאלות, ואחרי כל תשובה מציבים עוד ערכים – פחות חולצות ויותר חולצות – כדי להבין מה היא אומרת.",
   items:[
@@ -591,7 +597,7 @@ const TOPICS = [
     { no:"05", href:"5uhw79gvzeyh.html", t:"פתרונות מלאים: דף העבודה רווח בהדפסת חולצות", q:"פתרונות · 8 שאלות",
       d:"פתרון מלא לכל 8 השאלות של דף העבודה על הדפסת חולצות: כל השלבים, הנוסחה הכללית לפני ההצבה, ולמה כל תשובה שגויה לא נכונה." },
   ]},
-{ id:"poly-lesson-derivative", group:"polynomials", title:"שיעור: הנגזרת ומשמעותה", count:"מצגת, דף עבודה ופתרונות · 8 שאלות",
+{ id:"poly-lesson-derivative", title:"שיעור: הנגזרת ומשמעותה", count:"מצגת, דף עבודה ופתרונות · 8 שאלות",
   desc:"אחרי שיעורי המונית והחולצות: הנגזרת של כל פונקציה ומה היא אומרת – קצב השינוי, למה מספר קבוע נעלם, והסימן של הנגזרת.",
   lead:"שיעור שבא אחרי השיעורים על המונית ועל הדפסת החולצות. גוזרים כל אחת מהפונקציות ושואלים מה הנגזרת אומרת: בכמה מתייקרת הנסיעה בכל ק״מ, בכמה גדלים העלות, ההכנסה והרווח בכל חולצה נוספת, ולמה דמי הפתיחה ומחיר המכונה נעלמים בגזירה. כל משמעות נבדקת בהצבה.",
   items:[
@@ -602,14 +608,14 @@ const TOPICS = [
     { no:"03", href:"polynomial-lessons-06-derivative-worksheet-solutions.html", t:"פתרונות מלאים: דף העבודה הנגזרת ומשמעותה", q:"פתרונות · 8 שאלות",
       d:"פתרון מלא לכל 8 השאלות של דף העבודה על הנגזרת: הגזירה שלב אחר שלב, בדיקה בהצבה של המשמעות, ולמה כל תשובה שגויה לא נכונה." },
   ]},
-{ id:"poly-lesson-gravity", group:"polynomials", title:"שיעור: כוח הכבידה וכדור שנופל", count:"מצגת · 14 סעיפים",
+{ id:"poly-lesson-gravity", title:"שיעור: כוח הכבידה וכדור שנופל", count:"מצגת · 14 סעיפים",
   desc:"התמדה וכוח שפועל כל הזמן: למה כדור שנופל מאיץ, ואיך מהירות ומרחק גדלים צעד אחרי צעד – כמו בפונקציות גדילה, אבל בחיבור במקום בכפל.",
   lead:"כדור שנופל ממגדל בגובה 320 מ׳. קודם הסיפור: התמדה שומרת על המהירות, וכוח הכבידה פועל כל הזמן ומוסיף לה 10 מ׳/ש׳ בכל שנייה – ולכן המהירות גדלה, והמרחק גדל מהר עוד יותר. אחר כך מציגים את אותו תהליך מחדש בצורת המחשבה של פונקציות גדילה: כל צעד נבנה מהצעד הקודם. בסוף – מבט קדימה: האיבר של הכבידה בשיעור הבא, על זריקת כדור.",
   items:[
     { no:"01", href:"polynomial-lessons-10-gravity-presentation.html", t:"מצגת: כוח הכבידה וכדור שנופל", q:"מצגת · 14 סעיפים",
       d:"מצגת לשיעור (1024×768): כדור נופל ממגדל בגובה 320 מ׳; התמדה (אסטרואיד בחלל – מרחקים שווים); מהירות היא המרחק בשנייה, וההפרשים בגרף המיקום הם המהירות; כוח הכבידה מוסיף 10 מ׳/ש׳ בכל שנייה; טבלה שנייה אחרי שנייה של המהירות והמרחק, וצילום של הכדור כל שנייה; הכדור פוגע בקרקע אחרי 8 שניות; מהנפילה במגדל לגרף המיקום באנימציה, וצבירה של המהירויות שמחזירה את המיקום. אחר כך אותו תהליך כפונקציה שגדלה צעד אחרי צעד: <span class=\"m\">\\(v(t+1) = v(t) + 10\\)</span> מול <span class=\"m\">\\(f(t+1) = f(t) \\cdot 1.5\\)</span> בדולפינים, המהירות <span class=\"m\">\\(10t\\)</span>, המרחק <span class=\"m\">\\(5t^2\\)</span>, השוואה לגדילה בכפל, ומבט קדימה לשיעור על זריקת הכדור." },
   ]},
-{ id:"poly-lesson-ball", group:"polynomials", title:"שיעור: זריקת כדור – גובה לפי זמן", count:"מצגת, דף עבודה ופתרונות · 8 שאלות",
+{ id:"poly-lesson-ball", title:"שיעור: זריקת כדור – גובה לפי זמן", count:"מצגת, דף עבודה ופתרונות · 8 שאלות",
   desc:"פונקציה ממעלה שנייה: גובה של כדור שנזרק למעלה, והנגזרת שלו – המהירות – כחלק מכל שאלה. מצגת, דף עבודה ופתרונות מלאים.",
   lead:"השיעור החמישי, אחרי השיעור על כוח הכבידה: כדור שנזרק ישר למעלה, והגובה שלו כפונקציה של הזמן. בכל שאלה – גובה בזמן נתון, השיא, מתי הכדור בגובה מסוים ומתי הוא פוגע ברצפה – משתמשים גם בנגזרת: המהירות של הכדור, שאומרת אם הוא עולה או יורד. כאן, בניגוד למונית, הנגזרת משתנה בכל רגע.",
   items:[
@@ -620,7 +626,7 @@ const TOPICS = [
     { no:"03", href:"polynomial-lessons-09-ball-worksheet-solutions.html", t:"פתרונות מלאים: דף העבודה זריקת כדור", q:"פתרונות · 8 שאלות",
       d:"פתרון מלא לכל 8 השאלות של דף העבודה על זריקת הכדור: הנוסחה הכללית לפני ההצבה, הגזירה שלב אחר שלב, בדיקה של הסימן, ולמה כל תשובה שגויה לא נכונה." },
   ]},
-{ id:"poly-lesson-fountain", group:"polynomials", title:"שיעור: מזרקה – גובה הסילון לפי המרחק", count:"מצגת, דף עבודה ופתרונות · 8 שאלות",
+{ id:"poly-lesson-fountain", title:"שיעור: מזרקה – גובה הסילון לפי המרחק", count:"מצגת, דף עבודה ופתרונות · 8 שאלות",
   desc:"פונקציה ממעלה שנייה שהמשתנה שלה הוא מרחק: הגרף הוא הצורה של סילון המים, והנגזרת היא השיפוע של הסילון. מצגת, דף עבודה ופתרונות מלאים.",
   lead:"השיעור השישי, אחרי זריקת הכדור: סילון מים שיוצא מפתח בגובה 0.5 מ׳, והגובה שלו כפונקציה של המרחק מהפתח. כאן המשתנה הוא מרחק ולא זמן, ולכן הגרף הוא בדיוק הצורה של הסילון, והנגזרת היא השיפוע שלו – כמה מטרים המים עולים או יורדים על כל מטר קדימה. השאלות: גובה במרחק נתון, השיא, איפה המים נוחתים ואיפה אדם בגובה 2 מ׳ יכול לעבור מתחת לסילון.",
   items:[
@@ -631,7 +637,7 @@ const TOPICS = [
     { no:"03", href:"polynomial-lessons-13-fountain-worksheet-solutions.html", t:"פתרונות מלאים: דף העבודה מזרקה", q:"פתרונות · 8 שאלות",
       d:"פתרון מלא לכל 8 השאלות של דף העבודה על המזרקה: הנוסחה הכללית לפני ההצבה, הגזירה שלב אחר שלב, בדיקה של הסימן, ולמה כל תשובה שגויה לא נכונה." },
   ]},
-{ id:"poly-lesson-tickets", group:"polynomials", title:"שיעור: כרטיסים להצגה – הכנסה לפי מחיר", count:"מצגת, דף עבודה ופתרונות · 8 שאלות",
+{ id:"poly-lesson-tickets", title:"שיעור: כרטיסים להצגה – הכנסה לפי מחיר", count:"מצגת, דף עבודה ופתרונות · 8 שאלות",
   desc:"הכנסה = מחיר × כרטיסים: מכפלה של שתי פונקציות ממעלה ראשונה נותנת פולינום ממעלה שנייה. הנגזרת אומרת אם כדאי להעלות או להוריד את המחיר. מצגת, דף עבודה ופתרונות מלאים.",
   lead:"השיעור השביעי: מפיק בוחר מחיר לכרטיס, וכל שקל נוסף מבריח 5 קונים. ההכנסה היא המחיר כפול מספר הכרטיסים, ופתיחת הסוגריים נותנת 600p − 5p²: ההכנסה אילו כולם היו קונים, פחות ההכנסה מהקונים שהלכו. הנגזרת עונה על שאלה של כל מוכר – אם אעלה את המחיר בשקל, ההכנסה תגדל או תקטן? השאלות: הכנסה במחיר נתון, התחום, המחיר הטוב ביותר, ושני מחירים לאותה הכנסה.",
   items:[
@@ -642,7 +648,7 @@ const TOPICS = [
     { no:"03", href:"polynomial-lessons-16-tickets-worksheet-solutions.html", t:"פתרונות מלאים: דף העבודה כרטיסים להצגה", q:"פתרונות · 8 שאלות",
       d:"פתרון מלא לכל 8 השאלות של דף העבודה על הכרטיסים: הנוסחה הכללית לפני ההצבה, הגזירה שלב אחר שלב, בדיקה בהצבה, ולמה כל תשובה שגויה לא נכונה." },
   ]},
-{ id:"poly-lesson-derivative2", group:"polynomials", title:"שיעור: הנגזרת של פונקציה ממעלה שנייה", count:"מצגת, דף עבודה ופתרונות · 8 שאלות",
+{ id:"poly-lesson-derivative2", title:"שיעור: הנגזרת של פונקציה ממעלה שנייה", count:"מצגת, דף עבודה ופתרונות · 8 שאלות",
   desc:"שיעור מסכם על הדוגמאות – כדור, מזרקה, כרטיסים ונפילה: הכלל f'(x) = 2ax + b, מה הנגזרת אומרת בכל דוגמה, ולמה הקודקוד נמצא איפה שהנגזרת מתאפסת. מצגת, דף עבודה ופתרונות מלאים.",
   lead:"השיעור השמיני מסכם את הדוגמאות. בכל אחד מהשיעורים על הכדור, המזרקה והכרטיסים מצאנו את השיא בעזרת הנגזרת – כאן מבינים למה זה עובד. מתחילים מהשיפוע המשתנה של x², מגיעים לכלל הכללי, וגוזרים לפיו את כל הדוגמאות. אחר כך: הנגזרת מספרת איך נראה הגרף, השוואה שלה ל־0 נותנת את נוסחת הקודקוד, ופרבולה שפונה למעלה נותנת מינימום.",
   items:[
@@ -655,12 +661,40 @@ const TOPICS = [
   ]},
 ];
 
-/* Separate blocks on the home page. A topic with  group:"<id>"  is shown here and not in the main list. */
+/* ================================================================
+   MAIN TOPICS: the home page shows one card per main topic. Each main topic opens
+   index.html#<group-id>, a list of its lists (one card per topic in TOPICS).
+   - Every topic in TOPICS belongs to exactly one main topic, listed in its  topics  array,
+     in the order of study. A topic missing from every group is reported in the console.
+   - Group ids share the URL with topic ids, so they must differ from every topic id
+     and from "homework" and "q". Never change an id once published.
+   - A main topic with one list opens that list directly.
+   ================================================================ */
 const GROUPS = [
-{ id:"wheel", title:"תנועה על גלגל",
-  desc:"כל הנושאים של תנועה על גלגל במקום אחד: הבסיס (תנועה על מעגל), תנועה על גלגל ועל גלגל מתגלגל, והמצגות לכיתה." },
+{ id:"reference", title:"מסמכי עזר וחזרה",
+  desc:"תוכנית הלימודים ורשימות המעקב, מילון המושגים, עבודת הקיץ עם פתרונותיה, וחזרה על חומר בסיסי: חוקי החזקות ומשוואות עם מכנים.",
+  topics:["curriculum", "glossary", "summer-work", "basics"] },
+{ id:"functions-main", title:"פונקציות וגדילה ודעיכה",
+  desc:"מהי פונקציה ומהי משוואה, במצגות עם דוגמאות מהעולם, ופונקציות גדילה ודעיכה: שיעורים, סימולציות, עבודות בית ומצגות חזרה.",
+  topics:["functions", "exponential"] },
 { id:"polynomials", title:"שיעורים על פולינומים",
-  desc:"פונקציות של פולינומים: דף ההסבר ודפי התרגול, שיעורים לפי דוגמה – מונית והדפסת חולצות – שיעור על הנגזרת בשתי הדוגמאות, שיעור על כוח הכבידה וכדור שנופל, שיעור על זריקת כדור עם הנגזרת כמהירות, שיעור על מזרקה – גובה הסילון לפי המרחק, שיעור על כרטיסים להצגה – הכנסה לפי מחיר, ושיעור מסכם על הנגזרת של פונקציה ממעלה שנייה. בכל שיעור מצגת לכיתה, דף עבודה ופתרונות." },
+  desc:"פונקציות של פולינומים: דף ההסבר ודפי התרגול, ושיעורים לפי דוגמה אמיתית – מונית, הדפסת חולצות, זריקת כדור, מזרקה, כרטיסים להצגה – והנגזרת ומשמעותה. בכל שיעור מצגת לכיתה, דף עבודה ופתרונות.",
+  topics:["polynomial-functions", "poly-lesson-taxi", "poly-lesson-shirts", "poly-lesson-derivative", "poly-lesson-gravity", "poly-lesson-ball", "poly-lesson-fountain", "poly-lesson-tickets", "poly-lesson-derivative2"] },
+{ id:"differential", title:"חשבון דיפרנציאלי",
+  desc:"נגזרות של פונקציות רציונליות, קיצון וסוגו, שיטת הנחש לשרטוט פולינום, ונגזרות של פונקציות מורכבות.",
+  topics:["calculus", "snake-method", "composite-derivatives"] },
+{ id:"sequences-main", title:"סדרות ואינדוקציה",
+  desc:"סדרות חשבוניות והנדסיות, טור הנדסי אינסופי, סדרות נסיגה, איבר כללי ואינדוקציה מתמטית.",
+  topics:["sequences"] },
+{ id:"wheel", title:"טריגונומטריה ותנועה על גלגל",
+  desc:"מעגל היחידה והפונקציות הטריגונומטריות, תנועה על מעגל ועל גלגל ועל גלגל מתגלגל, המצגות לכיתה, ויחידות ומשוואות תנועה.",
+  topics:["trigonometry", "circle-motion-basics", "wheel-motion", "wheel-presentations", "units"] },
+{ id:"geometry-main", title:"גאומטריה",
+  desc:"גאומטריה אוקלידית: חפיפה, דמיון, מקומות גאומטריים והמעגל, והנדסה אנליטית: משוואות של ישר, מעגל, פרבולה, אליפסה והיפרבולה.",
+  topics:["geometry", "analytic"] },
+{ id:"bagrut", title:"שאלות בגרות",
+  desc:"שאלות מבחינות הבגרות בשאלונים 571, מסודרות לפי נושאים, עם תשובות סופיות מוסתרות.",
+  topics:["bagrut-571"] },
 ];
 
 /* ---------- views ---------- */
@@ -670,9 +704,14 @@ const view = document.getElementById('view');
 const qInput = document.getElementById('q');
 const clearBtn = document.getElementById('clear');
 const byId = Object.fromEntries(TOPICS.map(t => [t.id, t]));
-// order used for the previous/next links: the homework list sits after the glossary
-const CHAIN = TOPICS.map(t => t.id);
-CHAIN.splice(CHAIN.indexOf('glossary') + 1, 0, HW_ID);
+const byGroup = Object.fromEntries(GROUPS.map(g => [g.id, g]));
+const groupOf = {};
+GROUPS.forEach(g => g.topics.forEach(id => { if (!byId[id]) console.error('GROUPS: unknown topic', id); else groupOf[id] = g; }));
+TOPICS.forEach(t => { if (!groupOf[t.id]) console.error('TOPICS: topic without a main topic', t.id); });
+GROUPS.forEach(g => { if (byId[g.id] || g.id === HW_ID || g.id === 'q') console.error('GROUPS: id clashes with a topic id', g.id); });
+const groupTopics = g => g.topics.filter(id => byId[id]).map(id => byId[id]);
+// a main topic with a single list opens that list directly
+const groupHref = g => g.topics.length === 1 ? `#${g.topics[0]}` : `#${g.id}`;
 
 const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const homeworkItems = () => TOPICS.flatMap(t => t.items.filter(i => i.homework).map(i => ({...i, topic: t})));
@@ -697,7 +736,7 @@ function norm(s){
 const terms = q => norm(q).out.split(/\s+/).filter(Boolean);
 const plain = html => html.replace(/<span class="m">[\s\S]*?<\/span>/g, ' ');
 function matches(item, topic, ts){
-  const hay = norm(item.t + ' ' + plain(item.d) + ' ' + topic.title + (item.homework ? ' עבודת בית' : '')).out;
+  const hay = norm(item.t + ' ' + plain(item.d) + ' ' + topic.title + ' ' + (groupOf[topic.id] ? groupOf[topic.id].title : '') + (item.homework ? ' עבודת בית' : '')).out;
   return ts.every(t => hay.includes(t));
 }
 // highlight the terms in a plain-text string (returns escaped HTML)
@@ -725,45 +764,51 @@ const header = (title, lead, count) => `<header>
   <span class="eyebrow">אתר לימוד · מתמטיקה · כיתה יא׳ · 5 יחידות לימוד</span>
   <h1>${title}</h1>${lead ? `\n  <p class="lead">${lead}</p>` : ''}${count ? `\n  <span class="count">${count}</span>` : ''}
 </header>`;
-function topicNav(id){
-  const k = CHAIN.indexOf(id), p = CHAIN[k - 1], n = CHAIN[k + 1];
-  return `<nav class="topicnav" aria-label="נושאים סמוכים">${p ? `<a href="#${p}" rel="prev">→ ${titleOf(p)}</a>` : '<span></span>'}${n ? `<a href="#${n}" rel="next">${titleOf(n)} ←</a>` : ''}</nav>`;
+// previous/next inside one chain of ids (lists of a main topic, or the main topics themselves)
+function chainNav(chain, id, title, href){
+  const k = chain.indexOf(id), p = chain[k - 1], n = chain[k + 1];
+  if (!p && !n) return '';
+  return `<nav class="topicnav" aria-label="נושאים סמוכים">${p ? `<a href="${href(p)}" rel="prev">→ ${title(p)}</a>` : '<span></span>'}${n ? `<a href="${href(n)}" rel="next">${title(n)} ←</a>` : ''}</nav>`;
 }
+const docsCount = g => groupTopics(g).reduce((s, t) => s + t.items.length, 0);
+const groupCount = g => g.topics.length === 1 ? byId[g.topics[0]].count : `${g.topics.length} רשימות · ${docsCount(g)} מסמכים`;
 const card = t => `<li><a href="#${t.id}"><span class="tt">${t.title}</span><span class="tc">${t.count}</span><span class="td">${t.desc}</span><span class="go">${t.id === HW_ID ? 'לרשימת העבודות' : 'לדפי הנושא'} ←</span></a></li>`;
+const groupCard = g => `<li><a href="${groupHref(g)}"><span class="tt">${g.title}</span><span class="tc">${groupCount(g)}</span><span class="td">${g.desc}</span>${g.topics.length > 1 && g.topics.length <= 5 ? `<span class="tl">${groupTopics(g).map(t => esc(t.title.replace(/^שיעור: /, ''))).join(' · ')}</span>` : ''}<span class="go">${g.topics.length > 1 ? 'לרשימות הנושא' : 'לדפי הנושא'} ←</span></a></li>`;
+// breadcrumb: home, and the main topic when it has more than one list
+function crumbs(t){
+  const g = groupOf[t.id];
+  return `<nav class="crumbs" aria-label="מיקום באתר"><a class="back" href="#">כל הנושאים</a>${g && g.topics.length > 1 ? ` <span aria-hidden="true">›</span> <a class="back" href="#${g.id}">${g.title}</a>` : ''}</nav>`;
+}
 
 function renderHome(){
-  const cards = CHAIN.filter(id => id === HW_ID || !byId[id].group).map(id => card(id === HW_ID ? HW_TOPIC() : byId[id])).join('\n');
-  const blocks = GROUPS.map(g => {
-    const ts = TOPICS.filter(t => t.group === g.id);
-    if (!ts.length) return '';
-    const docs = ts.reduce((s, t) => s + t.items.length, 0);
-    return `<section class="group topicgroup" id="group-${g.id}" aria-labelledby="gh-${g.id}">
-  <h2 id="gh-${g.id}">${g.title} <span class="gc">${ts.length} נושאים · ${docs} מסמכים</span></h2>
-  <p class="gd">${g.desc}</p>
-  <ul class="topics">
-${ts.map(card).join('\n')}
-  </ul>
-</section>`;
-  }).join('\n');
-  return header('מתמטיקה לכיתה יא׳', 'אוסף דפי לימוד ותרגול במתמטיקה לתלמידי כיתה יא׳ ברמת 5 יחידות, לפי תוכנית הלימודים בישראל. כל דף מסביר נושא אחד לעומק: מה המשמעות שלו, הנוסחאות ומאיפה הן באות, דרכי פתרון וטעויות נפוצות. אחרי ההסבר יש שאלות תרגול מדורגות עם פתרונות מלאים.') + `
+  return header('מתמטיקה לכיתה יא׳', 'אוסף דפי לימוד ותרגול במתמטיקה לתלמידי כיתה יא׳ ברמת 5 יחידות, לפי תוכנית הלימודים בישראל. בחרו נושא ראשי כדי לראות את הרשימות שלו, או חפשו מילה בשורת החיפוש למעלה.') + `
 <div class="about">
-  <div><h3>מבנה כל דף</h3><p>הסבר ונוסחאות, ואחריו שאלות בשלוש רמות: בסיס, ביסוס ורמת בגרות.</p></div>
-  <div><h3>איך לתרגל</h3><p>הפתרונות מוסתרים. פתרו קודם לבד, ואז לחצו על "הצג פתרון" כדי לבדוק את הדרך ואת התשובה.</p></div>
-  <div><h3>סדר מומלץ</h3><p>בכל נושא כדאי ללמוד את הדפים לפי המספור, כי כל דף נשען על הקודמים.</p></div>
-  <div><h3>חיפוש</h3><p>בשורת החיפוש למעלה אפשר לחפש מילה בכותרות ובתיאורים של כל הדפים, מכל הנושאים.</p></div>
+  <div><h3>מבנה כל דף</h3><p>הסבר ונוסחאות, ואחריו שאלות מדורגות. הפתרונות מוסתרים: פתרו קודם לבד ואז בדקו.</p></div>
+  <div><h3>סדר מומלץ</h3><p>בכל רשימה כדאי ללמוד את הדפים לפי המספור, כי כל דף נשען על הקודמים.</p></div>
+  <div><h3>חיפוש</h3><p>החיפוש עובר על הכותרות והתיאורים של כל הדפים, מכל הנושאים.</p></div>
 </div>
-<nav aria-label="נושאים"><ul class="topics">
-${cards}
-</ul></nav>
-${blocks}`;
+<nav aria-label="נושאים ראשיים"><ul class="topics main">
+${GROUPS.map(groupCard).join('\n')}
+${card(HW_TOPIC())}
+</ul></nav>`;
+}
+function renderGroup(g){
+  const ts = groupTopics(g);
+  return `<nav class="crumbs" aria-label="מיקום באתר"><a class="back" href="#">כל הנושאים</a></nav>
+${header(g.title, g.desc, groupCount(g))}
+<ul class="topics">
+${ts.map(card).join('\n')}
+</ul>
+${chainNav(GROUPS.map(x => x.id), g.id, id => byGroup[id].title, id => groupHref(byGroup[id]))}`;
 }
 function renderTopic(t){
-  return `<a class="back" href="#">→ לכל הנושאים</a>
+  const g = groupOf[t.id];
+  return `${crumbs(t)}
 ${header(t.title, t.lead, t.count)}
 <section class="topic" id="list-${t.id}"><ul class="docs">
 ${t.items.map(i => itemHTML(i)).join('\n')}
 </ul></section>
-${topicNav(t.id)}`;
+${g ? chainNav(g.topics, t.id, titleOf, id => `#${id}`) : ''}`;
 }
 function renderHomework(){
   const h = HW_TOPIC(); let n = 0;
@@ -773,27 +818,28 @@ function renderHomework(){
 ${t.items.filter(i => i.homework).map(i => itemHTML(i, [], String(++n).padStart(2, '0'))).join('\n')}
   </ul>
 </section>`).join('\n');
-  return `<a class="back" href="#">→ לכל הנושאים</a>
+  return `<nav class="crumbs" aria-label="מיקום באתר"><a class="back" href="#">כל הנושאים</a></nav>
 ${header(h.title, h.lead, h.count)}
 <p class="note">עבודות הבית מתפרסמות בלי פתרונות. כתבו את דרך הפתרון המלאה ולא רק את התשובה. כל העבודות מותאמות להדפסה.</p>
-${groups}
-${topicNav(HW_ID)}`;
+${groups}`;
 }
 function renderSearch(q){
   const ts = terms(q);
   let total = 0;
-  const groups = TOPICS.map(t => {
+  const groups = GROUPS.flatMap(g => groupTopics(g)).map(t => {
     const hits = t.items.filter(i => matches(i, t, ts));
     total += hits.length;
+    const g = groupOf[t.id];
+    const pre = g && g.topics.length > 1 ? `<span class="gpre">${g.title} ›</span> ` : '';
     return hits.length ? `<section class="group">
-  <h2>${t.title} <a href="#${t.id}">לדף הנושא ←</a></h2>
+  <h2><span>${pre}${t.title}</span> <a href="#${t.id}">לדף הנושא ←</a></h2>
   <ul class="docs">
 ${hits.map(i => itemHTML(i, ts)).join('\n')}
   </ul>
 </section>` : '';
   }).join('\n');
   const summary = total ? `נמצאו ${total} דפים עבור "${esc(q.trim())}"` : `לא נמצאו דפים עבור "${esc(q.trim())}". נסו מילה אחרת או חלק ממילה.`;
-  return `<a class="back" href="#">→ לכל הנושאים</a>
+  return `<nav class="crumbs" aria-label="מיקום באתר"><a class="back" href="#">כל הנושאים</a></nav>
 ${header('תוצאות חיפוש', '', '')}
 <p class="note" role="status">${summary}</p>
 ${groups}`;
@@ -805,6 +851,9 @@ function route(){
   if (h.startsWith('q=')) return { kind: 'search', q: h.slice(2) };
   if (h === HW_ID) return { kind: 'homework' };
   if (byId[h]) return { kind: 'topic', id: h };
+  // main topic; old links of the form #group-<id> still work
+  const g = byGroup[h] || (h.startsWith('group-') && byGroup[h.slice(6)]);
+  if (g) return g.topics.length === 1 ? { kind: 'topic', id: g.topics[0] } : { kind: 'group', id: g.id };
   return { kind: 'home' };
 }
 let lastNonSearch = '';
@@ -815,8 +864,8 @@ function render(scroll){
   if (r.kind !== 'search'){ lastNonSearch = location.hash || ''; if (document.activeElement !== qInput) qInput.value = ''; }
   else if (qInput.value !== r.q) qInput.value = r.q;
   clearBtn.hidden = !qInput.value;
-  view.innerHTML = r.kind === 'search' ? renderSearch(r.q) : r.kind === 'homework' ? renderHomework() : r.kind === 'topic' ? renderTopic(byId[r.id]) : renderHome();
-  document.title = (r.kind === 'home' ? 'מתמטיקה יא׳ · 5 יחידות' : r.kind === 'search' ? `חיפוש: ${r.q.trim()} · ${SITE}` : `${titleOf(r.kind === 'homework' ? HW_ID : r.id)} · ${SITE}`);
+  view.innerHTML = r.kind === 'search' ? renderSearch(r.q) : r.kind === 'homework' ? renderHomework() : r.kind === 'topic' ? renderTopic(byId[r.id]) : r.kind === 'group' ? renderGroup(byGroup[r.id]) : renderHome();
+  document.title = (r.kind === 'home' ? 'מתמטיקה יא׳ · 5 יחידות' : r.kind === 'search' ? `חיפוש: ${r.q.trim()} · ${SITE}` : `${r.kind === 'group' ? byGroup[r.id].title : titleOf(r.kind === 'homework' ? HW_ID : r.id)} · ${SITE}`);
   typeset();
   if (scroll) window.scrollTo(0, 0);
 }

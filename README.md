@@ -234,12 +234,13 @@ The part of the URL after `#` chooses the view:
 
 | URL | View |
 |---|---|
-| `index.html` | Home page: introduction, the "about" boxes and one card per topic, plus the homework card |
-| `index.html#<topic-id>` | One topic: title, lead, count, its documents in order, previous/next topic links |
+| `index.html` | Home page: introduction, the "about" boxes, one card per **main topic** (defined in `GROUPS`) and the homework card. The search bar stays at the top of every view |
+| `index.html#<group-id>` | One main topic: a list of its lists, one card per topic, and previous/next main-topic links. A main topic with a single list opens that list directly. Old links `#group-<id>` still work |
+| `index.html#<topic-id>` | One topic: breadcrumb (כל הנושאים › main topic), title, lead, count, its documents in order, previous/next links to the other lists of the same main topic |
 | `index.html#homework` | Every document marked `homework:true`, grouped by topic, numbered 01, 02, … across the whole list |
-| `index.html#q=<text>` | Search results from all topics, grouped by topic, with the matches highlighted |
+| `index.html#q=<text>` | Search results from all topics, grouped by topic (headed "main topic › topic"), with the matches highlighted. The main-topic name is searched too |
 
-`homework` and `q` are reserved and must never be used as a topic id. Any other or unknown value after `#` shows the home page. The homework list sits after the glossary in the order of the cards and of the previous/next links (set by `CHAIN` in the code).
+`homework` and `q` are reserved and must never be used as a topic id or a main-topic id, and a main-topic id must differ from every topic id (a clash is reported in the browser console). Any other or unknown value after `#` shows the home page. The homework card is the last card on the home page.
 
 ### The data: topics
 
@@ -279,7 +280,7 @@ Each document is one entry in its topic's `items`, in the order of study:
 - **New page in an existing topic:** add its entry to the topic's `items` in its place, update the topic's `count`, and set the page's back link to `index.html#<topic-id>`.
 - **New homework:** as a new page, plus `homework:true`. Nothing else: the homework list, its numbering and the counts on the homework card update themselves.
 - **New topic:** add a topic block in its place in the order of study, with all six fields. The card, the topic view and the previous/next links of it and its neighbours are created automatically.
-- **Topic groups on the home page:** a topic with `group:"<id>"` is shown in that group's separate block below the main list, not in the main list. Groups are defined in `GROUPS` in `index.html` (`id`, `title`, `desc`); the block's counts are computed. Currently one group, `wheel` (תנועה על גלגל), holds `circle-motion-basics`, `wheel-motion` and `wheel-presentations`. Keep a group's topics next to each other in `TOPICS` so the previous/next links stay inside the group.
+- **Main topics (GROUPS):** the home page shows only main topics. Each is defined in `GROUPS` in `index.html` with `id`, `title`, `desc` and `topics` (the topic ids, in the order of study). **Every topic in `TOPICS` must appear in exactly one main topic**; a topic left out is reported in the console and is reachable only through search. Counts on the cards are computed. A new topic: add its block to `TOPICS` and its id to the `topics` of its main topic. Current main topics: `reference` (מסמכי עזר וחזרה: curriculum, glossary, summer-work, basics), `functions-main` (פונקציות וגדילה ודעיכה: functions, exponential), `polynomials` (שיעורים על פולינומים: polynomial-functions and the poly-lesson-* topics), `differential` (חשבון דיפרנציאלי: calculus, snake-method, composite-derivatives), `sequences-main` (סדרות ואינדוקציה: sequences), `wheel` (טריגונומטריה ותנועה על גלגל: trigonometry, circle-motion-basics, wheel-motion, wheel-presentations, units), `geometry-main` (גאומטריה: geometry, analytic), `bagrut` (שאלות בגרות: bagrut-571).
 - **Renaming or moving a file:** update its `href` and every link to it in other pages (the glossary links to many pages).
 - **Removing a page:** delete its entry and update the topic's `count`.
 - **Changing the order:** move the entries; keep `no` equal to the number in the file name.
@@ -291,7 +292,7 @@ Each document is one entry in its topic's `items`, in the order of study:
 2. Check the topic's card and count on the home page, and the new entry in the topic view.
 3. For homework: open `index.html#homework` and check the new entry and the total.
 4. Search for a word from the new description and see that the entry is found.
-5. Open the new page and click its back link: it must return to the topic view.
+5. Open the new page and click its back link: it must return to the topic view, and the topic's breadcrumb must lead to its main topic.
 
 ## Repository layout
 
@@ -317,7 +318,7 @@ math11grade/
 ├── analytic-NN-<name>.html              analytic geometry: equations of curves (00 overview, 01 line, 02 circle, 03 parabola, 04 ellipse, 05 hyperbola); figures drawn in SVG by a small inline script, with interactive labs
 ├── units-NN-<name>.html                 units and motion equations (00 overview, 01 quantities, 02 conversion, 03 motion equations, 04 solving with units, 05 workbook, 06 circular motion, 07 force to distance, 08 pool filling, 09 equations sheet, 10 simulators, 11 pool simulators)
 ├── polynomial-functions-NN-<name>.html  polynomial functions (00 explanation: what a polynomial is, higher degrees, question types; 01 degrees 1–2: 7 real examples, 21 questions with full solutions; 02 degree 3 and above: 4 real examples, 12 questions; 03 ideas bank: 11 activities with suggested questions; 04 film page for the degree 1–2 questions; 05 film page for the T-shirt example with substitution checks, each video in the matching .mp4; 06 class presentation following the T-shirt film; 07 multiple-choice worksheet on the T-shirt example and 08 its answers)
-├── polynomial-lessons-NN-<name>.html    lessons on polynomial functions, one example per lesson (01–03 taxi: presentation, worksheet, full solutions; 04–06 the derivative in the taxi and shirts examples; 07–09 the ball throw with the derivative as speed; each of these a presentation, worksheet and full solutions; 10 a presentation on gravity and a falling ball, taught before the ball throw; 11–13 the fountain, the jet height by distance, with the derivative as the slope; 14–16 ticket revenue by price, with the derivative as what one more shekel adds; 17–19 the derivative of a degree-2 polynomial, built on the examples). On the home page the group "שיעורים על פולינומים" (GROUPS id polynomials) holds the topics polynomial-functions, poly-lesson-taxi, poly-lesson-shirts, poly-lesson-derivative, poly-lesson-ball and poly-lesson-gravity
+├── polynomial-lessons-NN-<name>.html    lessons on polynomial functions, one example per lesson (01–03 taxi: presentation, worksheet, full solutions; 04–06 the derivative in the taxi and shirts examples; 07–09 the ball throw with the derivative as speed; each of these a presentation, worksheet and full solutions; 10 a presentation on gravity and a falling ball, taught before the ball throw; 11–13 the fountain, the jet height by distance, with the derivative as the slope; 14–16 ticket revenue by price, with the derivative as what one more shekel adds; 17–19 the derivative of a degree-2 polynomial, built on the examples). On the home page the main topic "שיעורים על פולינומים" (GROUPS id polynomials) holds polynomial-functions and every poly-lesson-* topic
 ├── font-size.js                       text-size control shown on every page
 ├── README.md
 └── LICENSE                             CC0 1.0 Universal
