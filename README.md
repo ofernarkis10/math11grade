@@ -256,6 +256,7 @@ Topics are listed in `TOPICS` in the order of study; this order is the order of 
 | `desc` | Text of the card on the home page | One or two short sentences |
 | `lead` | Text under the title of the topic view | May be longer than `desc` |
 | `items` | The topic's documents | See below |
+| `dated` | `dated:true` adds a date filter above the list (a date picker, week / month / all, previous / next, today); it opens on the current month | Only for lists whose file names contain the date as `YYYY-MM-DD` (now: `lesson-contents`). A week is Sunday to Saturday |
 
 ### The data: documents
 

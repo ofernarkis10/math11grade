@@ -46,6 +46,15 @@ ul.docs li a:focus-visible{box-shadow:0 0 0 3px var(--accent-soft)}
 .t{font-family:var(--f-display);font-weight:700;font-size:1.18rem;min-width:0}
 .d{grid-column:2 / 4;color:var(--muted);font-size:.96rem;min-width:0}
 .q{font-size:.82rem;font-weight:700;color:var(--mark);background:var(--accent-soft);border-radius:99px;padding:2px 10px;white-space:nowrap;align-self:center}
+.datefilter{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.datefilter input[type=date],.datefilter button{font:inherit;font-size:.95rem;border:1px solid var(--line);background:var(--paper);color:inherit;border-radius:8px;padding:4px 10px}
+.datefilter .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.datefilter .seg button{border:0;border-radius:0;cursor:pointer}
+.datefilter .seg button+button{border-inline-start:1px solid var(--line)}
+.datefilter .seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+.datefilter .nav{cursor:pointer}
+.datefilter .range{color:var(--muted);font-size:.92rem;margin-inline-start:auto}
+.datefilter-empty{color:var(--muted);padding:8px 4px}
 @media (max-width:520px){h1{font-size:2rem} ul.docs li a{grid-template-columns:2.4rem 1fr} .q{grid-column:2;justify-self:start} .d{grid-column:2}}
 footer{color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:16px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -659,7 +668,7 @@ const TOPICS = [
     { no:"03", href:"polynomial-lessons-19-derivative2-worksheet-solutions.html", t:"פתרונות מלאים: דף העבודה על הנגזרת ממעלה שנייה", q:"פתרונות · 8 שאלות",
       d:"פתרון מלא לכל 8 השאלות: הכלל לפני ההצבה, הגזירה שלב אחר שלב, בדיקת הסימן לפני ואחרי הקודקוד, ולמה כל תשובה שגויה לא נכונה." },
   ]},
-{ id:"lesson-contents", title:"תכולת שיעורים", count:"2 שיעורים",
+{ id:"lesson-contents", title:"תכולת שיעורים", count:"2 שיעורים", dated:true,
   desc:"לכל שיעור דף לפי התאריך: מה לומדים בו וקישורים למסמכים המתאימים באתר.",
   lead:"לכל שיעור דף משלו לפי התאריך, מהישן לחדש: הסבר מהיר על מה שנלמד בשיעור, הנוסחאות המרכזיות ודוגמה, וקישורים ישירים למסמכים באתר שמתאימים לכל חלק בשיעור. אלה אינם מערכי שיעור.",
   items:[
@@ -813,13 +822,61 @@ ${ts.map(card).join('\n')}
 </ul>
 ${chainNav(GROUPS.map(x => x.id), g.id, id => byGroup[id].title, id => groupHref(byGroup[id]))}`;
 }
+/* ---------- date filter for dated lists (topic with dated:true; the date is the YYYY-MM-DD in the file name) ---------- */
+const itemDate = i => (i.href.match(/(\d{4}-\d{2}-\d{2})/) || [,''])[1];
+const isoDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const parseIso = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const dmy = d => `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
+const MONTHS = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const DF = { mode: 'month', date: isoDate(new Date()) };
+// week = Sunday to Saturday
+function dfRange(){
+  const d = parseIso(DF.date);
+  if (DF.mode === 'week'){ const a = new Date(d); a.setDate(d.getDate() - d.getDay()); const b = new Date(a); b.setDate(a.getDate() + 6); return [a, b, `שבוע ${dmy(a)} – ${dmy(b)}`]; }
+  if (DF.mode === 'month'){ const a = new Date(d.getFullYear(), d.getMonth(), 1), b = new Date(d.getFullYear(), d.getMonth() + 1, 0); return [a, b, `${MONTHS[d.getMonth()]} ${d.getFullYear()}`]; }
+  return [null, null, 'כל השיעורים'];
+}
+function dateFilterHTML(){
+  const b = (m, l) => `<button type="button" data-mode="${m}" aria-pressed="${DF.mode === m}">${l}</button>`;
+  return `<div class="datefilter" role="group" aria-label="סינון שיעורים לפי תאריך">
+  <label>תאריך: <input type="date" value="${DF.date}" aria-label="בחירת תאריך"></label>
+  <span class="seg">${b('week', 'שבוע')}${b('month', 'חודש')}${b('all', 'הכול')}</span>
+  <button type="button" class="nav" data-step="-1" aria-label="הקודם">→</button><button type="button" class="nav" data-step="1" aria-label="הבא">←</button>
+  <button type="button" class="nav" data-today>היום</button>
+  <span class="range" aria-live="polite"></span>
+</div>`;
+}
+function applyDateFilter(){
+  const box = view.querySelector('.datefilter'); if (!box) return;
+  const [a, b, label] = dfRange(), from = a && isoDate(a), to = b && isoDate(b);
+  let shown = 0;
+  view.querySelectorAll('li[data-date]').forEach(li => { const ok = !from || (li.dataset.date >= from && li.dataset.date <= to); li.hidden = !ok; if (ok) shown++; });
+  box.querySelector('.range').textContent = `${label} · ${shown} שיעורים`;
+  box.querySelector('input[type=date]').value = DF.date;
+  box.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x.dataset.mode === DF.mode));
+  box.querySelectorAll('[data-step]').forEach(x => x.disabled = DF.mode === 'all');
+  view.querySelector('.datefilter-empty').hidden = shown > 0;
+}
+view.addEventListener('click', e => {
+  const x = e.target.closest('.datefilter button'); if (!x) return;
+  if (x.dataset.mode) DF.mode = x.dataset.mode;
+  else if (x.dataset.step){ const d = parseIso(DF.date), k = +x.dataset.step; DF.mode === 'week' ? d.setDate(d.getDate() + 7 * k) : d.setMonth(d.getMonth() + k, 1); DF.date = isoDate(d); }
+  else if ('today' in x.dataset){ DF.date = isoDate(new Date()); if (DF.mode === 'all') DF.mode = 'week'; }
+  applyDateFilter();
+});
+view.addEventListener('change', e => {
+  if (!e.target.matches('.datefilter input[type=date]') || !e.target.value) return;
+  DF.date = e.target.value; if (DF.mode === 'all') DF.mode = 'week';
+  applyDateFilter();
+});
+
 function renderTopic(t){
   const g = groupOf[t.id];
   return `${crumbs(t)}
 ${header(t.title, t.lead, t.count)}
-<section class="topic" id="list-${t.id}"><ul class="docs">
-${t.items.map(i => itemHTML(i)).join('\n')}
-</ul></section>
+<section class="topic" id="list-${t.id}">${t.dated ? dateFilterHTML() : ''}<ul class="docs">
+${t.items.map(i => t.dated ? itemHTML(i).replace('<li>', `<li data-date="${itemDate(i)}">`) : itemHTML(i)).join('\n')}
+</ul>${t.dated ? '<p class="datefilter-empty" hidden>אין שיעורים בטווח הזה.</p>' : ''}</section>
 ${g ? chainNav(g.topics, t.id, titleOf, id => `#${id}`) : ''}`;
 }
 function renderHomework(){
@@ -878,6 +935,7 @@ function render(scroll){
   clearBtn.hidden = !qInput.value;
   view.innerHTML = r.kind === 'search' ? renderSearch(r.q) : r.kind === 'homework' ? renderHomework() : r.kind === 'topic' ? renderTopic(byId[r.id]) : r.kind === 'group' ? renderGroup(byGroup[r.id]) : renderHome();
   document.title = (r.kind === 'home' ? 'מתמטיקה יא׳ · 5 יחידות' : r.kind === 'search' ? `חיפוש: ${r.q.trim()} · ${SITE}` : `${r.kind === 'group' ? byGroup[r.id].title : titleOf(r.kind === 'homework' ? HW_ID : r.id)} · ${SITE}`);
+  applyDateFilter();
   typeset();
   if (scroll) window.scrollTo(0, 0);
 }
