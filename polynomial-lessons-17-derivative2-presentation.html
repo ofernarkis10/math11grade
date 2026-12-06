@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מצגת – הנגזרת של פונקציה ממעלה שנייה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Layout: 1024×768 class presentation, same style as the ball lesson (polynomial-lessons-07). Text sections on the right (the current one large, earlier ones shrink to their title), the scene on the left: graphs of the examples (ball, fountain, tickets) with tangents, and each function above its derivative (2D SVG). */
+  :root{--ink:#24345C;--muted:#5D6B86;--line:#DCE4EE;--bg:#EEF3F8;--blue:#24345C;--acc:#7C6CF2;--sand:#E4EAF3;--gold:#FFC845;--green:#1E9E78;--red:#E0533D;--sky:#4FA3F7;--coral:#FF7A59}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:"Rubik","Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
+  header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:var(--blue)}
+  header h1{font-size:19px;margin:0;font-weight:500;color:#fff}
+  header a{color:var(--gold);text-decoration:none;font-size:14px}
+  .wrap{flex:1;min-height:0;display:flex;gap:10px;padding:10px}
+  .panel{flex:0 0 47%;overflow-y:auto;padding-left:6px;scroll-behavior:smooth}
+  .panel::after{content:"";display:block;height:40vh}
+  .stage{flex:1;min-width:0;background:#fff;border-radius:14px;padding:12px 14px;overflow-y:auto;box-shadow:0 1px 0 var(--line)}
+  @media (max-width:700px){body{overflow:auto;display:block}.wrap{flex-direction:column}.panel{flex:none;overflow:visible}.stage{order:-1}}
+
+  ol.items{list-style:none;margin:0;padding:0}
+  ol.items > li{background:#fff;border-radius:12px;box-shadow:0 1px 0 var(--line);cursor:pointer}
+  ol.items > li.cur{cursor:default;margin:30px 0;padding:18px 20px;font-size:18px;line-height:1.7;box-shadow:inset 4px 0 0 var(--acc),0 1px 0 var(--line)}
+  ol.items > li.cur h2{font-size:22px;margin:6px 0 8px;color:var(--blue)}
+  ol.items > li.new{animation:pop .5s ease both}
+  ol.items > li:not(.cur){padding:6px 12px;margin-bottom:6px;font-size:14px;opacity:.6}
+  ol.items > li:not(.cur):hover{opacity:.9}
+  ol.items > li:not(.cur) .body{display:none}
+  ol.items > li:not(.cur) h2{display:inline;font-size:15px;font-weight:500;margin:0 6px 0 0;color:var(--blue)}
+  ol.items > li.ahead{opacity:.35}
+  .chip{display:inline-block;font-size:12px;font-weight:500;border-radius:6px;padding:1px 9px;background:#E4ECF1;color:var(--blue)}
+  li.cur .chip{background:var(--acc);color:#fff}
+  .set{background:var(--bg);border-radius:8px;padding:6px 12px;margin:6px 0}
+  .math{direction:ltr;text-align:left;font-family:"Cambria Math","Times New Roman",serif;font-size:18px;background:var(--bg);border-radius:8px;padding:6px 12px;margin:6px 0}
+  .math div{padding:1px 0}
+  .math bdi{font-family:"Rubik","Segoe UI",Arial,sans-serif;font-size:16px}
+  ul.why{margin:4px 0;padding-right:20px}
+  .ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .bar{flex:none;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;padding:7px;flex-wrap:wrap}
+  .bar button{font:inherit;font-size:16px;border:0;border-radius:8px;padding:8px 18px;cursor:pointer;background:var(--sand);color:var(--blue);font-weight:500}
+  .bar button.main{background:var(--acc);color:#fff}
+  .bar button:disabled{opacity:.4;cursor:default}
+  .dots{display:flex;gap:5px}
+  .dots i{width:10px;height:10px;border-radius:50%;background:#E4DCCF;cursor:pointer}
+  .dots i.on{background:var(--acc)}
+  #cnt{color:var(--muted);min-width:50px;text-align:center}
+
+
+  /* ---- scene elements ---- */
+  .a{animation:fadeUp .6s ease both;animation-delay:var(--d,0s)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .rise{animation:rise .7s cubic-bezier(.2,.8,.3,1) both;animation-delay:var(--d,0s);transform-box:fill-box;transform-origin:bottom}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.4s ease forwards;animation-delay:var(--d,0s)}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .stage{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='20'%3E%3Cpath d='M0,10 L17.32,0 L34.64,10 L17.32,20 Z' fill='none' stroke='%23DFE7F0'/%3E%3C/svg%3E")}
+  .stage svg{display:block;width:100%;height:auto;font-family:"Rubik","Segoe UI",Arial,sans-serif}
+  .card{background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10);padding:8px 10px;margin:8px 0}
+  .card h3{margin:0 0 4px;font-size:14px;color:var(--muted)}
+  .mcard{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10);padding:8px 14px;margin:8px 0}
+  .mcard .tg{font-size:13px;font-weight:700;color:#fff;border-radius:8px;padding:2px 10px;flex:none}
+  .mcard .f{flex:1;text-align:left;direction:ltr;font-family:"Cambria Math","Times New Roman",serif;font-size:21px;font-weight:700}
+  .mcard small{display:block;font-size:12px;color:var(--muted);font-family:"Rubik",sans-serif;font-weight:400;direction:rtl;text-align:right}
+  .tp{display:inline-block;border-radius:99px;padding:1px 10px;color:#fff;font-size:13px;font-weight:700;margin-left:4px}
+  .ans{background:#E2F6EF;color:#16735F;border-radius:10px;padding:6px 12px;font-weight:700;margin:8px 0}
+  .tip{background:#EEF0FF;border-radius:10px;padding:6px 12px;margin:8px 0}
+  table.sub{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0}
+  table.sub th{font-size:13px;color:var(--muted);text-align:right;padding:3px 6px;border-bottom:2px solid var(--line);font-weight:500}
+  table.sub td{padding:4px 6px;border-bottom:1px solid #EDF1F6;white-space:nowrap}
+  table.sub td:last-child{white-space:normal}
+  table.sub th .ltr,table.sub td .ltr{white-space:nowrap}
+  table.sub tr.hi td{background:#FFF4D6}
+  .loss{color:var(--red)}.gain{color:var(--green)}
+  li.cur table.sub{font-size:16px}
+  .legend{display:flex;gap:14px;justify-content:center;font-size:13px;font-weight:700;margin:4px 0}
+  .poly{display:flex;align-items:stretch;justify-content:center;gap:6px;direction:ltr;background:#fff;border-radius:14px;padding:8px 12px 6px;margin:0 0 10px;box-shadow:5px 5px 0 rgba(36,52,92,.10);border:2px solid #E4EAF3}
+  .poly .pp{display:flex;flex-direction:column;align-items:center;border-radius:10px;padding:2px 8px;transition:opacity .3s}
+  .poly .pf{font-family:"Cambria Math","Times New Roman",serif;font-size:30px;font-weight:700;line-height:1.15;white-space:nowrap}
+  .poly .pl{font-size:12px;font-weight:700;direction:rtl;white-space:nowrap}
+  .poly .op{font-family:"Cambria Math","Times New Roman",serif;font-size:30px;font-weight:700;align-self:flex-start;line-height:1.15;padding:2px 0;color:var(--ink)}
+  .poly.focus .pp{opacity:.28}.poly.focus .pp.on{opacity:1;box-shadow:inset 0 0 0 2px currentColor}
+</style>
+</head>
+<body>
+<header>
+  <h1>📐 הנגזרת של פונקציה ממעלה שנייה</h1>
+  <a href="index.html#poly-lesson-derivative2">→ לשיעורים על פולינומים</a>
+</header>
+<div class="wrap">
+  <section class="panel" id="panel"><ol class="items" id="items"></ol></section>
+  <section class="stage" id="stage"></section>
+</div>
+<div class="bar">
+  <button id="prev">→ הקודם</button>
+  <button id="replay">↻ נגן שוב</button>
+  <div class="dots" id="dots"></div>
+  <span id="cnt"></span>
+  <button id="next" class="main">הבא ←</button>
+</div>
+<script>
+const fmt=v=>{const s=(Math.round(v*1000)/1000).toString();const [a,b]=s.replace('-','−').split('.');return a.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(b?'.'+b:'');};
+const LT=x=>`<span class="ltr">${x}</span>`;
+const A=(d,html,tag='div',cls='')=>`<${tag} class="a ${cls}" style="--d:${d}s">${html}</${tag}>`;
+const COL={purple:'#7C6CF2',teal:'#2BB3A3',yellow:'#FFC845',navy:'#24345C',coral:'#FF7A59',sky:'#4FA3F7',ground:'#D5E3EF',gray:'#B8C4D6'};
+const LOSS='#E0533D', GAIN='#1E9E78';
+const TYPE={'הצבה':COL.sky,'משוואה':COL.coral,'פירוש':COL.purple,'תחום':'#5CC97B','קיצון':'#E5A800'};
+const TP=(...t)=>t.map(x=>`<span class="tp" style="background:${TYPE[x]}">${x}</span>`).join('');
+const MB=(...lines)=>`<div class="math">${lines.map(l=>`<div>${l}</div>`).join('')}</div>`;
+const I=s=>s.replace(/(?<![A-Za-z])([A-Za-z])(?![A-Za-z])/g,'<i>$1</i>').replace(/ - /g,' − ').replace(/= -/g,'= −');
+const L_=s=>LT(I(s));
+const SVGBOX=`style="background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10)"`;
+const svgT=(x,y,t,a='middle',fs=12,col='#5D6B86',fw=500)=>`<text x="${x}" y="${y}" font-size="${fs}" font-weight="${fw}" fill="${col}" text-anchor="${a}" direction="ltr" unicode-bidi="bidi-override" style="direction:ltr;unicode-bidi:bidi-override">${t}</text>`;
+const heT=(x,y,t,col=COL.navy,fs=13)=>`<text x="${x}" y="${y}" font-size="${fs}" font-weight="700" fill="${col}" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4"${/[֐-׿]/.test(t)?'':' direction="ltr" unicode-bidi="bidi-override" style="direction:ltr;unicode-bidi:bidi-override"'}>${t}</text>`;
+/* a graph of functions of the price. o = {x1,y0,y1,xs,ys,xl,yl}; lines [[f,color,label,dy]];
+   marks: {d, p:[[x,y,label,color,dy]], tan:[[x,f,df,color,w]], band:[a,b], h:y, gap:[x,f1,f2,color,label]} */
+function curve(o,lines,marks=[],d0=.2,h=250){
+  const W=620,X0=84,X1=560,Y0=h-30,Y1=24;
+  const sx=x=>X0+x/o.x1*(X1-X0), sy=y=>Y0-(y-o.y0)/(o.y1-o.y0)*(Y0-Y1), zy=o.y0<0?sy(0):Y0;
+  let s=`<svg viewBox="0 0 ${W} ${h}" ${SVGBOX}>`;
+  for(let v=0;v<=o.x1+1e-9;v+=o.xs) s+=`<line x1="${sx(v)}" y1="${Y1}" x2="${sx(v)}" y2="${Y0}" stroke="#EDF1F6"/><text x="${sx(v)}" y="${Y0+18}" font-size="12" text-anchor="middle" fill="#5D6B86">${fmt(v)}</text>`;
+  for(let v=Math.ceil(o.y0/o.ys)*o.ys;v<=o.y1+1e-9;v+=o.ys) s+=`<line x1="${X0}" y1="${sy(v)}" x2="${X1}" y2="${sy(v)}" stroke="#EDF1F6"/>`+svgT(X0-7,sy(v)+4,fmt(v),'end',12);
+  s+=`<line x1="${X0}" y1="${zy}" x2="${X1}" y2="${zy}" stroke="#5D6B86" stroke-width="1.5"/><line x1="${X0}" y1="${Y1}" x2="${X0}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/>`;
+  s+=svgT(X1+6,zy+4,o.xl||'p','start',13,'#5D6B86',700);
+  lines.forEach(([f,c,he,dy=0],i)=>{const d=d0+i*.8, xe=f.xe??o.x1;
+    let p='';for(let k=0;k<=80;k++){const x=xe*k/80;p+=(k?'L':'M')+sx(x).toFixed(1)+','+sy(f(x)).toFixed(1);}
+    s+=`<path class="draw" style="--d:${d}s" pathLength="1" d="${p}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if(he){const w=he.length*8+16, ex=Math.min(sx(xe)-w/2,W-w-4), ey=Math.max(Y1+14,Math.min(Y0-6,sy(f(xe))))-13-18+dy; s+=`<g class="a" style="--d:${d+1}s"><rect x="${ex}" y="${ey}" width="${w}" height="24" rx="7" fill="${c}"/><text x="${ex+w/2}" y="${ey+17}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff"${/[\u0590-\u05FF]/.test(he)?'':' direction="ltr" unicode-bidi="bidi-override" style="direction:ltr;unicode-bidi:bidi-override"'}>${he}</text></g>`;}});
+  marks.forEach(m=>{
+    if(m.band) s+=`<rect class="a" style="--d:${m.d}s" x="${sx(m.band[0])}" y="${Y1}" width="${sx(m.band[1])-sx(m.band[0])}" height="${Y0-Y1}" fill="${m.c||GAIN}" fill-opacity=".13"/>`;
+    if(m.h!=null) s+=`<line class="a" style="--d:${m.d}s" x1="${X0}" y1="${sy(m.h)}" x2="${X1}" y2="${sy(m.h)}" stroke="${COL.coral}" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+    (m.tan||[]).forEach(([x,f,df,c,w=10])=>{const y=f(x),k=df(x),a=Math.max(0,x-w)-x,b=Math.min(o.x1,x+w)-x;s+=`<line class="a" style="--d:${m.d}s" x1="${sx(x+a)}" y1="${sy(y+k*a)}" x2="${sx(x+b)}" y2="${sy(y+k*b)}" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>`;});
+    (m.gap||[]).forEach(([x,y1,y2,c,l])=>{s+=`<g class="a" style="--d:${m.d}s"><line x1="${sx(x)}" y1="${sy(y1)}" x2="${sx(x)}" y2="${sy(y2)}" stroke="${c}" stroke-width="3" stroke-dasharray="5 4"/>${heT(sx(x)+(l.length*4+10),(sy(y1)+sy(y2))/2+5,l,c)}</g>`;});
+    (m.p||[]).forEach(([x,y,l,c,dy=0])=>{s+=`<g class="a" style="--d:${m.d}s"><line x1="${sx(x)}" y1="${sy(y)}" x2="${sx(x)}" y2="${zy}" stroke="${COL.navy}" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${sx(x)}" cy="${sy(y)}" r="7" fill="${c||COL.coral}" stroke="#fff" stroke-width="3"/>${l?heT(sx(x),sy(y)-14+dy,l,c||COL.coral):''}</g>`;});
+  });
+  return s+'</svg>';
+}
+
+
+const F_=COL.purple, D_=COL.sky, BALL_=COL.coral, JET_='#1F7FE0', TIX_=COL.purple;
+const MODEL=L_('f(x) = ax² + bx + c');
+const DMODEL=L_("f'(x) = 2ax + b");
+const SQ=x=>x*x, SQD=x=>2*x;
+const HB=t=>2+15*t-5*t*t, HBD=t=>15-10*t; HB.xe=(15+Math.sqrt(265))/10;
+const YF=x=>.5+2*x-.5*x*x, YFD=x=>2-x; YF.xe=2+Math.sqrt(5);
+const RT=p=>600*p-5*p*p, RTD=p=>600-10*p;
+const MN=x=>x*x-6*x+10, MND=x=>2*x-6;
+
+/* the problem: three graphs from the earlier lessons, each with its top marked by a question mark */
+function three(vals=false){
+  const W=620,H=400, ex=[
+    {t:'זריקת כדור',f:HB,xm:3.2,ym:15,c:BALL_,top:[1.5,13.25],xl:'t',v:'(1.5, 13.25)'},
+    {t:'מזרקה',f:YF,xm:4.4,ym:3,c:JET_,top:[2,2.5],xl:'x',v:'(2, 2.5)'},
+    {t:'כרטיסים',f:RT,xm:120,ym:20000,c:TIX_,top:[60,18000],xl:'p',v:'(60, 18,000)'}];
+  let g='';
+  ex.forEach((e,j)=>{const k=2-j, x0=k*W/3+22, x1=(k+1)*W/3-14, y0=300, y1=70, sx=x=>x0+x/e.xm*(x1-x0), sy=v=>y0-v/e.ym*(y0-y1), xe=Math.min(e.f.xe||e.xm,e.xm), d0=.3+j*.5;
+    let d='';for(let i=0;i<=60;i++){const x=xe*i/60;d+=(i?'L':'M')+sx(x).toFixed(1)+','+sy(Math.max(0,e.f(x))).toFixed(1);}
+    g+=`<g class="a" style="--d:${d0}s"><rect x="${k*W/3+6}" y="10" width="${W/3-12}" height="${H-20}" rx="12" fill="#F7F9FC" stroke="#E3E9F1"/>${heT(k*W/3+W/6,42,e.t,e.c,15)}
+      <line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="#5D6B86" stroke-width="1.5"/><line x1="${x0}" y1="${y1-10}" x2="${x0}" y2="${y0}" stroke="#5D6B86" stroke-width="1.5"/>${svgT(x1,y0+18,e.xl,'end',13,'#5D6B86',700)}</g>`;
+    g+=`<path class="draw" style="--d:${d0+.2}s" pathLength="1" d="${d}" fill="none" stroke="${e.c}" stroke-width="4" stroke-linecap="round"/>`;
+    g+=`<g class="a" style="--d:${d0+1.6}s"><circle cx="${sx(e.top[0])}" cy="${sy(e.top[1])}" r="8" fill="#fff" stroke="${e.c}" stroke-width="3"/>${heT(sx(e.top[0]),sy(e.top[1])-16,vals?e.v:'?',e.c,vals?13:20)}</g>`;
+    g+=`<g class="a" style="--d:${d0+2.2}s"><line x1="${sx(e.top[0])-30}" y1="${sy(e.top[1])}" x2="${sx(e.top[0])+30}" y2="${sy(e.top[1])}" stroke="${COL.navy}" stroke-width="3" stroke-linecap="round"/></g>`;
+  });
+  g+=`<g class="a" style="--d:3.6s">${heT(W/2,350,'בשיא הגרף שטוח: לא עולה ולא יורד',COL.navy,15)}</g>`;
+  return `<svg viewBox="0 0 ${W} ${H}" ${SVGBOX}>${g}</svg>`;
+}
+
+/* f(x) = x² as a staircase: one step to the right, and the rise of each step written beside it */
+function sqSteps(){
+  const W=620,H=400,X0=80,X1=560,Y0=360,Y1=30, sx=x=>X0+x/4.4*(X1-X0), sy=y=>Y0-y/17*(Y0-Y1);
+  let g='';
+  for(let v=0;v<=16;v+=4) g+=`<line x1="${X0}" y1="${sy(v)}" x2="${X1}" y2="${sy(v)}" stroke="#EDF1F6"/>`+svgT(X0-8,sy(v)+4,v,'end',12);
+  for(let x=0;x<=4;x++) g+=svgT(sx(x),Y0+18,x,'middle',12);
+  g+=`<line x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/><line x1="${X0}" y1="${Y1}" x2="${X0}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/>`+svgT(X1+8,Y0+4,'x','start',14,'#5D6B86',700);
+  let d='';for(let i=0;i<=80;i++){const x=4.2*i/80;d+=(i?'L':'M')+sx(x).toFixed(1)+','+sy(SQ(x)).toFixed(1);}
+  g+=`<path class="draw" style="--d:.2s" pathLength="1" d="${d}" fill="none" stroke="${F_}" stroke-width="4" stroke-linecap="round"/>`;
+  for(let x=0;x<4;x++){const a=SQ(x),b=SQ(x+1),dd=1.2+x*.6;
+    g+=`<g class="a" style="--d:${dd}s"><line x1="${sx(x)}" y1="${sy(a)}" x2="${sx(x+1)}" y2="${sy(a)}" stroke="${COL.navy}" stroke-width="2" stroke-dasharray="5 4"/><line x1="${sx(x+1)}" y1="${sy(a)}" x2="${sx(x+1)}" y2="${sy(b)}" stroke="${GAIN}" stroke-width="5" stroke-linecap="round"/>${heT(sx(x+1)+26,(sy(a)+sy(b))/2+5,'+'+(b-a),GAIN,14)}<circle cx="${sx(x)}" cy="${sy(a)}" r="6" fill="${F_}" stroke="#fff" stroke-width="2"/></g>`;}
+  g+=`<g class="a" style="--d:3.8s"><circle cx="${sx(4)}" cy="${sy(16)}" r="6" fill="${F_}" stroke="#fff" stroke-width="2"/>${heT(sx(1.2),sy(14),'+1, +3, +5, +7 …',COL.navy,15)}</g>`;
+  return `<svg viewBox="0 0 ${W} ${H}" ${SVGBOX}>${g}</svg>`;
+}
+
+/* a function and its derivative, one above the other, with tangents on the function at the marked points */
+function fAndD(o,f,df,c,fl,od,pts,dl,h=215){
+  const z=pts.find(p=>Math.abs(df(p[0]))<1e-9)?.[0];
+  return A(.1,`<div class="card" style="padding:4px 10px;font-size:14px;font-weight:700;color:${c}">${fl}</div>`)+
+    A(.2,curve(o,[[f,c,'']],[{d:1.6,tan:pts.map(([x,col])=>[x,f,df,col,(o.x1)/9]),p:pts.map(([x,col,l])=>[x,f(x),l,col])}],.3,h))+
+    A(1.2,`<div class="card" style="padding:4px 10px;font-size:14px;font-weight:700;color:${D_}">${dl}</div>`)+
+    A(1.3,curve(od,[[df,D_,'']],[...(z==null?[]:[{d:2.4,band:[0,z],c:GAIN},{d:2.4,band:[z,od.x1],c:LOSS}]),{d:2.6,p:pts.map(([x,col])=>[x,df(x),(df(x)>0?'+':'')+fmt(df(x)),col])}],1.4,h));
+}
+
+/* one example: the function and its derivative written large, with the meaning of the derivative */
+const exCard=(ic,title,c,fx,dfx,mean,unit)=>`<div class="card" style="border-right:6px solid ${c};padding:10px 14px">
+  <div style="font-size:17px;font-weight:800;color:${c}">${ic} ${title}</div>
+  <div style="font-size:21px;margin:6px 0">${fx}</div><div style="font-size:21px;margin:2px 0 6px;color:${D_}">${dfx}</div>
+  <div style="font-size:14px">${mean}<br><b>יחידות:</b> ${unit}</div></div>`;
+
+const GSQ={x1:4,y0:0,y1:16,xs:1,ys:4,xl:'x'}, GSQD={x1:4,y0:0,y1:8,xs:1,ys:2,xl:'x'};
+const GHB={x1:3,y0:0,y1:15,xs:.5,ys:5,xl:'t'}, GHBD={x1:3,y0:-15,y1:15,xs:.5,ys:5,xl:'t'};
+const GMN={x1:6,y0:0,y1:10,xs:1,ys:2,xl:'x'}, GMND={x1:6,y0:-6,y1:6,xs:1,ys:2,xl:'x'};
+
+const STEPS=[
+ {tag:'הבעיה',title:'איפה השיא?',
+  body:()=>`בשלושה שיעורים פגשנו פונקציה ממעלה שנייה, ובכל אחד שאלנו שאלה דומה:
+   <ul class="why"><li>🏀 <b>מתי</b> הכדור הכי גבוה?</li>
+   <li>⛲ <b>באיזה מרחק</b> הסילון הכי גבוה?</li>
+   <li>🎭 <b>באיזה מחיר</b> ההכנסה הכי גדולה?</li></ul>
+   בכל פעם מצאנו את התשובה בעזרת הנגזרת. היום נבין <b>למה זה עובד</b>, ונלמד כלל אחד לגזירה של כל פונקציה ממעלה שנייה.
+   <div class="tip">💡 הסתכלו על השיא בשלושת הגרפים: מה משותף לכולם? איך נראה הגרף בדיוק בנקודה הזאת?</div>`,
+  scene:()=>A(.1,three())},
+
+ {tag:'תזכורת',title:'נגזרת של פונקציה ממעלה ראשונה',
+  body:()=>`בשיעור על הנגזרת ראינו פונקציות ממעלה ראשונה:
+   ${MB(L_('P(d) = 12 + 2d    ⇐    P\'(d) = 2'),L_('Q(d) = 3d    ⇐    Q\'(d) = 3'))}
+   <b>הנגזרת היא השיפוע של הקו</b> – בכמה הפונקציה גדלה כשהמשתנה גדל ב־1.<br><br>
+   בקו ישר השיפוע <b>שווה בכל מקום</b>: כל ק״מ מוסיף 2 ₪, בהתחלה ובסוף. לכן הנגזרת היא <b>מספר</b>.
+   <div class="tip">💡 בפונקציה ממעלה שנייה הגרף מתעקם, והשיפוע משתנה מנקודה לנקודה. לכן הנגזרת שלה לא תהיה מספר – היא תהיה <b>פונקציה</b>.</div>`,
+  scene:()=>A(.1,curve({x1:16,y0:0,y1:50,xs:2,ys:10,xl:'d'},[[d=>12+2*d,'#B8860B','P',16],[d=>3*d,D_,'Q',-12]],[{d:1.6,p:[[4,20,'עוד 2 ₪ לק״מ','#B8860B',-6],[10,30,'עוד 3 ₪ לק״מ',D_,36]]}],.3,330))},
+
+ {tag:'ממעלה שנייה',title:'השיפוע של x² משתנה',
+  body:()=>`נתחיל מהפונקציה הפשוטה ביותר ממעלה שנייה: ${L_('f(x) = x²')}.
+   <table class="sub"><tr><th>${L_('x')}</th><th>${L_('f(x)')}</th><th>${L_('f(x + 1)')}</th><th>השינוי</th></tr>
+   ${[0,1,2,3].map(x=>`<tr><td><b>${x}</b></td><td>${x*x}</td><td>${(x+1)*(x+1)}</td><td class="gain"><b>${LT('+'+(2*x+1))}</b></td></tr>`).join('')}</table>
+   כל צעד ימינה – הגרף עולה <b>יותר</b> מבצעד הקודם: 1, 3, 5, 7.<br>
+   <div class="tip">💡 השינוי גדל ב־2 בכל צעד. זה הסימן של פונקציה ממעלה שנייה – ראינו אותו בכדור הנופל (5, 15, 25…) ובטבלאות של הכדור, המזרקה והכרטיסים.</div>`,
+  scene:()=>A(.1,sqSteps())},
+
+ {tag:'ממעלה שנייה',title:'הנגזרת של x² היא 2x',
+  body:()=>`השינוי בצעד שלם (1, 3, 5…) הוא בערך השיפוע. כדי למדוד את השיפוע <b>בנקודה עצמה</b> לוקחים צעד קטן מאוד ${L_('h')}:
+   ${MB(L_('(x + h)² - x² = 2xh + h²'),'השינוי לכל יחידה: '+L_('(2xh + h²) / h = 2x + h'))}
+   כש־${L_('h')} קטן מאוד, ${L_('h')} כמעט נעלם ונשאר:
+   ${MB(L_("f(x) = x²    ⇐    f'(x) = 2x"))}
+   <table class="sub" style="font-size:14px"><tr><th>${L_('x')}</th><th>צעד ${L_('h = 0.1')}</th><th>${L_("f'(x) = 2x")}</th></tr>
+   ${[1,2,3].map(x=>`<tr><td><b>${x}</b></td><td>${LT('('+fmt((x+.1)**2)+' − '+x*x+') / 0.1 = '+fmt(2*x+.1))}</td><td><b>${2*x}</b></td></tr>`).join('')}</table>`,
+  scene:()=>fAndD(GSQ,SQ,SQD,F_,`הפונקציה ${L_('f(x) = x²')} והמשיקים`,GSQD,[[1,GAIN,'שיפוע 2'],[2,GAIN,'שיפוע 4'],[3,GAIN,'שיפוע 6']],`הנגזרת ${L_("f'(x) = 2x")}`,210)},
+
+ {tag:'הכלל',title:'הנגזרת של פונקציה ממעלה שנייה',
+  body:()=>`לכל פונקציה ממעלה שנייה גוזרים <b>כל איבר בנפרד</b>:
+   <table class="sub"><tr><th>האיבר</th><th>הנגזרת</th><th>למה</th></tr>
+   <tr><td>${L_('ax²')}</td><td><b>${L_('2ax')}</b></td><td>החזקה יורדת לפנים ומוכפלת במקדם</td></tr>
+   <tr><td>${L_('bx')}</td><td><b>${L_('b')}</b></td><td>קו ישר: שיפוע קבוע</td></tr>
+   <tr><td>${L_('c')}</td><td><b>${L_('0')}</b></td><td>מספר קבוע לא משתנה</td></tr></table>
+   ${MB(MODEL,DMODEL)}
+   <b>לדוגמה:</b>
+   ${MB(L_("f(x) = 3x² - 4x + 7    ⇐    f'(x) = 6x - 4"))}
+   <div class="tip">💡 הנגזרת של פונקציה ממעלה שנייה היא פונקציה <b>ממעלה ראשונה</b> – קו ישר.</div>`,
+  scene:()=>A(.1,`<div class="card" style="font-size:16px;line-height:2">
+    <div style="display:flex;justify-content:space-around;direction:ltr;font-family:'Cambria Math',serif;font-size:28px;font-weight:700">
+     <span style="color:${COL.navy}"><i>ax</i>²</span><span style="color:${GAIN}"><i>bx</i></span><span style="color:${COL.teal}"><i>c</i></span></div>
+    <div style="display:flex;justify-content:space-around;font-size:26px">⬇️<span>⬇️</span><span>⬇️</span></div>
+    <div style="display:flex;justify-content:space-around;direction:ltr;font-family:'Cambria Math',serif;font-size:28px;font-weight:700">
+     <span style="color:${COL.navy}">2<i>ax</i></span><span style="color:${GAIN}"><i>b</i></span><span style="color:${COL.teal}">0</span></div></div>`)
+   +A(.8,`<div class="card" style="font-size:15px;line-height:1.8;margin-top:10px">
+    <b>תרגול קצר:</b><br>${L_('g(x) = 5x² + 2x - 1')}  ⇐  ${L_("g'(x) = 10x + 2")}<br>
+    ${L_('k(x) = 4 - x²')}  ⇐  ${L_("k'(x) = -2x")}<br>${L_('m(x) = 0.5x² - 3x')}  ⇐  ${L_("m'(x) = x - 3")}</div>`)},
+
+ {tag:'הדוגמאות',title:'זריקת כדור: הנגזרת היא מהירות',
+  body:()=>`גוזרים את גובה הכדור לפי הכלל:
+   ${MB(L_('h(t) = -5t² + 15t + 2'),L_("h'(t) = 2·(-5)t + 15 + 0 = 15 - 10t"))}
+   <ul class="why"><li>${L_('a = -5')} ⇐ ${L_('2a = -10')}: הכבידה מורידה מהמהירות 10 מ׳/ש׳ בכל שנייה.</li>
+   <li>${L_('b = 15')}: מהירות הזריקה, ${L_("h'(0) = 15")}.</li>
+   <li>${L_('c = 2')}: גובה היד – לא משפיע על המהירות.</li></ul>`,
+  scene:()=>A(.1,exCard('🏀','זריקת כדור',BALL_,L_('h(t) = 2 + 15t - 5t²'),L_("h'(t) = 15 - 10t"),'<b>מהירות:</b> כמה מטרים הכדור עולה בשנייה. חיובית – עולה, שלילית – יורד.','מ׳ לשנייה'))
+   +A(.6,curve(GHB,[[HB,BALL_,'']],[{d:1.4,tan:[[.5,HB,HBD,GAIN,.35],[1.5,HB,HBD,COL.navy,.35],[2.5,HB,HBD,LOSS,.35]],p:[[.5,HB(.5),'+10',GAIN],[1.5,HB(1.5),'0',COL.navy],[2.5,HB(2.5),'−10',LOSS]]}],.6,250))},
+
+ {tag:'הדוגמאות',title:'מזרקה: הנגזרת היא שיפוע',
+  body:()=>`גוזרים את גובה הסילון:
+   ${MB(L_('y(x) = -0.5x² + 2x + 0.5'),L_("y'(x) = 2·(-0.5)x + 2 = 2 - x"))}
+   <ul class="why"><li>${L_('2a = -1')}: על כל מטר קדימה השיפוע קטן ב־1 – הכבידה מעקמת את הסילון.</li>
+   <li>${L_('b = 2')}: הכיוון שבו המים יוצאים, ${L_("y'(0) = 2")}.</li>
+   <li>${L_('c = 0.5')}: גובה הפתח – לא משפיע על השיפוע.</li></ul>`,
+  scene:()=>A(.1,exCard('⛲','מזרקה',JET_,L_('y(x) = 0.5 + 2x - 0.5x²'),L_("y'(x) = 2 - x"),'<b>שיפוע:</b> כמה מטרים המים עולים על כל מטר קדימה.','מטר גובה למטר מרחק'))
+   +A(.6,curve({x1:4.5,y0:0,y1:3,xs:.5,ys:1,xl:'x'},[[YF,JET_,'']],[{d:1.4,tan:[[1,YF,YFD,GAIN,.45],[2,YF,YFD,COL.navy,.45],[3,YF,YFD,LOSS,.45]],p:[[1,2,'+1',GAIN],[2,2.5,'0',COL.navy],[3,2,'−1',LOSS]]}],.6,250))},
+
+ {tag:'הדוגמאות',title:'כרטיסים: הנגזרת היא תוספת לכל שקל',
+  body:()=>`גוזרים את ההכנסה:
+   ${MB(L_('R(p) = -5p² + 600p'),L_("R'(p) = 2·(-5)p + 600 = 600 - 10p"))}
+   <ul class="why"><li>${L_('b = 600')}: כשהכרטיס כמעט בחינם, כל שקל מוסיף 600 ₪ – כל 600 הקונים משלמים עוד שקל.</li>
+   <li>${L_('2a = -10')}: כל שקל במחיר מקטין את התוספת ב־10 ₪.</li>
+   <li>${L_('c = 0')}: אין איבר חופשי.</li></ul>`,
+  scene:()=>A(.1,exCard('🎭','כרטיסים להצגה',TIX_,L_('R(p) = 600p - 5p²'),L_("R'(p) = 600 - 10p"),'<b>כמה מוסיף עוד שקל במחיר:</b> חיובית – כדאי להעלות, שלילית – להוריד.','₪ הכנסה לכל ₪ במחיר'))
+   +A(.6,curve({x1:120,y0:0,y1:20000,xs:20,ys:5000,xl:'p'},[[RT,TIX_,'']],[{d:1.4,tan:[[30,RT,RTD,GAIN,13],[60,RT,RTD,COL.navy,13],[90,RT,RTD,LOSS,13]],p:[[30,RT(30),'+300',GAIN],[60,18000,'0',COL.navy],[90,RT(90),'−300',LOSS]]}],.6,250))},
+
+ {tag:'הדוגמאות',title:'מה אומרת הנגזרת בכל דוגמה?',
+  body:()=>`<table class="sub" style="font-size:14px"><tr><th></th><th>הפונקציה</th><th>הנגזרת</th><th>המשמעות</th></tr>
+   <tr><td>🪨 נפילה</td><td>${L_('d(t) = 5t²')}</td><td>${L_("d'(t) = 10t")}</td><td>מהירות הנפילה</td></tr>
+   <tr><td>🏀 כדור</td><td>${L_('h(t) = 2 + 15t - 5t²')}</td><td>${L_("h'(t) = 15 - 10t")}</td><td>מהירות</td></tr>
+   <tr><td>⛲ מזרקה</td><td>${L_('y(x) = 0.5 + 2x - 0.5x²')}</td><td>${L_("y'(x) = 2 - x")}</td><td>שיפוע הסילון</td></tr>
+   <tr><td>🎭 כרטיסים</td><td>${L_('R(p) = 600p - 5p²')}</td><td>${L_("R'(p) = 600 - 10p")}</td><td>₪ לכל ₪ במחיר</td></tr></table>
+   <div class="tip">💡 בכל הדוגמאות הנגזרת היא <b>קצב השינוי</b>: בכמה הפונקציה משתנה כשהמשתנה גדל ב־1. היחידות הן "יחידות הפונקציה לכל יחידה של המשתנה".</div>
+   <div class="tip">💡 ב"נפילה" המהירות גדלה כל הזמן: ${L_("d'(3) = 30")} מ׳/ש׳. זה מה שראינו בשיעור על כוח הכבידה.</div>`,
+  scene:()=>A(.1,curve({x1:8,y0:0,y1:80,xs:1,ys:20,xl:'t'},[[t=>10*t,D_,"d'(t) = 10t"]],[{d:1.4,p:[[1,10,'10'],[3,30,'30'],[6,60,'60']]}],.3,300))+A(1.4,`<div class="card" style="text-align:center;font-size:15px">מהירות הנפילה: גדלה ב־10 מ׳/ש׳ בכל שנייה</div>`)},
+
+ {tag:'הסימן',title:'הנגזרת מספרת איך נראה הגרף',
+  body:()=>`נשים את הכדור ואת הנגזרת שלו זה מעל זה:
+   <ul class="why"><li><b style="color:${GAIN}">${L_("h'(t) > 0")}</b> – הגרף <b>עולה</b> (עד ${L_('t = 1.5')}).</li>
+   <li><b>${L_("h'(t) = 0")}</b> – הגרף <b>שטוח</b>: השיא.</li>
+   <li><b style="color:${LOSS}">${L_("h'(t) < 0")}</b> – הגרף <b>יורד</b>.</li></ul>
+   הנגזרת היא קו ישר שחוצה את ציר ה־${L_('t')} <b>בדיוק מתחת לשיא</b>.
+   <div class="tip">💡 זה נכון לכל פונקציה ממעלה שנייה: הנגזרת היא קו ישר שמתאפס בנקודה אחת – הקודקוד של הפרבולה.</div>`,
+  scene:()=>fAndD(GHB,HB,HBD,BALL_,`הגובה ${L_('h(t) = 2 + 15t - 5t²')}`,GHBD,[[.5,GAIN,'עולה'],[1.5,COL.navy,'שיא'],[2.5,LOSS,'יורד']],`הנגזרת ${L_("h'(t) = 15 - 10t")}`)},
+
+ {tag:'הקודקוד',title:'למצוא את השיא: הנגזרת שווה 0',
+  body:()=>`בקודקוד השיפוע 0. משווים את הנגזרת ל־0:
+   ${MB(L_("f'(x) = 2ax + b = 0"),L_('2ax = -b'),L_('x = -b / 2a'))}
+   <b>זו בדיוק נוסחת הקודקוד</b> שהכרתם! עכשיו ברור מאיפה היא באה.
+   <table class="sub" style="font-size:14px"><tr><th></th><th>${L_('f\' = 0')}</th><th>הקודקוד</th></tr>
+   <tr><td>🏀</td><td>${L_('15 - 10t = 0')}</td><td>${L_('t = 1.5 ,  h = 13.25')}</td></tr>
+   <tr><td>⛲</td><td>${L_('2 - x = 0')}</td><td>${L_('x = 2 ,  y = 2.5')}</td></tr>
+   <tr><td>🎭</td><td>${L_('600 - 10p = 0')}</td><td>${L_('p = 60 ,  R = 18,000')}</td></tr></table>
+   <div class="tip">💡 תמיד מציבים את ה־${L_('x')} שמצאנו <b>בפונקציה עצמה</b> כדי לקבל את הערך בשיא – לא בנגזרת.</div>`,
+  scene:()=>A(.1,three(true))},
+
+ {tag:'מקסימום או מינימום',title:'פרבולה שפונה למעלה',
+  body:()=>`לא כל פרבולה פונה למטה. למשל:
+   ${MB(L_('f(x) = x² - 6x + 10'),L_("f'(x) = 2x - 6"),L_("f'(x) = 0   ⇐   x = 3"),L_('f(3) = 9 - 18 + 10 = 1'))}
+   כאן הנגזרת עוברת מ<b style="color:${LOSS}">שלילית</b> ל<b style="color:${GAIN}">חיובית</b>: הגרף יורד ואז עולה – ב־${L_('x = 3')} יש <b>מינימום</b>.
+   <table class="sub" style="font-size:14px"><tr><th>המקדם ${L_('a')}</th><th>הנגזרת</th><th>הקודקוד</th></tr>
+   <tr><td>${L_('a < 0')}</td><td>מ־+ ל־−</td><td>מקסימום</td></tr>
+   <tr><td>${L_('a > 0')}</td><td>מ־− ל־+</td><td>מינימום</td></tr></table>`,
+  scene:()=>A(.1,`<div class="card" style="padding:4px 10px;font-size:14px;font-weight:700;color:${F_}">הפונקציה ${L_('f(x) = x² - 6x + 10')}</div>`)+A(.2,curve(GMN,[[MN,F_,'']],[{d:1.6,tan:[[1.5,MN,MND,LOSS,.6],[3,MN,MND,COL.navy,.6],[4.5,MN,MND,GAIN,.6]],p:[[1.5,MN(1.5),'יורד',LOSS],[3,1,'מינימום',COL.navy],[4.5,MN(4.5),'עולה',GAIN]]}],.3,215))
+   +A(1.2,`<div class="card" style="padding:4px 10px;font-size:14px;font-weight:700;color:${D_}">הנגזרת ${L_("f'(x) = 2x - 6")}</div>`)+A(1.3,curve(GMND,[[MND,D_,'']],[{d:2.4,band:[0,3],c:LOSS},{d:2.4,band:[3,6],c:GAIN},{d:2.6,p:[[1.5,-3,'−3',LOSS],[3,0,'0',COL.navy],[4.5,3,'+3',GAIN]]}],1.4,215))},
+
+ {tag:'שיפוע בנקודה',title:'הנגזרת בנקודה מסוימת',
+  body:()=>`${TP('הצבה')}<br>כדי לדעת מה קורה <b>בנקודה אחת</b>, מציבים אותה בנגזרת:
+   ${MB(L_("h'(t) = 15 - 10t"),L_("h'(0.5) = 10"),L_("h'(2) = -5"))}
+   חצי שנייה אחרי הזריקה הכדור <b>עולה</b> ב־10 מ׳/ש׳. אחרי 2 שניות הוא כבר <b>יורד</b> ב־5 מ׳/ש׳.
+   ${MB(L_("R'(p) = 600 - 10p"),L_("R'(90) = -300"))}
+   במחיר 90 ₪ העלאת המחיר בשקל מקטינה את ההכנסה בערך ב־300 ₪ – <b>כדאי להוריד את המחיר</b>.
+   <div class="tip">💡 הסימן של הנגזרת עונה על "עולה או יורד?", והגודל שלה על "כמה מהר?".</div>`,
+  scene:()=>A(.1,curve(GHB,[[HB,BALL_,'']],[{d:1.2,tan:[[.5,HB,HBD,GAIN,.35],[2,HB,HBD,LOSS,.35]]},{d:1.5,p:[[.5,HB(.5),"h'(0.5) = 10",GAIN],[2,HB(2),"h'(2) = −5",LOSS]]}],.3,300))},
+
+ {tag:'סיכום',title:'ארבעה צעדים עם הנגזרת',
+  body:()=>`<ol class="why">
+   <li><b>גוזרים:</b> ${L_('ax² + bx + c')} ⇐ ${L_('2ax + b')}.</li>
+   <li>${TP('הצבה')} <b>מציבים בנגזרת</b> כדי לדעת כמה מהר הפונקציה משתנה בנקודה.</li>
+   <li>${TP('קיצון')} <b>משווים ל־0</b> כדי למצוא את הקודקוד: ${L_('x = -b / 2a')}.</li>
+   <li><b>בודקים את הסימן</b> לפני ואחרי: מ־+ ל־− מקסימום, מ־− ל־+ מינימום. מציבים בפונקציה כדי לקבל את הערך.</li></ol>
+   <div class="tip">💡 <b>הנגזרת היא קצב השינוי</b> – מהירות של כדור, שיפוע של סילון, תוספת להכנסה. היא אומרת בכל נקודה אם הפונקציה עולה או יורדת, וכמה מהר.</div>`,
+  scene:()=>A(.1,`<div class="card" style="font-size:16px;line-height:1.9">
+   <b>🏀</b> ${L_("h'(t) = 15 - 10t")} ⇐ שיא ב־${L_('t = 1.5')}<br>
+   <b>⛲</b> ${L_("y'(x) = 2 - x")} ⇐ שיא ב־${L_('x = 2')}<br>
+   <b>🎭</b> ${L_("R'(p) = 600 - 10p")} ⇐ שיא ב־${L_('p = 60')}<br>
+   <b>📉</b> ${L_("f'(x) = 2x - 6")} ⇐ מינימום ב־${L_('x = 3')}</div>`)+A(.6,three(true))},
+];
+
+/* the rule, shown prominently above every scene: each part of the polynomial and its derivative */
+const PART_OF={};
+function polyBanner(){
+  const P=[[COL.navy,'<i>ax</i>²','2<i>ax</i>'],[GAIN,'<i>bx</i>','<i>b</i>'],[COL.teal,'<i>c</i>','0']];
+  const pp=k=>`<div class="pp" style="color:${P[k][0]}"><span class="pf">${P[k][1]}</span><span class="pl" style="font-size:20px;font-family:'Cambria Math',serif;direction:ltr">↓ ${P[k][2]}</span></div>`;
+  return `<div class="poly"><span class="op" style="color:${F_}"><i>f</i>(<i>x</i>) =</span>${pp(0)}<span class="op">+</span>${pp(1)}<span class="op">+</span>${pp(2)}</div>`;
+}
+STEPS.forEach(st=>{const f=st.scene; st.scene=()=>polyBanner()+f();});
+/* ================= Engine ================= */
+const items=document.getElementById('items'), dots=document.getElementById('dots'), stage=document.getElementById('stage');
+let cur=0, shown=-1;
+function render(isNew){
+  items.innerHTML=STEPS.slice(0,shown+1).map((s,i)=>
+    `<li data-i="${i}" class="${i===cur?'cur':''} ${i>cur?'ahead':''} ${isNew&&i===shown?'new':''}">
+      <span class="chip">${s.tag}</span><h2>${s.title}</h2><div class="body">${i===cur?s.body():''}</div></li>`).join('');
+  dots.innerHTML=STEPS.map((_,i)=>`<i data-i="${i}" class="${i===cur?'on':''}" title="${i+1}"></i>`).join('');
+  document.getElementById('cnt').textContent=`${cur+1} / ${STEPS.length}`;
+  document.getElementById('prev').disabled=cur===0;
+  document.getElementById('next').disabled=cur===STEPS.length-1;
+  const el=items.querySelector('li.cur'); if(el) el.scrollIntoView({block:'center'});
+}
+function showScene(i){ stage.innerHTML=STEPS[i].scene(); stage.scrollTop=0; }
+function go(i,same){
+  if(i<0||i>=STEPS.length) return;
+  const isNew=i>shown&&!same; if(i>shown) shown=i;
+  cur=i; render(isNew); showScene(i);
+  try{history.replaceState(null,'','#'+(i+1));}catch(e){}
+}
+document.getElementById('next').onclick=()=>go(cur+1);
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('replay').onclick=()=>showScene(cur);
+items.onclick=e=>{const li=e.target.closest('ol.items > li'); if(li&&+li.dataset.i!==cur) go(+li.dataset.i);};
+dots.onclick=e=>{const d=e.target.closest('i[data-i]'); if(d) go(+d.dataset.i);};
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='BUTTON'&&e.key===' ') return;
+  if(e.key==='ArrowLeft'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(cur+1);}
+  if(e.key==='ArrowRight'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
+});
+/* URL navigation: file.html#12 opens slide 12 */
+const fromHash=()=>{const n=parseInt((location.hash.match(/\d+/)||[])[0]);return n>=1&&n<=STEPS.length?n-1:0;};
+window.addEventListener('hashchange',()=>{const i=fromHash(); if(i!==cur) go(i);});
+go(fromHash());
+</script>
+</body>
+</html>

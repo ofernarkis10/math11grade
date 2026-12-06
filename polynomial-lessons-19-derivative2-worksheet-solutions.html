@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>פתרונות מלאים: דף עבודה הנגזרת של פונקציה ממעלה שנייה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false})"></script>
+<style>
+/* Full worked solutions for polynomial-lessons-18 (derivative of degree 2 MCQ worksheet). A regular public page: every solution is shown, nothing is collapsed.
+   Site solution format: step headings are sentences on the right, every expression on its own line on the left. */
+:root{--bg:#f3f5f7;--paper:#fff;--ink:#1c2633;--muted:#5b6878;--line:#d9dfe6;--accent:#1f6f8b;--accent-soft:#e3f0f5;--mark:#b4561e;--ok:#2f7a4a;--ok-soft:#e5f3ea;
+  --f-display:"Frank Ruhl Libre","David",Georgia,serif;--f-body:"Assistant","Arial Hebrew",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.65}
+.wrap{max-width:860px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:18px}
+h1,h2{font-family:var(--f-display);margin:0;line-height:1.25} h1{font-size:2rem} h2{font-size:1.35rem;color:var(--accent)}
+p{margin:0}
+.m{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.back{color:var(--accent);font-weight:600;text-decoration:none;font-size:.95rem}
+.lead{color:var(--muted)}
+.keytab{border-collapse:collapse;width:100%;table-layout:fixed;background:var(--paper)}
+.keytab th,.keytab td{border:1px solid var(--line);text-align:center;padding:4px}
+.keytab th{background:var(--accent-soft)}
+.keytab td{font-weight:700;color:var(--ok)}
+.sec-h{margin-top:8px}
+section.q{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 18px 16px;break-inside:avoid}
+.qh{display:flex;gap:10px;align-items:baseline;font-weight:700}
+.qh .n{font-family:var(--f-display);color:var(--accent);font-size:1.1rem}
+.qh .a{margin-inline-start:auto;background:var(--ok-soft);color:var(--ok);border-radius:99px;padding:0 12px;font-size:.95rem;white-space:nowrap}
+.stem{color:var(--muted);margin:8px 0 6px}
+ol.st{margin:4px 0 0;padding-inline-start:24px;display:flex;flex-direction:column;gap:8px}
+ol.st li::marker{font-weight:700;color:var(--mark)}
+ol.st .lab{display:block;font-weight:700;color:var(--mark)}
+.ml{display:flex;flex-direction:column;gap:3px}
+.ml-m{direction:ltr;text-align:left;unicode-bidi:isolate;line-height:2.1}
+.ml-t{text-align:right;line-height:2}
+.ans{background:var(--ok-soft);border-radius:6px;padding:6px 12px;font-weight:600;margin-top:8px}
+.ans b{color:var(--ok)}
+.why{font-size:.94rem;color:var(--muted);margin-top:6px}
+.tools{display:flex;gap:8px}
+.tools button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--paper);color:var(--accent);border-radius:99px;padding:3px 14px;cursor:pointer}
+@media print{.tools,.back{display:none}body{background:#fff}section.q{break-inside:avoid}}
+</style>
+<script src="font-size.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header style="display:flex;flex-direction:column;gap:8px">
+  <a class="back" href="index.html#poly-lesson-derivative2">→ חזרה לשיעור: הנגזרת של פונקציה ממעלה שנייה</a>
+  <h1>פתרונות מלאים: דף עבודה הנגזרת של פונקציה ממעלה שנייה</h1>
+  <p class="lead">הסבר מלא לכל 8 השאלות של <a href="polynomial-lessons-18-derivative2-worksheet.html">דף העבודה</a>, כולל למה התשובות האחרות שגויות. הכלל: <span class="m">\(f(x) = ax^{2} + bx + c \;\Rightarrow\; f'(x) = 2ax + b\)</span>.</p>
+</header>
+
+<table class="keytab">
+  <tr><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr>
+  <tr><td>ג</td><td>א</td><td>ד</td><td>ב</td><td>א</td><td>ג</td><td>ד</td><td>ב</td></tr>
+</table>
+
+<section class="q"><div class="qh"><span class="n">שאלה 1</span><span class="a">תשובה ג</span></div>
+  <p class="stem">מה הנגזרת של <span class="m">\(f(x) = 3x^{2} - 4x + 7\)</span>?</p>
+  <ol class="st">
+    <li><span class="lab">הכלל</span><div class="ml"><div class="ml-m"><span class="m">\(f(x) = ax^{2} + bx + c \;\Rightarrow\; f'(x) = 2ax + b\)</span></div></div></li><li><span class="lab">כאן <span class="m">\(a = 3,\; b = -4,\; c = 7\)</span></span><div class="ml"><div class="ml-m"><span class="m">\(f'(x) = 2 \cdot 3x - 4 + 0 = 6x - 4\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ג:</b> <span class="m">\(f'(x) = 6x - 4\)</span>.</div>
+  <p class="why">בתשובה א לא הכפילו בחזקה 2. בתשובה ב גזרו את 7 כאילו הוא <span class="m">\(x\)</span> (הנגזרת של מספר קבוע היא 0). בתשובה ד לא הורידו את החזקה.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 2</span><span class="a">תשובה א</span></div>
+  <p class="stem">מה הנגזרת של <span class="m">\(g(x) = 5 - x^{2}\)</span>?</p>
+  <ol class="st">
+    <li><span class="lab">גוזרים כל איבר</span><div class="ml"><div class="ml-t">הנגזרת של 5 היא 0, ושל <span class="m">\(-x^{2}\)</span> היא <span class="m">\(-2x\)</span>.</div><div class="ml-m"><span class="m">\(g'(x) = 0 - 2x = -2x\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>א:</b> <span class="m">\(g'(x) = -2x\)</span>.</div>
+  <p class="why">בתשובה ב לא גזרו את 5. בתשובה ג לא הכפילו בחזקה 2. בתשובה ד שכחו את הסימן מינוס.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 3</span><span class="a">תשובה ד</span></div>
+  <p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x^{2} - 6x + 10\)</span>. מה הערך של <span class="m">\(f^{\prime}(4)\)</span>?</p>
+  <ol class="st">
+    <li><span class="lab">גוזרים</span><div class="ml"><div class="ml-m"><span class="m">\(f(x) = x^{2} - 6x + 10\)</span></div><div class="ml-m"><span class="m">\(f'(x) = 2x - 6\)</span></div></div></li><li><span class="lab">מציבים <span class="m">\(x = 4\)</span> בנגזרת</span><div class="ml"><div class="ml-m"><span class="m">\(f'(4) = 2 \cdot 4 - 6 = 2\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ד:</b> 2.</div>
+  <p class="why">10 הוא <span class="m">\(f(0)\)</span>, ו־−2 מתקבל כשמציבים 2 במקום 4. 4 הוא הערך של <span class="m">\(x\)</span>, לא של הנגזרת.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 4</span><span class="a">תשובה ב</span></div>
+  <p class="stem">גובה כדור שנזרק: <span class="m">\(h(t) = 2 + 15t - 5t^{2}\)</span>, והנגזרת <span class="m">\(h^{\prime}(t) = 15 - 10t\)</span>. מה המשמעות של <span class="m">\(h^{\prime}(2) = -5\)</span>?</p>
+  <ol class="st">
+    <li><span class="lab">מציבים בנגזרת</span><div class="ml"><div class="ml-m"><span class="m">\(h'(2) = 15 - 10 \cdot 2 = -5\)</span></div></div></li><li><span class="lab">מפרשים</span><div class="ml"><div class="ml-t">הנגזרת של הגובה לפי הזמן היא מהירות. הסימן שלילי – הגובה קטן, כלומר הכדור יורד, במהירות 5 מ׳ לשנייה.</div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> אחרי 2 שניות הכדור יורד במהירות 5 מ׳ לשנייה.</div>
+  <p class="why">הגובה אחרי 2 שניות הוא <span class="m">\(h(2) = 12\)</span> מ׳, לא 5. בשיא הנגזרת היא 0 (ב־<span class="m">\(t = 1.5\)</span>).</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 5</span><span class="a">תשובה א</span></div>
+  <p class="stem">באיזה <span class="m">\(x\)</span> נמצא הקודקוד של <span class="m">\(f(x) = -2x^{2} + 12x - 5\)</span>?</p>
+  <ol class="st">
+    <li><span class="lab">גוזרים</span><div class="ml"><div class="ml-m"><span class="m">\(f'(x) = 2 \cdot (-2)x + 12 = -4x + 12\)</span></div></div></li><li><span class="lab">בקודקוד הנגזרת 0</span><div class="ml"><div class="ml-m"><span class="m">\(-4x + 12 = 0\)</span></div><div class="ml-m"><span class="m">\(x = 3\)</span></div></div></li><li><span class="lab">בודקים בנוסחת הקודקוד</span><div class="ml"><div class="ml-m"><span class="m">\(x = -\dfrac{b}{2a} = -\dfrac{12}{2 \cdot (-2)} = 3\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>א:</b> <span class="m">\(x = 3\)</span>.</div>
+  <p class="why">−3 מתקבל כששוכחים את הסימן. 6 מתקבל כשמחלקים ב־<span class="m">\(a\)</span> במקום ב־<span class="m">\(2a\)</span>.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 6</span><span class="a">תשובה ג</span></div>
+  <p class="stem">מה יש בקודקוד של <span class="m">\(f(x) = x^{2} - 6x + 10\)</span>?</p>
+  <ol class="st">
+    <li><span class="lab">גוזרים ומשווים ל־0</span><div class="ml"><div class="ml-m"><span class="m">\(f'(x) = 2x - 6 = 0\)</span></div><div class="ml-m"><span class="m">\(x = 3\)</span></div></div></li><li><span class="lab">בודקים את הסימן לפני ואחרי</span><div class="ml"><div class="ml-m"><span class="m">\(f'(2) = -2 < 0\)</span></div><div class="ml-m"><span class="m">\(f'(4) = 2 > 0\)</span></div></div></li><li><span class="lab">מציבים בפונקציה</span><div class="ml"><div class="ml-m"><span class="m">\(f(3) = 9 - 18 + 10 = 1\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ג:</b> מינימום, הערך 1.</div>
+  <p class="why">הנגזרת עוברת משלילית לחיובית – הגרף יורד ואז עולה, לכן זה מינימום (<span class="m">\(a = 1 > 0\)</span>). 10 הוא <span class="m">\(f(0)\)</span>, ו־3 הוא ה־<span class="m">\(x\)</span> של הקודקוד, לא הערך.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 7</span><span class="a">תשובה ד</span></div>
+  <p class="stem">הכנסה ממכירת כרטיסים: <span class="m">\(R(p) = 600p - 5p^{2}\)</span>. מה המשמעות של <span class="m">\(R^{\prime}(70) = -100\)</span>?</p>
+  <ol class="st">
+    <li><span class="lab">מפרשים את הסימן</span><div class="ml"><div class="ml-t">הנגזרת של ההכנסה לפי המחיר אומרת בערך בכמה ₪ ההכנסה משתנה כשמעלים את המחיר בשקל. היא שלילית – ההכנסה קטנה.</div></div></li><li><span class="lab">בודקים בהצבה</span><div class="ml"><div class="ml-m"><span class="m">\(R(71) - R(70) = 17{,}395 - 17{,}500 = -105 \approx -100\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ד:</b> במחיר 70 ₪, העלאת המחיר בשקל מקטינה את ההכנסה בערך ב־100 ₪.</div>
+  <p class="why">ההכנסה במחיר 70 היא <span class="m">\(R(70) = 17{,}500\)</span>, ובמחיר הזה נמכרים <span class="m">\(q(70) = 250\)</span> כרטיסים.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 8</span><span class="a">תשובה ב</span></div>
+  <p class="stem">לאיזו פונקציה הנגזרת היא <span class="m">\(f^{\prime}(x) = 4x - 8\)</span>?</p>
+  <ol class="st">
+    <li><span class="lab">גוזרים כל תשובה</span><div class="ml"><div class="ml-m"><span class="m">\((4x^{2} - 8x)' = 8x - 8\)</span></div><div class="ml-m"><span class="m">\((2x^{2} - 8x + 1)' = 4x - 8\)</span></div><div class="ml-m"><span class="m">\((x^{2} - 8x)' = 2x - 8\)</span></div><div class="ml-m"><span class="m">\((4x - 8x^{2})' = 4 - 16x\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> <span class="m">\(f(x) = 2x^{2} - 8x + 1\)</span>.</div>
+  <p class="why">צריך <span class="m">\(2a = 4\)</span>, כלומר <span class="m">\(a = 2\)</span>, ו־<span class="m">\(b = -8\)</span>. המספר הקבוע 1 לא משנה את הנגזרת.</p>
+</section>
+
+</div>
+</body>
+</html>
