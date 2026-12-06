@@ -85,6 +85,15 @@
   .poly .pl{font-size:12px;font-weight:700;direction:rtl;white-space:nowrap}
   .poly .op{font-family:"Cambria Math","Times New Roman",serif;font-size:30px;font-weight:700;align-self:flex-start;line-height:1.15;padding:2px 0;color:var(--ink)}
   .poly.focus .pp{opacity:.28}.poly.focus .pp.on{opacity:1;box-shadow:inset 0 0 0 2px currentColor}
+  /* 3D scenes (three.js); the 2D drawing stays when 3D can't run */
+  .t3wrap{position:relative}
+  .t3{display:none;position:relative;height:440px;border-radius:14px;overflow:hidden;box-shadow:5px 5px 0 rgba(36,52,92,.10);background:#EAF3FB;cursor:grab}
+  .t3wrap.on .t3{display:block}.t3wrap.on .t3fb{display:none}
+  .t3 canvas{display:block}
+  .t3info{position:absolute;top:10px;right:10px;left:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;direction:rtl;pointer-events:none;z-index:2}
+  .t3info span{background:rgba(255,255,255,.92);border-radius:9px;padding:3px 10px;font-weight:700;font-size:14px;color:#24345C;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .t3info .ok{background:#1E9E78;color:#fff}.t3info .no{background:#E0533D;color:#fff}
+  .t3hint{position:absolute;bottom:8px;left:10px;font-size:12px;color:#5D6B86;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:8px;transition:opacity .4s;pointer-events:none}
 </style>
 </head>
 <body>
@@ -103,6 +112,8 @@
   <span id="cnt"></span>
   <button id="next" class="main">הבא ←</button>
 </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 /* ================= The model and the drawing helpers =================
    h(t) = 2 + 15t − 5t² : height (m) of a ball thrown straight up from 2 m at 15 m/s, t in seconds.
@@ -376,6 +387,140 @@ function pbBall(){
   return `<svg viewBox="0 0 ${W} ${H}" ${PB_BOX}>${g}</svg>`;
 }
 
+
+/* ================= 3D scenes (three.js) =================
+   Scale: 1 unit = 1 m. A child throws a ball straight up from a hand 2 m high: h(t) = 2 + 15t − 5t², 3.13 s in the air.
+   Modes: 'problem' – the throw, and a copy of the ball every half second placed further to the side (as if the camera moved),
+                      so the copies draw the shape of the graph;
+          'open'    – two balls: a green one that follows only 2 + 15t (no gravity) and the real one; the gap between them is 5t²;
+          'peak'    – the throw with a speed arrow on the ball (green up, red down) and the top marked;
+          'h12'     – a see-through plane at 12 m; the ball crosses it on the way up and on the way down;
+          'floor'   – the throw until the ball hits the floor after 3.13 s.
+   The camera turns slowly by itself; drag to turn it, scroll to zoom. Without WebGL or the library the 2D drawing stays. */
+const scene3D=(mode,fallback,h=440)=>`<div class="t3wrap"><div class="t3" data-mode="${mode}" style="height:${h}px"><div class="t3info"></div><div class="t3hint">🖱️ גררו כדי לסובב</div></div><div class="t3fb">${fallback}</div></div>`;
+let T3=null;
+function stop3D(){ if(!T3) return; cancelAnimationFrame(T3.raf); try{T3.controls&&T3.controls.dispose(); T3.renderer.dispose(); T3.renderer.forceContextLoss();}catch(e){} T3=null; }
+function init3D(root){
+  stop3D();
+  const box=root.querySelector('.t3'); if(!box||!window.THREE) return;
+  let renderer; try{ renderer=new THREE.WebGLRenderer({antialias:true}); }catch(e){ return; }
+  const mode=box.dataset.mode, info=box.querySelector('.t3info');
+  box.parentNode.classList.add('on');
+  const W=box.clientWidth, H=box.clientHeight;
+  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1)); renderer.setSize(W,H);
+  renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  box.insertBefore(renderer.domElement,box.firstChild);
+  const scene=new THREE.Scene(); scene.background=new THREE.Color('#DCEBFA'); scene.fog=new THREE.Fog('#DCEBFA',60,140);
+  const cam=new THREE.PerspectiveCamera(40,W/H,.1,300);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x7E93AA,.55));
+  const sun=new THREE.DirectionalLight(0xffffff,.75); sun.position.set(12,25,16); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
+  Object.assign(sun.shadow.camera,{left:-15,right:15,top:20,bottom:-5,far:80}); scene.add(sun);
+  const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:0},o));
+  const add=(geo,m,x=0,y=0,z=0,sh=true,par=scene)=>{const me=new THREE.Mesh(geo,m); me.position.set(x,y,z); me.castShadow=sh; me.receiveShadow=true; par.add(me); return me;};
+  const sprite=(text,color='#24345C',scale=1,bg='rgba(255,255,255,.9)')=>{
+    const c=document.createElement('canvas'); c.width=512; c.height=128; const g=c.getContext('2d');
+    let fs=60; g.font=`bold ${fs}px Rubik, Arial, sans-serif`; while(g.measureText(text).width>440&&fs>28){fs-=4; g.font=`bold ${fs}px Rubik, Arial, sans-serif`;}
+    g.direction=/[֐-׿]/.test(text)?'rtl':'ltr';
+    const w=Math.min(500,g.measureText(text).width+40);
+    g.fillStyle=bg; g.beginPath(); (g.roundRect?g.roundRect(256-w/2,14,w,100,26):g.rect(256-w/2,14,w,100)); g.fill();
+    g.fillStyle=color; g.textAlign='center'; g.textBaseline='middle'; g.fillText(text,256,66);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));
+    const K=H<300?1.7:1; sp.scale.set(scale*4*K,scale*K,1); sp.renderOrder=10; scene.add(sp); return sp;};
+  const hb=t=>2+15*t-5*t*t, vb=t=>15-10*t, TL=(15+Math.sqrt(265))/10, FLIGHT=TL, P=FLIGHT+1.8;
+  const fmt=v=>(Math.round(v*100)/100).toString().replace('-','−'), L=x=>`<b style="direction:ltr;unicode-bidi:isolate;display:inline-block">${x}</b>`;
+  // the yard: grass, a path, a fence, the child and a measuring pole
+  const g0=add(new THREE.PlaneGeometry(200,200),mat('#8DB87A'),0,0,0,false); g0.rotation.x=-Math.PI/2;
+  const path=add(new THREE.PlaneGeometry(30,4),mat('#C9BFAE'),6,.01,0,false); path.rotation.x=-Math.PI/2;
+  for(let x=-12;x<=24;x+=1.5) add(new THREE.BoxGeometry(.12,1,.12),mat('#B08A62'),x,.5,-6);
+  add(new THREE.BoxGeometry(37,.1,.08),mat('#B08A62'),6,.85,-6,false);
+  const kid=new THREE.Group(); scene.add(kid);
+  const km=mat('#2BB3A3'), skin=mat('#F2C29B');
+  add(new THREE.CylinderGeometry(.09,.09,.75,10),mat('#24345C'),-.12,.375,0,true,kid); add(new THREE.CylinderGeometry(.09,.09,.75,10),mat('#24345C'),.12,.375,0,true,kid);
+  add(new THREE.CylinderGeometry(.22,.18,.65,14),km,0,1.07,0,true,kid); add(new THREE.SphereGeometry(.2,18,14),skin,0,1.6,0,true,kid);
+  const arm=add(new THREE.CylinderGeometry(.06,.06,.62,10),km,.3,1.65,0,true,kid);   // the throwing arm, raised: the hand is at 2 m
+  add(new THREE.CylinderGeometry(.06,.06,.55,10),km,-.3,1.05,0,true,kid);
+  kid.position.set(-.3,0,0);
+  const HX=0;   // the ball goes up and down above the hand
+  const pole=new THREE.Group(); scene.add(pole); pole.position.set(-3.2,0,-1.5);
+  add(new THREE.BoxGeometry(.12,15,.12),mat('#24345C'),0,7.5,0,false,pole);
+  for(let m=0;m<=15;m++){ add(new THREE.BoxGeometry(m%5?.35:.7,.06,.06),mat('#24345C'),0,m,0,false,pole); if(m%5===0) sprite(m+' מ׳','#24345C',.75,'rgba(255,255,255,.8)').position.set(-4.7,m,-1.5); }
+  const ballM=mat('#FF7A59',{roughness:.35}), ghostM=mat('#FF7A59',{transparent:true,opacity:.42,roughness:.35,emissive:'#5a2010'});
+  const ball=add(new THREE.SphereGeometry(.28,24,18),ballM,HX,2,0);
+  const shadow=add(new THREE.CircleGeometry(.32,24),new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.2}),HX,.03,0,false); shadow.rotation.x=-Math.PI/2;
+  const target=new THREE.Vector3(1,6.5,0); cam.position.set(14,9,22);
+  let extra=()=>{};
+
+  if(mode==='problem'){
+    // copies every half second, moved to the side by 1.6 m per half second: the copies draw the graph
+    const DX=3.2, ghosts=[];
+    for(let i=0;i<=6;i++){ const t=i/2, x=1.6+t*DX; const gm=add(new THREE.SphereGeometry(.28,20,14),ghostM,x,hb(t),0,false); gm.visible=false;
+      const tick=add(new THREE.BoxGeometry(.06,.02,.6),mat('#24345C'),x,.02,1.4,false); const lb=sprite(fmt(t)+' ש׳','#5D6B86',.6,'rgba(255,255,255,0)'); lb.position.set(x,.1,2.1);
+      const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,0,0),new THREE.Vector3(x,hb(t),0)]),new THREE.LineDashedMaterial({color:'#24345C',dashSize:.2,gapSize:.15})); ln.computeLineDistances(); ln.visible=false; scene.add(ln);
+      ghosts.push([gm,ln,t]); }
+    add(new THREE.BoxGeometry(DX*3+1.6,.03,.05),mat('#24345C'),1.6+DX*1.5,.02,1.4,false);
+    sprite('זמן (שניות)','#5D6B86',.6,'rgba(255,255,255,0)').position.set(1.6+DX*3+1.2,.1,2.1);
+    target.set(5.5,6,0); cam.position.set(9,8,26);
+    extra=(t,u)=>{ ghosts.forEach(([gm,ln,tg])=>{const on=u>=tg; gm.visible=on; ln.visible=on;}); };
+  }
+  let green=null, gap=null, gLab=null, rLab=null;
+  if(mode==='open'){
+    green=add(new THREE.SphereGeometry(.28,24,18),mat('#1E9E78',{transparent:true,opacity:.55}),HX+.9,2,0);
+    const gl=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(HX+.9,2,0),new THREE.Vector3(HX+.9,40,0)]),new THREE.LineDashedMaterial({color:'#1E9E78',dashSize:.3,gapSize:.2})); gl.computeLineDistances(); scene.add(gl);
+    gap=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:'#24345C'})); scene.add(gap);
+    sprite('גובה היד: 2 מ׳','#2BB3A3',.7).position.set(-2.4,2.6,1);
+    gLab=sprite('בלי כבידה','#1E9E78',.6); rLab=sprite('עם כבידה','#E0533D',.6);
+    target.set(1,7.5,0); cam.position.set(12,9,24);
+  }
+  let arrow=null;
+  if(mode==='peak'||mode==='floor'||mode==='h12'){
+    arrow=new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(),1,0x1E9E78,.6,.4); scene.add(arrow);
+  }
+  if(mode==='peak'){
+    const top=add(new THREE.SphereGeometry(.28,20,14),ghostM,HX,13.25,0,false);
+    sprite('שיא: 13.25 מ׳ אחרי 1.5 ש׳','#24345C',.75).position.set(3.6,13.9,0);
+    const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-3.2,13.25,-1.5),new THREE.Vector3(HX,13.25,0)]),new THREE.LineDashedMaterial({color:'#24345C',dashSize:.2,gapSize:.15})); ln.computeLineDistances(); scene.add(ln);
+  }
+  if(mode==='h12'){
+    const pl=add(new THREE.PlaneGeometry(9,6),mat('#FF7A59',{transparent:true,opacity:.18,side:THREE.DoubleSide,depthWrite:false}),0,12,0,false); pl.rotation.x=-Math.PI/2;
+    const e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(9,6)),new THREE.LineBasicMaterial({color:'#FF7A59'})); e.rotation.x=-Math.PI/2; e.position.y=12; scene.add(e);
+    sprite('12 מ׳','#E0533D',.7).position.set(4.9,12.2,2);
+    const up=add(new THREE.SphereGeometry(.28,20,14),mat('#1E9E78',{transparent:true,opacity:.6}),HX-.7,12,0,false), dn=add(new THREE.SphereGeometry(.28,20,14),mat('#E0533D',{transparent:true,opacity:.6}),HX+.7,12,0,false);
+    const lu=sprite('עולה · 1 ש׳','#1E9E78',.6), ld=sprite('יורד · 2 ש׳','#E0533D',.6); lu.position.set(HX-2.6,12.6,0); ld.position.set(HX+2.6,12.6,0);
+    extra=(t,u)=>{ up.visible=lu.visible=u>=1; dn.visible=ld.visible=u>=2; };
+  }
+  if(mode==='floor'){
+    const ring=add(new THREE.RingGeometry(.4,.55,32),new THREE.MeshBasicMaterial({color:'#E0533D',transparent:true,opacity:0}),HX,.03,0,false); ring.rotation.x=-Math.PI/2;
+    const lb=sprite('פוגע ברצפה אחרי 3.13 ש׳','#E0533D',1); lb.position.set(3.6,1.6,0);
+    extra=(t,u)=>{ const hit=u>=FLIGHT; lb.visible=hit; ring.material.opacity=hit?.9:0; const k=hit?1+(u-FLIGHT)*1.5:1; ring.scale.set(k,k,1); };
+  }
+  if(H<300){ cam.fov=50; cam.updateProjectionMatrix(); cam.position.set(9,8.5,18); target.set(.5,7.6,0); }
+  cam.lookAt(target);
+  let controls=null;
+  if(THREE.OrbitControls){ controls=new THREE.OrbitControls(cam,renderer.domElement); controls.target.copy(target); controls.enableDamping=true;
+    controls.minDistance=6; controls.maxDistance=60; controls.maxPolarAngle=Math.PI/2-.03; controls.enablePan=false;
+    controls.autoRotate=true; controls.autoRotateSpeed=.45;
+    controls.addEventListener('start',()=>{controls.autoRotate=false; box.querySelector('.t3hint').style.opacity=0;}); }
+  const t0=performance.now();
+  T3={renderer,controls,raf:0};
+  function frame(){
+    if(!box.isConnected){ stop3D(); return; }
+    const t=(performance.now()-t0)/1000, u=t%P, tf=Math.min(u,FLIGHT), h=Math.max(.28,hb(tf)), v=u<FLIGHT?vb(tf):0;
+    ball.position.y=h; shadow.material.opacity=.06+.2*(1-Math.min(h,15)/15);
+    arm.rotation.z=u<.25?-1.2+u*4:-.2;
+    extra(t,u);
+    if(green){ const hg=2+15*tf; green.position.y=hg; gap.geometry.setFromPoints([new THREE.Vector3(HX+.45,hb(tf),0),new THREE.Vector3(HX+.45,hg,0)]);
+      gLab.position.set(HX+3.2,Math.min(hg,17)+.5,0); rLab.position.set(HX-2.6,h+.5,0);
+      info.innerHTML=`<span>${L('t = '+fmt(tf))} ש׳</span><span style="color:#1E9E78">בלי כבידה: ${L('2 + 15t = '+fmt(hg))}</span><span style="color:#24345C">הכבידה: ${L('−5t² = '+fmt(-5*tf*tf))}</span><span style="color:#E0533D">${L('h = '+fmt(hb(tf)))}</span>`; }
+    else if(arrow){ const s=Math.abs(v); arrow.position.set(HX+.55,h,0); arrow.visible=s>.3; if(s>.3){ arrow.setDirection(new THREE.Vector3(0,Math.sign(v),0)); arrow.setLength(.4+s*.18,.5,.35); arrow.setColor(v>0?0x1E9E78:0xE0533D); }
+      info.innerHTML=`<span>${L('t = '+fmt(tf))} ש׳</span><span>גובה ${L(fmt(hb(tf)))} מ׳</span><span class="${v>0.05?'ok':v<-0.05?'no':''}">מהירות ${L(fmt(v))} מ׳/ש׳ – ${v>0.05?'עולה':v<-0.05?'יורד':u>=FLIGHT?'על הרצפה':'בשיא'}</span>`; }
+    else info.innerHTML=`<span>${L('t = '+fmt(tf))} ש׳</span><span>גובה ${L(fmt(hb(tf)))} מ׳</span>`;
+    if(controls) controls.update();
+    renderer.render(scene,cam);
+    T3.raf=requestAnimationFrame(frame);
+  }
+  frame();
+}
+
 const STEPS=[
  {tag:'הבעיה',title:'לאן יגיע הכדור?',
   body:()=>`ילד זורק כדור ישר למעלה. הכדור עולה, נעצר לרגע – ונופל בחזרה.<br><br>
@@ -385,7 +530,7 @@ const STEPS=[
    <li>מתי הוא יפגע ברצפה?</li>
    <li>מתי הוא עולה ומתי יורד – ובאיזו מהירות?</li></ul>
    <div class="tip">💡 הסתכלו על המרווחים: בהתחלה הכדור עולה הרבה בכל חצי שנייה, ליד השיא כמעט לא זז. למה?</div>`,
-  scene:()=>A(.1,pbBall())},
+  scene:()=>A(.1,scene3D('problem',pbBall()))},
 
  {tag:'פתיחה',title:'זריקת כדור: גובה לפי זמן',
   body:()=>`ילד זורק כדור ישר למעלה מגובה <b>2 מ׳</b>, במהירות <b>15 מ׳ לשנייה</b>.<br>
@@ -397,7 +542,7 @@ const STEPS=[
    <li><b>הדחיפה של הזורק</b> – האיבר ${L_('15t')}. בכל שנייה הכדור עולה עוד 15 מ׳. אילו לא הייתה כבידה, הכדור היה ממשיך לעלות כך בלי סוף.</li>
    <li><b>השפעת הכבידה</b> – האיבר ${L_('−5t²')}. הכבידה מושכת את הכדור למטה, וככל שעובר הזמן – יותר.</li></ol>
    זו פונקציה <b>ממעלה שנייה</b>: יש בה ${L_('t²')}. הגרף שלה פרבולה, לא קו ישר.`,
-  scene:()=>yard(['h0','up','g'],2)},
+  scene:()=>scene3D('open',yard(['h0','up','g'],2))},
 
  {tag:'התנועה',title:'איך נע הכדור?',
   body:()=>`לפני שמפרקים את הנוסחה – נסתכל על התנועה עצמה.<br><br>
@@ -484,7 +629,7 @@ const STEPS=[
    <div class="tip">💡 <b>נגזרת חיובית</b> – הגובה גדל: הכדור עולה.<br>
    <b>נגזרת שלילית</b> – הגובה קטן: הכדור יורד.<br>
    <b>נגזרת 0</b> – רגע אחד שבו הכדור לא עולה ולא יורד: השיא.</div>`,
-  scene:()=>yard([],13.25)+A(.6,curve(GV,[[HD,V_,'מהירות']],[{d:.9,band:[0,1.5],c:GAIN},{d:.9,band:[1.5,3.5],c:LOSS},{d:1.4,p:[[1,5,'+5',GAIN],[1.5,0,'0',COL.navy],[2,-5,'−5',LOSS]]}],.3,210))},
+  scene:()=>scene3D('peak',yard([],13.25),250)+A(.6,curve(GV,[[HD,V_,'מהירות']],[{d:.9,band:[0,1.5],c:GAIN},{d:.9,band:[1.5,3.5],c:LOSS},{d:1.4,p:[[1,5,'+5',GAIN],[1.5,0,'0',COL.navy],[2,-5,'−5',LOSS]]}],.3,210))},
 
  {tag:'שאלה 2',title:'מתי הכדור בגובה המקסימלי?',
   body:()=>`${TP('קיצון')}<br><b>מתי הכדור מגיע לגובה המקסימלי, ומה הגובה הזה?</b><br>
@@ -494,7 +639,7 @@ const STEPS=[
    ${MB(L_('h(1.5) = 2 + 15·1.5 - 5·1.5²'),L_('h(1.5) = 2 + 22.5 - 11.25 = 13.25'))}
    אותה תשובה מתקבלת מנוסחת הקודקוד: ${L_('t = -b / 2a = -15 / (2·(-5)) = 1.5')}.
    <div class="ans">✓ אחרי 1.5 שניות, בגובה 13.25 מ׳</div>`,
-  scene:()=>yard([],13.25)+A(.6,curve(GH,[[HC,R_,'גובה']],[{d:1.6,p:[[1.5,13.25,'(1.5, 13.25)']]}],.3,210))},
+  scene:()=>scene3D('peak',yard([],13.25),250)+A(.6,curve(GH,[[HC,R_,'גובה']],[{d:1.6,p:[[1.5,13.25,'(1.5, 13.25)']]}],.3,210))},
 
  {tag:'בדיקה בהצבה',title:'רגע לפני השיא ורגע אחריו',
   body:()=>`מציבים זמנים קרובים ל־1.5:
@@ -509,7 +654,7 @@ const STEPS=[
    <b>הנגזרת מסבירה את שתי התשובות:</b>
    ${MB(L_("h'(1) = 15 - 10 = 5"),L_("h'(2) = 15 - 20 = -5"))}
    <div class="ans">✓ ב־${L_('t = 1')} הכדור עולה (מהירות 5 מ׳/ש׳ למעלה), וב־${L_('t = 2')} הוא יורד (5 מ׳/ש׳ למטה).</div>`,
-  scene:()=>yard([],12,5)+A(.6,curve(GH,[[HC,R_,'גובה']],[{d:.8,h:12},{d:1.4,p:[[1,12,'עולה',GAIN],[2,12,'יורד',LOSS]]}],.3,210))},
+  scene:()=>scene3D('h12',yard([],12,5),250)+A(.6,curve(GH,[[HC,R_,'גובה']],[{d:.8,h:12},{d:1.4,p:[[1,12,'עולה',GAIN],[2,12,'יורד',LOSS]]}],.3,210))},
 
  {tag:'שאלה 4',title:'מתי הכדור פוגע ברצפה?',
   body:()=>`${TP('משוואה','תחום')}<br><b>מתי הכדור פוגע ברצפה? מה התחום ההגיוני של המודל?</b>
@@ -519,7 +664,7 @@ const STEPS=[
    <b>באיזו מהירות הוא פוגע?</b>
    ${MB(L_("h'(3.13) = 15 - 10·3.13 = -16.3"))}
    <div class="ans">✓ אחרי כ־3.13 שניות, במהירות של כ־16.3 מ׳/ש׳ למטה – יותר ממהירות הזריקה, כי הוא התחיל מגובה 2 מ׳.</div>`,
-  scene:()=>yard([],0,-16)+A(.6,curve(GH,[[HC,R_,'גובה']],[{d:.8,band:[0,T1],c:GAIN},{d:1.4,p:[[T1,0,'(3.13, 0)']]}],.3,210))},
+  scene:()=>scene3D('floor',yard([],0,-16),250)+A(.6,curve(GH,[[HC,R_,'גובה']],[{d:.8,band:[0,T1],c:GAIN},{d:1.4,p:[[T1,0,'(3.13, 0)']]}],.3,210))},
 
  {tag:'השוואה',title:'קו ישר מול פרבולה',
   body:()=>`<table class="sub"><tr><th></th><th>מונית</th><th>זריקת כדור</th></tr>
@@ -539,7 +684,7 @@ const STEPS=[
    <li>${TP('פירוש')} הסימן של הנגזרת אומר אם הכדור עולה או יורד – ולכן לגובה 12 מ׳ יש שתי תשובות.</li>
    <li>${TP('תחום')} המודל נכון רק עד שהכדור פוגע ברצפה: ${L_('0 ≤ t ≤ 3.13')}.</li></ul>
    <div class="tip">💡 <b>הנגזרת של הגובה היא המהירות.</b> בכל שאלה על המודל אפשר לשאול גם: מה המהירות ברגע הזה, ולאן הכדור זז?</div>`,
-  scene:()=>yard(['h0'],13.25)+A(.6,curve(GH,[[HC,R_,'גובה']],[{d:1,p:[[1,12,''],[1.5,13.25,'(1.5, 13.25)'],[2,12,''],[T1,0,'']]}],.3,210))},
+  scene:()=>scene3D('peak',yard(['h0'],13.25),250)+A(.6,curve(GH,[[HC,R_,'גובה']],[{d:1,p:[[1,12,''],[1.5,13.25,'(1.5, 13.25)'],[2,12,''],[T1,0,'']]}],.3,210))},
 ];
 
 
@@ -564,7 +709,7 @@ function render(isNew){
   document.getElementById('next').disabled=cur===STEPS.length-1;
   const el=items.querySelector('li.cur'); if(el) el.scrollIntoView({block:'center'});
 }
-function showScene(i){ stage.innerHTML=STEPS[i].scene(); stage.scrollTop=0; }
+function showScene(i){ stage.innerHTML=STEPS[i].scene(); stage.scrollTop=0; if(window.init3D) init3D(stage); }
 function go(i,same){
   if(i<0||i>=STEPS.length) return;
   const isNew=i>shown&&!same; if(i>shown) shown=i;
