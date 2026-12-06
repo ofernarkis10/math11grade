@@ -297,7 +297,7 @@ Each document is one entry in its topic's `items`, in the order of study:
 
 ```
 math11grade/
-├── index.html                          all navigation: home page, topic lists (#<topic-id>), homework list (#homework) and search (#q=…); topic ids: curriculum, glossary, summer-work, basics, sequences, calculus, snake-method, composite-derivatives, geometry, trigonometry, circle-motion-basics, wheel-motion, analytic, units
+├── index.html                          all navigation: home page, topic lists (#<topic-id>), homework list (#homework) and search (#q=…); topic ids: curriculum, glossary, summer-work, basics, sequences, calculus, snake-method, composite-derivatives, geometry, trigonometry, circle-motion-basics, wheel-motion, analytic, units, bagrut-571
 ├── curriculum-5units-grade10-11.html   curriculum reference
 ├── glossary.html                       glossary of every term used on the site
 ├── summer-work-grade10-5units.pdf    summer assignment from the end of grade 10 (PDF)

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<title>שאלות בגרות 571 בנושא חשבון דיפרנציאלי ואינטגרלי – פונקציות טריגונומטריות</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a single column of bagrut questions on graph-paper ground; each question is a card with exam, question number, the original question image and a link to its final answer */
+:root{
+  --bg:#f3f5f7; --paper:#ffffff; --ink:#1c2633; --muted:#5b6878; --line:#d9dfe6;
+  --accent:#1f6f8b; --accent-soft:#e3f0f5; --mark:#b4561e; --grid:rgba(31,111,139,.06);
+  --f-display:"Frank Ruhl Libre", "David", Georgia, serif;
+  --f-body:"Assistant", "Arial Hebrew", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12171d; --paper:#1a2129; --ink:#e4e9ef; --muted:#9aa7b6; --line:#2c3642;
+  --accent:#6cbcd6; --accent-soft:#1b313b; --mark:#f0a46f; --grid:rgba(108,188,214,.05); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12171d; --paper:#1a2129; --ink:#e4e9ef; --muted:#9aa7b6; --line:#2c3642;
+  --accent:#6cbcd6; --accent-soft:#1b313b; --mark:#f0a46f; --grid:rgba(108,188,214,.05); color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.7;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px}
+.wrap{max-width:900px;margin:0 auto;padding-inline:16px;padding-block:32px 64px;display:flex;flex-direction:column;gap:24px}
+h1,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.25;margin:0}
+h1{font-size:2.2rem}
+p{margin:0}
+a{color:var(--accent)}
+.back{text-decoration:none;font-weight:600}
+header{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:.8rem;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.lead{color:var(--muted);max-width:68ch}
+.other a{font-weight:700;text-decoration:none}
+.toc{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 20px}
+.toc summary{cursor:pointer;font-weight:700;color:var(--accent)}
+.toc ol{margin:8px 0 0;padding-inline-start:22px;columns:2;column-gap:28px;font-size:.95rem}
+.toc a{text-decoration:none}
+article.q{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 20px 12px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px;break-inside:avoid}
+article.q:target{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+article.q h3{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:1.2rem;border-bottom:2px solid var(--accent);padding-bottom:6px}
+.moed{color:var(--accent)}
+.qn{color:var(--mark);font-size:1.05rem}
+figure{margin:0;background:#fff;border-radius:6px;padding:8px}
+figure img{display:block;max-width:100%;height:auto;margin-inline-start:auto}
+figure.qa img{margin-inline:auto}
+.other button{font:inherit;font-weight:600;color:var(--accent);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:4px 14px;cursor:pointer}
+details.ans{border-top:1px dashed var(--line);padding-top:8px}
+details.ans summary{cursor:pointer;font-weight:700;color:var(--mark);width:max-content}
+details.ans[open] summary{margin-bottom:8px}
+.jump{text-decoration:none;font-weight:600}
+h2.sec{font-family:var(--f-display);font-size:1.5rem;color:var(--accent);margin:8px 0 -6px}
+footer{color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:12px}
+@media (max-width:600px){.toc ol{columns:1} h1{font-size:1.8rem}}
+@media print{
+  body{background:#fff;font-size:13px}
+  .back,.toc,.other,details.ans summary{display:none}
+  details.ans:not([open]){display:none}
+  article.q{border:none;padding:0 0 10px;border-bottom:1px solid #999;border-radius:0}
+  figure{padding:0}
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html#bagrut-571">→ חזרה לנושא: שאלות בגרות 571 לפי נושאים</a>
+<header>
+  <p class="eyebrow">בגרות במתמטיקה · 5 יחידות · שאלון 35571</p>
+  <h1>שאלות בגרות 571 בנושא חשבון דיפרנציאלי ואינטגרלי – פונקציות טריגונומטריות</h1>
+  <p class="lead">12 שאלות וסעיפים מבחינות הבגרות במתמטיקה, 5 יחידות, שאלון 35571, מקיץ תשפ״ב (2022) ועד קיץ תשפ״ו (2026). הנושא: חקירת פונקציות טריגונומטריות, שטחים ואינטגרלים. השאלות מסודרות מהבחינה החדשה לישנה. מתחת לכל שאלה מוסתרת התשובה הסופית שפרסם משרד החינוך (בלי דרך הפתרון); לחיצה מציגה אותה.</p>
+  <p class="other"><button type="button" id="openall">הצגת כל התשובות</button> <button type="button" id="closeall">הסתרת כל התשובות</button></p>
+</header>
+<details class="toc"><summary>רשימת השאלות (12)</summary><ol><li><a href="#2026_summer-B-q7">קיץ תשפ״ו, מועד ב׳ (2026) · שאלה 7</a></li><li><a href="#2026_summer-A-q7">קיץ תשפ״ו, מועד א׳ (2026) · שאלה 7</a></li><li><a href="#2026_winter-q7">חורף תשפ״ו (2026) · שאלה 7</a></li><li><a href="#2025_summer-B-q7">קיץ תשפ״ה, מועד ב׳ (2025) · שאלה 7</a></li><li><a href="#2025_summer-A-q7">קיץ תשפ״ה, מועד א׳ (2025) · שאלה 7</a></li><li><a href="#2025_winter-q7">חורף תשפ״ה (2025) · שאלה 7</a></li><li><a href="#2024_summer-B-q7">קיץ תשפ״ד, מועד ב׳ (2024) · שאלה 7</a></li><li><a href="#2024_summer-A-q7">קיץ תשפ״ד, מועד א׳ (2024) · שאלה 7</a></li><li><a href="#2024_winter-q7">חורף תשפ״ד (2024) · שאלה 7</a></li><li><a href="#2023_summer-A-q8">קיץ תשפ״ג, מועד א׳ (2023) · שאלה 8</a></li><li><a href="#2023_winter-q7">חורף תשפ״ג (2023) · שאלה 7</a></li><li><a href="#2022_summer-B-q7">קיץ תשפ״ב, מועד ב׳ (2022) · שאלה 7</a></li></ol></details>
+<h2 class="sec">שאלות מלאות</h2><article class="q" id="2026_summer-B-q7">
+  <h3><span class="moed">קיץ תשפ״ו, מועד ב׳ (2026)</span><span class="qn">שאלה 7</span></h3>
+  <figure class="qq"><img src="img/bagrut-571/2026_summer-B_q7.png" width="520" height="321" loading="lazy" alt="קיץ תשפ״ו, מועד ב׳ (2026), שאלה 7"></figure>
+  <details class="ans"><summary>הצגת התשובה הסופית</summary><figure class="qa"><img src="img/bagrut-571/2026_summer-B_s7.png" width="338" height="534" loading="lazy" alt="קיץ תשפ״ו, מועד ב׳ (2026), שאלה 7 – תשובה סופית"></figure></details>
+</article><article class="q" id="2026_summer-A-q7">
+  <h3><span class="moed">קיץ תשפ״ו, מועד א׳ (2026)</span><span class="qn">שאלה 7</span></h3>
+  <figure class="qq"><img src="img/bagrut-571/2026_summer-A_q7.png" width="624" height="371" loading="lazy" alt="קיץ תשפ״ו, מועד א׳ (2026), שאלה 7"></figure>
+  <details class="ans"><summary>הצגת התשובה הסופית</summary><figure class="qa"><img src="img/bagrut-571/2026_summer-A_s7.png" width="338" height="457" loading="lazy" alt="קיץ תשפ״ו, מועד א׳ (2026), שאלה 7 – תשובה סופית"></figure></details>
+</article><article class="q" id="2026_winter-q7">
+  <h3><span class="moed">חורף תשפ״ו (2026)</span><span class="qn">שאלה 7</span></h3>
+  <figure class="qq"><img src="img/bagrut-571/2026_winter_q7.png" width="490" height="354" loading="lazy" alt="חורף תשפ״ו (2026), שאלה 7"></figure>
+  <details class="ans"><summary>הצגת התשובה הסופית</summary><figure class="qa"><img src="img/bagrut-571/2026_winter_s7.png" width="338" height="830" loading="lazy" alt="חורף תשפ״ו (2026), שאלה 7 – תשובה סופית"></figure></details>
+</article><article class="q" id="2025_summer-B-q7">
+  <h3><span class="moed">קיץ תשפ״ה, מועד ב׳ (2025)</span><span class="qn">שאלה 7</span></h3>
+  <figure class="qq"><img src="img/bagrut-571/2025_summer-B_q7.png" width="588" height="338" loading="lazy" alt="קיץ תשפ״ה, מועד ב׳ (2025), שאלה 7"></figure>
+  <details class="ans"><summary>הצגת התשובה הסופית</summary><figure class="qa"><img src="img/bagrut-571/2025_summer-B_s7.png" width="338" height="716" loading="lazy" alt="קיץ תשפ״ה, מועד ב׳ (2025), שאלה 7 – תשובה סופית"></figure></details>
+</article><article class="q" id="2025_summer-A-q7">
+  <h3><span class="moed">קיץ תשפ״ה, מועד א׳ (2025)</span><span class="qn">שאלה 7</span></h3>
+  <figure class="qq"><img src="img/bagrut-571/2025_summer-A_q7.png" width="714" height="382" loading="lazy" alt="קיץ תשפ״ה, מועד א׳ (2025), שאלה 7"></figure>
+  <details class="ans"><summary>הצגת התשובה הסופית</summary><figure class="qa"><img src="img/bagrut-571/2025_summer-A_s7.png" width="338" height="735" loading="lazy" alt="קיץ תשפ״ה, מועד א׳ (2025), שאלה 7 – תשובה סופית"></figure></details>
+</article><article class="q" id="2025_winter-q7">
+  <h3><span class="moed">חורף תשפ״ה (2025)</span><span class="qn">שאלה 7</span></h3>
+  <figure class="qq"><img src="img/bagrut-571/2025_winter_q7.png" width="579" height="394" loading="lazy" alt="חורף תשפ״ה (2025), שאלה 7"></figure>
+  <details class="ans"><summary>הצגת התשובה הסופית</summary><figure class="qa"><img src="img/bagrut-571/2025_winter_s7.png" width="325" height="485" loading="lazy" alt="חורף תשפ״ה (2025), שאלה 7 – תשובה סופית"></figure></details>
+</article><article class="q" id="2024_summer-B-q7">
+  <h3><span class="moed">קיץ תשפ״ד, מועד ב׳ (2024)</span><span class="qn">שאלה 7</span></h3>
+  <figure class="qq"><img src="img/bagrut-571/2024_summer-B_q7.png" width="612" height="417" loading="lazy" alt="קיץ תשפ״ד, מועד ב׳ (2024), שאלה 7"></figure>
+  <details class="ans"><summary>הצגת התשובה הסופית</summary><figure class="qa"><img src="img/bagrut-571/2024_summer-B_s7.png" width="325" height="238" loading="lazy" alt="קיץ תשפ״ד, מועד ב׳ (2024), שאלה 7 – תשובה סופית"></figure></details>
+</article><article class="q" id="2024_summer-A-q7">
+  <h3><span class="moed">קיץ תשפ״ד, מועד א׳ (2024)</span><span class="qn">שאלה 7</span></h3>
+  <figure class="qq"><img src="img/bagrut-571/2024_summer-A_q7.png" width="700" height="548" loading="lazy" alt="קיץ תשפ״ד, מועד א׳ (2024), שאלה 7"></figure>
+  <details class="ans"><summary>הצגת התשובה הסופית</summary><figure class="qa"><img src="img/bagrut-571/2024_summer-A_s7.png" width="326" height="512" loading="lazy" alt="קיץ תשפ״ד, מועד א׳ (2024), שאלה 7 – תשובה סופית"></figure></details>
+</article><article class="q" id="2024_winter-q7">
+  <h3><span class="moed">חורף תשפ״ד (2024)</span><span class="qn">שאלה 7</span></h3>
+  <figure class="qq"><img src="img/bagrut-571/2024_winter_q7.png" width="473" height="410" loading="lazy" alt="חורף תשפ״ד (2024), שאלה 7"></figure>
+  <details class="ans"><summary>הצגת התשובה הסופית</summary><figure class="qa"><img src="img/bagrut-571/2024_winter_s7.png" width="325" height="529" loading="lazy" alt="חורף תשפ״ד (2024), שאלה 7 – תשובה סופית"></figure></details>
+</article><article class="q" id="2023_summer-A-q8">
+  <h3><span class="moed">קיץ תשפ״ג, מועד א׳ (2023)</span><span class="qn">שאלה 8</span></h3>
+  <figure class="qq"><img src="img/bagrut-571/2023_summer-A_q8.png" width="322" height="126" loading="lazy" alt="קיץ תשפ״ג, מועד א׳ (2023), שאלה 8"></figure>
+  <details class="ans"><summary>הצגת התשובה הסופית</summary><figure class="qa"><img src="img/bagrut-571/2023_summer-A_s8.png" width="310" height="102" loading="lazy" alt="קיץ תשפ״ג, מועד א׳ (2023), שאלה 8 – תשובה סופית"></figure></details>
+</article><article class="q" id="2023_winter-q7">
+  <h3><span class="moed">חורף תשפ״ג (2023)</span><span class="qn">שאלה 7</span></h3>
+  <figure class="qq"><img src="img/bagrut-571/2023_winter_q7.png" width="576" height="288" loading="lazy" alt="חורף תשפ״ג (2023), שאלה 7"></figure>
+  <details class="ans"><summary>הצגת התשובה הסופית</summary><figure class="qa"><img src="img/bagrut-571/2023_winter_s7.png" width="310" height="184" loading="lazy" alt="חורף תשפ״ג (2023), שאלה 7 – תשובה סופית"></figure></details>
+</article><article class="q" id="2022_summer-B-q7">
+  <h3><span class="moed">קיץ תשפ״ב, מועד ב׳ (2022)</span><span class="qn">שאלה 7</span></h3>
+  <figure class="qq"><img src="img/bagrut-571/2022_summer-B_q7.png" width="578" height="335" loading="lazy" alt="קיץ תשפ״ב, מועד ב׳ (2022), שאלה 7"></figure>
+  <details class="ans"><summary>הצגת התשובה הסופית</summary><figure class="qa"><img src="img/bagrut-571/2022_summer-B_s7.png" width="310" height="517" loading="lazy" alt="קיץ תשפ״ב, מועד ב׳ (2022), שאלה 7 – תשובה סופית"></figure></details>
+</article>
+<footer>המקור: משרד החינוך, פורטל תלמידים ובוגרים – פתרונות בחינות בגרות. השאלות מגרסה א׳ של כל שאלון; בבחינות של תשפ״ה ותשפ״ו לגרסאות ב׳ ו־ג׳ יש מספרים אחרים.</footer>
+</div>
+<script>
+document.getElementById('openall').onclick=()=>document.querySelectorAll('details.ans').forEach(d=>d.open=true);
+document.getElementById('closeall').onclick=()=>document.querySelectorAll('details.ans').forEach(d=>d.open=false);
+</script>
+<script src="font-size.js"></script>
+</body>
+</html>
