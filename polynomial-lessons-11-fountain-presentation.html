@@ -85,6 +85,15 @@
   .poly .pl{font-size:12px;font-weight:700;direction:rtl;white-space:nowrap}
   .poly .op{font-family:"Cambria Math","Times New Roman",serif;font-size:30px;font-weight:700;align-self:flex-start;line-height:1.15;padding:2px 0;color:var(--ink)}
   .poly.focus .pp{opacity:.28}.poly.focus .pp.on{opacity:1;box-shadow:inset 0 0 0 2px currentColor}
+  /* 3D scenes (three.js); the 2D drawing stays when 3D can't run */
+  .t3wrap{position:relative}
+  .t3{display:none;position:relative;height:440px;border-radius:14px;overflow:hidden;box-shadow:5px 5px 0 rgba(36,52,92,.10);background:#EAF3FB;cursor:grab}
+  .t3wrap.on .t3{display:block}.t3wrap.on .t3fb{display:none}
+  .t3 canvas{display:block}
+  .t3info{position:absolute;top:10px;right:10px;left:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;direction:rtl;pointer-events:none;z-index:2}
+  .t3info span{background:rgba(255,255,255,.92);border-radius:9px;padding:3px 10px;font-weight:700;font-size:14px;color:#24345C;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .t3info .ok{background:#1E9E78;color:#fff}.t3info .no{background:#E0533D;color:#fff}
+  .t3hint{position:absolute;bottom:8px;left:10px;font-size:12px;color:#5D6B86;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:8px;transition:opacity .4s;pointer-events:none}
 </style>
 </head>
 <body>
@@ -103,6 +112,8 @@
   <span id="cnt"></span>
   <button id="next" class="main">הבא ←</button>
 </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 /* ================= The model and the drawing helpers =================
    y(x) = 0.5 + 2x − 0.5x² : height (m) of the water jet at horizontal distance x (m) from the opening.
@@ -270,17 +281,152 @@ function pbFountain(){
   return `<svg viewBox="0 0 ${W} ${H}" ${PB_BOX}>${g}</svg>`;
 }
 
+
+/* ================= 3D scenes (three.js) =================
+   A plaza with the fountain: the jet is made of water drops that run along y(x) = 0.5 + 2x − 0.5x² (x along the ground, in metres).
+   Modes: 'problem' – a person 2 m tall walks under the jet (green when dry, red when wet) with a see-through plane at 2 m;
+          'open'    – the jet with its opening, top and landing marked;
+          'graph'   – a board with the graph behind the jet; the camera turns until the jet is seen from the side and lies exactly on the graph.
+   The camera turns slowly by itself; drag to turn it, scroll to zoom. Without WebGL or the library the 2D drawing stays. */
+const T3_MODES={problem:1,open:1,graph:1};
+const scene3D=(mode,fallback)=>`<div class="t3wrap"><div class="t3" data-mode="${mode}"><div class="t3info"></div><div class="t3hint">🖱️ גררו כדי לסובב</div></div><div class="t3fb">${fallback}</div></div>`;
+let T3=null;
+function stop3D(){ if(!T3) return; cancelAnimationFrame(T3.raf); try{T3.controls&&T3.controls.dispose(); T3.renderer.dispose(); T3.renderer.forceContextLoss();}catch(e){} T3=null; }
+function init3D(root){
+  stop3D();
+  const box=root.querySelector('.t3'); if(!box||!window.THREE) return;
+  let renderer; try{ renderer=new THREE.WebGLRenderer({antialias:true}); }catch(e){ return; }
+  const mode=box.dataset.mode, info=box.querySelector('.t3info');
+  box.parentNode.classList.add('on');
+  const W=box.clientWidth, H=box.clientHeight;
+  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1)); renderer.setSize(W,H);
+  renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  box.insertBefore(renderer.domElement,box.firstChild);
+  const scene=new THREE.Scene(); scene.background=new THREE.Color('#EAF3FB'); scene.fog=new THREE.Fog('#EAF3FB',16,34);
+  const cam=new THREE.PerspectiveCamera(38,W/H,.1,100);
+  scene.add(new THREE.HemisphereLight(0xffffff,0xA9BBCF,.85));
+  const sun=new THREE.DirectionalLight(0xffffff,.75); sun.position.set(4,10,7); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
+  Object.assign(sun.shadow.camera,{left:-8,right:8,top:8,bottom:-8}); scene.add(sun);
+  const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:0},o));
+  const add=(geo,m,x=0,y=0,z=0,sh=true)=>{const me=new THREE.Mesh(geo,m); me.position.set(x,y,z); me.castShadow=sh; me.receiveShadow=true; scene.add(me); return me;};
+  // the plaza: floor tiles and the fountain head
+  const floor=add(new THREE.PlaneGeometry(40,40),mat('#DCE4EE'),0,0,0,false); floor.rotation.x=-Math.PI/2;
+  const grid=new THREE.GridHelper(40,40,0xC3CFDD,0xC3CFDD); grid.position.y=.003; scene.add(grid);
+  add(new THREE.CylinderGeometry(.42,.48,.16,40),mat('#AEBBCD'),0,.08,0);
+  add(new THREE.CylinderGeometry(.36,.36,.02,40),mat('#7FC4FF',{transparent:true,opacity:.8}),0,.165,0,false);
+  add(new THREE.CylinderGeometry(.06,.08,.5,20),mat('#7D8CA5',{metalness:.4,roughness:.4}),0,.25,0);
+  // labels drawn on a canvas
+  const sprite=(text,color='#24345C',scale=.55,bg='rgba(255,255,255,.88)')=>{
+    const c=document.createElement('canvas'); c.width=512; c.height=128; const g=c.getContext('2d');
+    let fs=60; g.font=`bold ${fs}px Rubik, Arial, sans-serif`; while(g.measureText(text).width>440&&fs>28){fs-=4; g.font=`bold ${fs}px Rubik, Arial, sans-serif`;} const he=/[֐-׿]/.test(text); g.direction=he?'rtl':'ltr';
+    const w=Math.min(500,g.measureText(text).width+40);
+    g.fillStyle=bg; g.beginPath(); (g.roundRect?g.roundRect(256-w/2,14,w,100,26):g.rect(256-w/2,14,w,100)); g.fill();
+    g.fillStyle=color; g.textAlign='center'; g.textBaseline='middle'; g.fillText(text,256,66);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));
+    sp.scale.set(scale*4,scale,1); sp.renderOrder=10; scene.add(sp); return sp;};
+  // a ruler on the floor: distance from the opening
+  add(new THREE.BoxGeometry(4.6,.02,.08),mat('#24345C'),2.3,.012,1.1,false);
+  for(let x=0;x<=4;x++){ add(new THREE.BoxGeometry(.03,.03,.24),mat('#24345C'),x,.02,1.1,false); sprite(String(x),'#24345C',.32,'rgba(255,255,255,0)').position.set(x,.06,1.45); }
+  sprite('x (מטרים)','#5D6B86',.3,'rgba(255,255,255,0)').position.set(4.4,.06,1.75);
+  // the jet: a thin stream and drops running along the parabola
+  const Yf=x=>.5+2*x-.5*x*x, XL=2+Math.sqrt(5);
+  const pts=[]; for(let i=0;i<=60;i++){const x=XL*i/60; pts.push(new THREE.Vector3(x,Yf(x),0));}
+  add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),120,.035,8,false),mat('#8FCBFF',{transparent:true,opacity:.45}),0,0,0,false);
+  const N=360, drops=new THREE.InstancedMesh(new THREE.SphereGeometry(.045,8,6),mat('#2E8BEA',{roughness:.2,metalness:.1,transparent:true,opacity:.9}),N);
+  drops.castShadow=true; scene.add(drops);
+  const ph=Array.from({length:N},(_,i)=>[i/N,(Math.random()-.5)*.07,(Math.random()-.5)*.07]), M4=new THREE.Matrix4();
+  const splash=add(new THREE.TorusGeometry(.18,.025,8,32),mat('#8FCBFF',{transparent:true,opacity:.8}),XL,.02,0,false); splash.rotation.x=-Math.PI/2;
+  // what each mode adds
+  let person=null, plane=null, dryZone=null, drop=null, vline=null, hline=null, board=null;
+  const userMoved={v:false};
+  if(mode==='problem'){
+    person=new THREE.Group(); const pm=mat('#1E9E78');
+    const part=(geo,x,y,z,rz=0)=>{const m=new THREE.Mesh(geo,pm); m.position.set(x,y,z); m.rotation.z=rz; m.castShadow=true; person.add(m);};
+    part(new THREE.CylinderGeometry(.07,.07,.9,12),0,.45,.09); part(new THREE.CylinderGeometry(.07,.07,.9,12),0,.45,-.09);
+    part(new THREE.CylinderGeometry(.17,.14,.72,16),0,1.26,0); part(new THREE.SphereGeometry(.17,20,16),0,1.81,0);
+    part(new THREE.CylinderGeometry(.05,.05,.65,10),0,1.22,.25); part(new THREE.CylinderGeometry(.05,.05,.65,10),0,1.22,-.25);
+    person.userData.mat=pm; scene.add(person);
+    plane=add(new THREE.PlaneGeometry(4.6,1.4),mat('#FF7A59',{transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false}),2.3,2,0,false); plane.rotation.x=-Math.PI/2;
+    const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(4.6,1.4)),new THREE.LineBasicMaterial({color:'#FF7A59'})); edge.rotation.x=-Math.PI/2; edge.position.set(2.3,2,0); scene.add(edge);
+    sprite('גובה 2 מ׳','#E0533D',.3).position.set(4.75,2.05,.5);
+    dryZone=add(new THREE.PlaneGeometry(2,1.4),mat('#1E9E78',{transparent:true,opacity:0,depthWrite:false}),2,.01,0,false); dryZone.rotation.x=-Math.PI/2;
+    cam.position.set(-1.6,3.4,6.6);
+  }
+  if(mode==='open'){
+    sprite('פתח: 0.5 מ׳','#2BB3A3',.34).position.set(-.2,.95,0);
+    sprite('שיא: 2.5 מ׳','#24345C',.36).position.set(2,3,0);
+    sprite('נחיתה: 4.24 מ׳','#E0533D',.34).position.set(XL,.5,0);
+    const dl=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(2,2.5,0),new THREE.Vector3(2,0,0)]),new THREE.LineDashedMaterial({color:'#24345C',dashSize:.08,gapSize:.06})); dl.computeLineDistances(); scene.add(dl);
+    cam.position.set(-.8,2.6,6.8);
+  }
+  if(mode==='graph'){
+    // the board with the graph, behind the jet
+    board=new THREE.Group(); scene.add(board);
+    const bm=new THREE.Mesh(new THREE.PlaneGeometry(5.2,3.6),mat('#FFFFFF',{transparent:true,opacity:.92})); bm.position.set(2.3,1.6,-.32); bm.receiveShadow=true; board.add(bm);
+    const gl=[]; for(let x=0;x<=4.5;x+=.5) gl.push(new THREE.Vector3(x,0,-.31),new THREE.Vector3(x,3,-.31)); for(let y=0;y<=3;y+=.5) gl.push(new THREE.Vector3(0,y,-.31),new THREE.Vector3(4.5,y,-.31));
+    board.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(gl),new THREE.LineBasicMaterial({color:'#DCE4EE'})));
+    board.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,3.1,-.3),new THREE.Vector3(0,0,-.3),new THREE.Vector3(4.7,0,-.3)]),new THREE.LineBasicMaterial({color:'#5D6B86'})));
+    const cp=[]; for(let i=0;i<=80;i++){const x=XL*i/80; cp.push(new THREE.Vector3(x,Yf(x),-.29));}
+    board.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cp),120,.025,6,false),new THREE.MeshBasicMaterial({color:'#7C6CF2'})));
+    for(let y=0;y<=3;y++) sprite(String(y),'#5D6B86',.28,'rgba(255,255,255,0)').position.set(-.25,y,-.28);
+    sprite('y(x) = 0.5 + 2x − 0.5x²','#7C6CF2',.45).position.set(3.3,3.3,-.28);
+    drop=add(new THREE.SphereGeometry(.1,20,16),mat('#E0533D'),0,.5,0);
+    const dm=new THREE.LineDashedMaterial({color:'#24345C',dashSize:.06,gapSize:.05});
+    vline=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),dm); scene.add(vline);
+    hline=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),dm.clone()); scene.add(hline);
+    cam.position.set(-1.8,3,6.4);
+  }
+  const target=new THREE.Vector3(2.1,1.25,0); cam.lookAt(target);
+  let controls=null;
+  if(THREE.OrbitControls){ controls=new THREE.OrbitControls(cam,renderer.domElement); controls.target.copy(target); controls.enableDamping=true;
+    controls.minDistance=3; controls.maxDistance=14; controls.maxPolarAngle=Math.PI/2-.05; controls.enablePan=false;
+    controls.autoRotate=mode!=='graph'; controls.autoRotateSpeed=.6;
+    controls.addEventListener('start',()=>{userMoved.v=true; controls.autoRotate=false; box.querySelector('.t3hint').style.opacity=0;}); }
+  const fmt2=v=>(Math.round(v*100)/100).toString();
+  const t0=performance.now();
+  T3={renderer,controls,raf:0};
+  const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+  const camA=new THREE.Vector3(-1.8,3,6.4), camB=new THREE.Vector3(2.25,1.5,10.5);
+  function frame(){
+    if(!box.isConnected){ stop3D(); return; }
+    const t=(performance.now()-t0)/1000;
+    for(let i=0;i<N;i++){const s=(ph[i][0]+t*.2)%1, x=s*XL; M4.makeTranslation(x,Yf(x)+ph[i][1],ph[i][2]); drops.setMatrixAt(i,M4);}
+    drops.instanceMatrix.needsUpdate=true;
+    const k=1+.35*Math.sin(t*9); splash.scale.set(k,k,1);
+    if(person){
+      const P=16, u=(t%P)/P, x=.7+3.8*(u<.5?ease(u*2):ease(2-u*2)), jy=Yf(x), dry=jy>2;
+      person.position.set(x,0,0); person.rotation.y=u<.5?0:Math.PI;
+      person.userData.mat.color.set(dry?'#1E9E78':'#E0533D');
+      if(t>16) dryZone.material.opacity=Math.min(.28,(t-16)*.1);
+      info.innerHTML=`<span>x = <b>${fmt2(x)}</b> מ׳</span><span>הסילון בגובה <b>${fmt2(jy)}</b> מ׳</span><span class="${dry?'ok':'no'}">${dry?'יבש ✓':'נרטב ✗'}</span>`;
+    }
+    if(drop){
+      const s=(t*.12)%1, x=s*XL, y=Yf(x); drop.position.set(x,y,0);
+      vline.geometry.setFromPoints([new THREE.Vector3(x,y,0),new THREE.Vector3(x,0,0)]); vline.computeLineDistances();
+      hline.geometry.setFromPoints([new THREE.Vector3(x,y,-.27),new THREE.Vector3(0,y,-.27)]); hline.computeLineDistances();
+      if(!userMoved.v){ const P=18, u=(t%P)/P, w=u<.35?ease(u/.35):u<.65?1:1-ease((u-.65)/.35); cam.position.lerpVectors(camA,camB,w); if(controls) controls.update(); else cam.lookAt(target);
+        info.innerHTML=w>.98?'<span class="ok">מהצד: הסילון מכסה בדיוק את הגרף</span>':`<span>x = <b>${fmt2(x)}</b></span><span>y = <b>${fmt2(y)}</b></span>`; }
+      else info.innerHTML=`<span>x = <b>${fmt2(x)}</b></span><span>y = <b>${fmt2(y)}</b></span>`;
+    }
+    if(mode==='open') info.innerHTML='<span>המים יוצאים בגובה 0.5 מ׳, עולים עד 2.5 מ׳ ונוחתים במרחק 4.24 מ׳</span>';
+    if(controls&&!(drop&&!userMoved.v)) controls.update();
+    renderer.render(scene,cam);
+    T3.raf=requestAnimationFrame(frame);
+  }
+  frame();
+}
+
 const STEPS=[
  {tag:'הבעיה',title:'איפה אפשר לעבור בלי להירטב?',
   body:()=>`במזרקה בכיכר יוצא סילון מים מפתח נמוך, עולה בקשת ונוחת על המרצפות.<br>
    אדם בגובה <b>2 מ׳</b> רוצה לעבור <b>מתחת</b> לסילון בלי להירטב.<br><br>
-   משמאל: אותו אדם בשלושה מקומות. קרוב לפתח הוא נרטב, באמצע הוא יבש, וקרוב לנחיתה שוב נרטב.<br><br>
+   משמאל: אדם הולך מתחת לסילון. כשהסילון נמוך מ־2 מ׳ הוא נרטב, וכשהסילון גבוה ממנו הוא יבש. אפשר לסובב את הסצנה בגרירה.<br><br>
    <b>שאלות:</b>
    <ul class="why"><li>מה הגובה המקסימלי של הסילון, ובאיזה מרחק מהפתח?</li>
    <li>איפה המים פוגעים בקרקע?</li>
    <li><b>בדיוק בין אילו מרחקים</b> האדם יכול לעמוד?</li></ul>
    <div class="tip">💡 נחשו: איפה עובר הגבול בין "נרטב" ל"יבש"? ואיך אפשר למצוא אותו בדיוק, בלי לנסות כל נקודה?</div>`,
-  scene:()=>A(.1,pbFountain())},
+  scene:()=>A(.1,scene3D('problem',pbFountain()))},
 
  {tag:'פתיחה',title:'מזרקה: גובה הסילון לפי המרחק',
   body:()=>`במזרקה בכיכר יוצא סילון מים מפתח בגובה <b>0.5 מ׳</b> ונוחת על המרצפות.<br>
@@ -291,14 +437,14 @@ const STEPS=[
    <li><b>הכיוון שבו המים יוצאים</b> – האיבר ${L_('2x')}. על כל מטר קדימה המים עולים 2 מ׳. בלי כבידה הם היו ממשיכים כך בקו ישר.</li>
    <li><b>השפעת הכבידה</b> – האיבר ${L_('−0.5x²')}. הכבידה מעקמת את הסילון למטה, וככל שהמים מתרחקים – יותר.</li></ol>
    זו פונקציה <b>ממעלה שנייה</b>, כמו בזריקת הכדור. הגרף שלה פרבולה.`,
-  scene:()=>A(.1,JET([[2,2.5,'שיא',COL.navy],[XL,0,'נחיתה',LOSS,-4]]))},
+  scene:()=>A(.1,scene3D('open',JET([[2,2.5,'שיא',COL.navy],[XL,0,'נחיתה',LOSS,-4]])))},
 
  {tag:'הסילון',title:'הגרף הוא הצורה של הסילון',
   body:()=>`בזריקת הכדור הגרף היה <b>גובה לפי זמן</b>: הכדור זז רק למעלה ולמטה, והגרף הראה את התנועה לאורך הזמן.<br><br>
    כאן המשתנה הוא <b>המרחק</b> ${L_('x')}. לכן הגרף הוא <b>בדיוק הצורה של הסילון</b>: כל טיפה יוצאת מהפתח ועוברת לאורך הקו.<br><br>
-   <b>משמאל:</b> עמודה עם הגובה של הטיפה. היא עולה, מגיעה לשיא ויורדת עד המרצפות.<br>
+   <b>משמאל:</b> מאחורי הסילון עומד לוח עם הגרף. המצלמה מסתובבת עד שרואים את המזרקה מהצד – ואז הסילון מכסה בדיוק את הגרף. הטיפה האדומה מראה את ${L_('x')} (המרחק) ואת ${L_('y')} (הגובה).<br>
    <div class="tip">💡 בשקפים הבאים נפרק את הנוסחה לחלקים, ונלמד לחשב: מה הגובה בכל מרחק, איפה השיא, איפה המים נוחתים ואיפה אפשר לעבור מתחת לסילון.</div>`,
-  scene:()=>A(.1,JET([]))},
+  scene:()=>A(.1,scene3D('graph',JET([])))},
 
  {tag:'חלק 1',title:'גובה הפתח',
   body:()=>`החלק הראשון של הפונקציה הוא המספר ${L_('0.5')}.<br>
@@ -455,7 +601,7 @@ function render(isNew){
   document.getElementById('next').disabled=cur===STEPS.length-1;
   const el=items.querySelector('li.cur'); if(el) el.scrollIntoView({block:'center'});
 }
-function showScene(i){ stage.innerHTML=STEPS[i].scene(); stage.scrollTop=0; }
+function showScene(i){ stage.innerHTML=STEPS[i].scene(); stage.scrollTop=0; if(window.init3D) init3D(stage); }
 function go(i,same){
   if(i<0||i>=STEPS.length) return;
   const isNew=i>shown&&!same; if(i>shown) shown=i;

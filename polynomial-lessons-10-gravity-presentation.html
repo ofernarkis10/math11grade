@@ -80,6 +80,15 @@
   li.cur table.sub{font-size:16px}
   li.cur table.sub[style*='13.5px'] td{padding:2px 6px}
   .legend{display:flex;gap:14px;justify-content:center;font-size:13px;font-weight:700;margin:4px 0}
+  /* 3D scenes (three.js); the 2D drawing stays when 3D can't run */
+  .t3wrap{position:relative}
+  .t3{display:none;position:relative;height:440px;border-radius:14px;overflow:hidden;box-shadow:5px 5px 0 rgba(36,52,92,.10);background:#EAF3FB;cursor:grab}
+  .t3wrap.on .t3{display:block}.t3wrap.on .t3fb{display:none}
+  .t3 canvas{display:block}
+  .t3info{position:absolute;top:10px;right:10px;left:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;direction:rtl;pointer-events:none;z-index:2}
+  .t3info span{background:rgba(255,255,255,.92);border-radius:9px;padding:3px 10px;font-weight:700;font-size:14px;color:#24345C;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .t3info .ok{background:#1E9E78;color:#fff}.t3info .no{background:#E0533D;color:#fff}
+  .t3hint{position:absolute;bottom:8px;left:10px;font-size:12px;color:#5D6B86;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:8px;transition:opacity .4s;pointer-events:none}
 </style>
 </head>
 <body>
@@ -98,6 +107,8 @@
   <span id="cnt"></span>
   <button id="next" class="main">הבא ←</button>
 </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 /* ================= The model and the drawing helpers =================
    A ball dropped from a 320 m tower, no air resistance, g ≈ 10 m/s².
@@ -425,6 +436,135 @@ function pbFall(){
   return `<svg viewBox="0 0 ${W} ${H}" ${PB_BOX}>${g}</svg>`;
 }
 
+
+/* ================= 3D scenes (three.js) =================
+   Scale: 1 unit = 10 m. The tower is 320 m (32 units); the ball falls d = 5t² metres, 8 s to the ground.
+   Modes: 'fall'   – the ball falls from the tower again and again, a see-through copy stays at every whole second;
+          'strobe4', 'strobe8' – the same, with the distance fallen written next to every copy (up to 4 or 8 s);
+          'space'  – an asteroid drifts at a steady speed (equal gaps every second); then a ball rests on a tower in space
+                     until the Earth appears below it and pulls it down (growing gaps).
+   The camera turns slowly by itself; drag to turn it, scroll to zoom. Without WebGL or the library the 2D drawing stays. */
+const scene3D=(mode,fallback)=>`<div class="t3wrap"><div class="t3" data-mode="${mode}"><div class="t3info"></div><div class="t3hint">🖱️ גררו כדי לסובב</div></div><div class="t3fb">${fallback}</div></div>`;
+let T3=null;
+function stop3D(){ if(!T3) return; cancelAnimationFrame(T3.raf); try{T3.controls&&T3.controls.dispose(); T3.renderer.dispose(); T3.renderer.forceContextLoss();}catch(e){} T3=null; }
+function init3D(root){
+  stop3D();
+  const box=root.querySelector('.t3'); if(!box||!window.THREE) return;
+  let renderer; try{ renderer=new THREE.WebGLRenderer({antialias:true}); }catch(e){ return; }
+  const mode=box.dataset.mode, info=box.querySelector('.t3info'), space=mode==='space';
+  box.parentNode.classList.add('on');
+  const W=box.clientWidth, H=box.clientHeight;
+  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1)); renderer.setSize(W,H);
+  renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  box.insertBefore(renderer.domElement,box.firstChild);
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color(space?'#0B1430':'#DCEBFA'); if(!space) scene.fog=new THREE.Fog('#DCEBFA',160,320);
+  const cam=new THREE.PerspectiveCamera(40,W/H,.1,600);
+  scene.add(new THREE.HemisphereLight(0xffffff,space?0x3a4a78:0x7E93AA,space?.9:.5));
+  const sun=new THREE.DirectionalLight(0xffffff,space?.9:.7); sun.position.set(30,60,40); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
+  Object.assign(sun.shadow.camera,{left:-30,right:30,top:40,bottom:-10,far:200}); scene.add(sun);
+  const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:0},o));
+  const add=(geo,m,x=0,y=0,z=0,sh=true)=>{const me=new THREE.Mesh(geo,m); me.position.set(x,y,z); me.castShadow=sh; me.receiveShadow=true; scene.add(me); return me;};
+  const sprite=(text,color='#24345C',scale=2,bg='rgba(255,255,255,.9)')=>{
+    const c=document.createElement('canvas'); c.width=512; c.height=128; const g=c.getContext('2d');
+    let fs=60; g.font=`bold ${fs}px Rubik, Arial, sans-serif`; while(g.measureText(text).width>440&&fs>28){fs-=4; g.font=`bold ${fs}px Rubik, Arial, sans-serif`;}
+    g.direction=/[֐-׿]/.test(text)?'rtl':'ltr';
+    const w=Math.min(500,g.measureText(text).width+40);
+    g.fillStyle=bg; g.beginPath(); (g.roundRect?g.roundRect(256-w/2,14,w,100,26):g.rect(256-w/2,14,w,100)); g.fill();
+    g.fillStyle=color; g.textAlign='center'; g.textBaseline='middle'; g.fillText(text,256,66);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));
+    sp.scale.set(scale*4,scale,1); sp.renderOrder=10; scene.add(sp); return sp;};
+  const ballMat=mat('#FF7A59',{roughness:.35}), ghostMat=mat('#FF7A59',{transparent:true,opacity:.4,roughness:.35,emissive:'#5a2010'});
+  const fmt1=v=>(Math.round(v*10)/10).toString();
+  let tick=()=>{}; const target=new THREE.Vector3();
+
+  if(!space){
+    // ground, a few low buildings, the tower and a measuring pole
+    const g0=add(new THREE.PlaneGeometry(400,400),mat('#8DB87A'),0,0,0,false); g0.rotation.x=-Math.PI/2;
+    const plaza=add(new THREE.PlaneGeometry(26,26),mat('#C2CCD8'),0,.02,0,false); plaza.rotation.x=-Math.PI/2;
+    [[-16,-10,6,5],[14,-14,8,7],[-12,14,5,4],[18,10,6,9],[-24,2,4,6]].forEach(([x,z,w,h])=>add(new THREE.BoxGeometry(w,h,w),mat('#A9B6C8'),x,h/2,z));
+    add(new THREE.BoxGeometry(5,32,5),mat('#8796AE',{roughness:.5}),-3.2,16,0);
+    for(let y=2;y<32;y+=2.2) add(new THREE.BoxGeometry(5.06,.5,5.06),mat('#6E7D97'),-3.2,y,0,false);
+    add(new THREE.BoxGeometry(7.6,.5,6),mat('#5D6B86'),-2.2,32.25,0);      // the balcony the ball drops from
+    add(new THREE.CylinderGeometry(.06,.06,6,8),mat('#5D6B86'),-3.2,35.5,0);
+    // the measuring pole: every 40 m
+    add(new THREE.BoxGeometry(.25,32,.25),mat('#24345C'),-8.6,16,-2.5,false);
+    for(let m=0;m<=320;m+=40){ add(new THREE.BoxGeometry(1,.15,.15),mat('#24345C'),-8.6,32-m/10,-2.5,false); sprite(m+' מ׳','#24345C',2.2,'rgba(255,255,255,.8)').position.set(-12.6,32-m/10,-2.5); }
+    sprite('נפל:','#5D6B86',1.6,'rgba(255,255,255,0)').position.set(-12.6,34.6,-2.5);
+    const ball=add(new THREE.SphereGeometry(.7,24,18),ballMat,1,31.8,0);
+    const shadow=add(new THREE.CircleGeometry(.9,24),new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.18}),1,.04,0,false); shadow.rotation.x=-Math.PI/2;
+    const N=mode==='strobe4'?4:8, labels=mode!=='fall';
+    const ghosts=[]; for(let k=0;k<=N;k++){ const gm=add(new THREE.SphereGeometry(.7,20,14),ghostMat,1,31.8-k*k*.5,0,false); gm.visible=false;
+      const lb=labels&&k>0?sprite(`${k} ש׳ · ${5*k*k} מ׳`,'#E0533D',2):null; if(lb){lb.position.set(k%2?7.2:13.2,31.8-k*k*.5,2.5); lb.visible=false;}
+      ghosts.push([gm,lb]); }
+    const FALL=8, P=FALL+4;
+    target.set(0,17,0); cam.position.set(40,26,60);
+    tick=t=>{
+      const u=t%P, tf=Math.min(Math.min(u,FALL),N===4?4:8), d=5*tf*tf, y=31.8-d/10;
+      const stopAt=N===4?4:FALL, done=u>=stopAt;
+      ball.position.y=Math.max(.7,y); shadow.material.opacity=.08+.2*(1-y/32);
+      ghosts.forEach(([gm,lb],k)=>{ const on=tf>=k-1e-6; gm.visible=on; if(lb) lb.visible=on; });
+      const v=10*tf;
+      info.innerHTML=`<span>t = <b>${fmt1(tf)}</b> ש׳</span><span>נפל <b>${Math.round(d)}</b> מ׳</span><span>מהירות <b>${Math.round(v)}</b> מ׳/ש׳</span>`+(done&&N===8?'<span class="ok">פוגע בקרקע אחרי 8 שניות</span>':'');
+    };
+  } else {
+    // stars
+    const sv=[]; for(let i=0;i<1500;i++){const r=150+Math.random()*150, a=Math.random()*Math.PI*2, b=Math.acos(2*Math.random()-1); sv.push(r*Math.sin(b)*Math.cos(a),r*Math.cos(b),r*Math.sin(b)*Math.sin(a));}
+    const sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.Float32BufferAttribute(sv,3));
+    scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:.8,sizeAttenuation:true})));
+    // part 1: the asteroid, steady speed
+    const ag=new THREE.IcosahedronGeometry(1.3,1), pa=ag.attributes.position; for(let i=0;i<pa.count;i++){const f=.8+Math.random()*.4; pa.setXYZ(i,pa.getX(i)*f,pa.getY(i)*f,pa.getZ(i)*f);} ag.computeVertexNormals();
+    const rock=mat('#C9BDB2',{flatShading:true,roughness:.9,emissive:'#3a332d'});
+    const ast=add(ag,rock,-12,3.5,0);
+    const aGhosts=[]; for(let k=0;k<=8;k++){ const gm=add(ag,mat('#C9BDB2',{flatShading:true,transparent:true,opacity:.4,emissive:'#5a524b'}),-12+k*3,3.5,0,false); gm.visible=false; aGhosts.push(gm); }
+    // part 2: a tower in space with a ball; the Earth appears below
+    const tower=new THREE.Group(); scene.add(tower);
+    const tw=new THREE.Mesh(new THREE.BoxGeometry(2,10,2),mat('#8796AE')); tw.position.set(-2,0,0); tower.add(tw);
+    const top=new THREE.Mesh(new THREE.BoxGeometry(3.6,.3,2.4),mat('#5D6B86')); top.position.set(-1.3,5.15,0); tower.add(top);
+    const ball=new THREE.Mesh(new THREE.SphereGeometry(.6,24,18),ballMat); ball.position.set(-.2,5.9,0); tower.add(ball);
+    const bGhosts=[]; for(let k=0;k<=3;k++){ const gm=new THREE.Mesh(new THREE.SphereGeometry(.6,20,14),ghostMat); gm.position.set(-.2,5.9-k*k*.75,0); gm.visible=false; tower.add(gm); bGhosts.push(gm); }
+    const earth=new THREE.Mesh(new THREE.SphereGeometry(40,48,32),mat('#2E7BD6',{roughness:.8,transparent:true,opacity:0}));
+    earth.position.set(0,-48,0); scene.add(earth);
+    const land=new THREE.Mesh(new THREE.SphereGeometry(40.2,48,32,0,2,0.2,1.2),mat('#4FA36B',{transparent:true,opacity:0})); land.position.copy(earth.position); scene.add(land);
+    target.set(0,3,0); cam.position.set(8,10,34);
+    const A=9, B=22;     // part 1 lasts A s, part 2 until B
+    tick=t=>{
+      const u=t%B;
+      if(u<A){ tower.visible=false; ast.visible=true; aGhosts.forEach(g=>g.visible=false);
+        const tt=Math.min(u,8); ast.position.x=-12+tt*3; ast.rotation.x=u*.6; ast.rotation.y=u*.4;
+        aGhosts.forEach((g,k)=>g.visible=tt>=k);
+        earth.material.opacity=0; land.material.opacity=0;
+        info.innerHTML=`<span>אסטרואיד בחלל · t = <b>${fmt1(tt)}</b> ש׳</span><span class="ok">אין כוח: אותו מרחק בכל שנייה</span>`;
+      } else {
+        ast.visible=false; aGhosts.forEach(g=>g.visible=false); tower.visible=true;
+        const w=u-A, appear=4, fall=Math.max(0,w-appear-1.2);
+        const op=Math.min(1,Math.max(0,(w-appear)/1.2)); earth.material.opacity=op; land.material.opacity=op;
+        const tf=Math.min(fall,3.7), d=tf*tf*.75; ball.position.y=5.9-d;
+        bGhosts.forEach((g,k)=>g.visible=fall>0&&tf>=k&&k>0);
+        info.innerHTML=w<appear?'<span>כדור על מגדל בחלל</span><span class="ok">אין כוח: הכדור נשאר במקום</span>'
+          :fall<=0?'<span class="no">כדור הארץ מופיע ומושך…</span>'
+          :`<span>t = <b>${fmt1(tf)}</b> ש׳</span><span class="no">יש כוח: המרווחים גדלים</span>`;
+      }
+    };
+  }
+  cam.lookAt(target);
+  let controls=null;
+  if(THREE.OrbitControls){ controls=new THREE.OrbitControls(cam,renderer.domElement); controls.target.copy(target); controls.enableDamping=true;
+    controls.minDistance=12; controls.maxDistance=120; controls.maxPolarAngle=space?Math.PI:Math.PI/2-.03; controls.enablePan=false;
+    controls.autoRotate=true; controls.autoRotateSpeed=.5;
+    controls.addEventListener('start',()=>{controls.autoRotate=false; box.querySelector('.t3hint').style.opacity=0;}); }
+  const t0=performance.now();
+  T3={renderer,controls,raf:0};
+  function frame(){
+    if(!box.isConnected){ stop3D(); return; }
+    tick((performance.now()-t0)/1000);
+    if(controls) controls.update();
+    renderer.render(scene,cam);
+    T3.raf=requestAnimationFrame(frame);
+  }
+  frame();
+}
+
 const STEPS=[
  {tag:'הבעיה',title:'למה הכדור נופל מהר יותר ויותר?',
   body:()=>`מצלמים שני גופים <b>פעם בשנייה</b>:
@@ -445,8 +585,8 @@ const STEPS=[
    כדי לענות צריך להבין שני דברים:
    <ol class="why"><li><b>התמדה</b> – גוף שומר על המהירות שיש לו.</li>
    <li><b>כוח הכבידה</b> – כוח שפועל על הכדור <b>כל הזמן</b>.</li></ol>
-   (נניח שאין התנגדות של האוויר.)`,
-  scene:()=>tower2(0,false)},
+   (נניח שאין התנגדות של האוויר.)<br><br>משמאל: המגדל בתלת־ממד. בכל שנייה נשאר עותק שקוף של הכדור – שימו לב למרווחים. אפשר לסובב את הסצנה בגרירה.`,
+  scene:()=>scene3D('fall',tower2(0,false))},
 
  {tag:'התמדה',title:'חוק ההתמדה: גוף שומר על המהירות שלו',
   body:()=>`<b>התמדה</b>: גוף שזז ממשיך לזוז <b>באותה מהירות ובאותו כיוון</b>, כל עוד שום כוח לא משנה את התנועה שלו.<br><br>
@@ -455,7 +595,7 @@ const STEPS=[
    <div class="tip">💡 בלי כוח – המהירות לא משתנה. הגוף "זוכר" את המהירות שהייתה לו.</div>
    <b>ועכשיו:</b> שמים כדור בראש מגדל בחלל. אין שום כוח, ולכן הכדור <b>נשאר במקום</b> – גם המהירות 0 נשמרת.<br>
    פתאום מופיע מתחתיו <b>כדור הארץ</b> – ומתחיל למשוך את הכדור. רק עכשיו, כשיש כוח, הכדור מתחיל לזוז.`,
-  scene:()=>space2()+spaceTower()},
+  scene:()=>scene3D('space',space2()+spaceTower())},
 
  {tag:'כוח הכבידה',title:'מהנפילה במגדל לגרף',
   body:()=>`כדור הארץ מושך את הכדור <b>בכל רגע</b> ומוסיף לו <b>10 מ׳/ש׳ בכל שנייה</b>; ההתמדה שומרת את המהירות שנצברה.<br>
@@ -481,14 +621,14 @@ const STEPS=[
    בשנייה השנייה היא עולה מ־10 ל־20, בממוצע 15 – הכדור נופל 15 מ׳. וכך הלאה:
    ${fallTable(4)}
    <div class="tip">💡 בצילום כל שנייה, המרחקים בין התמונות <b>הולכים וגדלים</b>: 5, 15, 25, 35 – בכל שנייה 10 מ׳ יותר מבשנייה הקודמת.</div>`,
-  scene:()=>tower2(4)},
+  scene:()=>scene3D('strobe4',tower2(4))},
 
  {tag:'התשובה',title:'כמה זמן נופל הכדור 320 מ׳?',
   body:()=>`ממשיכים את הטבלה עד שהכדור עבר 320 מ׳:
    ${fallTable(8)}
    <div class="ans">✓ אחרי 8 שניות הכדור פוגע בקרקע, במהירות 80 מ׳/ש׳ – כמעט 300 קמ״ש.</div>
    בפועל התנגדות האוויר מאטה כדור אמיתי, ולכן הוא יפגע לאט יותר.`,
-  scene:()=>tower2(8)},
+  scene:()=>scene3D('strobe8',tower2(8))},
 
  {tag:'צבירה',title:'צוברים את המהירויות – ומקבלים את המיקום',
   body:()=>`בשקף 3 עברנו מהמיקום להפרשים – למהירות. עכשיו נלך בכיוון ההפוך.<br>
@@ -549,7 +689,7 @@ const STEPS=[
    <li>יחד: המהירות גדלה בכל שנייה – ${L_('v(t) = 10t')} – והמרחק גדל מהר יותר – ${L_('d(t) = 5t²')}.</li>
    <li><b>צעד אחרי צעד:</b> כמו בפונקציות גדילה, הערך החדש נבנה מהערך הקודם. בגדילה כופלים, בנפילה מוסיפים.</li></ul>
    <div class="ans">✓ כדור שנופל מגובה 320 מ׳ פוגע בקרקע אחרי 8 שניות, במהירות 80 מ׳/ש׳.</div>`,
-  scene:()=>tower2(8)},
+  scene:()=>scene3D('strobe8',tower2(8))},
 ];
 
 /* ================= Engine ================= */
@@ -565,7 +705,7 @@ function render(isNew){
   document.getElementById('next').disabled=cur===STEPS.length-1;
   const el=items.querySelector('li.cur'); if(el) el.scrollIntoView({block:'center'});
 }
-function showScene(i){ stage.innerHTML=STEPS[i].scene(); stage.scrollTop=0; }
+function showScene(i){ stage.innerHTML=STEPS[i].scene(); stage.scrollTop=0; if(window.init3D) init3D(stage); }
 function go(i,same){
   if(i<0||i>=STEPS.length) return;
   const isNew=i>shown&&!same; if(i>shown) shown=i;
