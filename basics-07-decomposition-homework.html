@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>עבודת בית: פירוק פונקציה לחלקים · מכפלה ופונקציה מורכבת · 90 שאלות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false})"></script>
+<style>
+/* Homework: splitting a function into its parts. A: 30 MCQ on products f = g·h, B: 30 MCQ on composite functions (letter method a, b),
+   C: 15 open products, D: 15 open composites. Clicking an option shows right/wrong (the explanation stays closed until its button is clicked); open questions have a folding answer.
+   Explanations in the site format: sentences on the right, every expression on its own line on the left. Printing hides answers. */
+:root{--bg:#f3f5f7;--paper:#fff;--ink:#1c2633;--muted:#5b6878;--line:#d9dfe6;--accent:#1f6f8b;--accent-soft:#e3f0f5;--mark:#b4561e;--mark-soft:#fbeee5;--ok:#2f7a4a;--ok-soft:#e5f3ea;--bad:#b3261e;--bad-soft:#fbe9e7;
+  --f-display:"Frank Ruhl Libre","David",Georgia,serif;--f-body:"Assistant","Arial Hebrew",Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--paper:#1c242e;--ink:#e6ebf0;--muted:#9aa7b5;--line:#2e3a47;--accent:#6cc0dc;--accent-soft:#1f3442;--mark:#f0a070;--mark-soft:#3a2a20;--ok:#7fd19b;--ok-soft:#1d3426;--bad:#f2a49c;--bad-soft:#3d2220}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.65}
+.wrap{max-width:860px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:var(--f-display);margin:0;line-height:1.25} h1{font-size:2rem} h2{font-size:1.4rem;color:var(--accent)}
+p{margin:0}
+.m{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+header{display:flex;flex-direction:column;gap:8px}
+.back{color:var(--accent);font-weight:600;text-decoration:none;font-size:.95rem;width:fit-content}
+.eyebrow{font-size:.8rem;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.lead{color:var(--muted)}
+.idrow{display:flex;gap:24px;flex-wrap:wrap;font-weight:600}
+.idrow span{flex:1;min-width:180px;border-bottom:1.5px solid var(--ink);padding-bottom:2px}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px}
+nav.toc a{background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:2px 14px;text-decoration:none;color:var(--accent);font-weight:600;font-size:.95rem}
+.rules{background:var(--accent-soft);border-radius:10px;padding:12px 16px;line-height:1.9}
+.sec-h{display:flex;align-items:baseline;gap:10px;margin-top:14px;flex-wrap:wrap}
+.sec-h small{color:var(--muted);font-weight:600;font-size:.95rem}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 18px 14px;display:flex;flex-direction:column;gap:10px;break-inside:avoid}
+.q-head{display:flex;gap:10px;align-items:baseline}
+.q-num{font-family:var(--f-display);font-weight:700;font-size:1.15rem;color:var(--accent);white-space:nowrap}
+.stem{flex:1;line-height:1.9}
+.opts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+.opts.wide{grid-template-columns:1fr}
+@media (max-width:640px){.opts{grid-template-columns:1fr}}
+.opts button{font:inherit;color:inherit;width:100%;display:flex;gap:10px;align-items:center;text-align:start;background:none;border:1px solid transparent;border-radius:8px;padding:4px 8px;cursor:pointer}
+.opts button:hover{border-color:var(--line);background:var(--bg)}
+.opts button::before{content:attr(data-l);display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;border:1.5px solid var(--ink);border-radius:50%;font-weight:700;font-size:.9rem}
+.opts button.right{background:var(--ok-soft);border-color:var(--ok)}
+.opts button.right::before{background:var(--ok);border-color:var(--ok);color:#fff}
+.opts button.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.opts button.wrong::before{background:var(--bad);border-color:var(--bad);color:#fff}
+.verdict{font-weight:700}
+.verdict.ok{color:var(--ok)} .verdict.no{color:var(--bad)}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:600;width:fit-content}
+details.sol[open] summary{margin-bottom:6px}
+.ans{background:var(--ok-soft);color:var(--ok);border-radius:6px;padding:4px 12px;font-weight:700;width:fit-content;margin-bottom:6px}
+.ml{display:flex;flex-direction:column;gap:3px;padding:8px 14px;border-inline-start:3px solid var(--mark);background:var(--mark-soft);border-radius:0 6px 6px 0}
+.ml-m{direction:ltr;text-align:left;unicode-bidi:isolate;line-height:2.2}
+.ml-t{text-align:right;line-height:1.9}
+.write{display:flex;flex-wrap:wrap;gap:10px 28px;direction:ltr;justify-content:flex-start}
+.write span{display:flex;align-items:flex-end;gap:6px;min-width:260px}
+.write .blank{flex:1;border-bottom:1.5px solid var(--muted);height:1.6em;min-width:180px}
+.score{position:sticky;bottom:10px;align-self:center;background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:4px 16px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+@media print{
+  body{background:#fff;font-size:14px} .back,nav.toc,details.sol,.verdict,.score{display:none!important}
+  .q{border-color:#bbb} .opts button{border:0}
+}
+</style>
+<script src="font-size.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="back" href="index.html#basics">→ חזרה לנושא: חומר בסיסי</a>
+  <span class="eyebrow">עבודת בית · חומר בסיסי · כיתה יא׳</span>
+  <h1>עבודת בית: פירוק פונקציה לחלקים</h1>
+  <p class="lead">לפני שגוזרים פונקציה, צריך לדעת ממה היא בנויה.<br>
+  לפעמים היא מכפלה של שתי פונקציות, ולפעמים היא פונקציה בתוך פונקציה.<br>
+  בעבודה הזו מתרגלים רק את הפירוק, בלי לגזור.<br>
+  יש 60 שאלות אמריקאיות ואחריהן 30 תרגילים פתוחים.<br>
+  בכל שאלה אפשר לפתוח את התשובה וההסבר, אבל נסו קודם לבד.</p>
+  <div class="idrow"><span>שם:</span><span>כיתה:</span><span>תאריך:</span></div>
+  <nav class="toc" aria-label="חלקי העבודה"><a href="#partA">א · מכפלה</a><a href="#partB">ב · פונקציה מורכבת</a><a href="#partC">ג · מכפלה, תרגילים פתוחים</a><a href="#partD">ד · מורכבת, תרגילים פתוחים</a></nav>
+</header>
+<h2 class="sec-h" id="partA">חלק א: מכפלה של שתי פונקציות <small>שאלות 1–30</small></h2>
+<div class="rules"><p>בכל שאלה נתונה פונקציה שהיא מכפלה של שתי פונקציות.<br>
+צריך למצוא את שתי הפונקציות, \(g(x)\) ו־\(h(x)\), כך ש־\(f(x) = g(x)\cdot h(x)\).<br>
+הסדר לא משנה: אפשר להחליף בין \(g\) לבין \(h\).<br>
+רמז: גם שבר הוא כפל, כי \(\dfrac{u}{v} = u\cdot\dfrac{1}{v}\).<br>
+לחצו על התשובה שבחרתם, ותראו מיד אם היא נכונה, עם הסבר.</p></div>
+<section class="q" id="q1">
+  <div class="q-head"><span class="q-num">1.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x^{2}(x+1)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(g(x) = x^{2},\quad h(x) = x+1\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = x+1\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x^{2},\quad h(x) = x\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x^{3},\quad h(x) = x+1\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: א</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = x^{2}\)</span></div><div class="ml-m"><span class="m">\(h(x) = x+1\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(x^{2}\right)\cdot\left(x+1\right) = x^{2}(x+1)\)</span></div><div class="ml-t">בזוג \(x\) ו־\(x+1\) חסרה החזקה: \(x(x+1) = x^{2}+x\), וזו לא \(f(x)\).</div></div>
+  </details>
+</section>
+<section class="q" id="q2">
+  <div class="q-head"><span class="q-num">2.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = 3x(x-4)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = 3,\quad h(x) = x-4\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = 3x,\quad h(x) = x+4\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = x-4\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(g(x) = 3x,\quad h(x) = x-4\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ד</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = 3x\)</span></div><div class="ml-m"><span class="m">\(h(x) = x-4\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(3x\right)\cdot\left(x-4\right) = 3x(x-4)\)</span></div><div class="ml-t">המקדם 3 והמשתנה \(x\) הם יחד גורם אחד, \(3x\). אם שוכחים אחד מהם, המכפלה כבר לא \(f(x)\).</div></div>
+  </details>
+</section>
+<section class="q" id="q3">
+  <div class="q-head"><span class="q-num">3.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (x+2)(x-5)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x+2,\quad h(x) = x+5\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x-2,\quad h(x) = x-5\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(g(x) = x+2,\quad h(x) = x-5\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x+2,\quad h(x) = 5-x\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ג</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = x+2\)</span></div><div class="ml-m"><span class="m">\(h(x) = x-5\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(x+2\right)\cdot\left(x-5\right) = (x+2)(x-5)\)</span></div><div class="ml-t">שימו לב לסימנים. \(5-x\) הוא הנגדי של \(x-5\), ולכן \((x+2)(5-x) = -f(x)\).</div></div>
+  </details>
+</section>
+<section class="q" id="q4">
+  <div class="q-head"><span class="q-num">4.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (2x-1)(x^{2}+3)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = 2x-1,\quad h(x) = x^{2}\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(g(x) = 2x-1,\quad h(x) = x^{2}+3\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = 2x,\quad h(x) = x^{2}+3\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = 2x+1,\quad h(x) = x^{2}+3\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ב</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = 2x-1\)</span></div><div class="ml-m"><span class="m">\(h(x) = x^{2}+3\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(2x-1\right)\cdot\left(x^{2}+3\right) = (2x-1)(x^{2}+3)\)</span></div><div class="ml-t">כל סוגריים הם גורם שלם. לא מורידים מהם מספר ולא משנים סימן.</div></div>
+  </details>
+</section>
+<section class="q" id="q5">
+  <div class="q-head"><span class="q-num">5.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x^{3}(5-x)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(g(x) = x^{3},\quad h(x) = 5-x\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x^{2},\quad h(x) = 5-x\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x^{3},\quad h(x) = x-5\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x^{3},\quad h(x) = 5\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: א</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = x^{3}\)</span></div><div class="ml-m"><span class="m">\(h(x) = 5-x\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(x^{3}\right)\cdot\left(5-x\right) = x^{3}(5-x)\)</span></div><div class="ml-t">החזקה נשארת כמו שהיא, וגם הסדר בתוך הסוגריים: \(x-5\) הוא ביטוי אחר.</div></div>
+  </details>
+</section>
+<section class="q" id="q6">
+  <div class="q-head"><span class="q-num">6.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \sqrt{x}\,(x+4)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = x+4\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = \sqrt{x},\quad h(x) = x\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = \sqrt{x+4}\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(g(x) = \sqrt{x},\quad h(x) = x+4\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ד</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = \sqrt{x}\)</span></div><div class="ml-m"><span class="m">\(h(x) = x+4\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(\sqrt{x}\right)\cdot\left(x+4\right) = \sqrt{x}\,(x+4)\)</span></div><div class="ml-t">השורש הוא רק על \(x\). בזוג \(x\) ו־\(\sqrt{x+4}\) השורש על \(x+4\), וזו פונקציה אחרת.</div></div>
+  </details>
+</section>
+<section class="q" id="q7">
+  <div class="q-head"><span class="q-num">7.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x\sqrt{x-1}\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = \sqrt{x}-1\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = x-1\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(g(x) = x,\quad h(x) = \sqrt{x-1}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x-1,\quad h(x) = \sqrt{x}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ג</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = x\)</span></div><div class="ml-m"><span class="m">\(h(x) = \sqrt{x-1}\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(x\right)\cdot\left(\sqrt{x-1}\right) = x\sqrt{x-1}\)</span></div><div class="ml-t">השורש הוא על כל הביטוי \(x-1\). הפונקציה \(\sqrt{x}-1\) שונה: קודם שורש, ואחר כך מחסרים 1.</div></div>
+  </details>
+</section>
+<section class="q" id="q8">
+  <div class="q-head"><span class="q-num">8.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (x^{2}+1)(x^{3}-2x)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x^{2}+1,\quad h(x) = x^{3}\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(g(x) = x^{2}+1,\quad h(x) = x^{3}-2x\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x^{2},\quad h(x) = x^{3}-2x\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x^{2}-1,\quad h(x) = x^{3}-2x\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ב</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = x^{2}+1\)</span></div><div class="ml-m"><span class="m">\(h(x) = x^{3}-2x\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(x^{2}+1\right)\cdot\left(x^{3}-2x\right) = (x^{2}+1)(x^{3}-2x)\)</span></div><div class="ml-t">כל סוגריים הם גורם שלם, עם כל האיברים שבתוכם.</div></div>
+  </details>
+</section>
+<section class="q" id="q9">
+  <div class="q-head"><span class="q-num">9.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = 4x^{2}(3x+7)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(g(x) = 4x^{2},\quad h(x) = 3x+7\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = 4x,\quad h(x) = 3x+7\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = 4x^{2},\quad h(x) = 3x\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x^{2},\quad h(x) = 3x+7\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: א</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = 4x^{2}\)</span></div><div class="ml-m"><span class="m">\(h(x) = 3x+7\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(4x^{2}\right)\cdot\left(3x+7\right) = 4x^{2}(3x+7)\)</span></div><div class="ml-t">הגורם הראשון הוא \(4x^{2}\): גם המקדם 4 וגם החזקה 2 שייכים לו.</div></div>
+  </details>
+</section>
+<section class="q" id="q10">
+  <div class="q-head"><span class="q-num">10.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \dfrac{x-3}{x}\)</span>.<br>אפשר לכתוב את השבר ככפל.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x-3,\quad h(x) = x\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = \dfrac{1}{x-3}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = \dfrac{1}{x},\quad h(x) = x+3\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(g(x) = x-3,\quad h(x) = \dfrac{1}{x}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ד</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = x-3\)</span></div><div class="ml-m"><span class="m">\(h(x) = \dfrac{1}{x}\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(x-3\right)\cdot\left(\dfrac{1}{x}\right) = \dfrac{x-3}{x}\)</span></div><div class="ml-t">גם שבר הוא מכפלה: \(\dfrac{x-3}{x} = (x-3)\cdot\dfrac{1}{x}\). המכנה הופך לגורם \(\dfrac{1}{x}\).</div></div>
+  </details>
+</section>
+<section class="q" id="q11">
+  <div class="q-head"><span class="q-num">11.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (x+1)^{2}(x-2)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x+1,\quad h(x) = x-2\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x^{2}+1,\quad h(x) = x-2\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(g(x) = (x+1)^{2},\quad h(x) = x-2\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = (x+1)^{2},\quad h(x) = x+2\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ג</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = (x+1)^{2}\)</span></div><div class="ml-m"><span class="m">\(h(x) = x-2\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left((x+1)^{2}\right)\cdot\left(x-2\right) = (x+1)^{2}(x-2)\)</span></div><div class="ml-t">\((x+1)^{2}\) הוא גורם אחד, עם החזקה. הוא לא שווה ל־\(x^{2}+1\).</div></div>
+  </details>
+</section>
+<section class="q" id="q12">
+  <div class="q-head"><span class="q-num">12.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x^{4}(2-3x)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x^{4},\quad h(x) = 2x-3\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(g(x) = x^{4},\quad h(x) = 2-3x\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x^{3},\quad h(x) = 2-3x\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x^{4},\quad h(x) = -3x\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ב</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = x^{4}\)</span></div><div class="ml-m"><span class="m">\(h(x) = 2-3x\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(x^{4}\right)\cdot\left(2-3x\right) = x^{4}(2-3x)\)</span></div><div class="ml-t">בסוגריים \(2-3x\) המקדם 3 שייך ל־\(x\). הביטוי \(2x-3\) שונה ממנו.</div></div>
+  </details>
+</section>
+<section class="q" id="q13">
+  <div class="q-head"><span class="q-num">13.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (5x+2)\sqrt{x}\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(g(x) = 5x+2,\quad h(x) = \sqrt{x}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = 5x,\quad h(x) = \sqrt{x}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = 5x+2,\quad h(x) = x\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = 5x+2,\quad h(x) = \sqrt{5x+2}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: א</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = 5x+2\)</span></div><div class="ml-m"><span class="m">\(h(x) = \sqrt{x}\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(5x+2\right)\cdot\left(\sqrt{x}\right) = (5x+2)\sqrt{x}\)</span></div><div class="ml-t">השורש הוא רק על \(x\), והסוגריים \((5x+2)\) הם הגורם השני, בשלמותו.</div></div>
+  </details>
+</section>
+<section class="q" id="q14">
+  <div class="q-head"><span class="q-num">14.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (x^{2}-4x)(x+6)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x^{2},\quad h(x) = x+6\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x^{2}-4x,\quad h(x) = x\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x-4,\quad h(x) = x+6\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(g(x) = x^{2}-4x,\quad h(x) = x+6\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ד</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = x^{2}-4x\)</span></div><div class="ml-m"><span class="m">\(h(x) = x+6\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(x^{2}-4x\right)\cdot\left(x+6\right) = (x^{2}-4x)(x+6)\)</span></div><div class="ml-t">בזוג \(x-4\) ו־\(x+6\) חסר הגורם \(x\), כי \(x^{2}-4x = x(x-4)\).</div></div>
+  </details>
+</section>
+<section class="q" id="q15">
+  <div class="q-head"><span class="q-num">15.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = 2x(x^{2}+x+1)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = 2,\quad h(x) = x^{2}+x+1\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = 2x,\quad h(x) = x^{2}+x\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(g(x) = 2x,\quad h(x) = x^{2}+x+1\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = x^{2}+x+1\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ג</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = 2x\)</span></div><div class="ml-m"><span class="m">\(h(x) = x^{2}+x+1\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(2x\right)\cdot\left(x^{2}+x+1\right) = 2x(x^{2}+x+1)\)</span></div><div class="ml-t">הגורם הראשון הוא \(2x\), והשני הוא כל הסוגריים, כולל ה־1.</div></div>
+  </details>
+</section>
+<section class="q" id="q16">
+  <div class="q-head"><span class="q-num">16.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (3-x)(3+x)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = 3-x,\quad h(x) = x-3\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(g(x) = 3-x,\quad h(x) = 3+x\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = 3,\quad h(x) = x\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = 3-x,\quad h(x) = 3-x\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ב</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = 3-x\)</span></div><div class="ml-m"><span class="m">\(h(x) = 3+x\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(3-x\right)\cdot\left(3+x\right) = (3-x)(3+x)\)</span></div><div class="ml-t">שני הגורמים הם \(3-x\) ו־\(3+x\). הם דומים, אבל הסימן שונה, וזה חשוב.</div></div>
+  </details>
+</section>
+<section class="q" id="q17">
+  <div class="q-head"><span class="q-num">17.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x^{2}\sqrt{x+5}\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(g(x) = x^{2},\quad h(x) = \sqrt{x+5}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x^{2},\quad h(x) = \sqrt{x}+5\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = \sqrt{x+5}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x^{2}+5,\quad h(x) = \sqrt{x}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: א</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = x^{2}\)</span></div><div class="ml-m"><span class="m">\(h(x) = \sqrt{x+5}\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(x^{2}\right)\cdot\left(\sqrt{x+5}\right) = x^{2}\sqrt{x+5}\)</span></div><div class="ml-t">השורש הוא על כל \(x+5\). הפונקציה \(\sqrt{x}+5\) שונה: מוסיפים 5 אחרי השורש.</div></div>
+  </details>
+</section>
+<section class="q" id="q18">
+  <div class="q-head"><span class="q-num">18.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (x-1)^{3}(x+4)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x-1,\quad h(x) = x+4\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x^{3}-1,\quad h(x) = x+4\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = (x-1)^{3},\quad h(x) = x\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(g(x) = (x-1)^{3},\quad h(x) = x+4\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ד</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = (x-1)^{3}\)</span></div><div class="ml-m"><span class="m">\(h(x) = x+4\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left((x-1)^{3}\right)\cdot\left(x+4\right) = (x-1)^{3}(x+4)\)</span></div><div class="ml-t">\((x-1)^{3}\) הוא גורם אחד. הוא לא שווה ל־\(x^{3}-1\).</div></div>
+  </details>
+</section>
+<section class="q" id="q19">
+  <div class="q-head"><span class="q-num">19.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \dfrac{x+7}{x^{2}}\)</span>.<br>אפשר לכתוב את השבר ככפל.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x+7,\quad h(x) = x^{2}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x+7,\quad h(x) = \dfrac{1}{x}\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(g(x) = x+7,\quad h(x) = \dfrac{1}{x^{2}}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = \dfrac{7}{x^{2}}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ג</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = x+7\)</span></div><div class="ml-m"><span class="m">\(h(x) = \dfrac{1}{x^{2}}\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(x+7\right)\cdot\left(\dfrac{1}{x^{2}}\right) = \dfrac{x+7}{x^{2}}\)</span></div><div class="ml-t">השבר הוא מכפלה של המונה ב־\(\dfrac{1}{x^{2}}\). המכנה לא הופך לגורם \(x^{2}\), אלא ל־\(\dfrac{1}{x^{2}}\).</div></div>
+  </details>
+</section>
+<section class="q" id="q20">
+  <div class="q-head"><span class="q-num">20.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = 6x^{3}(x^{2}-2)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = 6x^{2},\quad h(x) = x^{2}-2\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(g(x) = 6x^{3},\quad h(x) = x^{2}-2\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x^{3},\quad h(x) = x^{2}-2\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = 6x^{3},\quad h(x) = x^{2}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ב</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = 6x^{3}\)</span></div><div class="ml-m"><span class="m">\(h(x) = x^{2}-2\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(6x^{3}\right)\cdot\left(x^{2}-2\right) = 6x^{3}(x^{2}-2)\)</span></div><div class="ml-t">הגורם הראשון הוא \(6x^{3}\) בשלמותו, עם המקדם 6 והחזקה 3.</div></div>
+  </details>
+</section>
+<section class="q" id="q21">
+  <div class="q-head"><span class="q-num">21.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \sqrt{x}\cdot\sqrt{x+2}\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(g(x) = \sqrt{x},\quad h(x) = \sqrt{x+2}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = \sqrt{x+2}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = \sqrt{x},\quad h(x) = \sqrt{x}+2\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = \sqrt{x},\quad h(x) = x+2\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: א</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = \sqrt{x}\)</span></div><div class="ml-m"><span class="m">\(h(x) = \sqrt{x+2}\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(\sqrt{x}\right)\cdot\left(\sqrt{x+2}\right) = \sqrt{x}\cdot\sqrt{x+2}\)</span></div><div class="ml-t">שני הגורמים הם שורשים. השורש השני הוא על כל הביטוי \(x+2\).</div></div>
+  </details>
+</section>
+<section class="q" id="q22">
+  <div class="q-head"><span class="q-num">22.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (2x+5)^{2}(x-1)^{2}\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = 2x+5,\quad h(x) = x-1\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = (2x+5)^{2},\quad h(x) = x-1\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = 4x^{2}+25,\quad h(x) = (x-1)^{2}\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(g(x) = (2x+5)^{2},\quad h(x) = (x-1)^{2}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ד</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = (2x+5)^{2}\)</span></div><div class="ml-m"><span class="m">\(h(x) = (x-1)^{2}\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left((2x+5)^{2}\right)\cdot\left((x-1)^{2}\right) = (2x+5)^{2}(x-1)^{2}\)</span></div><div class="ml-t">החזקות שייכות לגורמים. וגם \((2x+5)^{2}\) לא שווה ל־\(4x^{2}+25\): חסר האיבר האמצעי \(20x\).</div></div>
+  </details>
+</section>
+<section class="q" id="q23">
+  <div class="q-head"><span class="q-num">23.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x(x+3)^{4}\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = x^{4}+81\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = (x+3)^{3}\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(g(x) = x,\quad h(x) = (x+3)^{4}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x^{4},\quad h(x) = x+3\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ג</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = x\)</span></div><div class="ml-m"><span class="m">\(h(x) = (x+3)^{4}\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(x\right)\cdot\left((x+3)^{4}\right) = x(x+3)^{4}\)</span></div><div class="ml-t">החזקה 4 היא על כל הסוגריים. \((x+3)^{4}\) לא שווה ל־\(x^{4}+81\).</div></div>
+  </details>
+</section>
+<section class="q" id="q24">
+  <div class="q-head"><span class="q-num">24.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (1-2x)(x^{3}+x)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = 1-2x,\quad h(x) = x^{3}\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(g(x) = 1-2x,\quad h(x) = x^{3}+x\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = 2x-1,\quad h(x) = x^{3}+x\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = 1-2x,\quad h(x) = x^{2}+1\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ב</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = 1-2x\)</span></div><div class="ml-m"><span class="m">\(h(x) = x^{3}+x\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(1-2x\right)\cdot\left(x^{3}+x\right) = (1-2x)(x^{3}+x)\)</span></div><div class="ml-t">\(x^{3}+x = x(x^{2}+1)\), ולכן בזוג \(1-2x\) ו־\(x^{2}+1\) חסר הגורם \(x\).</div></div>
+  </details>
+</section>
+<section class="q" id="q25">
+  <div class="q-head"><span class="q-num">25.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = 5(x^{2}-3)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(g(x) = 5,\quad h(x) = x^{2}-3\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = 5x,\quad h(x) = x-3\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = 5,\quad h(x) = x^{2}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = 5x^{2},\quad h(x) = -3\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: א</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = 5\)</span></div><div class="ml-m"><span class="m">\(h(x) = x^{2}-3\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(5\right)\cdot\left(x^{2}-3\right) = 5(x^{2}-3)\)</span></div><div class="ml-t">גם מספר קבוע יכול להיות גורם. בזוג \(5x^{2}\) ו־\(-3\) המכפלה היא \(-15x^{2}\), לא \(f(x)\).</div></div>
+  </details>
+</section>
+<section class="q" id="q26">
+  <div class="q-head"><span class="q-num">26.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \sqrt{2x+1}\,(x^{2}+4)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = \sqrt{2x}+1,\quad h(x) = x^{2}+4\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = 2x+1,\quad h(x) = x^{2}+4\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = \sqrt{2x+1},\quad h(x) = x^{2}\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(g(x) = \sqrt{2x+1},\quad h(x) = x^{2}+4\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ד</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = \sqrt{2x+1}\)</span></div><div class="ml-m"><span class="m">\(h(x) = x^{2}+4\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(\sqrt{2x+1}\right)\cdot\left(x^{2}+4\right) = \sqrt{2x+1}\,(x^{2}+4)\)</span></div><div class="ml-t">השורש הוא על כל הביטוי \(2x+1\), ולכן הגורם הוא \(\sqrt{2x+1}\).</div></div>
+  </details>
+</section>
+<section class="q" id="q27">
+  <div class="q-head"><span class="q-num">27.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \dfrac{x^{2}+2}{x-3}\)</span>.<br>אפשר לכתוב את השבר ככפל.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x^{2}+2,\quad h(x) = x-3\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x^{2}+2,\quad h(x) = \dfrac{1}{x}-3\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(g(x) = x^{2}+2,\quad h(x) = \dfrac{1}{x-3}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = \dfrac{1}{x^{2}+2},\quad h(x) = x-3\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ג</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = x^{2}+2\)</span></div><div class="ml-m"><span class="m">\(h(x) = \dfrac{1}{x-3}\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(x^{2}+2\right)\cdot\left(\dfrac{1}{x-3}\right) = \dfrac{x^{2}+2}{x-3}\)</span></div><div class="ml-t">המכנה כולו הופך לגורם \(\dfrac{1}{x-3}\). הביטוי \(\dfrac{1}{x}-3\) שונה ממנו.</div></div>
+  </details>
+</section>
+<section class="q" id="q28">
+  <div class="q-head"><span class="q-num">28.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x^{3}(x-2)^{2}\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x^{3},\quad h(x) = x^{2}-4\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(g(x) = x^{3},\quad h(x) = (x-2)^{2}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x^{2},\quad h(x) = (x-2)^{3}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x^{3},\quad h(x) = x-2\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ב</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = x^{3}\)</span></div><div class="ml-m"><span class="m">\(h(x) = (x-2)^{2}\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(x^{3}\right)\cdot\left((x-2)^{2}\right) = x^{3}(x-2)^{2}\)</span></div><div class="ml-t">\((x-2)^{2}\) הוא גורם אחד. הוא לא שווה ל־\(x^{2}-4\).</div></div>
+  </details>
+</section>
+<section class="q" id="q29">
+  <div class="q-head"><span class="q-num">29.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (4-x^{2})\sqrt{x}\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(g(x) = 4-x^{2},\quad h(x) = \sqrt{x}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = 4-x^{2},\quad h(x) = x\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x^{2}-4,\quad h(x) = \sqrt{x}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = 4,\quad h(x) = \sqrt{x}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: א</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = 4-x^{2}\)</span></div><div class="ml-m"><span class="m">\(h(x) = \sqrt{x}\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(4-x^{2}\right)\cdot\left(\sqrt{x}\right) = (4-x^{2})\sqrt{x}\)</span></div><div class="ml-t">שימו לב לסדר בסוגריים: \(x^{2}-4\) הוא הנגדי של \(4-x^{2}\).</div></div>
+  </details>
+</section>
+<section class="q" id="q30">
+  <div class="q-head"><span class="q-num">30.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (x+1)(x+2)(x+3)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = (x+1)(x+2),\quad h(x) = (x+2)(x+3)\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x+1,\quad h(x) = x+2\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x+1,\quad h(x) = x+5\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(g(x) = (x+1)(x+2),\quad h(x) = x+3\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ד</div>
+    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = (x+1)(x+2)\)</span></div><div class="ml-m"><span class="m">\(h(x) = x+3\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left((x+1)(x+2)\right)\cdot\left(x+3\right) = (x+1)(x+2)(x+3)\)</span></div><div class="ml-t">יש כאן שלושה גורמים, ולכן יש יותר מפירוק נכון אחד. למשל גם \(g(x) = x+1\) ו־\(h(x) = (x+2)(x+3)\). בתשובות כאן רק אחד מהם.</div></div>
+  </details>
+</section>
+<h2 class="sec-h" id="partB">חלק ב: פונקציה מורכבת <small>שאלות 31–60</small></h2>
+<div class="rules"><p>פונקציה מורכבת היא פונקציה בתוך פונקציה.<br>
+מפרקים אותה בשלבים, מבפנים החוצה:<br>
+1. מוצאים את הפונקציה הפנימית: מה מחשבים קודם כשמציבים מספר ב־\(x\)?<br>
+2. כותבים שוב את \(f\), ומחליפים את הפונקציה הפנימית באות \(a\).<br>
+3. אם אחרי ההחלפה יש עוד פונקציה פשוטה בתוך פונקציה, מחליפים אותה באות \(b\).<br>
+4. ממשיכים כך עד ש־\(f\) היא פונקציה פשוטה של האות האחרונה.<br>
+בדיקה: מחזירים כל אות למקום שלה, ומקבלים שוב את הפונקציה המקורית.</p></div>
+<section class="q" id="q31">
+  <div class="q-head"><span class="q-num">31.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (3x+1)^{4}\)</span>.<br>מהי הפונקציה הפנימית, זו שמחליפים באות <span class="m">\(a\)</span>?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(x^{4}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(3x\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(3x+1\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\((3x+1)^{4}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ג</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = 3x+1\)</span></div><div class="ml-m"><span class="m">\(f = a^{4}\)</span></div><div class="ml-t">כלומר: קודם מחשבים את <span class="m">\(a\)</span>, ואחר כך מעלים בחזקה 4.</div><div class="ml-t">הבסיס של החזקה הוא \(3x+1\), ולא \(x\). לכן \(x^{4}\) לא מופיעה בפונקציה.</div></div>
+  </details>
+</section>
+<section class="q" id="q32">
+  <div class="q-head"><span class="q-num">32.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (x^{2}-5)^{3}\)</span>.<br>מחליפים את <span class="m">\(x^{2}-5\)</span> באות <span class="m">\(a\)</span>.<br>איך נכתבת <span class="m">\(f\)</span> אחרי ההחלפה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(a^{2}\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(a^{3}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(x^{3}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(a^{3}-5\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ב</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = x^{2}-5\)</span></div><div class="ml-m"><span class="m">\(f = a^{3}\)</span></div><div class="ml-t">כלומר: קודם מחשבים את <span class="m">\(a\)</span>, ואחר כך מעלים בחזקה 3.</div><div class="ml-t">אחרי ההחלפה כל הביטוי \(x^{2}-5\) הוא \(a\). לכן לא נשארים בפונקציה \(x\) או 5.</div></div>
+  </details>
+</section>
+<section class="q" id="q33">
+  <div class="q-head"><span class="q-num">33.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \sqrt{x+9}\)</span>.<br>מהי הפונקציה הפנימית, זו שמחליפים באות <span class="m">\(a\)</span>?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(x+9\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(\sqrt{x}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(x\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(9\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: א</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = x+9\)</span></div><div class="ml-m"><span class="m">\(f = \sqrt{a}\)</span></div><div class="ml-t">כלומר: קודם מחשבים את <span class="m">\(a\)</span>, ואחר כך לוקחים שורש.</div><div class="ml-t">השורש הוא על כל הביטוי \(x+9\), ולכן מחשבים אותו קודם.</div></div>
+  </details>
+</section>
+<section class="q" id="q34">
+  <div class="q-head"><span class="q-num">34.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \sqrt{4x-7}\)</span>.<br>מחליפים את <span class="m">\(4x-7\)</span> באות <span class="m">\(a\)</span>.<br>איך נכתבת <span class="m">\(f\)</span> אחרי ההחלפה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(a\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(4\sqrt{a}-7\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(\sqrt{4a-7}\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(\sqrt{a}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ד</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = 4x-7\)</span></div><div class="ml-m"><span class="m">\(f = \sqrt{a}\)</span></div><div class="ml-t">כלומר: קודם מחשבים את <span class="m">\(a\)</span>, ואחר כך לוקחים שורש.</div><div class="ml-t">השורש נשאר. רק הביטוי שבתוכו הופך ל־\(a\).</div></div>
+  </details>
+</section>
+<section class="q" id="q35">
+  <div class="q-head"><span class="q-num">35.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \dfrac{1}{x^{2}+2}\)</span>.<br>מהי הפונקציה הפנימית, זו שמחליפים באות <span class="m">\(a\)</span>?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(\dfrac{1}{x}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(x^{2}\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(x^{2}+2\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(2\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ג</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = x^{2}+2\)</span></div><div class="ml-m"><span class="m">\(f = \dfrac{1}{a}\)</span></div><div class="ml-t">כלומר: קודם מחשבים את <span class="m">\(a\)</span>, ואחר כך מחלקים את 1 בתוצאה.</div><div class="ml-t">את המכנה מחשבים קודם, ורק אחר כך מחלקים בו את 1.</div></div>
+  </details>
+</section>
+<section class="q" id="q36">
+  <div class="q-head"><span class="q-num">36.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \dfrac{1}{5-x}\)</span>.<br>מחליפים את <span class="m">\(5-x\)</span> באות <span class="m">\(a\)</span>.<br>איך נכתבת <span class="m">\(f\)</span> אחרי ההחלפה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(a\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(\dfrac{1}{a}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(5-a\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(\dfrac{1}{5-a}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ב</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = 5-x\)</span></div><div class="ml-m"><span class="m">\(f = \dfrac{1}{a}\)</span></div><div class="ml-t">כלומר: קודם מחשבים את <span class="m">\(a\)</span>, ואחר כך מחלקים את 1 בתוצאה.</div><div class="ml-t">כל המכנה \(5-x\) הוא \(a\). לא נשארים ממנו 5 או \(x\).</div></div>
+  </details>
+</section>
+<section class="q" id="q37">
+  <div class="q-head"><span class="q-num">37.</span><p class="stem">נתון: <span class="m">\(a = 2x-3\)</span> ו־<span class="m">\(f = a^{2}\)</span>.<br>מחזירים את <span class="m">\(a\)</span> למקום שלה.<br>מהי <span class="m">\(f(x)\)</span>?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="1"><span class="m">\((2x-3)^{2}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(2x^{2}-3\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\((2x)^{2}-3\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(2x-9\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: א</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = 2x-3\)</span></div><div class="ml-m"><span class="m">\(f = a^{2}\)</span></div><div class="ml-t">כלומר: קודם מחשבים את <span class="m">\(a\)</span>, ואחר כך מעלים בריבוע.</div><div class="ml-t">מחזירים את האותיות למקומן:</div><div class="ml-m"><span class="m">\(f(x) = (2x-3)^{2}\)</span></div><div class="ml-t">מחזירים את כל הביטוי \(2x-3\) במקום \(a\), בתוך סוגריים. החזקה היא על כל הסוגריים.</div></div>
+  </details>
+</section>
+<section class="q" id="q38">
+  <div class="q-head"><span class="q-num">38.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (x^{3}+x)^{5}\)</span>.<br>מהי הפונקציה הפנימית, זו שמחליפים באות <span class="m">\(a\)</span>?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(x^{3}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(x^{5}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\((x^{3}+x)^{5}\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(x^{3}+x\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ד</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = x^{3}+x\)</span></div><div class="ml-m"><span class="m">\(f = a^{5}\)</span></div><div class="ml-t">כלומר: קודם מחשבים את <span class="m">\(a\)</span>, ואחר כך מעלים בחזקה 5.</div><div class="ml-t">\((x^{3}+x)^{5}\) היא הפונקציה כולה, ולא החלק הפנימי שלה.</div></div>
+  </details>
+</section>
+<section class="q" id="q39">
+  <div class="q-head"><span class="q-num">39.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (1-6x)^{7}\)</span>.<br>מחליפים את <span class="m">\(1-6x\)</span> באות <span class="m">\(a\)</span>.<br>איך נכתבת <span class="m">\(f\)</span> אחרי ההחלפה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(7a\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(a^{6}\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(a^{7}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\((1-6a)^{7}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ג</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = 1-6x\)</span></div><div class="ml-m"><span class="m">\(f = a^{7}\)</span></div><div class="ml-t">כלומר: קודם מחשבים את <span class="m">\(a\)</span>, ואחר כך מעלים בחזקה 7.</div><div class="ml-t">החזקה 7 נשארת, וכל הסוגריים הופכים ל־\(a\). \(a^{6}\) מופיעה רק אחרי גזירה.</div></div>
+  </details>
+</section>
+<section class="q" id="q40">
+  <div class="q-head"><span class="q-num">40.</span><p class="stem">נתון: <span class="m">\(a = x^{2}+4\)</span> ו־<span class="m">\(f = \sqrt{a}\)</span>.<br>מחזירים את <span class="m">\(a\)</span> למקום שלה.<br>מהי <span class="m">\(f(x)\)</span>?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(\sqrt{x^{2}}+4\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(\sqrt{x^{2}+4}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(\sqrt{x+4}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(x^{2}+2\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ב</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = x^{2}+4\)</span></div><div class="ml-m"><span class="m">\(f = \sqrt{a}\)</span></div><div class="ml-t">כלומר: קודם מחשבים את <span class="m">\(a\)</span>, ואחר כך לוקחים שורש.</div><div class="ml-t">מחזירים את האותיות למקומן:</div><div class="ml-m"><span class="m">\(f(x) = \sqrt{x^{2}+4}\)</span></div><div class="ml-t">השורש הוא על כל \(a\), ולכן גם על ה־4. \(\sqrt{x^{2}}+4\) היא פונקציה אחרת.</div></div>
+  </details>
+</section>
+<section class="q" id="q41">
+  <div class="q-head"><span class="q-num">41.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = 3(2x+5)^{4}\)</span>.<br>מהי הפונקציה הפנימית, זו שמחליפים באות <span class="m">\(a\)</span>?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(2x+5\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(3(2x+5)\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\((2x+5)^{4}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(2x\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: א</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = 2x+5\)</span></div><div class="ml-m"><span class="m">\(f = 3a^{4}\)</span></div><div class="ml-t">כלומר: קודם מחשבים את <span class="m">\(a\)</span>, ואחר כך מעלים בחזקה 4 ומכפילים ב־3.</div><div class="ml-t">מכפילים ב־3 בסוף, אחרי החזקה. לכן 3 הוא חלק מהפונקציה החיצונית.</div></div>
+  </details>
+</section>
+<section class="q" id="q42">
+  <div class="q-head"><span class="q-num">42.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = 3(2x+5)^{4}\)</span>.<br>מחליפים את <span class="m">\(2x+5\)</span> באות <span class="m">\(a\)</span>.<br>איך נכתבת <span class="m">\(f\)</span> אחרי ההחלפה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(a^{4}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(3a\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\((3a)^{4}\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(3a^{4}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ד</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = 2x+5\)</span></div><div class="ml-m"><span class="m">\(f = 3a^{4}\)</span></div><div class="ml-t">כלומר: קודם מחשבים את <span class="m">\(a\)</span>, ואחר כך מעלים בחזקה 4 ומכפילים ב־3.</div><div class="ml-t">ב־\((3a)^{4}\) גם 3 עולה בחזקה. אבל ב־\(f(x)\) רק הסוגריים בחזקה, ו־3 מחוץ להם.</div></div>
+  </details>
+</section>
+<section class="q" id="q43">
+  <div class="q-head"><span class="q-num">43.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \sqrt{x^{2}+1}-2\)</span>.<br>מהי הפונקציה הפנימית, זו שמחליפים באות <span class="m">\(a\)</span>?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(x^{2}-1\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(\sqrt{x^{2}+1}\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(x^{2}+1\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(x^{2}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ג</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = x^{2}+1\)</span></div><div class="ml-m"><span class="m">\(f = \sqrt{a}-2\)</span></div><div class="ml-t">כלומר: קודם מחשבים את <span class="m">\(a\)</span>, ואחר כך לוקחים שורש ומחסרים 2.</div><div class="ml-t">את 2 מחסרים בסוף, מחוץ לשורש. הוא לא שייך לפונקציה הפנימית.</div></div>
+  </details>
+</section>
+<section class="q" id="q44">
+  <div class="q-head"><span class="q-num">44.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \sqrt{x^{2}+1}-2\)</span>.<br>מחליפים את <span class="m">\(x^{2}+1\)</span> באות <span class="m">\(a\)</span>.<br>איך נכתבת <span class="m">\(f\)</span> אחרי ההחלפה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(\sqrt{a-2}\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(\sqrt{a}-2\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(a-2\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(\sqrt{a}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ב</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = x^{2}+1\)</span></div><div class="ml-m"><span class="m">\(f = \sqrt{a}-2\)</span></div><div class="ml-t">כלומר: קודם מחשבים את <span class="m">\(a\)</span>, ואחר כך לוקחים שורש ומחסרים 2.</div><div class="ml-t">ה־2 נשאר מחוץ לשורש. \(\sqrt{a-2}\) היא פונקציה אחרת.</div></div>
+  </details>
+</section>
+<section class="q" id="q45">
+  <div class="q-head"><span class="q-num">45.</span><p class="stem">נתון: <span class="m">\(a = x-1\)</span> ו־<span class="m">\(f = \dfrac{5}{a}\)</span>.<br>מחזירים את <span class="m">\(a\)</span> למקום שלה.<br>מהי <span class="m">\(f(x)\)</span>?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(\dfrac{5}{x-1}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(\dfrac{5}{x}-1\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(5(x-1)\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(\dfrac{1}{5x-1}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: א</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = x-1\)</span></div><div class="ml-m"><span class="m">\(f = \dfrac{5}{a}\)</span></div><div class="ml-t">כלומר: קודם מחשבים את <span class="m">\(a\)</span>, ואחר כך מחלקים את 5 בתוצאה.</div><div class="ml-t">מחזירים את האותיות למקומן:</div><div class="ml-m"><span class="m">\(f(x) = \dfrac{5}{x-1}\)</span></div><div class="ml-t">\(a\) הוא כל הביטוי \(x-1\), ולכן כל הביטוי נכנס למכנה.</div></div>
+  </details>
+</section>
+<section class="q" id="q46">
+  <div class="q-head"><span class="q-num">46.</span><p class="stem">איזו מהפונקציות <b>אינה</b> פונקציה מורכבת?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\((x+2)^{3}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(\sqrt{3x}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(\dfrac{1}{x-4}\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(x^{2}+3x\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ד</div>
+    <div class="ml"><div class="ml-t">ב־\(x^{2}+3x\) אין ביטוי שנמצא בתוך פונקציה אחרת.</div><div class="ml-t">מחברים שתי פונקציות פשוטות, ואין מה להחליף באות.</div><div class="ml-t">בשאר יש פונקציה פנימית:</div><div class="ml-m"><span class="m">\((x+2)^{3}:\quad a = x+2,\ f = a^{3}\)</span></div><div class="ml-m"><span class="m">\(\sqrt{3x}:\quad a = 3x,\ f = \sqrt{a}\)</span></div><div class="ml-m"><span class="m">\(\dfrac{1}{x-4}:\quad a = x-4,\ f = \dfrac{1}{a}\)</span></div></div>
+  </details>
+</section>
+<section class="q" id="q47">
+  <div class="q-head"><span class="q-num">47.</span><p class="stem">איזו מהפונקציות <b>היא</b> פונקציה מורכבת?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(x^{5}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(4x\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\((4x)^{5}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(\sqrt{x}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ג</div>
+    <div class="ml"><div class="ml-t">ב־\((4x)^{5}\) מחשבים קודם \(4x\), ואחר כך מעלים בחזקה 5.</div><div class="ml-m"><span class="m">\(a = 4x\)</span></div><div class="ml-m"><span class="m">\(f = a^{5}\)</span></div><div class="ml-t">בשאר הפונקציות יש פעולה אחת בלבד על \(x\), ולכן אין מה להחליף באות.</div></div>
+  </details>
+</section>
+<section class="q" id="q48">
+  <div class="q-head"><span class="q-num">48.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (x^{2}-3x+1)^{6}\)</span>.<br>מהי הפונקציה הפנימית, זו שמחליפים באות <span class="m">\(a\)</span>?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(x^{2}\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(x^{2}-3x+1\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(x^{6}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(-3x+1\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ב</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = x^{2}-3x+1\)</span></div><div class="ml-m"><span class="m">\(f = a^{6}\)</span></div><div class="ml-t">כלומר: קודם מחשבים את <span class="m">\(a\)</span>, ואחר כך מעלים בחזקה 6.</div><div class="ml-t">הפונקציה הפנימית היא כל מה שבתוך הסוגריים, כל שלושת האיברים.</div></div>
+  </details>
+</section>
+<section class="q" id="q49">
+  <div class="q-head"><span class="q-num">49.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \dfrac{2}{(x^{2}+1)^{3}}\)</span>.<br>מחליפים את <span class="m">\(x^{2}+1\)</span> באות <span class="m">\(a\)</span>.<br>איך נכתבת <span class="m">\(f\)</span> אחרי ההחלפה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(\dfrac{2}{a^{3}}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(\dfrac{2}{a}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(\dfrac{1}{2a^{3}}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(2a^{3}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: א</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = x^{2}+1\)</span></div><div class="ml-m"><span class="m">\(f = \dfrac{2}{a^{3}}\)</span></div><div class="ml-t">כלומר: קודם מחשבים את <span class="m">\(a\)</span>, ואחר כך מעלים בחזקה 3 ומחלקים את 2 בתוצאה.</div><div class="ml-t">גם החזקה 3 וגם המונה 2 נשארים. רק \(x^{2}+1\) הופך ל־\(a\).</div></div>
+  </details>
+</section>
+<section class="q" id="q50">
+  <div class="q-head"><span class="q-num">50.</span><p class="stem">נתון: <span class="m">\(a = \sqrt{x}\)</span> ו־<span class="m">\(f = (a+1)^{2}\)</span>.<br>מחזירים את <span class="m">\(a\)</span> למקום שלה.<br>מהי <span class="m">\(f(x)\)</span>?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\((x+1)^{2}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(\sqrt{(x+1)^{2}}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(\sqrt{x}+1\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\((\sqrt{x}+1)^{2}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ד</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = \sqrt{x}\)</span></div><div class="ml-m"><span class="m">\(f = (a+1)^{2}\)</span></div><div class="ml-t">כלומר: קודם מחשבים את <span class="m">\(a\)</span>, ואחר כך מוסיפים 1 ומעלים בריבוע.</div><div class="ml-t">מחזירים את האותיות למקומן:</div><div class="ml-m"><span class="m">\(f(x) = (\sqrt{x}+1)^{2}\)</span></div><div class="ml-t">\(a\) הוא \(\sqrt{x}\) בלבד, ולכן ה־1 מחוץ לשורש.</div></div>
+  </details>
+</section>
+<section class="q" id="q51">
+  <div class="q-head"><span class="q-num">51.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (\sqrt{x}+3)^{4}\)</span>.<br>מהי הפונקציה הפנימית ביותר, זו שמחליפים באות \(a\)?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(\sqrt{x}+3\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(x+3\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(\sqrt{x}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\((\sqrt{x}+3)^{4}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ג</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = \sqrt{x}\)</span></div><div class="ml-m"><span class="m">\(f = (a+3)^{4}\)</span></div><div class="ml-t">ממשיכים: מה שנמצא עכשיו בפנים הוא <span class="m">\(a+3\)</span>, והוא הופך ל־<span class="m">\(b\)</span>.</div><div class="ml-m"><span class="m">\(b = a+3\)</span></div><div class="ml-m"><span class="m">\(f = b^{4}\)</span></div><div class="ml-t">מתחילים מהפעולה הראשונה על \(x\): השורש. רק אחר כך מוסיפים 3 ומעלים בחזקה.</div></div>
+  </details>
+</section>
+<section class="q" id="q52">
+  <div class="q-head"><span class="q-num">52.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (\sqrt{x}+3)^{4}\)</span>.<br>מחליפים את <span class="m">\(\sqrt{x}\)</span> באות <span class="m">\(a\)</span>.<br>איך נכתבת <span class="m">\(f\)</span> אחרי ההחלפה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(a^{4}+3\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\((a+3)^{4}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(a^{4}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\((\sqrt{a}+3)^{4}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ב</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = \sqrt{x}\)</span></div><div class="ml-m"><span class="m">\(f = (a+3)^{4}\)</span></div><div class="ml-t">ממשיכים: מה שנמצא עכשיו בפנים הוא <span class="m">\(a+3\)</span>, והוא הופך ל־<span class="m">\(b\)</span>.</div><div class="ml-m"><span class="m">\(b = a+3\)</span></div><div class="ml-m"><span class="m">\(f = b^{4}\)</span></div><div class="ml-t">רק \(\sqrt{x}\) הופך ל־\(a\). ה־3 והחזקה 4 נשארים במקומם.</div></div>
+  </details>
+</section>
+<section class="q" id="q53">
+  <div class="q-head"><span class="q-num">53.</span><p class="stem">ב־\((\sqrt{x}+3)^{4}\) החלפנו \(\sqrt{x}\) ב־\(a\) וקיבלנו \(f = (a+3)^{4}\).<br>ממשיכים: מחליפים את \(a+3\) באות \(b\).<br>איך נכתבת \(f\) עכשיו?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(b^{4}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(b+3\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\((b+3)^{4}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(b^{4}+3\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: א</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = \sqrt{x}\)</span></div><div class="ml-m"><span class="m">\(f = (a+3)^{4}\)</span></div><div class="ml-t">ממשיכים: מה שנמצא עכשיו בפנים הוא <span class="m">\(a+3\)</span>, והוא הופך ל־<span class="m">\(b\)</span>.</div><div class="ml-m"><span class="m">\(b = a+3\)</span></div><div class="ml-m"><span class="m">\(f = b^{4}\)</span></div><div class="ml-t">כל הסוגריים \(a+3\) הופכים ל־\(b\). נשארת רק החזקה.</div></div>
+  </details>
+</section>
+<section class="q" id="q54">
+  <div class="q-head"><span class="q-num">54.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \sqrt{(2x+1)^{3}+4}\)</span>.<br>מחליפים את <span class="m">\(2x+1\)</span> באות <span class="m">\(a\)</span>.<br>איך נכתבת <span class="m">\(f\)</span> אחרי ההחלפה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(\sqrt{a+4}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(a^{3}+4\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(\sqrt{a^{3}}+4\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(\sqrt{a^{3}+4}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ד</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = 2x+1\)</span></div><div class="ml-m"><span class="m">\(f = \sqrt{a^{3}+4}\)</span></div><div class="ml-t">ממשיכים: מה שנמצא עכשיו בפנים הוא <span class="m">\(a^{3}+4\)</span>, והוא הופך ל־<span class="m">\(b\)</span>.</div><div class="ml-m"><span class="m">\(b = a^{3}+4\)</span></div><div class="ml-m"><span class="m">\(f = \sqrt{b}\)</span></div><div class="ml-t">מחליפים רק את \(2x+1\). החזקה 3, ה־4 והשורש נשארים כמו שהם.</div></div>
+  </details>
+</section>
+<section class="q" id="q55">
+  <div class="q-head"><span class="q-num">55.</span><p class="stem">ב־\(\sqrt{(2x+1)^{3}+4}\) החלפנו \(2x+1\) ב־\(a\) וקיבלנו \(f = \sqrt{a^{3}+4}\).<br>מהו \(b\), הביטוי שמחליפים בשלב הבא?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(a^{3}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(\sqrt{a^{3}+4}\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(a^{3}+4\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(2x+5\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ג</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = 2x+1\)</span></div><div class="ml-m"><span class="m">\(f = \sqrt{a^{3}+4}\)</span></div><div class="ml-t">ממשיכים: מה שנמצא עכשיו בפנים הוא <span class="m">\(a^{3}+4\)</span>, והוא הופך ל־<span class="m">\(b\)</span>.</div><div class="ml-m"><span class="m">\(b = a^{3}+4\)</span></div><div class="ml-m"><span class="m">\(f = \sqrt{b}\)</span></div><div class="ml-t">מה שנמצא עכשיו בתוך השורש הוא \(a^{3}+4\). זו הפונקציה הפנימית הבאה.</div></div>
+  </details>
+</section>
+<section class="q" id="q56">
+  <div class="q-head"><span class="q-num">56.</span><p class="stem">נתונה הפונקציה \(f(x) = \dfrac{1}{\sqrt{x^{2}-5}}\).<br>איזו שרשרת של החלפות נכונה?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(a = \sqrt{x},\ b = a^{2}-5,\ f = \dfrac{1}{b}\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(a = x^{2}-5,\ b = \sqrt{a},\ f = \dfrac{1}{b}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(a = x^{2},\ b = \dfrac{1}{a},\ f = \sqrt{b-5}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(a = x^{2}-5,\ b = \dfrac{1}{a},\ f = \sqrt{a}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ב</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: הביטוי שבתוך השורש.</div><div class="ml-m"><span class="m">\(a = x^{2}-5\)</span></div><div class="ml-m"><span class="m">\(f = \dfrac{1}{\sqrt{a}}\)</span></div><div class="ml-t">עכשיו השורש של \(a\) נמצא במכנה, ולכן הוא הבא בתור.</div><div class="ml-m"><span class="m">\(b = \sqrt{a}\)</span></div><div class="ml-m"><span class="m">\(f = \dfrac{1}{b}\)</span></div><div class="ml-t">בשרשרת שמתחילה ב־\(a = \sqrt{x}\) מקבלים \(a^{2}-5 = x-5\), וזו פונקציה אחרת.</div></div>
+  </details>
+</section>
+<section class="q" id="q57">
+  <div class="q-head"><span class="q-num">57.</span><p class="stem">נתון: \(a = 3x\), \(b = a^{2}+1\) ו־\(f = \sqrt{b}\).<br>מחזירים כל אות למקום שלה, מהאחרונה לראשונה.<br>מהי \(f(x)\)?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(\sqrt{9x^{2}+1}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(\sqrt{3x^{2}+1}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(9x^{2}+1\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(\sqrt{9x^{2}}+1\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: א</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = 3x\)</span></div><div class="ml-m"><span class="m">\(f = \sqrt{a^{2}+1}\)</span></div><div class="ml-t">ממשיכים: מה שנמצא עכשיו בפנים הוא <span class="m">\(a^{2}+1\)</span>, והוא הופך ל־<span class="m">\(b\)</span>.</div><div class="ml-m"><span class="m">\(b = a^{2}+1\)</span></div><div class="ml-m"><span class="m">\(f = \sqrt{b}\)</span></div><div class="ml-t">מחזירים את האותיות למקומן:</div><div class="ml-m"><span class="m">\(f(x) = \sqrt{9x^{2}+1}\)</span></div><div class="ml-t">\(a^{2} = (3x)^{2} = 9x^{2}\): גם המקדם 3 עולה בריבוע.</div></div>
+  </details>
+</section>
+<section class="q" id="q58">
+  <div class="q-head"><span class="q-num">58.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = 4(5-x^{2})^{3}-2(5-x^{2})\)</span>.<br>מחליפים את <span class="m">\(5-x^{2}\)</span> באות <span class="m">\(a\)</span>.<br>איך נכתבת <span class="m">\(f\)</span> אחרי ההחלפה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(4a^{3}-2(5-x^{2})\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(4a^{3}-2x\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\((4a-2a)^{3}\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(4a^{3}-2a\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ד</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = 5-x^{2}\)</span></div><div class="ml-m"><span class="m">\(f = 4a^{3}-2a\)</span></div><div class="ml-t">אותה פונקציה פנימית מופיעה פעמיים. מחליפים את שתיהן באותה אות.</div></div>
+  </details>
+</section>
+<section class="q" id="q59">
+  <div class="q-head"><span class="q-num">59.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (2x-1)^{3}+5(2x-1)\)</span>.<br>מחליפים את <span class="m">\(2x-1\)</span> באות <span class="m">\(a\)</span>.<br>איך נכתבת <span class="m">\(f\)</span> אחרי ההחלפה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(a^{3}+5\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\((a+5a)^{3}\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(a^{3}+5a\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(a^{3}+10x-5\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ג</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = 2x-1\)</span></div><div class="ml-m"><span class="m">\(f = a^{3}+5a\)</span></div><div class="ml-t">גם בסוגריים השניים יש \(2x-1\), ולכן גם הם הופכים ל־\(a\).</div></div>
+  </details>
+</section>
+<section class="q" id="q60">
+  <div class="q-head"><span class="q-num">60.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \sqrt{1+(3x-2)^{4}}\)</span>.<br>מהי הפונקציה הפנימית ביותר, זו שמחליפים באות \(a\)?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(1+(3x-2)^{4}\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(3x-2\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\((3x-2)^{4}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(3x\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ב</div>
+    <div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = 3x-2\)</span></div><div class="ml-m"><span class="m">\(f = \sqrt{1+a^{4}}\)</span></div><div class="ml-t">ממשיכים: מה שנמצא עכשיו בפנים הוא <span class="m">\(1+a^{4}\)</span>, והוא הופך ל־<span class="m">\(b\)</span>.</div><div class="ml-m"><span class="m">\(b = 1+a^{4}\)</span></div><div class="ml-m"><span class="m">\(f = \sqrt{b}\)</span></div><div class="ml-t">הפעולה הראשונה על \(x\) היא \(3x-2\). רק אחר כך מעלים בחזקה, מוסיפים 1 ולוקחים שורש.</div></div>
+  </details>
+</section>
+<h2 class="sec-h" id="partC">חלק ג: מצאו בעצמכם את שתי הפונקציות במכפלה <small>שאלות 61–75</small></h2>
+<div class="rules"><p>עכשיו אין תשובות לבחירה.<br>
+כתבו בעצמכם את \(g(x)\) ואת \(h(x)\), כך ש־\(f(x) = g(x)\cdot h(x)\).<br>
+בסוף בדקו: הכפלה של שתי הפונקציות צריכה להחזיר את \(f(x)\).</p></div>
+<section class="q open" id="q61">
+  <div class="q-head"><span class="q-num">61.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x^{3}(x-7)\)</span>.<br>מצאו את <span class="m">\(g(x)\)</span> ואת <span class="m">\(h(x)\)</span>.</p></div>
+  <div class="write"><span><span class="m">\(g(x) =\)</span><i class="blank"></i></span><span><span class="m">\(h(x) =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">שני הגורמים שמוכפלים זה בזה:</div><div class="ml-m"><span class="m">\(g(x) = x^{3}\)</span></div><div class="ml-m"><span class="m">\(h(x) = x-7\)</span></div><div class="ml-t">בדיקה:</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(x^{3}\right)\cdot\left(x-7\right) = x^{3}(x-7)\)</span></div></div></details>
+</section>
+<section class="q open" id="q62">
+  <div class="q-head"><span class="q-num">62.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (2x+3)(x^{2}-1)\)</span>.<br>מצאו את <span class="m">\(g(x)\)</span> ואת <span class="m">\(h(x)\)</span>.</p></div>
+  <div class="write"><span><span class="m">\(g(x) =\)</span><i class="blank"></i></span><span><span class="m">\(h(x) =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">שני הגורמים שמוכפלים זה בזה:</div><div class="ml-m"><span class="m">\(g(x) = 2x+3\)</span></div><div class="ml-m"><span class="m">\(h(x) = x^{2}-1\)</span></div><div class="ml-t">בדיקה:</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(2x+3\right)\cdot\left(x^{2}-1\right) = (2x+3)(x^{2}-1)\)</span></div></div></details>
+</section>
+<section class="q open" id="q63">
+  <div class="q-head"><span class="q-num">63.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \sqrt{x}\,(x^{2}+5)\)</span>.<br>מצאו את <span class="m">\(g(x)\)</span> ואת <span class="m">\(h(x)\)</span>.</p></div>
+  <div class="write"><span><span class="m">\(g(x) =\)</span><i class="blank"></i></span><span><span class="m">\(h(x) =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">שני הגורמים שמוכפלים זה בזה:</div><div class="ml-m"><span class="m">\(g(x) = \sqrt{x}\)</span></div><div class="ml-m"><span class="m">\(h(x) = x^{2}+5\)</span></div><div class="ml-t">בדיקה:</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(\sqrt{x}\right)\cdot\left(x^{2}+5\right) = \sqrt{x}\,(x^{2}+5)\)</span></div></div></details>
+</section>
+<section class="q open" id="q64">
+  <div class="q-head"><span class="q-num">64.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = 3x(x-4)^{2}\)</span>.<br>מצאו את <span class="m">\(g(x)\)</span> ואת <span class="m">\(h(x)\)</span>.</p></div>
+  <div class="write"><span><span class="m">\(g(x) =\)</span><i class="blank"></i></span><span><span class="m">\(h(x) =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">שני הגורמים שמוכפלים זה בזה:</div><div class="ml-m"><span class="m">\(g(x) = 3x\)</span></div><div class="ml-m"><span class="m">\(h(x) = (x-4)^{2}\)</span></div><div class="ml-t">בדיקה:</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(3x\right)\cdot\left((x-4)^{2}\right) = 3x(x-4)^{2}\)</span></div><div class="ml-t">החזקה 2 שייכת לסוגריים, ולכן \((x-4)^{2}\) הוא גורם שלם.</div></div></details>
+</section>
+<section class="q open" id="q65">
+  <div class="q-head"><span class="q-num">65.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \dfrac{x+6}{x^{3}}\)</span>.<br>מצאו את <span class="m">\(g(x)\)</span> ואת <span class="m">\(h(x)\)</span>.</p></div>
+  <div class="write"><span><span class="m">\(g(x) =\)</span><i class="blank"></i></span><span><span class="m">\(h(x) =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">שני הגורמים שמוכפלים זה בזה:</div><div class="ml-m"><span class="m">\(g(x) = x+6\)</span></div><div class="ml-m"><span class="m">\(h(x) = \dfrac{1}{x^{3}}\)</span></div><div class="ml-t">בדיקה:</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(x+6\right)\cdot\left(\dfrac{1}{x^{3}}\right) = \dfrac{x+6}{x^{3}}\)</span></div><div class="ml-t">שבר הוא מכפלה של המונה באחד חלקי המכנה.</div></div></details>
+</section>
+<section class="q open" id="q66">
+  <div class="q-head"><span class="q-num">66.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x^{2}\sqrt{4-x}\)</span>.<br>מצאו את <span class="m">\(g(x)\)</span> ואת <span class="m">\(h(x)\)</span>.</p></div>
+  <div class="write"><span><span class="m">\(g(x) =\)</span><i class="blank"></i></span><span><span class="m">\(h(x) =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">שני הגורמים שמוכפלים זה בזה:</div><div class="ml-m"><span class="m">\(g(x) = x^{2}\)</span></div><div class="ml-m"><span class="m">\(h(x) = \sqrt{4-x}\)</span></div><div class="ml-t">בדיקה:</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(x^{2}\right)\cdot\left(\sqrt{4-x}\right) = x^{2}\sqrt{4-x}\)</span></div></div></details>
+</section>
+<section class="q open" id="q67">
+  <div class="q-head"><span class="q-num">67.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (5x-1)(x+2)^{3}\)</span>.<br>מצאו את <span class="m">\(g(x)\)</span> ואת <span class="m">\(h(x)\)</span>.</p></div>
+  <div class="write"><span><span class="m">\(g(x) =\)</span><i class="blank"></i></span><span><span class="m">\(h(x) =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">שני הגורמים שמוכפלים זה בזה:</div><div class="ml-m"><span class="m">\(g(x) = 5x-1\)</span></div><div class="ml-m"><span class="m">\(h(x) = (x+2)^{3}\)</span></div><div class="ml-t">בדיקה:</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(5x-1\right)\cdot\left((x+2)^{3}\right) = (5x-1)(x+2)^{3}\)</span></div></div></details>
+</section>
+<section class="q open" id="q68">
+  <div class="q-head"><span class="q-num">68.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (x^{2}+x)(x^{3}-2)\)</span>.<br>מצאו את <span class="m">\(g(x)\)</span> ואת <span class="m">\(h(x)\)</span>.</p></div>
+  <div class="write"><span><span class="m">\(g(x) =\)</span><i class="blank"></i></span><span><span class="m">\(h(x) =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">שני הגורמים שמוכפלים זה בזה:</div><div class="ml-m"><span class="m">\(g(x) = x^{2}+x\)</span></div><div class="ml-m"><span class="m">\(h(x) = x^{3}-2\)</span></div><div class="ml-t">בדיקה:</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(x^{2}+x\right)\cdot\left(x^{3}-2\right) = (x^{2}+x)(x^{3}-2)\)</span></div></div></details>
+</section>
+<section class="q open" id="q69">
+  <div class="q-head"><span class="q-num">69.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \sqrt{x+1}\cdot\sqrt{x-1}\)</span>.<br>מצאו את <span class="m">\(g(x)\)</span> ואת <span class="m">\(h(x)\)</span>.</p></div>
+  <div class="write"><span><span class="m">\(g(x) =\)</span><i class="blank"></i></span><span><span class="m">\(h(x) =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">שני הגורמים שמוכפלים זה בזה:</div><div class="ml-m"><span class="m">\(g(x) = \sqrt{x+1}\)</span></div><div class="ml-m"><span class="m">\(h(x) = \sqrt{x-1}\)</span></div><div class="ml-t">בדיקה:</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(\sqrt{x+1}\right)\cdot\left(\sqrt{x-1}\right) = \sqrt{x+1}\cdot\sqrt{x-1}\)</span></div></div></details>
+</section>
+<section class="q open" id="q70">
+  <div class="q-head"><span class="q-num">70.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x^{2}(1-x)^{4}\)</span>.<br>מצאו את <span class="m">\(g(x)\)</span> ואת <span class="m">\(h(x)\)</span>.</p></div>
+  <div class="write"><span><span class="m">\(g(x) =\)</span><i class="blank"></i></span><span><span class="m">\(h(x) =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">שני הגורמים שמוכפלים זה בזה:</div><div class="ml-m"><span class="m">\(g(x) = x^{2}\)</span></div><div class="ml-m"><span class="m">\(h(x) = (1-x)^{4}\)</span></div><div class="ml-t">בדיקה:</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(x^{2}\right)\cdot\left((1-x)^{4}\right) = x^{2}(1-x)^{4}\)</span></div></div></details>
+</section>
+<section class="q open" id="q71">
+  <div class="q-head"><span class="q-num">71.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \dfrac{3x+2}{x-5}\)</span>.<br>מצאו את <span class="m">\(g(x)\)</span> ואת <span class="m">\(h(x)\)</span>.</p></div>
+  <div class="write"><span><span class="m">\(g(x) =\)</span><i class="blank"></i></span><span><span class="m">\(h(x) =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">שני הגורמים שמוכפלים זה בזה:</div><div class="ml-m"><span class="m">\(g(x) = 3x+2\)</span></div><div class="ml-m"><span class="m">\(h(x) = \dfrac{1}{x-5}\)</span></div><div class="ml-t">בדיקה:</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(3x+2\right)\cdot\left(\dfrac{1}{x-5}\right) = \dfrac{3x+2}{x-5}\)</span></div><div class="ml-t">המכנה כולו הופך לגורם \(\dfrac{1}{x-5}\).</div></div></details>
+</section>
+<section class="q open" id="q72">
+  <div class="q-head"><span class="q-num">72.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = 7x^{5}(2x-9)\)</span>.<br>מצאו את <span class="m">\(g(x)\)</span> ואת <span class="m">\(h(x)\)</span>.</p></div>
+  <div class="write"><span><span class="m">\(g(x) =\)</span><i class="blank"></i></span><span><span class="m">\(h(x) =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">שני הגורמים שמוכפלים זה בזה:</div><div class="ml-m"><span class="m">\(g(x) = 7x^{5}\)</span></div><div class="ml-m"><span class="m">\(h(x) = 2x-9\)</span></div><div class="ml-t">בדיקה:</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(7x^{5}\right)\cdot\left(2x-9\right) = 7x^{5}(2x-9)\)</span></div></div></details>
+</section>
+<section class="q open" id="q73">
+  <div class="q-head"><span class="q-num">73.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (x^{2}+3)^{2}(x-1)\)</span>.<br>מצאו את <span class="m">\(g(x)\)</span> ואת <span class="m">\(h(x)\)</span>.</p></div>
+  <div class="write"><span><span class="m">\(g(x) =\)</span><i class="blank"></i></span><span><span class="m">\(h(x) =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">שני הגורמים שמוכפלים זה בזה:</div><div class="ml-m"><span class="m">\(g(x) = (x^{2}+3)^{2}\)</span></div><div class="ml-m"><span class="m">\(h(x) = x-1\)</span></div><div class="ml-t">בדיקה:</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left((x^{2}+3)^{2}\right)\cdot\left(x-1\right) = (x^{2}+3)^{2}(x-1)\)</span></div></div></details>
+</section>
+<section class="q open" id="q74">
+  <div class="q-head"><span class="q-num">74.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \sqrt{2x}\,(x+8)\)</span>.<br>מצאו את <span class="m">\(g(x)\)</span> ואת <span class="m">\(h(x)\)</span>.</p></div>
+  <div class="write"><span><span class="m">\(g(x) =\)</span><i class="blank"></i></span><span><span class="m">\(h(x) =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">שני הגורמים שמוכפלים זה בזה:</div><div class="ml-m"><span class="m">\(g(x) = \sqrt{2x}\)</span></div><div class="ml-m"><span class="m">\(h(x) = x+8\)</span></div><div class="ml-t">בדיקה:</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(\sqrt{2x}\right)\cdot\left(x+8\right) = \sqrt{2x}\,(x+8)\)</span></div></div></details>
+</section>
+<section class="q open" id="q75">
+  <div class="q-head"><span class="q-num">75.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (x-2)(x+2)(x^{2}+4)\)</span>.<br>מצאו את <span class="m">\(g(x)\)</span> ואת <span class="m">\(h(x)\)</span>.</p></div>
+  <div class="write"><span><span class="m">\(g(x) =\)</span><i class="blank"></i></span><span><span class="m">\(h(x) =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">שני הגורמים שמוכפלים זה בזה:</div><div class="ml-m"><span class="m">\(g(x) = (x-2)(x+2)\)</span></div><div class="ml-m"><span class="m">\(h(x) = x^{2}+4\)</span></div><div class="ml-t">בדיקה:</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left((x-2)(x+2)\right)\cdot\left(x^{2}+4\right) = (x-2)(x+2)(x^{2}+4)\)</span></div><div class="ml-t">יש שלושה גורמים, ולכן יש כמה פירוקים נכונים. למשל גם \(g(x) = x-2\) ו־\(h(x) = (x+2)(x^{2}+4)\).</div></div></details>
+</section>
+<h2 class="sec-h" id="partD">חלק ד: פרקו בעצמכם פונקציה מורכבת <small>שאלות 76–90</small></h2>
+<div class="rules"><p>פרקו כל פונקציה בשיטת האותיות.<br>
+כתבו מה היא \(a\), ואיך נכתבת \(f\) אחרי ההחלפה.<br>
+בחלק מהשאלות צריך להמשיך גם לאות \(b\).<br>
+ממשיכים כל עוד יש פונקציה פשוטה בתוך פונקציה.</p></div>
+<section class="q open" id="q76">
+  <div class="q-head"><span class="q-num">76.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (4x-3)^{6}\)</span>.<br>פרקו אותה בשיטת האותיות.</p></div>
+  <div class="write"><span><span class="m">\(a =\)</span><i class="blank"></i></span><span><span class="m">\(f =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = 4x-3\)</span></div><div class="ml-m"><span class="m">\(f = a^{6}\)</span></div><div class="ml-t">עכשיו <span class="m">\(f\)</span> היא פונקציה פשוטה של <span class="m">\(a\)</span>, ולכן מסיימים.</div></div></details>
+</section>
+<section class="q open" id="q77">
+  <div class="q-head"><span class="q-num">77.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \sqrt{x^{2}+7}\)</span>.<br>פרקו אותה בשיטת האותיות.</p></div>
+  <div class="write"><span><span class="m">\(a =\)</span><i class="blank"></i></span><span><span class="m">\(f =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = x^{2}+7\)</span></div><div class="ml-m"><span class="m">\(f = \sqrt{a}\)</span></div><div class="ml-t">עכשיו <span class="m">\(f\)</span> היא פונקציה פשוטה של <span class="m">\(a\)</span>, ולכן מסיימים.</div></div></details>
+</section>
+<section class="q open" id="q78">
+  <div class="q-head"><span class="q-num">78.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \dfrac{1}{2x+9}\)</span>.<br>פרקו אותה בשיטת האותיות.</p></div>
+  <div class="write"><span><span class="m">\(a =\)</span><i class="blank"></i></span><span><span class="m">\(f =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = 2x+9\)</span></div><div class="ml-m"><span class="m">\(f = \dfrac{1}{a}\)</span></div><div class="ml-t">עכשיו <span class="m">\(f\)</span> היא פונקציה פשוטה של <span class="m">\(a\)</span>, ולכן מסיימים.</div></div></details>
+</section>
+<section class="q open" id="q79">
+  <div class="q-head"><span class="q-num">79.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (x^{3}-x)^{4}\)</span>.<br>פרקו אותה בשיטת האותיות.</p></div>
+  <div class="write"><span><span class="m">\(a =\)</span><i class="blank"></i></span><span><span class="m">\(f =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = x^{3}-x\)</span></div><div class="ml-m"><span class="m">\(f = a^{4}\)</span></div><div class="ml-t">עכשיו <span class="m">\(f\)</span> היא פונקציה פשוטה של <span class="m">\(a\)</span>, ולכן מסיימים.</div></div></details>
+</section>
+<section class="q open" id="q80">
+  <div class="q-head"><span class="q-num">80.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = 5(1-3x)^{2}\)</span>.<br>פרקו אותה בשיטת האותיות.</p></div>
+  <div class="write"><span><span class="m">\(a =\)</span><i class="blank"></i></span><span><span class="m">\(f =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = 1-3x\)</span></div><div class="ml-m"><span class="m">\(f = 5a^{2}\)</span></div><div class="ml-t">עכשיו <span class="m">\(f\)</span> היא פונקציה פשוטה של <span class="m">\(a\)</span>, ולכן מסיימים.</div><div class="ml-t">המקדם 5 מוכפל בסוף, ולכן הוא נשאר בפונקציה החיצונית.</div></div></details>
+</section>
+<section class="q open" id="q81">
+  <div class="q-head"><span class="q-num">81.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \dfrac{2}{(x^{2}-1)^{3}}\)</span>.<br>פרקו אותה בשיטת האותיות.</p></div>
+  <div class="write"><span><span class="m">\(a =\)</span><i class="blank"></i></span><span><span class="m">\(f =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = x^{2}-1\)</span></div><div class="ml-m"><span class="m">\(f = \dfrac{2}{a^{3}}\)</span></div><div class="ml-t">עכשיו <span class="m">\(f\)</span> היא פונקציה פשוטה של <span class="m">\(a\)</span>, ולכן מסיימים.</div></div></details>
+</section>
+<section class="q open" id="q82">
+  <div class="q-head"><span class="q-num">82.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \sqrt{5x}-4\)</span>.<br>פרקו אותה בשיטת האותיות.</p></div>
+  <div class="write"><span><span class="m">\(a =\)</span><i class="blank"></i></span><span><span class="m">\(f =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = 5x\)</span></div><div class="ml-m"><span class="m">\(f = \sqrt{a}-4\)</span></div><div class="ml-t">עכשיו <span class="m">\(f\)</span> היא פונקציה פשוטה של <span class="m">\(a\)</span>, ולכן מסיימים.</div><div class="ml-t">את 4 מחסרים אחרי השורש, ולכן הוא לא בתוך \(a\).</div></div></details>
+</section>
+<section class="q open" id="q83">
+  <div class="q-head"><span class="q-num">83.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (x^{2}+2x)^{3}+1\)</span>.<br>פרקו אותה בשיטת האותיות.</p></div>
+  <div class="write"><span><span class="m">\(a =\)</span><i class="blank"></i></span><span><span class="m">\(f =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = x^{2}+2x\)</span></div><div class="ml-m"><span class="m">\(f = a^{3}+1\)</span></div><div class="ml-t">עכשיו <span class="m">\(f\)</span> היא פונקציה פשוטה של <span class="m">\(a\)</span>, ולכן מסיימים.</div></div></details>
+</section>
+<section class="q open" id="q84">
+  <div class="q-head"><span class="q-num">84.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \dfrac{1}{(3x-1)^{4}}\)</span>.<br>פרקו אותה בשיטת האותיות.</p></div>
+  <div class="write"><span><span class="m">\(a =\)</span><i class="blank"></i></span><span><span class="m">\(f =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = 3x-1\)</span></div><div class="ml-m"><span class="m">\(f = \dfrac{1}{a^{4}}\)</span></div><div class="ml-t">עכשיו <span class="m">\(f\)</span> היא פונקציה פשוטה של <span class="m">\(a\)</span>, ולכן מסיימים.</div></div></details>
+</section>
+<section class="q open" id="q85">
+  <div class="q-head"><span class="q-num">85.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (2x+1)^{2}-4(2x+1)\)</span>.<br>פרקו אותה בשיטת האותיות.</p></div>
+  <div class="write"><span><span class="m">\(a =\)</span><i class="blank"></i></span><span><span class="m">\(f =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = 2x+1\)</span></div><div class="ml-m"><span class="m">\(f = a^{2}-4a\)</span></div><div class="ml-t">עכשיו <span class="m">\(f\)</span> היא פונקציה פשוטה של <span class="m">\(a\)</span>, ולכן מסיימים.</div><div class="ml-t">אותה פונקציה פנימית מופיעה פעמיים, ומחליפים את שתיהן ב־\(a\).</div></div></details>
+</section>
+<section class="q open" id="q86">
+  <div class="q-head"><span class="q-num">86.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (\sqrt{x}-2)^{5}\)</span>.<br>שימו לב: כאן צריך שתי אותיות, \(a\) ו־\(b\).<br>פרקו אותה בשיטת האותיות.</p></div>
+  <div class="write"><span><span class="m">\(a =\)</span><i class="blank"></i></span><span><span class="m">\(f =\)</span><i class="blank"></i></span><span><span class="m">\(b =\)</span><i class="blank"></i></span><span><span class="m">\(f =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = \sqrt{x}\)</span></div><div class="ml-m"><span class="m">\(f = (a-2)^{5}\)</span></div><div class="ml-t">ממשיכים: מה שנמצא עכשיו בפנים הוא <span class="m">\(a-2\)</span>, והוא הופך ל־<span class="m">\(b\)</span>.</div><div class="ml-m"><span class="m">\(b = a-2\)</span></div><div class="ml-m"><span class="m">\(f = b^{5}\)</span></div><div class="ml-t">עכשיו <span class="m">\(f\)</span> היא פונקציה פשוטה של <span class="m">\(b\)</span>, ולכן מסיימים.</div></div></details>
+</section>
+<section class="q open" id="q87">
+  <div class="q-head"><span class="q-num">87.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \sqrt{(x+1)^{2}+9}\)</span>.<br>שימו לב: כאן צריך שתי אותיות, \(a\) ו־\(b\).<br>פרקו אותה בשיטת האותיות.</p></div>
+  <div class="write"><span><span class="m">\(a =\)</span><i class="blank"></i></span><span><span class="m">\(f =\)</span><i class="blank"></i></span><span><span class="m">\(b =\)</span><i class="blank"></i></span><span><span class="m">\(f =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = x+1\)</span></div><div class="ml-m"><span class="m">\(f = \sqrt{a^{2}+9}\)</span></div><div class="ml-t">ממשיכים: מה שנמצא עכשיו בפנים הוא <span class="m">\(a^{2}+9\)</span>, והוא הופך ל־<span class="m">\(b\)</span>.</div><div class="ml-m"><span class="m">\(b = a^{2}+9\)</span></div><div class="ml-m"><span class="m">\(f = \sqrt{b}\)</span></div><div class="ml-t">עכשיו <span class="m">\(f\)</span> היא פונקציה פשוטה של <span class="m">\(b\)</span>, ולכן מסיימים.</div></div></details>
+</section>
+<section class="q open" id="q88">
+  <div class="q-head"><span class="q-num">88.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \dfrac{1}{\sqrt{x^{2}+4}}\)</span>.<br>שימו לב: כאן צריך שתי אותיות, \(a\) ו־\(b\).<br>פרקו אותה בשיטת האותיות.</p></div>
+  <div class="write"><span><span class="m">\(a =\)</span><i class="blank"></i></span><span><span class="m">\(f =\)</span><i class="blank"></i></span><span><span class="m">\(b =\)</span><i class="blank"></i></span><span><span class="m">\(f =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = x^{2}+4\)</span></div><div class="ml-m"><span class="m">\(f = \dfrac{1}{\sqrt{a}}\)</span></div><div class="ml-t">ממשיכים: מה שנמצא עכשיו בפנים הוא <span class="m">\(\sqrt{a}\)</span>, והוא הופך ל־<span class="m">\(b\)</span>.</div><div class="ml-m"><span class="m">\(b = \sqrt{a}\)</span></div><div class="ml-m"><span class="m">\(f = \dfrac{1}{b}\)</span></div><div class="ml-t">עכשיו <span class="m">\(f\)</span> היא פונקציה פשוטה של <span class="m">\(b\)</span>, ולכן מסיימים.</div></div></details>
+</section>
+<section class="q open" id="q89">
+  <div class="q-head"><span class="q-num">89.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \left((x^{2}-1)^{3}+2\right)^{4}\)</span>.<br>שימו לב: כאן צריך שתי אותיות, \(a\) ו־\(b\).<br>פרקו אותה בשיטת האותיות.</p></div>
+  <div class="write"><span><span class="m">\(a =\)</span><i class="blank"></i></span><span><span class="m">\(f =\)</span><i class="blank"></i></span><span><span class="m">\(b =\)</span><i class="blank"></i></span><span><span class="m">\(f =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = x^{2}-1\)</span></div><div class="ml-m"><span class="m">\(f = (a^{3}+2)^{4}\)</span></div><div class="ml-t">ממשיכים: מה שנמצא עכשיו בפנים הוא <span class="m">\(a^{3}+2\)</span>, והוא הופך ל־<span class="m">\(b\)</span>.</div><div class="ml-m"><span class="m">\(b = a^{3}+2\)</span></div><div class="ml-m"><span class="m">\(f = b^{4}\)</span></div><div class="ml-t">עכשיו <span class="m">\(f\)</span> היא פונקציה פשוטה של <span class="m">\(b\)</span>, ולכן מסיימים.</div></div></details>
+</section>
+<section class="q open" id="q90">
+  <div class="q-head"><span class="q-num">90.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \sqrt{1+\dfrac{1}{x}}\)</span>.<br>שימו לב: כאן צריך שתי אותיות, \(a\) ו־\(b\).<br>פרקו אותה בשיטת האותיות.</p></div>
+  <div class="write"><span><span class="m">\(a =\)</span><i class="blank"></i></span><span><span class="m">\(f =\)</span><i class="blank"></i></span><span><span class="m">\(b =\)</span><i class="blank"></i></span><span><span class="m">\(f =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-t">מתחילים מבפנים: מה מחשבים קודם?</div><div class="ml-m"><span class="m">\(a = \dfrac{1}{x}\)</span></div><div class="ml-m"><span class="m">\(f = \sqrt{1+a}\)</span></div><div class="ml-t">ממשיכים: מה שנמצא עכשיו בפנים הוא <span class="m">\(1+a\)</span>, והוא הופך ל־<span class="m">\(b\)</span>.</div><div class="ml-m"><span class="m">\(b = 1+a\)</span></div><div class="ml-m"><span class="m">\(f = \sqrt{b}\)</span></div><div class="ml-t">עכשיו <span class="m">\(f\)</span> היא פונקציה פשוטה של <span class="m">\(b\)</span>, ולכן מסיימים.</div><div class="ml-t">הפעולה הראשונה על \(x\) היא \(\dfrac{1}{x}\). אחר כך מוסיפים 1 ולוקחים שורש.</div></div></details>
+</section>
+<p class="score" aria-live="polite" hidden></p>
+</div>
+<script>
+// clicking an option: mark it right or wrong and count first tries; the explanation opens only from its own button
+(function(){
+  let tried = 0, good = 0; const total = document.querySelectorAll('.opts').length, score = document.querySelector('.score');
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.opts button'); if (!b) return;
+    const q = b.closest('.q'), v = q.querySelector('.verdict'), ok = b.dataset.ok === '1';
+    if (!q.dataset.done){ q.dataset.done = 1; tried++; if (ok) good++; score.hidden = false; score.textContent = `ענית על ${tried} מתוך ${total} · נכון בפעם הראשונה: ${good}`; }
+    q.querySelectorAll('.opts button').forEach(x => x.classList.remove('wrong'));
+    b.classList.add(ok ? 'right' : 'wrong');
+    if (ok) q.querySelector('.opts button[data-ok="1"]').classList.add('right');
+    v.hidden = false; v.className = 'verdict ' + (ok ? 'ok' : 'no');
+    v.textContent = ok ? 'נכון! אפשר לפתוח את ההסבר למטה.' : 'לא נכון. נסו שוב, או פתחו את ההסבר.';
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>דף עבודה: חוקי החזקות · 30 שאלות אמריקאיות ו־30 תרגילי פישוט</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false})"></script>
+<style>
+/* Exponent-laws practice for the basics topic (after the presentation basics-01): part 1, 30 MCQ, 5 per law group; part 2, 30 expressions to simplify to c·x^n. Same mechanism as basics-07 (built from the same generator). Homework: splitting a function into its parts. A: 30 MCQ on products f = g·h, B: 30 MCQ on composite functions (letter method a, b),
+   C: 15 open products, D: 15 open composites. Clicking an option shows right/wrong and opens the explanation; open questions have a folding answer.
+   Explanations in the site format: sentences on the right, every expression on its own line on the left. Printing hides answers. */
+:root{--bg:#f3f5f7;--paper:#fff;--ink:#1c2633;--muted:#5b6878;--line:#d9dfe6;--accent:#1f6f8b;--accent-soft:#e3f0f5;--mark:#b4561e;--mark-soft:#fbeee5;--ok:#2f7a4a;--ok-soft:#e5f3ea;--bad:#b3261e;--bad-soft:#fbe9e7;
+  --f-display:"Frank Ruhl Libre","David",Georgia,serif;--f-body:"Assistant","Arial Hebrew",Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--paper:#1c242e;--ink:#e6ebf0;--muted:#9aa7b5;--line:#2e3a47;--accent:#6cc0dc;--accent-soft:#1f3442;--mark:#f0a070;--mark-soft:#3a2a20;--ok:#7fd19b;--ok-soft:#1d3426;--bad:#f2a49c;--bad-soft:#3d2220}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.65}
+.wrap{max-width:860px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:var(--f-display);margin:0;line-height:1.25} h1{font-size:2rem} h2{font-size:1.4rem;color:var(--accent)}
+p{margin:0}
+.m{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+header{display:flex;flex-direction:column;gap:8px}
+.back{color:var(--accent);font-weight:600;text-decoration:none;font-size:.95rem;width:fit-content}
+.eyebrow{font-size:.8rem;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.lead{color:var(--muted)}
+.idrow{display:flex;gap:24px;flex-wrap:wrap;font-weight:600}
+.idrow span{flex:1;min-width:180px;border-bottom:1.5px solid var(--ink);padding-bottom:2px}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px}
+nav.toc a{background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:2px 14px;text-decoration:none;color:var(--accent);font-weight:600;font-size:.95rem}
+.rules{background:var(--accent-soft);border-radius:10px;padding:12px 16px;line-height:1.9}
+.sec-h{display:flex;align-items:baseline;gap:10px;margin-top:14px;flex-wrap:wrap}
+.sec-h small{color:var(--muted);font-weight:600;font-size:.95rem}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 18px 14px;display:flex;flex-direction:column;gap:10px;break-inside:avoid}
+.q-head{display:flex;gap:10px;align-items:baseline}
+.q-num{font-family:var(--f-display);font-weight:700;font-size:1.15rem;color:var(--accent);white-space:nowrap}
+.stem{flex:1;line-height:1.9}
+.opts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+.opts.wide{grid-template-columns:1fr}
+@media (max-width:640px){.opts{grid-template-columns:1fr}}
+.opts button{font:inherit;color:inherit;width:100%;display:flex;gap:10px;align-items:center;text-align:start;background:none;border:1px solid transparent;border-radius:8px;padding:4px 8px;cursor:pointer}
+.opts button:hover{border-color:var(--line);background:var(--bg)}
+.opts button::before{content:attr(data-l);display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;border:1.5px solid var(--ink);border-radius:50%;font-weight:700;font-size:.9rem}
+.opts button.right{background:var(--ok-soft);border-color:var(--ok)}
+.opts button.right::before{background:var(--ok);border-color:var(--ok);color:#fff}
+.opts button.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.opts button.wrong::before{background:var(--bad);border-color:var(--bad);color:#fff}
+.verdict{font-weight:700}
+.verdict.ok{color:var(--ok)} .verdict.no{color:var(--bad)}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:600;width:fit-content}
+details.sol[open] summary{margin-bottom:6px}
+.ans{background:var(--ok-soft);color:var(--ok);border-radius:6px;padding:4px 12px;font-weight:700;width:fit-content;margin-bottom:6px}
+.ml{display:flex;flex-direction:column;gap:3px;padding:8px 14px;border-inline-start:3px solid var(--mark);background:var(--mark-soft);border-radius:0 6px 6px 0}
+.ml-m{direction:ltr;text-align:left;unicode-bidi:isolate;line-height:2.2}
+.ml-t{text-align:right;line-height:1.9}
+.write{display:flex;flex-wrap:wrap;gap:10px 28px;direction:ltr;justify-content:flex-start}
+.write span{display:flex;align-items:flex-end;gap:6px;min-width:260px}
+.write .blank{flex:1;border-bottom:1.5px solid var(--muted);height:1.6em;min-width:180px}
+.score{position:sticky;bottom:10px;align-self:center;background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:4px 16px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+@media print{
+  body{background:#fff;font-size:14px} .back,nav.toc,details.sol,.verdict,.score{display:none!important}
+  .q{border-color:#bbb} .opts button{border:0}
+}
+.law{font-family:var(--f-display);font-size:1.1rem;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.law span{font-family:var(--f-body);font-size:1rem;color:var(--muted)}
+</style>
+<script src="font-size.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="back" href="index.html#basics">→ חזרה לנושא: חומר בסיסי</a>
+  <span class="eyebrow">דף עבודה · חומר בסיסי · חוקי החזקות</span>
+  <h1>דף עבודה: חוקי החזקות</h1>
+  <p class="lead">הדף הזה בא אחרי המצגת על חוקי החזקות.<br>
+בחלק הראשון יש 30 שאלות אמריקאיות, חמש לכל חוק, כדי שהחוקים ייכנסו לידיים.<br>
+בחלק השני יש 30 ביטויים לפשט, מהקל אל הקשה.<br>
+בכל הדף \(x>0\).<br>
+בכל שאלה אפשר לפתוח את התשובה וההסבר, אבל נסו קודם לבד.</p>
+  <div class="idrow"><span>שם:</span><span>כיתה:</span><span>תאריך:</span></div>
+  <nav class="toc" aria-label="חלקי הדף"><a href="#partA">חלק א · 30 שאלות אמריקאיות</a><a href="#partB">חלק ב · 30 תרגילי פישוט</a></nav>
+</header>
+<h2 class="sec-h" id="partA">חלק א: מתרגלים כל חוק <small>שאלות 1–30</small></h2>
+<div class="rules"><p>בכל שאלה בוחרים את הביטוי ששווה לביטוי הנתון.<br>
+לפני כל חמש שאלות כתוב החוק שמתרגלים בהן.<br>
+לא בטוחים? הציבו מספר, למשל \(x=2\), ובדקו איזו תשובה נותנת אותו ערך.<br>
+לחצו על התשובה שבחרתם, ותראו מיד אם היא נכונה.</p></div>
+<h3 class="law">חוק 1: כפל חזקות עם אותו בסיס<span><span class="m">\(x^{m}\cdot x^{n} = x^{m+n}\)</span></span></h3>
+<section class="q" id="q1">
+  <div class="q-head"><span class="q-num">1.</span><p class="stem">פשטו את הביטוי <span class="m">\(x^{2}\cdot x^{6}\)</span>.<br>איזו תשובה נכונה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(x^{8}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(x^{12}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(2x^{8}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(x^{4}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: א</div>
+    <div class="ml"><div class="ml-t">בכפל עם אותו בסיס מחברים את המעריכים.</div><div class="ml-m"><span class="m">\(x^{2}\cdot x^{6} = x^{2+6} = x^{8}\)</span></div></div>
+  </details>
+</section>
+<section class="q" id="q2">
+  <div class="q-head"><span class="q-num">2.</span><p class="stem">פשטו את הביטוי <span class="m">\(x\cdot x^{9}\)</span>.<br>איזו תשובה נכונה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(x^{9}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(2x^{9}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(x^{18}\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(x^{10}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ד</div>
+    <div class="ml"><div class="ml-t">כש־\(x\) מופיע בלי מעריך, המעריך שלו הוא 1.</div><div class="ml-m"><span class="m">\(x\cdot x^{9} = x^{1}\cdot x^{9} = x^{1+9} = x^{10}\)</span></div></div>
+  </details>
+</section>
+<section class="q" id="q3">
+  <div class="q-head"><span class="q-num">3.</span><p class="stem">פשטו את הביטוי <span class="m">\(2x^{3}\cdot 5x^{4}\)</span>.<br>איזו תשובה נכונה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(7x^{7}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(10x^{12}\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(10x^{7}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(7x^{12}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ג</div>
+    <div class="ml"><div class="ml-t">את המקדמים כופלים, ואת המעריכים מחברים.</div><div class="ml-m"><span class="m">\(2x^{3}\cdot 5x^{4} = (2\cdot 5)\cdot x^{3+4} = 10x^{7}\)</span></div></div>
+  </details>
+</section>
+<section class="q" id="q4">
+  <div class="q-head"><span class="q-num">4.</span><p class="stem">פשטו את הביטוי <span class="m">\(x^{3}\cdot x^{3}\cdot x^{3}\)</span>.<br>איזו תשובה נכונה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(x^{27}\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(x^{9}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(3x^{3}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(x^{6}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ב</div>
+    <div class="ml"><div class="ml-t">מחברים את שלושת המעריכים.</div><div class="ml-m"><span class="m">\(x^{3}\cdot x^{3}\cdot x^{3} = x^{3+3+3} = x^{9}\)</span></div></div>
+  </details>
+</section>
+<section class="q" id="q5">
+  <div class="q-head"><span class="q-num">5.</span><p class="stem">פשטו את הביטוי <span class="m">\(-3x^{2}\cdot 4x\)</span>.<br>איזו תשובה נכונה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(-12x^{3}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(12x^{3}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(-12x^{2}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(x^{3}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: א</div>
+    <div class="ml"><div class="ml-t">המקדמים: \(-3\cdot 4 = -12\). המעריכים: \(2+1 = 3\).</div><div class="ml-m"><span class="m">\(-3x^{2}\cdot 4x = (-3\cdot 4)\cdot x^{2+1} = -12x^{3}\)</span></div></div>
+  </details>
+</section>
+<h3 class="law">חוק 2: חילוק חזקות עם אותו בסיס<span><span class="m">\(\dfrac{x^{m}}{x^{n}} = x^{m-n}\)</span></span></h3>
+<section class="q" id="q6">
+  <div class="q-head"><span class="q-num">6.</span><p class="stem">פשטו את הביטוי <span class="m">\(\dfrac{x^{10}}{x^{2}}\)</span>.<br>איזו תשובה נכונה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(x^{5}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(x^{12}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(x^{20}\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(x^{8}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ד</div>
+    <div class="ml"><div class="ml-t">בחילוק עם אותו בסיס מחסרים: מעריך המונה פחות מעריך המכנה.</div><div class="ml-m"><span class="m">\(\dfrac{x^{10}}{x^{2}} = x^{10-2} = x^{8}\)</span></div></div>
+  </details>
+</section>
+<section class="q" id="q7">
+  <div class="q-head"><span class="q-num">7.</span><p class="stem">פשטו את הביטוי <span class="m">\(\dfrac{x^{7}}{x}\)</span>.<br>איזו תשובה נכונה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(x^{7}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(x^{8}\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(x^{6}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(7\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ג</div>
+    <div class="ml"><div class="ml-t">במכנה המעריך הוא 1.</div><div class="ml-m"><span class="m">\(\dfrac{x^{7}}{x^{1}} = x^{7-1} = x^{6}\)</span></div></div>
+  </details>
+</section>
+<section class="q" id="q8">
+  <div class="q-head"><span class="q-num">8.</span><p class="stem">פשטו את הביטוי <span class="m">\(\dfrac{15x^{8}}{5x^{3}}\)</span>.<br>איזו תשובה נכונה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(10x^{5}\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(3x^{5}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(3x^{\frac{8}{3}}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(75x^{11}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ב</div>
+    <div class="ml"><div class="ml-t">את המקדמים מחלקים, ואת המעריכים מחסרים.</div><div class="ml-m"><span class="m">\(\dfrac{15x^{8}}{5x^{3}} = \dfrac{15}{5}\cdot x^{8-3} = 3x^{5}\)</span></div></div>
+  </details>
+</section>
+<section class="q" id="q9">
+  <div class="q-head"><span class="q-num">9.</span><p class="stem">פשטו את הביטוי <span class="m">\(\dfrac{x^{4}\cdot x^{5}}{x^{6}}\)</span>.<br>איזו תשובה נכונה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(x^{3}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(x^{14}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(x^{2}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(x^{15}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: א</div>
+    <div class="ml"><div class="ml-t">קודם מכפילים במונה, ואחר כך מחלקים.</div><div class="ml-m"><span class="m">\(\dfrac{x^{4}\cdot x^{5}}{x^{6}} = \dfrac{x^{9}}{x^{6}}\)</span></div><div class="ml-m"><span class="m">\(= x^{9-6} = x^{3}\)</span></div></div>
+  </details>
+</section>
+<section class="q" id="q10">
+  <div class="q-head"><span class="q-num">10.</span><p class="stem">פשטו את הביטוי <span class="m">\(\dfrac{6x^{5}}{3x^{5}}\)</span>.<br>איזו תשובה נכונה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(2x\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(3\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(2x^{10}\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(2\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ד</div>
+    <div class="ml"><div class="ml-t">המעריכים שווים, ולכן \(x\) מצטמצם לגמרי: \(x^{0} = 1\).</div><div class="ml-m"><span class="m">\(\dfrac{6x^{5}}{3x^{5}} = 2\cdot x^{5-5} = 2x^{0} = 2\)</span></div></div>
+  </details>
+</section>
+<h3 class="law">חוק 3: חזקה של חזקה<span><span class="m">\((x^{m})^{n} = x^{m\cdot n}\)</span></span></h3>
+<section class="q" id="q11">
+  <div class="q-head"><span class="q-num">11.</span><p class="stem">פשטו את הביטוי <span class="m">\((x^{4})^{2}\)</span>.<br>איזו תשובה נכונה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(x^{6}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(x^{16}\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(x^{8}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(2x^{4}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ג</div>
+    <div class="ml"><div class="ml-t">בחזקה של חזקה כופלים את המעריכים.</div><div class="ml-m"><span class="m">\((x^{4})^{2} = x^{4\cdot 2} = x^{8}\)</span></div></div>
+  </details>
+</section>
+<section class="q" id="q12">
+  <div class="q-head"><span class="q-num">12.</span><p class="stem">פשטו את הביטוי <span class="m">\((x^{5})^{3}\)</span>.<br>איזו תשובה נכונה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(x^{8}\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(x^{15}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(x^{125}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(3x^{5}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ב</div>
+    <div class="ml"><div class="ml-t">כופלים את המעריכים: \(5\cdot 3\). לא מחברים ולא מעלים בחזקה.</div><div class="ml-m"><span class="m">\((x^{5})^{3} = x^{5\cdot 3} = x^{15}\)</span></div></div>
+  </details>
+</section>
+<section class="q" id="q13">
+  <div class="q-head"><span class="q-num">13.</span><p class="stem">פשטו את הביטוי <span class="m">\((x^{2})^{4}\cdot x^{3}\)</span>.<br>איזו תשובה נכונה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(x^{11}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(x^{9}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(x^{24}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(x^{20}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: א</div>
+    <div class="ml"><div class="ml-t">קודם חזקה של חזקה (כופלים), ואחר כך כפל (מחברים).</div><div class="ml-m"><span class="m">\((x^{2})^{4}\cdot x^{3} = x^{8}\cdot x^{3}\)</span></div><div class="ml-m"><span class="m">\(= x^{8+3} = x^{11}\)</span></div></div>
+  </details>
+</section>
+<section class="q" id="q14">
+  <div class="q-head"><span class="q-num">14.</span><p class="stem">פשטו את הביטוי <span class="m">\((x^{3})^{2}\cdot (x^{2})^{3}\)</span>.<br>איזו תשובה נכונה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(x^{10}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(x^{36}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(x^{6}\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(x^{12}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ד</div>
+    <div class="ml"><div class="ml-t">כל סוגריים לחוד, ואחר כך מחברים.</div><div class="ml-m"><span class="m">\((x^{3})^{2}\cdot (x^{2})^{3} = x^{6}\cdot x^{6}\)</span></div><div class="ml-m"><span class="m">\(= x^{6+6} = x^{12}\)</span></div></div>
+  </details>
+</section>
+<section class="q" id="q15">
+  <div class="q-head"><span class="q-num">15.</span><p class="stem">פשטו את הביטוי <span class="m">\(\dfrac{(x^{3})^{4}}{x^{5}}\)</span>.<br>איזו תשובה נכונה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(x^{2}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(x^{\frac{12}{5}}\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(x^{7}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(x^{17}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ג</div>
+    <div class="ml"><div class="ml-t">קודם המונה (כופלים), ואחר כך החילוק (מחסרים).</div><div class="ml-m"><span class="m">\(\dfrac{(x^{3})^{4}}{x^{5}} = \dfrac{x^{12}}{x^{5}}\)</span></div><div class="ml-m"><span class="m">\(= x^{12-5} = x^{7}\)</span></div></div>
+  </details>
+</section>
+<h3 class="law">חוק 4: חזקה של מכפלה ושל מנה<span><span class="m">\((ax)^{n} = a^{n}x^{n}\qquad \left(\dfrac{x}{a}\right)^{n} = \dfrac{x^{n}}{a^{n}}\)</span></span></h3>
+<section class="q" id="q16">
+  <div class="q-head"><span class="q-num">16.</span><p class="stem">פשטו את הביטוי <span class="m">\((3x)^{2}\)</span>.<br>איזו תשובה נכונה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(3x^{2}\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(9x^{2}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(6x^{2}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(9x\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ב</div>
+    <div class="ml"><div class="ml-t">החזקה עוברת לכל גורם, גם למקדם 3.</div><div class="ml-m"><span class="m">\((3x)^{2} = 3^{2}\cdot x^{2} = 9x^{2}\)</span></div></div>
+  </details>
+</section>
+<section class="q" id="q17">
+  <div class="q-head"><span class="q-num">17.</span><p class="stem">פשטו את הביטוי <span class="m">\((2x^{4})^{3}\)</span>.<br>איזו תשובה נכונה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(8x^{12}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(6x^{12}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(8x^{7}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(2x^{12}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: א</div>
+    <div class="ml"><div class="ml-t">המקדם עולה בחזקה, ומעריך ה־\(x\) מוכפל.</div><div class="ml-m"><span class="m">\((2x^{4})^{3} = 2^{3}\cdot (x^{4})^{3} = 8x^{12}\)</span></div></div>
+  </details>
+</section>
+<section class="q" id="q18">
+  <div class="q-head"><span class="q-num">18.</span><p class="stem">פשטו את הביטוי <span class="m">\(\left(\dfrac{x}{2}\right)^{3}\)</span>.<br>איזו תשובה נכונה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(\dfrac{x^{3}}{2}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(\dfrac{x^{3}}{6}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(\dfrac{3x}{2}\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(\dfrac{x^{3}}{8}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ד</div>
+    <div class="ml"><div class="ml-t">החזקה עוברת גם למונה וגם למכנה.</div><div class="ml-m"><span class="m">\(\left(\dfrac{x}{2}\right)^{3} = \dfrac{x^{3}}{2^{3}} = \dfrac{x^{3}}{8}\)</span></div></div>
+  </details>
+</section>
+<section class="q" id="q19">
+  <div class="q-head"><span class="q-num">19.</span><p class="stem">פשטו את הביטוי <span class="m">\((-3x)^{2}\)</span>.<br>איזו תשובה נכונה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(-9x^{2}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(-6x^{2}\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(9x^{2}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(6x^{2}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ג</div>
+    <div class="ml"><div class="ml-t">גם הסימן מינוס עולה בחזקה, ובחזקה זוגית הוא נעלם.</div><div class="ml-m"><span class="m">\((-3x)^{2} = (-3)^{2}\cdot x^{2} = 9x^{2}\)</span></div></div>
+  </details>
+</section>
+<section class="q" id="q20">
+  <div class="q-head"><span class="q-num">20.</span><p class="stem">פשטו את הביטוי <span class="m">\(\left(\dfrac{2x^{3}}{5}\right)^{2}\)</span>.<br>איזו תשובה נכונה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(\dfrac{4x^{5}}{25}\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(\dfrac{4x^{6}}{25}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(\dfrac{2x^{6}}{25}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(\dfrac{4x^{6}}{5}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ב</div>
+    <div class="ml"><div class="ml-t">כל גורם במונה ובמכנה עולה בחזקה.</div><div class="ml-m"><span class="m">\(\left(\dfrac{2x^{3}}{5}\right)^{2} = \dfrac{2^{2}\cdot (x^{3})^{2}}{5^{2}} = \dfrac{4x^{6}}{25}\)</span></div></div>
+  </details>
+</section>
+<h3 class="law">חוקים 5 ו־6: מעריך אפס ומעריך שלילי<span><span class="m">\(x^{0} = 1\qquad x^{-n} = \dfrac{1}{x^{n}}\)</span></span></h3>
+<section class="q" id="q21">
+  <div class="q-head"><span class="q-num">21.</span><p class="stem">כמה שווה <span class="m">\((5x)^{0}\)</span>?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(1\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(5\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(0\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(5x\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: א</div>
+    <div class="ml"><div class="ml-t">כל ביטוי (שאינו 0) בחזקת 0 שווה 1, גם כשהוא בסוגריים.</div><div class="ml-m"><span class="m">\((5x)^{0} = 1\)</span></div></div>
+  </details>
+</section>
+<section class="q" id="q22">
+  <div class="q-head"><span class="q-num">22.</span><p class="stem">כמה שווה <span class="m">\(2^{-3}\)</span>?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(-8\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(-6\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(\dfrac{1}{6}\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(\dfrac{1}{8}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ד</div>
+    <div class="ml"><div class="ml-t">מעריך שלילי הופך את החזקה לשבר. הוא לא הופך את המספר לשלילי.</div><div class="ml-m"><span class="m">\(2^{-3} = \dfrac{1}{2^{3}} = \dfrac{1}{8}\)</span></div></div>
+  </details>
+</section>
+<section class="q" id="q23">
+  <div class="q-head"><span class="q-num">23.</span><p class="stem">פשטו את הביטוי <span class="m">\(x^{-5}\)</span>.<br>איזו תשובה נכונה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(-x^{5}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(-5x\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(\dfrac{1}{x^{5}}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(\dfrac{1}{-x^{5}}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ג</div>
+    <div class="ml"><div class="ml-t">מעבירים את החזקה למכנה, והמעריך הופך לחיובי.</div><div class="ml-m"><span class="m">\(x^{-5} = \dfrac{1}{x^{5}}\)</span></div></div>
+  </details>
+</section>
+<section class="q" id="q24">
+  <div class="q-head"><span class="q-num">24.</span><p class="stem">פשטו את הביטוי <span class="m">\(\dfrac{x^{3}}{x^{7}}\)</span>.<br>איזו תשובה נכונה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(x^{4}\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(x^{-4}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(x^{\frac{3}{7}}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(-x^{4}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ב</div>
+    <div class="ml"><div class="ml-t">מחסרים: מעריך המונה פחות מעריך המכנה, גם כשיוצא מספר שלילי.</div><div class="ml-m"><span class="m">\(\dfrac{x^{3}}{x^{7}} = x^{3-7} = x^{-4}\)</span></div></div>
+  </details>
+</section>
+<section class="q" id="q25">
+  <div class="q-head"><span class="q-num">25.</span><p class="stem">פשטו את הביטוי <span class="m">\(3x^{-2}\)</span>.<br>איזו תשובה נכונה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(\dfrac{3}{x^{2}}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(\dfrac{1}{3x^{2}}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(\dfrac{1}{9x^{2}}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(-3x^{2}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: א</div>
+    <div class="ml"><div class="ml-t">המעריך \(-2\) שייך רק ל־\(x\). המקדם 3 נשאר במונה.</div><div class="ml-m"><span class="m">\(3x^{-2} = 3\cdot\dfrac{1}{x^{2}} = \dfrac{3}{x^{2}}\)</span></div></div>
+  </details>
+</section>
+<h3 class="law">שורש כחזקה<span><span class="m">\(\sqrt[n]{x^{m}} = x^{\frac{m}{n}}\)</span></span></h3>
+<section class="q" id="q26">
+  <div class="q-head"><span class="q-num">26.</span><p class="stem">איך כותבים את <span class="m">\(\sqrt[3]{x}\)</span> כחזקה של <span class="m">\(x\)</span>?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(x^{3}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(x^{-3}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(\dfrac{x}{3}\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(x^{\frac{1}{3}}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ד</div>
+    <div class="ml"><div class="ml-t">שורש שלישי הוא חזקה עם המעריך \(\frac{1}{3}\).</div><div class="ml-m"><span class="m">\(\sqrt[3]{x} = x^{\frac{1}{3}}\)</span></div></div>
+  </details>
+</section>
+<section class="q" id="q27">
+  <div class="q-head"><span class="q-num">27.</span><p class="stem">פשטו את הביטוי <span class="m">\(\sqrt{x^{6}}\)</span>.<br>איזו תשובה נכונה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(x^{4}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(x^{12}\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(x^{3}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(x^{\frac{1}{3}}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ג</div>
+    <div class="ml"><div class="ml-t">שורש ריבועי הוא מעריך \(\frac{1}{2}\). מחלקים את המעריך ב־2.</div><div class="ml-m"><span class="m">\(\sqrt{x^{6}} = x^{\frac{6}{2}} = x^{3}\)</span></div></div>
+  </details>
+</section>
+<section class="q" id="q28">
+  <div class="q-head"><span class="q-num">28.</span><p class="stem">איך כותבים את <span class="m">\(\dfrac{1}{\sqrt{x}}\)</span> כחזקה של <span class="m">\(x\)</span>?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(x^{\frac{1}{2}}\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(x^{-\frac{1}{2}}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(x^{-2}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(x^{2}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ב</div>
+    <div class="ml"><div class="ml-t">קודם השורש כחזקה, ואחר כך מעלים מהמכנה עם מעריך שלילי.</div><div class="ml-m"><span class="m">\(\dfrac{1}{\sqrt{x}} = \dfrac{1}{x^{\frac{1}{2}}} = x^{-\frac{1}{2}}\)</span></div></div>
+  </details>
+</section>
+<section class="q" id="q29">
+  <div class="q-head"><span class="q-num">29.</span><p class="stem">פשטו את הביטוי <span class="m">\(\sqrt{x}\cdot x^{2}\)</span>.<br>איזו תשובה נכונה?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(x^{\frac{5}{2}}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(x\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(x^{3}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(x^{\frac{3}{2}}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: א</div>
+    <div class="ml"><div class="ml-t">הופכים את השורש לחזקה, ואז מחברים מעריכים.</div><div class="ml-m"><span class="m">\(\sqrt{x}\cdot x^{2} = x^{\frac{1}{2}}\cdot x^{2}\)</span></div><div class="ml-m"><span class="m">\(= x^{\frac{1}{2}+2} = x^{\frac{5}{2}}\)</span></div></div>
+  </details>
+</section>
+<section class="q" id="q30">
+  <div class="q-head"><span class="q-num">30.</span><p class="stem">איך כותבים את <span class="m">\(\sqrt[4]{x^{3}}\)</span> כחזקה של <span class="m">\(x\)</span>?</p></div>
+  <ul class="opts"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(x^{\frac{4}{3}}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(x^{12}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(x^{7}\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(x^{\frac{3}{4}}\)</span></button></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג תשובה והסבר</summary>
+    <div class="ans">התשובה הנכונה: ד</div>
+    <div class="ml"><div class="ml-t">המעריך שבתוך השורש עולה למונה, וסדר השורש יורד למכנה.</div><div class="ml-m"><span class="m">\(\sqrt[4]{x^{3}} = x^{\frac{3}{4}}\)</span></div></div>
+  </details>
+</section>
+<h2 class="sec-h" id="partB">חלק ב: מפשטים ביטויים <small>תרגילים 31–60</small></h2>
+<div class="rules"><p>פשטו כל ביטוי עד שנשאר מספר אחד כפול חזקה אחת של \(x\): \(c\,x^{n}\).<br>
+המעריך \(n\) יכול להיות שלילי או שבר.<br>
+שורש הופכים קודם לחזקה עם שבר, ורק אחר כך משתמשים בחוקים.<br>
+כתבו את כל השלבים במחברת, שורה מתחת לשורה.</p></div>
+<section class="q open" id="q31">
+  <div class="q-head"><span class="q-num">31.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(x^{3}\cdot x^{4}\cdot x =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\(x^{3}\cdot x^{4}\cdot x^{1} = x^{3+4+1} = x^{8}\)</span></div><div class="ml-t">התשובה: <span class="m">\(x^{8}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q32">
+  <div class="q-head"><span class="q-num">32.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(4x^{2}\cdot 3x^{5} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\(4x^{2}\cdot 3x^{5} = (4\cdot 3)\cdot x^{2+5} = 12x^{7}\)</span></div><div class="ml-t">התשובה: <span class="m">\(12x^{7}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q33">
+  <div class="q-head"><span class="q-num">33.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(\dfrac{20x^{9}}{4x^{3}} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\(\dfrac{20x^{9}}{4x^{3}} = \dfrac{20}{4}\cdot x^{9-3} = 5x^{6}\)</span></div><div class="ml-t">התשובה: <span class="m">\(5x^{6}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q34">
+  <div class="q-head"><span class="q-num">34.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\((x^{3})^{5}\cdot x^{2} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\((x^{3})^{5}\cdot x^{2} = x^{15}\cdot x^{2}\)</span></div><div class="ml-m"><span class="m">\(= x^{15+2} = x^{17}\)</span></div><div class="ml-t">התשובה: <span class="m">\(x^{17}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q35">
+  <div class="q-head"><span class="q-num">35.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\((2x^{2})^{4} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\((2x^{2})^{4} = 2^{4}\cdot (x^{2})^{4} = 16x^{8}\)</span></div><div class="ml-t">התשובה: <span class="m">\(16x^{8}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q36">
+  <div class="q-head"><span class="q-num">36.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(\dfrac{x^{5}\cdot x^{4}}{x^{2}} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\(\dfrac{x^{5}\cdot x^{4}}{x^{2}} = \dfrac{x^{9}}{x^{2}}\)</span></div><div class="ml-m"><span class="m">\(= x^{9-2} = x^{7}\)</span></div><div class="ml-t">התשובה: <span class="m">\(x^{7}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q37">
+  <div class="q-head"><span class="q-num">37.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(\dfrac{(x^{2})^{5}}{x^{4}} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\(\dfrac{(x^{2})^{5}}{x^{4}} = \dfrac{x^{10}}{x^{4}}\)</span></div><div class="ml-m"><span class="m">\(= x^{10-4} = x^{6}\)</span></div><div class="ml-t">התשובה: <span class="m">\(x^{6}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q38">
+  <div class="q-head"><span class="q-num">38.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\((3x^{2})^{2}\cdot 2x =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\((3x^{2})^{2}\cdot 2x = 9x^{4}\cdot 2x\)</span></div><div class="ml-m"><span class="m">\(= (9\cdot 2)\cdot x^{4+1} = 18x^{5}\)</span></div><div class="ml-t">התשובה: <span class="m">\(18x^{5}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q39">
+  <div class="q-head"><span class="q-num">39.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(\dfrac{(2x^{3})^{3}}{4x^{5}} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\(\dfrac{(2x^{3})^{3}}{4x^{5}} = \dfrac{8x^{9}}{4x^{5}}\)</span></div><div class="ml-m"><span class="m">\(= \dfrac{8}{4}\cdot x^{9-5} = 2x^{4}\)</span></div><div class="ml-t">התשובה: <span class="m">\(2x^{4}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q40">
+  <div class="q-head"><span class="q-num">40.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(x^{-3}\cdot x^{8} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\(x^{-3}\cdot x^{8} = x^{-3+8} = x^{5}\)</span></div><div class="ml-t">התשובה: <span class="m">\(x^{5}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q41">
+  <div class="q-head"><span class="q-num">41.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(\dfrac{x^{2}}{x^{9}} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\(\dfrac{x^{2}}{x^{9}} = x^{2-9} = x^{-7}\)</span></div><div class="ml-m"><span class="m">\(x^{-7} = \dfrac{1}{x^{7}}\)</span></div><div class="ml-t">התשובה: <span class="m">\(x^{-7}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q42">
+  <div class="q-head"><span class="q-num">42.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(\dfrac{6x^{4}}{2x^{7}} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\(\dfrac{6x^{4}}{2x^{7}} = \dfrac{6}{2}\cdot x^{4-7} = 3x^{-3}\)</span></div><div class="ml-m"><span class="m">\(3x^{-3} = \dfrac{3}{x^{3}}\)</span></div><div class="ml-t">התשובה: <span class="m">\(3x^{-3}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q43">
+  <div class="q-head"><span class="q-num">43.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\((x^{-2})^{4} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\((x^{-2})^{4} = x^{-2\cdot 4} = x^{-8}\)</span></div><div class="ml-m"><span class="m">\(x^{-8} = \dfrac{1}{x^{8}}\)</span></div><div class="ml-t">התשובה: <span class="m">\(x^{-8}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q44">
+  <div class="q-head"><span class="q-num">44.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(\left(\dfrac{x^{3}}{3}\right)^{2}\cdot 9 =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\(\left(\dfrac{x^{3}}{3}\right)^{2}\cdot 9 = \dfrac{x^{6}}{9}\cdot 9\)</span></div><div class="ml-m"><span class="m">\(= x^{6}\)</span></div><div class="ml-t">התשובה: <span class="m">\(x^{6}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q45">
+  <div class="q-head"><span class="q-num">45.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(\dfrac{x^{0}\cdot x^{5}}{x^{3}} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\(x^{0} = 1\)</span></div><div class="ml-m"><span class="m">\(\dfrac{1\cdot x^{5}}{x^{3}} = x^{5-3} = x^{2}\)</span></div><div class="ml-t">התשובה: <span class="m">\(x^{2}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q46">
+  <div class="q-head"><span class="q-num">46.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(\sqrt{x}\cdot\sqrt{x} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\(\sqrt{x}\cdot\sqrt{x} = x^{\frac{1}{2}}\cdot x^{\frac{1}{2}}\)</span></div><div class="ml-m"><span class="m">\(= x^{\frac{1}{2}+\frac{1}{2}} = x^{1} = x\)</span></div><div class="ml-t">התשובה: <span class="m">\(x\)</span></div></div></details>
+    </section>
+<section class="q open" id="q47">
+  <div class="q-head"><span class="q-num">47.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(x^{3}\sqrt{x} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\(x^{3}\sqrt{x} = x^{3}\cdot x^{\frac{1}{2}}\)</span></div><div class="ml-m"><span class="m">\(= x^{3+\frac{1}{2}} = x^{\frac{7}{2}}\)</span></div><div class="ml-t">התשובה: <span class="m">\(x^{\frac{7}{2}}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q48">
+  <div class="q-head"><span class="q-num">48.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(\dfrac{x^{4}}{\sqrt{x}} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\(\dfrac{x^{4}}{\sqrt{x}} = \dfrac{x^{4}}{x^{\frac{1}{2}}}\)</span></div><div class="ml-m"><span class="m">\(= x^{4-\frac{1}{2}} = x^{\frac{7}{2}}\)</span></div><div class="ml-t">התשובה: <span class="m">\(x^{\frac{7}{2}}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q49">
+  <div class="q-head"><span class="q-num">49.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(\sqrt[3]{x^{2}}\cdot x =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\(\sqrt[3]{x^{2}}\cdot x = x^{\frac{2}{3}}\cdot x^{1}\)</span></div><div class="ml-m"><span class="m">\(= x^{\frac{2}{3}+1} = x^{\frac{5}{3}}\)</span></div><div class="ml-t">התשובה: <span class="m">\(x^{\frac{5}{3}}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q50">
+  <div class="q-head"><span class="q-num">50.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(\dfrac{1}{x^{2}\sqrt{x}} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\(x^{2}\sqrt{x} = x^{2}\cdot x^{\frac{1}{2}} = x^{\frac{5}{2}}\)</span></div><div class="ml-m"><span class="m">\(\dfrac{1}{x^{\frac{5}{2}}} = x^{-\frac{5}{2}}\)</span></div><div class="ml-t">התשובה: <span class="m">\(x^{-\frac{5}{2}}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q51">
+  <div class="q-head"><span class="q-num">51.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(\sqrt{x^{3}}\cdot\sqrt{x^{5}} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\(\sqrt{x^{3}}\cdot\sqrt{x^{5}} = x^{\frac{3}{2}}\cdot x^{\frac{5}{2}}\)</span></div><div class="ml-m"><span class="m">\(= x^{\frac{3}{2}+\frac{5}{2}} = x^{\frac{8}{2}} = x^{4}\)</span></div><div class="ml-t">התשובה: <span class="m">\(x^{4}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q52">
+  <div class="q-head"><span class="q-num">52.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(\dfrac{3}{x^{4}}\cdot 2x^{6} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\(\dfrac{3}{x^{4}}\cdot 2x^{6} = 3x^{-4}\cdot 2x^{6}\)</span></div><div class="ml-m"><span class="m">\(= (3\cdot 2)\cdot x^{-4+6} = 6x^{2}\)</span></div><div class="ml-t">התשובה: <span class="m">\(6x^{2}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q53">
+  <div class="q-head"><span class="q-num">53.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(\dfrac{(4x)^{2}}{8x^{5}} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\(\dfrac{(4x)^{2}}{8x^{5}} = \dfrac{16x^{2}}{8x^{5}}\)</span></div><div class="ml-m"><span class="m">\(= \dfrac{16}{8}\cdot x^{2-5} = 2x^{-3}\)</span></div><div class="ml-m"><span class="m">\(2x^{-3} = \dfrac{2}{x^{3}}\)</span></div><div class="ml-t">התשובה: <span class="m">\(2x^{-3}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q54">
+  <div class="q-head"><span class="q-num">54.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(\left(x^{\frac{1}{2}}\right)^{6} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\(\left(x^{\frac{1}{2}}\right)^{6} = x^{\frac{1}{2}\cdot 6} = x^{3}\)</span></div><div class="ml-t">התשובה: <span class="m">\(x^{3}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q55">
+  <div class="q-head"><span class="q-num">55.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(\dfrac{x^{3}\cdot (x^{2})^{-1}}{x^{-2}} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\((x^{2})^{-1} = x^{-2}\)</span></div><div class="ml-m"><span class="m">\(\dfrac{x^{3}\cdot x^{-2}}{x^{-2}} = \dfrac{x^{1}}{x^{-2}}\)</span></div><div class="ml-m"><span class="m">\(= x^{1-(-2)} = x^{3}\)</span></div><div class="ml-t">התשובה: <span class="m">\(x^{3}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q56">
+  <div class="q-head"><span class="q-num">56.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(\sqrt{4x^{6}} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\(\sqrt{4x^{6}} = \sqrt{4}\cdot\sqrt{x^{6}}\)</span></div><div class="ml-m"><span class="m">\(= 2\cdot x^{\frac{6}{2}} = 2x^{3}\)</span></div><div class="ml-t">התשובה: <span class="m">\(2x^{3}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q57">
+  <div class="q-head"><span class="q-num">57.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(\dfrac{5x\sqrt{x}}{x^{3}} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\(x\sqrt{x} = x^{1}\cdot x^{\frac{1}{2}} = x^{\frac{3}{2}}\)</span></div><div class="ml-m"><span class="m">\(\dfrac{5x^{\frac{3}{2}}}{x^{3}} = 5x^{\frac{3}{2}-3} = 5x^{-\frac{3}{2}}\)</span></div><div class="ml-t">התשובה: <span class="m">\(5x^{-\frac{3}{2}}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q58">
+  <div class="q-head"><span class="q-num">58.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(\left(\dfrac{2}{x}\right)^{3}\cdot x^{5} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\(\left(\dfrac{2}{x}\right)^{3} = \dfrac{2^{3}}{x^{3}} = \dfrac{8}{x^{3}}\)</span></div><div class="ml-m"><span class="m">\(\dfrac{8}{x^{3}}\cdot x^{5} = 8x^{5-3} = 8x^{2}\)</span></div><div class="ml-t">התשובה: <span class="m">\(8x^{2}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q59">
+  <div class="q-head"><span class="q-num">59.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(\sqrt[3]{8x^{6}} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\(\sqrt[3]{8x^{6}} = \sqrt[3]{8}\cdot\sqrt[3]{x^{6}}\)</span></div><div class="ml-m"><span class="m">\(= 2\cdot x^{\frac{6}{3}} = 2x^{2}\)</span></div><div class="ml-t">התשובה: <span class="m">\(2x^{2}\)</span></div></div></details>
+    </section>
+<section class="q open" id="q60">
+  <div class="q-head"><span class="q-num">60.</span><p class="stem">פשטו את הביטוי.</p></div>
+  <div class="write"><span><span class="m">\(\dfrac{(2x^{2})^{3}\cdot\sqrt{x}}{4x^{4}} =\)</span><i class="blank"></i></span></div>
+  <details class="sol"><summary>הצג תשובה והסבר</summary><div class="ml"><div class="ml-m"><span class="m">\((2x^{2})^{3} = 8x^{6}\)</span></div><div class="ml-m"><span class="m">\(\dfrac{8x^{6}\cdot x^{\frac{1}{2}}}{4x^{4}} = \dfrac{8x^{\frac{13}{2}}}{4x^{4}}\)</span></div><div class="ml-m"><span class="m">\(= \dfrac{8}{4}\cdot x^{\frac{13}{2}-4} = 2x^{\frac{5}{2}}\)</span></div><div class="ml-t">התשובה: <span class="m">\(2x^{\frac{5}{2}}\)</span></div></div></details>
+    </section>
+<p class="score" aria-live="polite" hidden></p>
+</div>
+<script>
+// clicking an option: mark it right or wrong, show the right one, open the explanation; count first tries
+(function(){
+  let tried = 0, good = 0; const total = document.querySelectorAll('.opts').length, score = document.querySelector('.score');
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.opts button'); if (!b) return;
+    const q = b.closest('.q'), v = q.querySelector('.verdict'), ok = b.dataset.ok === '1';
+    if (!q.dataset.done){ q.dataset.done = 1; tried++; if (ok) good++; score.hidden = false; score.textContent = `ענית על ${tried} מתוך ${total} · נכון בפעם הראשונה: ${good}`; }
+    q.querySelectorAll('.opts button').forEach(x => x.classList.remove('wrong'));
+    b.classList.add(ok ? 'right' : 'wrong');
+    if (ok) q.querySelector('.opts button[data-ok="1"]').classList.add('right');
+    v.hidden = false; v.className = 'verdict ' + (ok ? 'ok' : 'no');
+    v.textContent = ok ? 'נכון! ההסבר למטה.' : 'לא נכון. נסו שוב, או פתחו את ההסבר.';
+    if (ok) q.querySelector('details.sol').open = true;
+  });
+})();
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>שיעור 7.12.2026: גזירת פונקציות מורכבות (עם תזכורת לגזירת פולינום)</title>
+<title>שיעור 7.12.2026: גזירת פונקציות מורכבות בכלל השרשרת</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
@@ -48,13 +48,13 @@ ul.docs b{color:var(--accent)}
 <div class="wrap">
 <header style="display:flex;flex-direction:column;gap:8px">
   <a class="back" href="index.html#lesson-contents">→ חזרה לנושא: תכולת שיעורים</a>
-  <h1>שיעור 7.12.2026: גזירת פונקציות מורכבות</h1>
-  <div class="meta"><span>יום שני, 7.12.2026</span><span>חשבון דיפרנציאלי</span><span>פתיחה: תזכורת לגזירת פולינום</span></div>
-  <p class="lead">בשיעור לומדים לגזור פונקציה מורכבת, כלומר פונקציה שבתוכה יש פונקציה אחרת. לפני כן חוזרים בקצרה על גזירת פולינום, כי בכל תרגיל של פונקציה מורכבת גוזרים גם פולינום פנימי.</p>
+  <h1>שיעור 7.12.2026: גזירת פונקציות מורכבות בכלל השרשרת</h1>
+  <div class="meta"><span>יום שני, 7.12.2026</span><span>חשבון דיפרנציאלי</span><span>תרגול כלל השרשרת</span><span>פונקציה מורכבת בתוך מכפלה</span></div>
+  <p class="lead">הנושא העיקרי של השיעור היה תרגול של גזירת פונקציות מורכבות בכלל השרשרת. התלמידים למדו לזהות פונקציה מורכבת, ולראשונה ניסו לפרק אותה לשתי פונקציות: חיצונית ופנימית. הם עשו את זה גם כשהפונקציה היא מכפלה של שתי פונקציות, <span class="m">\(f(x) = g(x) \cdot h(x)\)</span>, שבה אחד הגורמים (או שניהם) הוא פונקציה מורכבת. גזירת פולינום משמשת בכל תרגיל לגזירת הפונקציה הפנימית.</p>
 </header>
 
 <section class="part">
-  <h2><span class="tag">חלק 1</span>תזכורת: גזירת פולינום</h2>
+  <h2><span class="tag">חלק 1</span>הבסיס: גזירת פולינום</h2>
   <p>ארבעה כללים מספיקים כדי לגזור כל פולינום: גוזרים כל איבר בנפרד, החזקה יורדת לפני המשתנה וקטנה ב־1, ומספר קבוע נעלם.</p>
   <div class="f">
     <div><span class="m">\((x^{n})' = n\,x^{n-1}\)</span></div>
@@ -77,9 +77,10 @@ ul.docs b{color:var(--accent)}
 </section>
 
 <section class="part">
-  <h2><span class="tag">חלק 2</span>גזירת פונקציה מורכבת</h2>
+  <h2><span class="tag">חלק 2</span>זיהוי פונקציה מורכבת ופירוק לחיצונית ולפנימית</h2>
   <ul class="pts">
     <li>פונקציה מורכבת היא פונקציה בתוך פונקציה: יש פונקציה <b>חיצונית</b> ופונקציה <b>פנימית</b>.</li>
+    <li>כדי לזהות אותה שואלים: מה מחשבים קודם (הפנימית) ומה עושים לתוצאה בסוף (החיצונית). למשל ב־<span class="m">\((3x^{2} - 1)^{4}\)</span> מחשבים קודם <span class="m">\(3x^{2} - 1\)</span>, ובסוף מעלים בחזקה 4.</li>
     <li>כלל השרשרת: גוזרים את החיצונית ומשאירים בתוכה את הפנימית כמו שהיא, ואז כופלים בנגזרת של הפנימית.</li>
     <li>המקרה הנפוץ ביותר: חזקה של ביטוי, למשל פולינום בתוך סוגריים בחזקה.</li>
   </ul>
@@ -105,6 +106,21 @@ ul.docs b{color:var(--accent)}
 </section>
 
 <section class="part">
+  <h2>מצגת ועבודת בית</h2>
+  <ul class="docs">
+    <li><a href="basics-06-decomposition-presentation.html"><span class="k">מצגת</span><span><b>פירוק פונקציה לחלקים: מכפלה ופונקציה מורכבת</b> <span class="d">· שיטת האותיות: מחליפים את הפונקציה הפנימית ב־\(a\), ממשיכים ל־\(b\) וכן הלאה.</span></span></a></li>
+    <li><a href="basics-07-decomposition-homework.html"><span class="k">עבודת בית</span><span><b>פירוק פונקציה לחלקים, 90 שאלות</b> <span class="d">· 30 אמריקאיות על מכפלה, 30 על פונקציה מורכבת, ו־15 תרגילים פתוחים מכל סוג, עם תשובות והסברים שנפתחים בלחיצה.</span></span></a></li>
+  </ul>
+</section>
+
+<section class="part">
+  <h2>השיעור הבא</h2>
+  <ul class="pts">
+    <li><a href="lesson-contents-2026-12-09.html">שיעור 9.12.2026: חוקי החזקות, והמשך תרגול של פירוק פונקציות</a></li>
+  </ul>
+</section>
+
+<section class="part">
   <h2>השיעור הקודם</h2>
   <ul class="pts">
     <li><a href="lesson-contents-2026-12-06.html">שיעור 6.12.2026: משוואות עם מכנים ובעיות עם פונקציות ממעלה ראשונה ושנייה</a></li>
@@ -112,9 +128,35 @@ ul.docs b{color:var(--accent)}
 </section>
 
 <section class="part">
+  <h2><span class="tag">חלק 3</span>פונקציה מורכבת בתוך מכפלה</h2>
+  <ul class="pts">
+    <li>כשהפונקציה היא מכפלה <span class="m">\(f(x) = g(x) \cdot h(x)\)</span>, קודם מזהים את שני הגורמים, ואז בודקים בכל גורם בנפרד אם הוא פונקציה מורכבת.</li>
+    <li>גוזרים בכלל המכפלה, ואת הגורם המורכב גוזרים בכלל השרשרת.</li>
+  </ul>
+  <div class="f">
+    <div><span class="m">\(\big(g(x) \cdot h(x)\big)' = g'(x) \cdot h(x) + g(x) \cdot h'(x)\)</span></div>
+  </div>
+  <div class="ex">
+    <span class="t">דוגמה</span>
+    <div class="ml"><span class="m">\(f(x) = x^{2}(2x + 1)^{3}\)</span></div>
+    <div class="ml"><span class="m">\(g(x) = x^{2}, \quad g'(x) = 2x\)</span></div>
+    <div class="ml"><span class="m">\(h(x) = (2x + 1)^{3}, \quad h'(x) = 3(2x + 1)^{2} \cdot 2 = 6(2x + 1)^{2}\)</span></div>
+    <div class="ml"><span class="m">\(f'(x) = 2x(2x + 1)^{3} + x^{2} \cdot 6(2x + 1)^{2}\)</span></div>
+    <div class="ml"><span class="m">\(f'(x) = 2x(2x + 1)^{2}(5x + 1)\)</span></div>
+  </div>
+  <p>רק הגורם <span class="m">\(h(x)\)</span> הוא פונקציה מורכבת: הפנימית <span class="m">\(2x + 1\)</span> והחיצונית חזקה 3. בסוף מוציאים גורם משותף <span class="m">\(2x(2x + 1)^{2}\)</span>.</p>
+  <h3>מסמכים לחלק הזה</h3>
+  <ul class="docs">
+    <li><a href="composite-derivatives-01-rules.html#combine"><span class="k">דף הסבר</span><span><b>שילוב עם כלל המכפלה וכלל המנה</b> <span class="d">· פרק 5 בדף ההסבר, עם דוגמאות פתורות.</span></span></a></li>
+    <li><a href="composite-derivatives-02-exercises.html#f2"><span class="k">תרגילים</span><span><b>נוסחה 2: מכפלה, תרגילים 11–20</b> <span class="d">· מכפלה שבה גורם אחד או שניהם פונקציה מורכבת.</span></span></a></li>
+    <li><a href="composite-derivatives-03-solutions.html#f2"><span class="k">פתרונות</span><span><b>פתרונות מפורטים לנוסחה 2</b> <span class="d">· דרך החשיבה והשלבים לכל תרגיל.</span></span></a></li>
+  </ul>
+</section>
+
+<section class="part">
   <h2>בשיעורים הבאים</h2>
   <ul class="pts">
-    <li>שילוב עם כלל המכפלה וכלל המנה, שורש של ביטוי ואחד חלקי ביטוי: <a href="composite-derivatives-01-rules.html#combine">פרק 5 בדף ההסבר</a> ונוסחאות 2, 3, 5 ו־6 ב<a href="composite-derivatives-02-exercises.html">דף התרגילים</a>.</li>
+    <li>שילוב עם כלל המנה, שורש של ביטוי ואחד חלקי ביטוי: <a href="composite-derivatives-01-rules.html#combine">פרק 5 בדף ההסבר</a> ונוסחאות 3, 5 ו־6 ב<a href="composite-derivatives-02-exercises.html">דף התרגילים</a>.</li>
     <li>פונקציות מורכבות עם sin, cos ו־tan רק אחרי לימוד הפונקציות הטריגונומטריות: <a href="composite-derivatives-04-trig-exercises.html">דף התרגילים הטריגונומטריים</a>.</li>
   </ul>
 </section>
