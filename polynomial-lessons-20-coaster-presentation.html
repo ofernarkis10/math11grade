@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מצגת – רכבת הרים: מסילה בין שני גבהים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Layout: 1024×768 class presentation, same style as the other polynomial lessons (polynomial-lessons-17). Text sections on the right (the current one large, earlier ones shrink to their title), the scene on the left: the track between the two platforms with a moving cart, the slope (derivative) graph, tables (2D SVG). */
+  :root{--ink:#24345C;--muted:#5D6B86;--line:#DCE4EE;--bg:#EEF3F8;--blue:#24345C;--acc:#7C6CF2;--sand:#E4EAF3;--gold:#FFC845;--green:#1E9E78;--red:#E0533D;--sky:#4FA3F7;--coral:#FF7A59}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:"Rubik","Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
+  header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:var(--blue)}
+  header h1{font-size:19px;margin:0;font-weight:500;color:#fff}
+  header a{color:var(--gold);text-decoration:none;font-size:14px}
+  .wrap{flex:1;min-height:0;display:flex;gap:10px;padding:10px}
+  .panel{flex:0 0 45%;overflow-y:auto;padding-left:6px;scroll-behavior:smooth}
+  .panel::after{content:"";display:block;height:40vh}
+  .stage{flex:1;min-width:0;border-radius:14px;padding:12px 14px;overflow-y:auto;box-shadow:0 1px 0 var(--line)}
+  @media (max-width:700px){body{overflow:auto;display:block}.wrap{flex-direction:column}.panel{flex:none;overflow:visible}.stage{order:-1}}
+
+  ol.items{list-style:none;margin:0;padding:0}
+  ol.items > li{background:#fff;border-radius:12px;box-shadow:0 1px 0 var(--line);cursor:pointer}
+  ol.items > li.cur{cursor:default;margin:30px 0;padding:18px 20px;font-size:18px;line-height:1.7;box-shadow:inset 4px 0 0 var(--acc),0 1px 0 var(--line)}
+  ol.items > li.cur h2{font-size:22px;margin:6px 0 8px;color:var(--blue)}
+  ol.items > li.new{animation:pop .5s ease both}
+  ol.items > li:not(.cur){padding:6px 12px;margin-bottom:6px;font-size:14px;opacity:.6}
+  ol.items > li:not(.cur):hover{opacity:.9}
+  ol.items > li:not(.cur) .body{display:none}
+  ol.items > li:not(.cur) h2{display:inline;font-size:15px;font-weight:500;margin:0 6px 0 0;color:var(--blue)}
+  ol.items > li.ahead{opacity:.35}
+  .chip{display:inline-block;font-size:12px;font-weight:500;border-radius:6px;padding:1px 9px;background:#E4ECF1;color:var(--blue)}
+  li.cur .chip{background:var(--acc);color:#fff}
+  .sh{font-weight:700;color:var(--blue);margin:10px 0 2px;text-align:right}
+  .math{direction:ltr;text-align:left;font-family:"Cambria Math","Times New Roman",serif;font-size:18px;background:var(--bg);border-radius:8px;padding:6px 12px;margin:4px 0}
+  .math div{padding:1px 0}
+  ul.why,ol.why{margin:4px 0;padding-right:22px}
+  .ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .bar{flex:none;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;padding:7px;flex-wrap:wrap}
+  .bar button{font:inherit;font-size:16px;border:0;border-radius:8px;padding:8px 18px;cursor:pointer;background:var(--sand);color:var(--blue);font-weight:500}
+  .bar button.main{background:var(--acc);color:#fff}
+  .bar button:disabled{opacity:.4;cursor:default}
+  .dots{display:flex;gap:5px}
+  .dots i{width:10px;height:10px;border-radius:50%;background:#E4DCCF;cursor:pointer}
+  .dots i.on{background:var(--acc)}
+  #cnt{color:var(--muted);min-width:50px;text-align:center}
+
+  /* ---- scene elements ---- */
+  .a{animation:fadeUp .6s ease both;animation-delay:var(--d,0s)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.4s ease forwards;animation-delay:var(--d,0s)}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .stage{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='20'%3E%3Cpath d='M0,10 L17.32,0 L34.64,10 L17.32,20 Z' fill='none' stroke='%23DFE7F0'/%3E%3C/svg%3E")}
+  .stage svg{display:block;width:100%;height:auto;font-family:"Rubik","Segoe UI",Arial,sans-serif;margin:0 0 8px}
+  .card{background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10);padding:8px 12px;margin:8px 0}
+  .card h3{margin:0 0 4px;font-size:14px;color:var(--muted)}
+  .tp{display:inline-block;border-radius:99px;padding:1px 10px;color:#fff;font-size:13px;font-weight:700;margin-left:4px}
+  .ans{background:#E2F6EF;color:#16735F;border-radius:10px;padding:6px 12px;font-weight:700;margin:8px 0}
+  .warn{background:#FDECE8;color:#A8321F;border-radius:10px;padding:6px 12px;font-weight:700;margin:8px 0}
+  .tip{background:#EEF0FF;border-radius:10px;padding:6px 12px;margin:8px 0}
+  table.sub{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0;direction:rtl}
+  table.sub th{font-size:13px;color:var(--muted);text-align:right;padding:3px 6px;border-bottom:2px solid var(--line);font-weight:500}
+  table.sub td{padding:4px 6px;border-bottom:1px solid #EDF1F6;white-space:nowrap}
+  table.sub tr.hi td{background:#FFF4D6}
+  .big4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .big4 > div{background:#fff;border-radius:12px;box-shadow:5px 5px 0 rgba(36,52,92,.10);padding:8px 12px;text-align:center}
+  .big4 b{display:block;font-size:13px;color:var(--muted);font-weight:500}
+  .big4 .f{direction:ltr;font-family:"Cambria Math","Times New Roman",serif;font-size:22px;font-weight:700}
+  .poly{display:flex;align-items:stretch;justify-content:center;gap:4px;direction:ltr;background:#fff;border-radius:14px;padding:8px 10px 6px;margin:0 0 10px;box-shadow:5px 5px 0 rgba(36,52,92,.10);border:2px solid #E4EAF3}
+  .poly .pp{display:flex;flex-direction:column;align-items:center;border-radius:10px;padding:2px 7px;transition:opacity .3s}
+  .poly .pf{font-family:"Cambria Math","Times New Roman",serif;font-size:27px;font-weight:700;line-height:1.15;white-space:nowrap}
+  .poly .pl{font-size:12px;font-weight:700;direction:rtl;white-space:nowrap}
+  .poly .op{font-family:"Cambria Math","Times New Roman",serif;font-size:27px;font-weight:700;align-self:flex-start;line-height:1.15;padding:2px 0;color:var(--ink)}
+  .poly.focus .pp{opacity:.28}.poly.focus .pp.on{opacity:1;box-shadow:inset 0 0 0 2px currentColor}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎢 רכבת הרים – מסילה בין שני גבהים</h1>
+  <a href="index.html#poly-lesson-coaster">→ לשיעורים על פולינומים</a>
+</header>
+<div class="wrap">
+  <section class="panel" id="panel"><ol class="items" id="items"></ol></section>
+  <section class="stage" id="stage"></section>
+</div>
+<div class="bar">
+  <button id="prev">→ הקודם</button>
+  <button id="replay">↻ נגן שוב</button>
+  <div class="dots" id="dots"></div>
+  <span id="cnt"></span>
+  <button id="next" class="main">הבא ←</button>
+</div>
+<script>
+const fmt=v=>{const s=(Math.round(v*1000)/1000).toString();const [a,b]=s.replace('-','−').split('.');return a.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(b?'.'+b:'');};
+const LT=x=>`<span class="ltr">${x}</span>`;
+const A=(d,html,tag='div',cls='')=>`<${tag} class="a ${cls}" style="--d:${d}s">${html}</${tag}>`;
+const COL={purple:'#7C6CF2',teal:'#2BB3A3',yellow:'#FFC845',navy:'#24345C',coral:'#FF7A59',sky:'#4FA3F7',gray:'#B8C4D6'};
+const LOSS='#E0533D', GAIN='#1E9E78';
+const TYPE={'הצבה':COL.sky,'משוואה':COL.coral,'פירוש':COL.purple,'תחום':'#5CC97B','קיצון':'#E5A800','תנאי':COL.teal};
+const TP=(...t)=>t.map(x=>`<span class="tp" style="background:${TYPE[x]}">${x}</span>`).join('');
+const I=s=>s.replace(/(?<![A-Za-z])([A-Za-z])(?![A-Za-z])/g,'<i>$1</i>').replace(/ - /g,' − ').replace(/= -/g,'= −').replace(/\(-/g,'(−').replace(/^-/,'−');
+const L_=s=>LT(I(s));
+const MB=(...lines)=>`<div class="math">${lines.map(l=>`<div>${I(l)}</div>`).join('')}</div>`;
+const SH=t=>`<div class="sh">${t}</div>`;
+const SVGBOX=`style="background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10)"`;
+const ISHE=t=>/[֐-׿]/.test(t);
+const LTRATTR=' direction="ltr" unicode-bidi="bidi-override" style="direction:ltr;unicode-bidi:bidi-override"';
+const svgT=(x,y,t,a='middle',fs=12,col='#5D6B86',fw=500)=>`<text x="${x}" y="${y}" font-size="${fs}" font-weight="${fw}" fill="${col}" text-anchor="${a}"${LTRATTR}>${t}</text>`;
+const heT=(x,y,t,col=COL.navy,fs=13)=>`<text x="${x}" y="${y}" font-size="${fs}" font-weight="700" fill="${col}" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4"${ISHE(t)?'':LTRATTR}>${t}</text>`;
+
+/* ---- the functions of the lesson ---- */
+const TRK=COL.purple, DER=COL.sky, PLAT='#8A97AD';
+const H=x=>.01*x**3-.3*x*x+50, HD=x=>.03*x*x-.6*x;              // the track: A(0, 50) → B(20, 10)
+const LIN=x=>50-2*x, LIND=x=>-2;                                 // try 1: a straight line
+const PAR=x=>50-.1*x*x, PARD=x=>-.2*x;                           // try 2: a parabola, flat at A
+const P2=x=>50-.3*x*x, P3=x=>.01*x**3;                           // the parts of the track
+const UP=x=>-.004*x**3+.12*x*x+10, UPD=x=>-.012*x*x+.24*x;     // practice: climbing A(0, 10) → B(20, 26)
+const CUBE=x=>x**3, CUBED=x=>3*x*x;
+
+/* ---- plot: o={x0,x1,y0,y1,xs,ys,xl,yl}
+   lines: {f,a,b,c,w,dash,track,label,lx,dy}
+   marks: {d, plat:[[xa,xb,y]], pil:[f,a,b,step], band:[a,b,c], h:[y,c],
+           tan:[[x,f,df,c,w]], p:[[x,y,label,c,dy,noDrop]], corner:[[x,y,label]], q:[x,y,t], cart:{f,a,b,pre,post,dur,delay}} */
+let UID=0;
+function plot(o,lines,marks=[],d0=.2,h=260){
+  const W=620,X0=58,X1=596,Y0=h-28,Y1=18;
+  const sx=x=>X0+(x-o.x0)/(o.x1-o.x0)*(X1-X0), sy=y=>Y0-(y-o.y0)/(o.y1-o.y0)*(Y0-Y1);
+  const zy=(o.y0<=0&&o.y1>=0)?sy(0):Y0, zx=(o.x0<=0&&o.x1>=0)?sx(0):X0;
+  const pd=(f,a,b,n=100)=>{let p='';for(let k=0;k<=n;k++){const x=a+(b-a)*k/n;p+=(k?'L':'M')+sx(x).toFixed(1)+','+sy(f(x)).toFixed(1);}return p;};
+  let s=`<svg viewBox="0 0 ${W} ${h}" ${SVGBOX}>`;
+  for(let v=Math.ceil(o.x0/o.xs-1e-9)*o.xs;v<=o.x1+1e-9;v+=o.xs) s+=`<line x1="${sx(v)}" y1="${Y1}" x2="${sx(v)}" y2="${Y0}" stroke="#EDF1F6"/>`+svgT(sx(v),Y0+18,fmt(v),'middle',12);
+  for(let v=Math.ceil(o.y0/o.ys-1e-9)*o.ys;v<=o.y1+1e-9;v+=o.ys) s+=`<line x1="${X0}" y1="${sy(v)}" x2="${X1}" y2="${sy(v)}" stroke="#EDF1F6"/>`+svgT(X0-7,sy(v)+4,fmt(v),'end',12);
+  s+=`<line x1="${X0}" y1="${zy}" x2="${X1}" y2="${zy}" stroke="#5D6B86" stroke-width="1.5"/><line x1="${zx}" y1="${Y1}" x2="${zx}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/>`;
+  s+=svgT(X1-2,zy-6,o.xl||'x','end',13,'#5D6B86',700)+svgT(zx+6,Y1+12,o.yl||'h','start',13,'#5D6B86',700);
+  const under=[], over=[];
+  marks.forEach(m=>{
+    const d=m.d??0;
+    if(m.band) under.push(`<rect class="a" style="--d:${d}s" x="${sx(m.band[0])}" y="${Y1}" width="${sx(m.band[1])-sx(m.band[0])}" height="${Y0-Y1}" fill="${m.band[2]||GAIN}" fill-opacity=".13"/>`);
+    if(m.h) under.push(`<line class="a" style="--d:${d}s" x1="${X0}" y1="${sy(m.h[0])}" x2="${X1}" y2="${sy(m.h[0])}" stroke="${m.h[1]||COL.coral}" stroke-width="2.5" stroke-dasharray="7 5"/>`);
+    if(m.pil){const [f,a,b,st]=m.pil;let g='';for(let x=a;x<=b+1e-9;x+=st) g+=`<line x1="${sx(x)}" y1="${sy(f(x))+4}" x2="${sx(x)}" y2="${zy}" stroke="#D3DBE7" stroke-width="3"/>`;under.push(`<g class="a" style="--d:${d}s">${g}</g>`);}
+    (m.plat||[]).forEach(([xa,xb,y])=>{let g='';for(let x=xa;x<=xb+1e-9;x+=Math.max(1,(xb-xa)/2)) g+=`<line x1="${sx(x)}" y1="${sy(y)}" x2="${sx(x)}" y2="${zy}" stroke="#C3CDDB" stroke-width="4"/>`;
+      under.push(`<g class="a" style="--d:${d}s">${g}<line x1="${sx(xa)}" y1="${sy(y)}" x2="${sx(xb)}" y2="${sy(y)}" stroke="${PLAT}" stroke-width="9"/></g>`);});
+    (m.tan||[]).forEach(([x,f,df,c,w=3])=>{const y=f(x),k=df(x),a=Math.max(o.x0,x-w)-x,b=Math.min(o.x1,x+w)-x;over.push(`<line class="a" style="--d:${d}s" x1="${sx(x+a)}" y1="${sy(y+k*a)}" x2="${sx(x+b)}" y2="${sy(y+k*b)}" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>`);});
+    (m.corner||[]).forEach(([x,y,l])=>over.push(`<g class="a" style="--d:${d}s"><circle cx="${sx(x)}" cy="${sy(y)}" r="13" fill="${LOSS}" fill-opacity=".15" stroke="${LOSS}" stroke-width="3"/>${heT(sx(x),sy(y)+32,l,LOSS,14)}</g>`));
+    (m.p||[]).forEach(([x,y,l,c,dy=0,nod])=>over.push(`<g class="a" style="--d:${d}s">${nod?'':`<line x1="${sx(x)}" y1="${sy(y)}" x2="${sx(x)}" y2="${zy}" stroke="${COL.navy}" stroke-width="1.5" stroke-dasharray="3 3"/>`}<circle cx="${sx(x)}" cy="${sy(y)}" r="7" fill="${c||COL.coral}" stroke="#fff" stroke-width="3"/>${l?heT(sx(x),sy(y)-14+dy,l,c||COL.coral):''}</g>`));
+    if(m.q) over.push(`<text class="a" style="--d:${d}s" x="${sx(m.q[0])}" y="${sy(m.q[1])}" font-size="64" font-weight="700" fill="${COL.purple}" fill-opacity=".55" text-anchor="middle"${ISHE(m.q[2]||'?')?'':LTRATTR}>${m.q[2]||'?'}</text>`);
+    if(m.cart){const c=m.cart,id='cp'+(++UID);let p='';
+      if(c.pre) p+=`M${sx(c.pre[0])},${sy(c.pre[1])}L${sx(c.a)},${sy(c.f(c.a))}`;
+      p+=(c.pre?'':'M')+pd(c.f,c.a,c.b,120).replace(/^M/,c.pre?'L':'');
+      if(c.post) p+=`L${sx(c.post[0])},${sy(c.post[1])}`;
+      over.push(`<path id="${id}" d="${p}" fill="none" stroke="none"/><g class="cart" data-path="${id}" data-dur="${c.dur||4}" data-delay="${c.delay??(d0+1.6)}"><rect x="-15" y="-19" width="30" height="13" rx="4" fill="${COL.coral}" stroke="#fff" stroke-width="1.5"/><rect x="-10" y="-25" width="8" height="7" rx="2" fill="${COL.navy}"/><rect x="3" y="-25" width="8" height="7" rx="2" fill="${COL.navy}"/><circle cx="-8" cy="-4" r="4" fill="${COL.navy}"/><circle cx="8" cy="-4" r="4" fill="${COL.navy}"/></g>`);}
+  });
+  s+=under.join('');
+  lines.forEach((L,i)=>{const d=d0+i*.7, a=L.a??o.x0, b=L.b??o.x1, p=pd(L.f,a,b), c=L.c||TRK;
+    if(L.track) s+=`<path class="draw" style="--d:${d}s" pathLength="1" d="${p}" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path class="a" style="--d:${d+1.2}s" d="${p}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2 6"/>`;
+    else s+=`<path class="draw" style="--d:${d}s" pathLength="1" d="${p}" fill="none" stroke="${c}" stroke-width="${L.w||4}" stroke-linecap="round" stroke-linejoin="round"${L.dash?' stroke-dasharray="0.012 0.01"':''}/>`;
+    if(L.label){const lx=L.lx??b, w=(ISHE(L.label)?L.label.length*7.5:L.label.length*7)+16, ex=Math.max(X0+4,Math.min(sx(lx)-w/2,W-w-4)), ey=Math.max(Y1,Math.min(Y0-26,sy(L.f(lx))-34+(L.dy||0)));
+      s+=`<g class="a" style="--d:${d+1}s"><rect x="${ex}" y="${ey}" width="${w}" height="24" rx="7" fill="${c}"/><text x="${ex+w/2}" y="${ey+17}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff"${ISHE(L.label)?'':LTRATTR}>${L.label}</text></g>`;}
+  });
+  s+=over.join('');
+  return s+'</svg>';
+}
+/* the two stations and the track between them */
+const GT={x0:-6,x1:26,y0:0,y1:60,xs:5,ys:10};
+const ST=[[-6,0,50],[20,26,10]];
+const AB=(d=.6)=>({d,p:[[0,50,'A(0, 50)',COL.navy,0],[20,10,'B(20, 10)',COL.navy,0]]});
+const CART=(f,dl)=>({cart:{f,a:0,b:20,pre:[-6,50],post:[26,10],delay:dl}});
+const GD={x0:0,x1:20,y0:-3.5,y1:.5,xs:5,ys:1,yl:"h'"};
+
+/* ---- the banner above the scene: the general cubic, or the track's polynomial, with the job of each part ---- */
+const PC=[GAIN,LOSS,COL.sky,COL.navy];
+function banner(st){
+  if(!st.banner) return '';
+  const full=st.banner==='full';
+  const P=full?[['0.01<i>x</i>³','מיישר את הסוף'],['0.3<i>x</i>²','מוריד'],['0<i>x</i>','שיפוע 0 ב־A'],['50','גובה A']]
+              :[['<i>ax</i>³','ממעלה 3'],['<i>bx</i>²','ממעלה 2'],['<i>cx</i>','ממעלה 1'],['<i>d</i>','קבוע']];
+  const ops=full?['−','+','+']:['+','+','+'];
+  const fo=st.focus||[];
+  const pp=k=>`<div class="pp${fo.includes(k)?' on':''}" style="color:${PC[k]}"><span class="pf">${P[k][0]}</span><span class="pl">${P[k][1]}</span></div>`;
+  return `<div class="poly${fo.length?' focus':''}"><span class="op" style="color:${TRK}"><i>h</i>(<i>x</i>) =</span>${pp(0)}<span class="op">${ops[0]}</span>${pp(1)}<span class="op">${ops[1]}</span>${pp(2)}<span class="op">${ops[2]}</span>${pp(3)}</div>`;
+}
+const tbl=(head,rows,hi=-1)=>`<table class="sub"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map((r,i)=>`<tr${i===hi?' class="hi"':''}>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+
+const STEPS=[
+ {tag:'הבעיה',title:'מסילה בין שני גבהים',
+  body:()=>`בפארק שעשועים בונים רכבת הרים.<br>
+   הקרון יוצא מרציף <b>A</b> בגובה 50 מ׳, וצריך להגיע לרציף <b>B</b> בגובה 10 מ׳. המרחק האופקי בין הרציפים הוא 20 מ׳.
+   ${SH('הנתונים')}${MB('A(0, 50)','B(20, 10)')}
+   ${SH('הדרישות מהמסילה')}
+   <ol class="why"><li>המסילה עוברת דרך <b>A</b> ודרך <b>B</b>.</li>
+   <li>בשני הקצוות המסילה <b>אופקית</b> – ממשיכה את הרציף בלי "שבירה".</li></ol>
+   <div class="tip">❓ איזו פונקציה <span class="ltr"><i>h</i>(<i>x</i>)</span> מתארת מסילה כזו? <span class="ltr"><i>x</i></span> הוא המרחק האופקי מ־A, ו־<span class="ltr"><i>h</i></span> הוא הגובה.</div>`,
+  scene:()=>A(.1,plot(GT,[],[{d:.2,plat:ST},AB(.6),{d:1.1,q:[10,26]}],.2,300))
+   +A(1.4,`<div class="big4"><div><b>עובר ב־A</b><span class="f">h(0) = 50</span></div><div><b>עובר ב־B</b><span class="f">h(20) = 10</span></div><div><b>אופקי ב־A</b><span class="f">h'(0) = 0</span></div><div><b>אופקי ב־B</b><span class="f">h'(20) = 0</span></div></div>`.replace(/<span class="f">([^<]*)<\/span>/g,(m,t)=>`<span class="f">${I(t)}</span>`))},
+
+ {tag:'ניסיון 1',title:'קו ישר – עובר בשתי הנקודות',
+  body:()=>`${TP('משוואה')}<br>הדרך הפשוטה: קו ישר מ־A ל־B.
+   ${SH('מחשבים את השיפוע בין שתי הנקודות')}${MB('m = (y_B - y_A) / (x_B - x_A)','m = (10 - 50) / (20 - 0)','m = -2').replace(/_<i>([AB])<\/i>/g,'<sub>$1</sub>')}
+   ${SH('כותבים את הפונקציה')}${MB('h(x) = 50 - 2x')}
+   הקו עובר ב־A וב־B <span class="ok">✓</span><br>
+   אבל על הרציף השיפוע הוא 0, ועל המסילה הוא −2. בקצוות השיפוע <b>קופץ</b> – יש פינה.
+   <div class="warn">✗ שבירה בשני הקצוות: הנוסעים מקבלים מכה חזקה ב־A וב־B.</div>`,
+  scene:()=>A(.1,plot(GT,[{f:LIN,a:0,b:20,track:true,c:LOSS,label:'h(x) = 50 − 2x',lx:12,dy:-6}],[{d:.1,plat:ST},AB(.4),{d:1.6,corner:[[0,50,'שבירה'],[20,10,'שבירה']]},CART(LIN,2.2)],.5,300))
+   +A(1.8,`<div class="card">${tbl(['המקום','השיפוע לפני','השיפוע אחרי'],[['A','0 (רציף)',`<span class="bad">${LT('−2')}</span>`],['B',`<span class="bad">${LT('−2')}</span>`,'0 (רציף)']])}</div>`)},
+
+ {tag:'ניסיון 2',title:'פרבולה – אופקית בהתחלה',
+  body:()=>`${TP('משוואה')}<br>פרבולה שהקודקוד שלה ב־A היא אופקית ב־A.
+   ${SH('כותבים פרבולה עם קודקוד ב־(0, 50)')}${MB('h(x) = ax² + 50')}
+   ${SH('מציבים את B כדי למצוא את a')}${MB('h(20) = 400a + 50','400a + 50 = 10','a = -0.1','h(x) = 50 - 0.1x²')}
+   ${SH('בודקים את השיפוע בשני הקצוות')}${MB("h'(x) = -0.2x","h'(0) = 0","h'(20) = -4")}
+   ב־A הכול חלק <span class="ok">✓</span>, אבל ל־B הקרון מגיע בשיפוע הכי תלול!
+   <div class="warn">✗ שבירה חזקה ב־B: הקרון "נכנס" ברציף.</div>`,
+  scene:()=>A(.1,plot(GT,[{f:PAR,a:0,b:20,track:true,c:COL.coral,label:'h(x) = 50 − 0.1x²',lx:9,dy:-8}],[{d:.1,plat:ST},AB(.4),{d:1.6,tan:[[20,PAR,PARD,LOSS,2.5]],corner:[[20,10,'שבירה חזקה']]},{d:1.6,p:[[0,50,'חלק ✓',GAIN,-16,true]]},CART(PAR,2.2)],.5,300))
+   +A(1.8,`<div class="tip">💡 לקו ישר יש <b>2</b> מספרים לבחור, ולפרבולה כזו רק <b>1</b> (a). כל מספר שבוחרים מאפשר לקיים תנאי אחד – וחסרים לנו תנאים.</div>`)},
+
+ {tag:'כמה תנאים?',title:'ארבעה תנאים – ארבעה מספרים',banner:'gen',
+  body:()=>`${TP('תנאי')}<br>יש לנו <b>4 תנאים</b>:
+   ${MB('h(0) = 50',"h'(0) = 0",'h(20) = 10',"h'(20) = 0")}
+   כל מקדם שאפשר לבחור מאפשר לקיים תנאי אחד.<br>
+   לכן צריך פונקציה עם <b>4 מקדמים</b> – פולינום ממעלה שלישית:
+   ${MB('h(x) = ax³ + bx² + cx + d')}
+   <div class="tip">💡 פולינום ממעלה <span class="ltr"><i>n</i></span> יש לו <span class="ltr"><i>n</i> + 1</span> מקדמים.</div>`,
+  scene:()=>A(.2,`<div class="card">${tbl(['הפונקציה','המעלה','מקדמים לבחירה','תנאים שאפשר לקיים'],[
+    ['קו ישר '+L_('mx + n'),'1','2','2 – רק הנקודות'],
+    ['פרבולה '+L_('ax² + bx + c'),'2','3','3 – חסר אחד'],
+    ['ממעלה שלישית','3','4','<b class="ok">4 – כולם ✓</b>']],2)}</div>`)
+   +A(.8,plot(GT,[{f:LIN,a:0,b:20,c:'#E9A9A0',w:3,dash:true},{f:PAR,a:0,b:20,c:'#F5B9A6',w:3,dash:true},{f:H,a:0,b:20,track:true}],[{d:0,plat:ST},AB(.2)],.4,250))},
+
+ {tag:'נגזרת',title:'הנגזרת של x³',banner:'gen',
+  body:()=>`אנחנו כבר יודעים:
+   ${MB("(x²)' = 2x")}
+   אותו כלל עובד גם ל־x³: <b>החזקה יורדת לפנים, והחזקה קטנה ב־1</b>.
+   ${MB("(x³)' = 3x²")}
+   ${SH('גוזרים את הפולינום איבר אחרי איבר')}${MB('h(x) = ax³ + bx² + cx + d',"h'(x) = 3ax² + 2bx + c")}
+   <div class="tip">💡 הקבוע d נעלם בגזירה – הוא מזיז את המסילה למעלה, ולא משנה את השיפוע.</div>`,
+  scene:()=>A(.1,`<div class="card" style="padding:4px 12px;font-weight:700;color:${TRK}">הפונקציה ${L_('y = x³')} והמשיקים שלה</div>`)
+   +A(.2,plot({x0:0,x1:3,y0:0,y1:27,xs:.5,ys:5,yl:'y'},[{f:CUBE,c:TRK}],[{d:1.3,tan:[[1,CUBE,CUBED,GAIN,.6],[2,CUBE,CUBED,LOSS,.5]]},{d:1.5,p:[[1,1,'שיפוע 3',GAIN,-6],[2,8,'שיפוע 12',LOSS,-6]]}],.3,200))
+   +A(1.8,`<div class="card" style="padding:4px 12px;font-weight:700;color:${DER}">הנגזרת ${L_("y' = 3x²")} – השיפוע בכל נקודה</div>`)
+   +A(1.9,plot({x0:0,x1:3,y0:0,y1:27,xs:.5,ys:5,yl:"y'"},[{f:CUBED,c:DER}],[{d:3,p:[[1,3,'3',GAIN],[2,12,'12',LOSS]]}],2,200))},
+
+ {tag:'נקודה A',title:'מוצאים את d ואת c מהנקודה A',banner:'gen',focus:[2,3],
+  body:()=>`${TP('הצבה')}
+   ${SH('מציבים x = 0 בפונקציה ומשווים לגובה של A')}${MB('h(x) = ax³ + bx² + cx + d','h(0) = d','d = 50')}
+   ${SH('מציבים x = 0 בנגזרת ומשווים ל־0 (אופקי)')}${MB("h'(x) = 3ax² + 2bx + c","h'(0) = c",'c = 0')}
+   ${SH('כותבים את מה שיש לנו עד עכשיו')}${MB('h(x) = ax³ + bx² + 50')}
+   <div class="tip">💡 ב־x = 0 כל האיברים עם x מתאפסים – לכן ההתחלה קלה.</div>`,
+  scene:()=>A(.1,plot(GT,[],[{d:.1,plat:ST},{d:.5,tan:[[0,()=>50,()=>0,GAIN,5]]},{d:.7,p:[[0,50,'הגובה: d = 50',COL.navy,-4]]},{d:1.3,p:[[4,50,'השיפוע: c = 0',COL.sky,38,true]]},{d:1.6,q:[13,24,'a, b = ?']}],.2,300))},
+
+ {tag:'נקודה B',title:'שתי משוואות עבור a ו־b מהנקודה B',banner:'gen',focus:[0,1],
+  body:()=>`${TP('משוואה')}
+   ${SH('מציבים x = 20 בפונקציה ומשווים לגובה של B')}${MB('h(x) = ax³ + bx² + 50','h(20) = 8,000a + 400b + 50','8,000a + 400b + 50 = 10','8,000a + 400b = -40')}
+   ${SH('מציבים x = 20 בנגזרת ומשווים ל־0 (אופקי)')}${MB("h'(x) = 3ax² + 2bx","h'(20) = 1,200a + 40b",'1,200a + 40b = 0','b = -30a')}`,
+  scene:()=>A(.1,plot(GT,[],[{d:.1,plat:ST},AB(.3),{d:.6,tan:[[20,()=>10,()=>0,GAIN,5]]}],.2,250))
+   +A(.8,`<div class="card"><h3>מערכת של שתי משוואות עם שני נעלמים</h3><div class="math" style="font-size:22px">${I('8,000a + 400b = -40')}<br>${I('1,200a + 40b = 0')}</div></div>`)
+   +A(1.3,`<div class="tip">💡 מה מקורו של כל מספר?<br>${L_('20³ = 8,000')} &nbsp;·&nbsp; ${L_('20² = 400')} &nbsp;·&nbsp; ${L_('3 · 20² = 1,200')} &nbsp;·&nbsp; ${L_('2 · 20 = 40')}</div>`)},
+
+ {tag:'פתרון',title:'פותרים את מערכת המשוואות',banner:'full',
+  body:()=>`${TP('משוואה')}
+   ${SH('מציבים b = −30a במשוואה הראשונה')}${MB('8,000a + 400(-30a) = -40','8,000a - 12,000a = -40','-4,000a = -40','a = 0.01')}
+   ${SH('מציבים את a כדי למצוא את b')}${MB('b = -30a','b = -30 · 0.01','b = -0.3')}
+   <div class="ans">✔ ${L_('h(x) = 0.01x³ - 0.3x² + 50')}</div>`,
+  scene:()=>A(.1,plot(GT,[{f:H,a:0,b:20,track:true}],[{d:.1,plat:ST},{d:.2,pil:[H,2.5,17.5,2.5]},AB(.3),CART(H,2)],.4,300))
+   +A(1.4,`<div class="ans" style="text-align:center">המסילה עוברת ב־A וב־B, ובשני הקצוות היא אופקית – בלי שבירה 🎢</div>`)},
+
+ {tag:'בדיקה',title:'בודקים בהצבה',banner:'full',
+  body:()=>`${TP('הצבה')}
+   ${SH('בודקים שהמסילה מגיעה לגובה של B')}${MB('h(x) = 0.01x³ - 0.3x² + 50','h(20) = 0.01 · 20³ - 0.3 · 20² + 50','h(20) = 80 - 120 + 50','h(20) = 10')}
+   ${SH('בודקים שהמסילה אופקית ב־B')}${MB("h'(x) = 0.03x² - 0.6x","h'(20) = 0.03 · 20² - 0.6 · 20","h'(20) = 12 - 12","h'(20) = 0")}
+   <span class="ok">✓ כל ארבעת התנאים מתקיימים.</span>`,
+  scene:()=>A(.1,`<div class="card"><h3>הגובה והשיפוע כל 5 מטרים</h3>${tbl([LT('<i>x</i> (מ׳)'),LT('<i>h</i>(<i>x</i>) (מ׳)'),LT("<i>h'</i>(<i>x</i>)")],[0,5,10,15,20].map(x=>[LT(fmt(x)),LT(fmt(H(x))),LT(fmt(HD(x)))]))}</div>`)
+   +A(.6,plot(GT,[{f:H,a:0,b:20,track:true}],[{d:0,plat:ST},{d:1.4,p:[0,5,10,15,20].map(x=>[x,H(x),fmt(H(x)),COL.coral,0])}],.7,250))},
+
+ {tag:'החלקים',title:'מה עושה כל חלק?',banner:'full',focus:[0,1],
+  body:()=>`${TP('פירוש')}
+   <ul class="why"><li><b>50</b> – הגובה של A.</li>
+   <li><span class="ltr">−0.3<i>x</i>²</span> – <b>מוריד</b> את המסילה, כמו בפרבולה. לבד הוא היה מוריד אותה עד ${LT('−70')} מ׳!</li>
+   <li><span class="ltr">0.01<i>x</i>³</span> – קטן מאוד ליד A, וגדל מהר. ליד B הוא <b>מרים</b> את המסילה בחזרה ומיישר אותה.</li></ul>
+   ${SH('מציבים x = 20 בכל חלק')}${MB('50 - 0.3 · 20² = -70','0.01 · 20³ = 80','-70 + 80 = 10')}`,
+  scene:()=>A(.1,plot({x0:0,x1:20,y0:-80,y1:90,xs:5,ys:20},[
+    {f:P2,c:LOSS,w:3.5,label:'50 − 0.3x²',lx:17,dy:40},
+    {f:P3,c:GAIN,w:3.5,label:'0.01x³',lx:17,dy:-4},
+    {f:H,track:true,label:'הסכום – המסילה',lx:6,dy:-14}],
+   [{d:3,p:[[20,-70,'−70',LOSS,32],[20,80,'80',GAIN,0],[20,10,'10',TRK,-4]]}],.3,330))},
+
+ {tag:'שיפוע',title:'הנגזרת – השיפוע של המסילה',banner:'full',
+  body:()=>`${TP('פירוש')}${MB("h'(x) = 0.03x² - 0.6x")}
+   <ul class="why"><li>בין 0 ל־20 הנגזרת <b>שלילית</b> – המסילה יורדת כל הזמן.</li>
+   <li>ב־0 וב־20 הנגזרת <b>0</b> – המסילה אופקית, בדיוק כמו הרציפים.</li></ul>
+   ${SH('מציבים x = 5 בנגזרת')}${MB("h'(5) = 0.03 · 5² - 0.6 · 5","h'(5) = -2.25")}
+   ב־5 מ׳ מ־A המסילה יורדת <b>2.25 מ׳ על כל מטר קדימה</b>.`,
+  scene:()=>A(.1,plot(GT,[{f:H,a:0,b:20,track:true}],[{d:0,plat:ST},{d:1.4,tan:[[0,H,HD,GAIN,2.5],[5,H,HD,COL.coral,2.2],[10,H,HD,LOSS,2],[15,H,HD,COL.coral,2.2],[20,H,HD,GAIN,2.5]]}],.2,250))
+   +A(1.6,`<div class="card" style="padding:4px 12px;font-weight:700;color:${DER}">הנגזרת ${L_("h'(x) = 0.03x² - 0.6x")}</div>`)
+   +A(1.7,plot(GD,[{f:HD,c:DER}],[{d:2.8,p:[[0,0,'0',GAIN,-2,true],[5,-2.25,'−2.25',COL.coral],[10,-3,'−3',LOSS,30],[15,-2.25,'−2.25',COL.coral],[20,0,'0',GAIN,-2,true]]}],1.8,210))},
+
+ {tag:'הכי תלול',title:'איפה המסילה הכי תלולה?',banner:'full',
+  body:()=>`${TP('קיצון')}<br>הנגזרת היא <b>פרבולה</b>. השיפוע הכי תלול הוא בקודקוד שלה.
+   ${SH('מוצאים את הקודקוד של הנגזרת')}בנגזרת: המקדם של x² הוא 0.03, והמקדם של x הוא ${LT('−0.6')}.
+   ${MB('x = -b / 2a','x = 0.6 / (2 · 0.03)','x = 10')}
+   ${SH('מציבים x = 10 בנגזרת ובפונקציה')}${MB("h'(10) = 3 - 6 = -3",'h(10) = 10 - 30 + 50 = 30')}
+   <div class="tip">💡 הנקודה <span class="ltr">(10, 30)</span> נמצאת <b>באמצע</b> הדרך ובאמצע הגובה. שם המסילה עוברת מ"כיפה" ל"קערה" – זו <b>נקודת פיתול</b>.</div>`,
+  scene:()=>A(.1,plot(GT,[{f:H,a:0,b:20,track:true}],[{d:0,plat:ST},{d:1,band:[0,10,'#E0533D']},{d:1,band:[10,20,GAIN]},{d:1.4,tan:[[10,H,HD,LOSS,3.5]]},{d:1.6,p:[[10,30,'(10, 30) הכי תלול',LOSS,-8]]},{d:2,p:[[4,H(4),'כיפה',COL.navy,-18,true],[16,H(16),'קערה',COL.navy,40,true]]}],.2,270))
+   +A(2.2,plot(GD,[{f:HD,c:DER}],[{d:3.2,p:[[10,-3,"h'(10) = −3",LOSS,32]]}],2.3,190))},
+
+ {tag:'סימטריה',title:'המסילה סימטרית סביב האמצע',banner:'full',
+  body:()=>`${TP('הצבה')}
+   ${SH('מציבים 5 ו־15 – במרחק 5 מ׳ מהאמצע לשני הצדדים')}${MB('h(5) = 43.75','h(15) = 16.25')}
+   ${SH('משווים למרכז, בגובה 30')}${MB('43.75 - 30 = 13.75','30 - 16.25 = 13.75')}
+   אותו מרחק מעל ומתחת לאמצע, וגם אותו שיפוע: ${LT('−2.25')}.
+   <div class="tip">💡 אם מסובבים את המסילה <b>חצי סיבוב</b> סביב <span class="ltr">(10, 30)</span>, מקבלים אותה בדיוק – לכן שני הקצוות אופקיים באותה צורה.</div>`,
+  scene:()=>A(.1,plot(GT,[{f:H,a:0,b:20,track:true}],[{d:0,plat:ST},{d:.8,h:[30,COL.gray]},{d:1.1,p:[[10,30,'מרכז',COL.navy,0]]},{d:1.5,p:[[5,43.75,'43.75',COL.coral],[15,16.25,'16.25',COL.coral]]},{d:2,tan:[[5,H,HD,COL.coral,2.2],[15,H,HD,COL.coral,2.2]]}],.2,300))
+   +A(2.2,`<div class="big4"><div><b>5 מ׳ לפני האמצע</b><span class="f">+13.75</span></div><div><b>5 מ׳ אחרי האמצע</b><span class="f">−13.75</span></div></div>`)},
+
+ {tag:'תחום',title:'הנוסחה נכונה רק בין A ל־B',banner:'full',
+  body:()=>`${TP('תחום')}${MB('0 ≤ x ≤ 20')}
+   הפולינום ממשיך גם מחוץ לתחום – אבל שם <b>אין מסילה כזו</b>, יש רציפים.
+   ${SH('מציבים x = 30 בפונקציה')}${MB('h(30) = 0.01 · 30³ - 0.3 · 30² + 50','h(30) = 270 - 270 + 50','h(30) = 50')}
+   לפי הנוסחה הגובה ב־30 הוא 50 מ׳, אבל הרציף שם בגובה 10 מ׳ <span class="bad">✗</span>.
+   <div class="tip">💡 כשמתארים מצב אמיתי בפונקציה – תמיד כותבים את <b>התחום</b> שבו היא נכונה.</div>`,
+  scene:()=>A(.1,plot({x0:-10,x1:33,y0:0,y1:60,xs:5,ys:10},[
+    {f:H,a:-10,b:0,c:COL.gray,w:3,dash:true},{f:H,a:20,b:30,c:COL.gray,w:3,dash:true,label:'הפולינום ממשיך',lx:26,dy:-4},{f:H,a:0,b:20,track:true}],
+   [{d:0,plat:[[-10,0,50],[20,30,10]]},{d:.2,band:[0,20,TRK]},{d:2.2,p:[[30,50,'h(30) = 50 ✗',LOSS,0,true],[30,10,'הרציף: 10',COL.navy,-4,true]]}],.4,300))},
+
+ {tag:'תורכם',title:'מסילה עולה: מ־10 מ׳ ל־26 מ׳',banner:'gen',
+  body:()=>`${TP('תנאי','משוואה')}<br>הפעם המסילה <b>עולה</b>: מרציף A בגובה 10 מ׳ לרציף B בגובה 26 מ׳, במרחק אופקי של 20 מ׳. בשני הקצוות היא אופקית.
+   ${SH('הנתונים')}${MB('A(0, 10)','B(20, 26)')}
+   <ol class="why"><li>מצאו את d ואת c מהנקודה A.</li>
+   <li>כתבו שתי משוואות עבור a ו־b מהנקודה B.</li>
+   <li>פתרו וכתבו את <span class="ltr"><i>h</i>(<i>x</i>)</span>.</li>
+   <li>איפה המסילה הכי תלולה, ומה השיפוע שם?</li></ol>`,
+  scene:()=>A(.1,plot({x0:-6,x1:26,y0:0,y1:35,xs:5,ys:5},[],[{d:.1,plat:[[-6,0,10],[20,26,26]]},{d:.5,p:[[0,10,'A(0, 10)',COL.navy],[20,26,'B(20, 26)',COL.navy]]},{d:1,q:[10,15]}],.2,300))
+   +A(1.2,`<div class="tip">💡 אותה שיטה בדיוק: ${L_('x = 0')} נותן את d ואת c, ו־${L_('x = 20')} נותן שתי משוואות.</div>`)},
+
+ {tag:'פתרון',title:'הפתרון של המסילה העולה',banner:'gen',
+  body:()=>`${SH('מציבים x = 0 בפונקציה ובנגזרת')}${MB('d = 10','c = 0')}
+   ${SH('מציבים x = 20 ומשווים')}${MB('8,000a + 400b + 10 = 26','8,000a + 400b = 16','1,200a + 40b = 0','b = -30a')}
+   ${SH('פותרים את המערכת')}${MB('8,000a - 12,000a = 16','-4,000a = 16','a = -0.004','b = 0.12')}
+   <div class="ans">✔ ${L_('h(x) = -0.004x³ + 0.12x² + 10')}</div>
+   השיפוע הכי תלול – באמצע הדרך (בתמונה).`,
+  scene:()=>A(.1,plot({x0:-6,x1:26,y0:0,y1:35,xs:5,ys:5},[{f:UP,a:0,b:20,track:true,c:GAIN}],[{d:.1,plat:[[-6,0,10],[20,26,26]]},{d:.2,pil:[UP,2.5,17.5,2.5]},{d:.4,p:[[0,10,'A',COL.navy],[20,26,'B',COL.navy]]},{d:1.6,tan:[[10,UP,UPD,COL.coral,3.5]]},{d:1.8,p:[[10,18,'(10, 18) שיפוע 1.2',COL.coral,-6]]},{cart:{f:UP,a:0,b:20,pre:[-6,10],post:[26,26],delay:2.4,dur:4.5}}],.4,300))
+   +A(2,`<div class="card"><h3>השיפוע הכי תלול – מציבים x = 10 בנגזרת</h3>${MB("h'(x) = -0.012x² + 0.24x","h'(10) = -0.012 · 10² + 0.24 · 10","h'(10) = 1.2")}</div><div class="tip">💡 שוב נקודת הפיתול באמצע: ${L_('x = 10')}, ובאמצע הגובה – ${LT('18')} מ׳.</div>`)},
+
+ {tag:'השוואה',title:'קו, פרבולה ופולינום ממעלה שלישית',banner:'full',
+  body:()=>`<ul class="why"><li><b>קו ישר</b> – שיפוע קבוע. עובר בשתי נקודות, אבל לא יכול להיות אופקי בקצה.</li>
+   <li><b>פרבולה</b> – השיפוע משתנה בקצב קבוע, ויש לה קודקוד <b>אחד</b>: אופקית רק במקום אחד.</li>
+   <li><b>ממעלה שלישית</b> – הנגזרת היא פרבולה, ולכן היא יכולה להתאפס <b>בשני מקומות</b>: אופקית בשני הקצוות.</li></ul>
+   <div class="tip">💡 מספר התנאים קובע את המעלה: 4 תנאים ⇐ 4 מקדמים ⇐ מעלה 3.</div>`,
+  scene:()=>A(.1,plot(GT,[{f:LIN,a:0,b:20,c:LOSS,w:3,label:'קו ישר',lx:7,dy:62},{f:PAR,a:0,b:20,c:COL.coral,w:3,label:'פרבולה',lx:13,dy:-10},{f:H,a:0,b:20,track:true,label:'ממעלה 3',lx:4,dy:-4}],[{d:0,plat:ST}],.2,270))
+   +A(2.3,`<div class="card">${tbl(['','הפונקציה','הנגזרת','אופקי ב־'],[
+     ['קו ישר',L_('50 - 2x'),L_('-2'),'אף פעם'],
+     ['פרבולה',L_('50 - 0.1x²'),L_('-0.2x'),L_('x = 0')+' בלבד'],
+     ['ממעלה 3',L_('0.01x³ - 0.3x² + 50'),L_('0.03x² - 0.6x'),L_('x = 0')+' ו־'+L_('x = 20')]],2)}</div>`)},
+
+ {tag:'סיכום',title:'השיטה: מסילה בין שני גבהים',banner:'gen',
+  body:()=>`<ol class="why">
+   <li>${TP('תנאי')} <b>כותבים את התנאים:</b> שתי נקודות ושני שיפועים 0.</li>
+   <li><b>כותבים</b> ${L_('h(x) = ax³ + bx² + cx + d')} <b>וגוזרים</b> ${L_("h'(x) = 3ax² + 2bx + c")}.</li>
+   <li>${TP('הצבה')} <b>מציבים את נקודת ההתחלה</b> ${L_('x = 0')} – מקבלים את d ואת c.</li>
+   <li>${TP('משוואה')} <b>מציבים את נקודת הסוף</b> – שתי משוואות, ופותרים אותן.</li>
+   <li>${TP('הצבה')} <b>בודקים</b> שכל ארבעת התנאים מתקיימים, וכותבים את <b>התחום</b>.</li></ol>
+   <div class="tip">💡 הנגזרת היא השיפוע של המסילה: 0 בקצוות, והכי תלולה באמצע – בנקודת הפיתול.</div>`,
+  scene:()=>A(.1,plot(GT,[{f:H,a:0,b:20,track:true}],[{d:0,plat:ST},{d:.1,pil:[H,2.5,17.5,2.5]},AB(.3),{d:1,p:[[10,30,'נקודת פיתול',LOSS,0,true]]},CART(H,1.4)],.2,300))
+   +A(.8,`<div class="big4"><div><b>הדרך הראשונה</b><span class="f">${I('h(x) = 0.01x³ - 0.3x² + 50')}</span></div><div><b>המסילה העולה</b><span class="f">${I('h(x) = -0.004x³ + 0.12x² + 10')}</span></div></div>`.replace(/class="f"/g,'class="f" style="font-size:16px"'))},
+];
+STEPS.forEach(st=>{const f=st.scene; st.scene=()=>banner(st)+f();});
+
+/* ================= Engine ================= */
+const items=document.getElementById('items'), dots=document.getElementById('dots'), stage=document.getElementById('stage');
+let cur=0, shown=-1, cartTok=0;
+function render(isNew){
+  items.innerHTML=STEPS.slice(0,shown+1).map((s,i)=>
+    `<li data-i="${i}" class="${i===cur?'cur':''} ${i>cur?'ahead':''} ${isNew&&i===shown?'new':''}">
+      <span class="chip">${s.tag}</span><h2>${s.title}</h2><div class="body">${i===cur?s.body():''}</div></li>`).join('');
+  dots.innerHTML=STEPS.map((_,i)=>`<i data-i="${i}" class="${i===cur?'on':''}" title="${i+1}"></i>`).join('');
+  document.getElementById('cnt').textContent=`${cur+1} / ${STEPS.length}`;
+  document.getElementById('prev').disabled=cur===0;
+  document.getElementById('next').disabled=cur===STEPS.length-1;
+  const el=items.querySelector('li.cur'); if(el) el.scrollIntoView({block:'center'});
+}
+/* the cart rides along its hidden path: slow at the top, fast on the drop */
+function runCarts(){
+  const tok=++cartTok;
+  stage.querySelectorAll('g.cart').forEach(g=>{
+    const p=document.getElementById(g.dataset.path); if(!p) return;
+    const L=p.getTotalLength(), dur=+g.dataset.dur*1000, t0=performance.now()+(+g.dataset.delay)*1000;
+    const place=s=>{const a=p.getPointAtLength(Math.max(0,s-2)), b=p.getPointAtLength(Math.min(L,s+2)), q=p.getPointAtLength(s);
+      g.setAttribute('transform',`translate(${q.x.toFixed(1)},${q.y.toFixed(1)}) rotate(${(Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI).toFixed(1)})`);};
+    place(0);
+    const step=now=>{if(tok!==cartTok) return; let u=(now-t0)/dur; if(u<0){requestAnimationFrame(step);return;}
+      if(u>1) u=1; place((u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2)*L); if(u<1) requestAnimationFrame(step);};
+    requestAnimationFrame(step);
+  });
+}
+function showScene(i){ stage.innerHTML=STEPS[i].scene(); stage.scrollTop=0; runCarts(); }
+function go(i,same){
+  if(i<0||i>=STEPS.length) return;
+  const isNew=i>shown&&!same; if(i>shown) shown=i;
+  cur=i; render(isNew); showScene(i);
+  try{history.replaceState(null,'','#'+(i+1));}catch(e){}
+}
+document.getElementById('next').onclick=()=>go(cur+1);
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('replay').onclick=()=>showScene(cur);
+items.onclick=e=>{const li=e.target.closest('ol.items > li'); if(li&&+li.dataset.i!==cur) go(+li.dataset.i);};
+dots.onclick=e=>{const d=e.target.closest('i[data-i]'); if(d) go(+d.dataset.i);};
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='BUTTON'&&e.key===' ') return;
+  if(e.key==='ArrowLeft'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(cur+1);}
+  if(e.key==='ArrowRight'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
+});
+/* URL navigation: file.html#12 opens slide 12 */
+const fromHash=()=>{const n=parseInt((location.hash.match(/\d+/)||[])[0]);return n>=1&&n<=STEPS.length?n-1:0;};
+window.addEventListener('hashchange',()=>{const i=fromHash(); if(i!==cur) go(i);});
+go(fromHash());
+</script>
+</body>
+</html>

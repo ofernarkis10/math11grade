@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מצגת – תותח באוניית מלחמה: מסלול הכדור, והנגזרת כשיפוע</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Layout: 1024×768 class presentation, same style as the fountain lesson (polynomial-lessons-11). Text sections on the right (the current one large, earlier ones shrink to their title), the scene on the left: 3D sea battle (three.js) or 2D graphs (SVG). */
+  :root{--ink:#24345C;--muted:#5D6B86;--line:#DCE4EE;--bg:#EEF3F8;--blue:#24345C;--acc:#7C6CF2;--sand:#E4EAF3;--gold:#FFC845;--green:#1E9E78;--red:#E0533D;--sky:#4FA3F7;--coral:#FF7A59}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:"Rubik","Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
+  header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:var(--blue)}
+  header h1{font-size:19px;margin:0;font-weight:500;color:#fff}
+  header a{color:var(--gold);text-decoration:none;font-size:14px}
+  .wrap{flex:1;min-height:0;display:flex;gap:10px;padding:10px}
+  .panel{flex:0 0 47%;overflow-y:auto;padding-left:6px;scroll-behavior:smooth}
+  .panel::after{content:"";display:block;height:40vh}
+  .stage{flex:1;min-width:0;border-radius:14px;padding:12px 14px;overflow-y:auto;box-shadow:0 1px 0 var(--line);background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='20'%3E%3Cpath d='M0,10 L17.32,0 L34.64,10 L17.32,20 Z' fill='none' stroke='%23DFE7F0'/%3E%3C/svg%3E")}
+  @media (max-width:700px){body{overflow:auto;display:block}.wrap{flex-direction:column}.panel{flex:none;overflow:visible}.stage{order:-1}}
+
+  ol.items{list-style:none;margin:0;padding:0}
+  ol.items > li{background:#fff;border-radius:12px;box-shadow:0 1px 0 var(--line);cursor:pointer}
+  ol.items > li.cur{cursor:default;margin:30px 0;padding:18px 20px;font-size:18px;line-height:1.7;box-shadow:inset 4px 0 0 var(--acc),0 1px 0 var(--line)}
+  ol.items > li.cur h2{font-size:22px;margin:6px 0 8px;color:var(--blue)}
+  ol.items > li.new{animation:pop .5s ease both}
+  ol.items > li:not(.cur){padding:6px 12px;margin-bottom:6px;font-size:14px;opacity:.6}
+  ol.items > li:not(.cur):hover{opacity:.9}
+  ol.items > li:not(.cur) .body{display:none}
+  ol.items > li:not(.cur) h2{display:inline;font-size:15px;font-weight:500;margin:0 6px 0 0;color:var(--blue)}
+  ol.items > li.ahead{opacity:.35}
+  .chip{display:inline-block;font-size:12px;font-weight:500;border-radius:6px;padding:1px 9px;background:#E4ECF1;color:var(--blue)}
+  li.cur .chip{background:var(--acc);color:#fff}
+  .math{direction:ltr;text-align:left;font-family:"Cambria Math","Times New Roman",serif;font-size:18px;background:var(--bg);border-radius:8px;padding:6px 12px;margin:6px 0}
+  .math div{padding:1px 0}
+  ul.why,ol.why{margin:4px 0;padding-right:20px}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .bar{flex:none;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;padding:7px;flex-wrap:wrap}
+  .bar button{font:inherit;font-size:16px;border:0;border-radius:8px;padding:8px 18px;cursor:pointer;background:var(--sand);color:var(--blue);font-weight:500}
+  .bar button.main{background:var(--acc);color:#fff}
+  .bar button:disabled{opacity:.4;cursor:default}
+  .dots{display:flex;gap:5px}
+  .dots i{width:10px;height:10px;border-radius:50%;background:#E4DCCF;cursor:pointer}
+  .dots i.on{background:var(--acc)}
+  #cnt{color:var(--muted);min-width:50px;text-align:center}
+
+  /* ---- scene elements ---- */
+  .a{animation:fadeUp .6s ease both;animation-delay:var(--d,0s)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.4s ease forwards;animation-delay:var(--d,0s)}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .stage svg{display:block;width:100%;height:auto;font-family:"Rubik","Segoe UI",Arial,sans-serif}
+  .card{background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10);padding:8px 10px;margin:8px 0}
+  .tp{display:inline-block;border-radius:99px;padding:1px 10px;color:#fff;font-size:13px;font-weight:700;margin-left:4px}
+  .ans{background:#E2F6EF;color:#16735F;border-radius:10px;padding:6px 12px;font-weight:700;margin:8px 0}
+  .tip{background:#EEF0FF;border-radius:10px;padding:6px 12px;margin:8px 0}
+  table.sub{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0}
+  table.sub th{font-size:13px;color:var(--muted);text-align:right;padding:3px 6px;border-bottom:2px solid var(--line);font-weight:500}
+  table.sub td{padding:4px 6px;border-bottom:1px solid #EDF1F6;white-space:nowrap}
+  table.sub td:last-child{white-space:normal}
+  table.sub tr.hi td{background:#FFF4D6}
+  .loss{color:var(--red)}.gain{color:var(--green)}
+  li.cur table.sub{font-size:16px}
+  .poly{display:flex;align-items:stretch;justify-content:center;gap:6px;direction:ltr;background:#fff;border-radius:14px;padding:8px 12px 6px;margin:0 0 10px;box-shadow:5px 5px 0 rgba(36,52,92,.10);border:2px solid #E4EAF3}
+  .poly .pp{display:flex;flex-direction:column;align-items:center;border-radius:10px;padding:2px 8px;transition:opacity .3s}
+  .poly .pf{font-family:"Cambria Math","Times New Roman",serif;font-size:30px;font-weight:700;line-height:1.15;white-space:nowrap}
+  .poly .pl{font-size:12px;font-weight:700;direction:rtl;white-space:nowrap}
+  .poly .op{font-family:"Cambria Math","Times New Roman",serif;font-size:30px;font-weight:700;align-self:flex-start;line-height:1.15;padding:2px 0;color:var(--ink)}
+  .poly.focus .pp{opacity:.28}.poly.focus .pp.on{opacity:1;box-shadow:inset 0 0 0 2px currentColor}
+  /* 3D scenes (three.js); the 2D drawing stays when 3D can't run */
+  .t3{display:none;position:relative;height:460px;border-radius:14px;overflow:hidden;box-shadow:5px 5px 0 rgba(36,52,92,.10);background:#CFE6F7;cursor:grab}
+  .t3wrap.on .t3{display:block}.t3wrap.on .t3fb{display:none}
+  .t3 canvas{display:block}
+  .t3info{position:absolute;top:10px;right:10px;left:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;direction:rtl;pointer-events:none;z-index:2}
+  .t3info span{background:rgba(255,255,255,.92);border-radius:9px;padding:3px 10px;font-weight:700;font-size:14px;color:#24345C;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .t3info .ok{background:#1E9E78;color:#fff}.t3info .no{background:#E0533D;color:#fff}
+  .t3hint{position:absolute;bottom:8px;left:10px;font-size:12px;color:#5D6B86;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:8px;pointer-events:none}
+  .t3ctl{position:absolute;bottom:8px;right:10px;z-index:3;background:rgba(255,255,255,.94);border-radius:10px;padding:6px 12px;box-shadow:0 1px 3px rgba(0,0,0,.15);font-size:14px;font-weight:700;display:flex;flex-direction:column;gap:2px;cursor:default}
+  .t3ctl input{width:210px;accent-color:#7C6CF2}
+  .t3ctl .ltr{font-family:"Cambria Math","Times New Roman",serif;font-size:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚓ תותח באוניית מלחמה: מסלול הכדור</h1>
+  <a href="index.html#poly-lesson-cannon">→ לשיעורים על פולינומים</a>
+</header>
+<div class="wrap">
+  <section class="panel" id="panel"><ol class="items" id="items"></ol></section>
+  <section class="stage" id="stage"></section>
+</div>
+<div class="bar">
+  <button id="prev">→ הקודם</button>
+  <button id="replay">↻ נגן שוב</button>
+  <div class="dots" id="dots"></div>
+  <span id="cnt"></span>
+  <button id="next" class="main">הבא ←</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* ================= The model =================
+   The ball leaves the muzzle, 9 m above the sea, at 40 m/s and at an angle α above the horizontal. Two functions of the time t (s):
+     x(t) = 40cos(α)·t            : the horizontal distance (m) – no horizontal force, so the horizontal speed stays 40cos(α) (inertia);
+     y(t) = 9 + 40sin(α)·t − 5t²   : the height (m) – the vertical speed 40sin(α), gravity takes 5t² (as in the gravity lesson).
+   The target: the pirate ship 80 m away, hit 9 m above the sea. Substituting (80, 9) in both functions:
+     t = 2/cos(α),  80tan(α) − 20/cos²(α) = 0,  1/cos² = 1 + tan²  ⇒  tan²(α) − 4tan(α) + 1 = 0  ⇒  tan(α) = 2 ± √3  ⇒  α = 75° or 15°.
+   The low shot (15°) hits a 20 m rock 30 m away; the high shot (75°) passes over it. For a distance D: tan²(α) − (320/D)tan(α) + 1 = 0. */
+const V0=40, G=5, H0=9, RAD=Math.PI/180;
+const XT=(a,t)=>V0*Math.cos(a*RAD)*t, YT=(a,t)=>H0+V0*Math.sin(a*RAD)*t-G*t*t, VY=(a,t)=>V0*Math.sin(a*RAD)-2*G*t;
+const YX=(a,x)=>{const c=Math.cos(a*RAD);return H0+x*Math.tan(a*RAD)-G*x*x/(V0*V0*c*c);};          // the path: height by distance
+const LANDX=a=>{const c=Math.cos(a*RAD), k=G/(V0*V0*c*c), tn=Math.tan(a*RAD); return (tn+Math.sqrt(tn*tn+4*k*H0))/(2*k);};
+const AH=75, AL=15, XL=80;
+const Y=x=>YX(AH,x), YD=x=>{const c=Math.cos(AH*RAD);return Math.tan(AH*RAD)-2*G*x/(V0*V0*c*c);};
+const YC=x=>Y(Math.min(x,XL)); YC.xe=XL;
+const PATH=(a,xe)=>Object.assign(x=>YX(a,x),{xe});
+const fmt=v=>{const s=(Math.round(v*1000)/1000).toString();const [a,b]=s.replace('-','−').split('.');return a.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(b?'.'+b:'');};
+const LT=x=>`<span class="ltr">${x}</span>`;
+const A=(d,html,tag='div',cls='')=>`<${tag} class="a ${cls}" style="--d:${d}s">${html}</${tag}>`;
+const COL={purple:'#7C6CF2',teal:'#2BB3A3',yellow:'#FFC845',navy:'#24345C',coral:'#FF7A59',sky:'#4FA3F7'};
+const LOSS='#E0533D', GAIN='#1E9E78', B_='#1F5FBF', D_=COL.purple;
+const TYPE={'הצבה':COL.sky,'משוואה':COL.coral,'פירוש':COL.purple,'תחום':'#5CC97B','קיצון':'#E5A800'};
+const TP=(...t)=>t.map(x=>`<span class="tp" style="background:${TYPE[x]}">${x}</span>`).join('');
+const MB=(...lines)=>`<div class="math">${lines.map(l=>`<div>${l}</div>`).join('')}</div>`;
+const I=s=>s.replace(/(?<![A-Za-z])([A-Za-z])(?![A-Za-z])/g,'<i>$1</i>').replace(/ - /g,' − ').replace(/= -/g,'= −');
+const L_=s=>LT(I(s));
+const MODEL=LT('<i>y</i>(<i>t</i>) = 9 + 40sin(<i>α</i>)·<i>t</i> − 5<i>t</i>²'), XMODEL=LT('<i>x</i>(<i>t</i>) = 40cos(<i>α</i>)·<i>t</i>');
+const SVGBOX=`style="background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10)"`;
+const svgT=(x,y,t,a='middle',fs=12,col='#5D6B86',fw=500)=>`<text x="${x}" y="${y}" font-size="${fs}" font-weight="${fw}" fill="${col}" text-anchor="${a}" direction="ltr" unicode-bidi="bidi-override" style="direction:ltr;unicode-bidi:bidi-override">${t}</text>`;
+const heT=(x,y,t,col=COL.navy,fs=13)=>`<text x="${x}" y="${y}" font-size="${fs}" font-weight="700" fill="${col}" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4"${/[֐-׿]/.test(t)?' direction="rtl"':' direction="ltr" unicode-bidi="bidi-override" style="direction:ltr;unicode-bidi:bidi-override"'}>${t}</text>`;
+
+/* small side-view ships for the 2D drawings: the warship with its cannon at (0, 9), the pirate ship with its near side at x = px */
+function ships2D(sx,sy,px){
+  const w=sx(0)-sx(-9), top=sy(9), wl=sy(0);
+  let g=`<path d="M${sx(0)} ${top} L${sx(0)} ${wl+6} L${sx(-12)} ${wl+6} L${sx(-15)} ${top-4} Z" fill="#7A5230"/><rect x="${sx(-8)}" y="${top-64}" width="3" height="64" fill="#5A3A20"/><path d="M${sx(-14)} ${top-58} L${sx(-2)} ${top-58} L${sx(-3)} ${top-22} L${sx(-13)} ${top-22} Z" fill="#F4EFE3" stroke="#D8CFBE"/>`;
+  g+=`<line x1="${sx(0)-12}" y1="${top+6}" x2="${sx(0)+4}" y2="${top-6}" stroke="#222" stroke-width="6" stroke-linecap="round"/>`;
+  if(px!=null) g+=`<path d="M${sx(px)} ${top} L${sx(px)} ${wl+6} L${sx(px+12)} ${wl+6} L${sx(px+15)} ${top-4} Z" fill="#2B2B2B"/><rect x="${sx(px+8)}" y="${top-64}" width="3" height="64" fill="#3A3A3A"/><path d="M${sx(px+2)} ${top-58} L${sx(px+14)} ${top-58} L${sx(px+13)} ${top-22} L${sx(px+3)} ${top-22} Z" fill="#1E1E1E"/><circle cx="${sx(px+8)+1}" cy="${top-44}" r="5" fill="#fff"/>`;
+  return g;
+}
+
+/* a graph with point marks, tangents, bands, a horizontal line, the sea, ships and a ball that flies along the first line.
+   o = {x0,x1,y0,y1,xs,ys,sea,ships:[px]}; lines [[f,color,label]] (f.xe = where the line ends) */
+function curve(o,lines,marks=[],d0=.2,h=330,opt={}){
+  const W=620,X0=70,X1=560,Y0=h-34,Y1=26, x0=o.x0??0;
+  const sx=x=>X0+(x-x0)/(o.x1-x0)*(X1-X0), sy=y=>Y0-(y-o.y0)/(o.y1-o.y0)*(Y0-Y1), zy=o.y0<0?sy(0):Y0;
+  let s=`<svg viewBox="0 0 ${W} ${h}" ${SVGBOX}>`;
+  if(o.sea) s+=`<rect x="${X0}" y="${zy}" width="${X1-X0}" height="${Y0+16-zy}" fill="#CFE3F5"/>`+Array.from({length:20},(_,i)=>`<path d="M${X0+i*24.5} ${zy+6} q6 -5 12 0 t12 0" fill="none" stroke="#9EC3E6" stroke-width="1.5"/>`).join('');
+  for(let v=Math.ceil(x0/o.xs)*o.xs;v<=o.x1+1e-9;v+=o.xs) s+=`<line x1="${sx(v)}" y1="${Y1}" x2="${sx(v)}" y2="${Y0}" stroke="#EDF1F6"/>`+svgT(sx(v),Y0+(o.sea?30:18),fmt(v),'middle',13);
+  for(let v=Math.ceil(o.y0/o.ys)*o.ys;v<=o.y1+1e-9;v+=o.ys) s+=`<line x1="${X0}" y1="${sy(v)}" x2="${X1}" y2="${sy(v)}" stroke="#EDF1F6"/>`+svgT(X0-7,sy(v)+4,fmt(v),'end',13);
+  s+=`<line x1="${X0}" y1="${zy}" x2="${X1}" y2="${zy}" stroke="#5D6B86" stroke-width="1.5"/><line x1="${sx(Math.max(0,x0))}" y1="${Y1}" x2="${sx(Math.max(0,x0))}" y2="${Y0}" stroke="#5D6B86" stroke-width="1.5"/>`;
+  s+=svgT(X1+8,zy+4,o.xl||'x','start',14,'#5D6B86',700)+svgT(sx(Math.max(0,x0))+8,Y1+6,o.yl||'y','start',14,'#5D6B86',700);
+  if(o.ships) s+=`<g class="a" style="--d:${d0}s">${ships2D(sx,sy,o.ships[0])}</g>`;
+  marks.forEach(m=>{
+    if(m.band) s+=`<rect class="a" style="--d:${m.d}s" x="${sx(m.band[0])}" y="${Y1}" width="${sx(m.band[1])-sx(m.band[0])}" height="${Y0-Y1}" fill="${m.c||GAIN}" fill-opacity=".16"/>`;
+    if(m.rock) s+=`<g class="a" style="--d:${m.d}s"><path d="M${sx(m.rock[0]-7)} ${zy} L${sx(m.rock[0]-3)} ${sy(m.rock[1]*.7)} L${sx(m.rock[0])} ${sy(m.rock[1])} L${sx(m.rock[0]+4)} ${sy(m.rock[1]*.75)} L${sx(m.rock[0]+8)} ${zy} Z" fill="#8A8F98" stroke="#6E737C"/>${heT(sx(m.rock[0])+34,sy(m.rock[1])+4,'סלע 20 מ׳','#5D6B86',12)}</g>`;
+    if(m.h!=null) s+=`<line class="a" style="--d:${m.d}s" x1="${X0}" y1="${sy(m.h)}" x2="${X1}" y2="${sy(m.h)}" stroke="${COL.coral}" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+  });
+  let firstPath='';
+  lines.forEach(([f,c,he,dy=0],i)=>{const d=d0+i*.8, xs_=Math.max(0,x0), xe=f.xe??o.x1;
+    let p='';for(let k=0;k<=90;k++){const x=xs_+(xe-xs_)*k/90;p+=(k?'L':'M')+sx(x).toFixed(1)+','+sy(f(x)).toFixed(1);}
+    if(!i) firstPath=p;
+    s+=`<path class="draw" style="--d:${d}s" pathLength="1" d="${p}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if(he){const w=he.length*8+18, ex=Math.min(sx(xe)+6,W-w-4); let yy=sy(f(xe))+dy; if(yy>Y0-20) yy-=30; s+=`<g class="a" style="--d:${d+1}s"><rect x="${ex}" y="${yy-13}" width="${w}" height="26" rx="7" fill="${c}"/>${svgT(ex+w/2,yy+5,he,'middle',14,'#fff',700)}</g>`;}});
+  marks.forEach(m=>{
+    (m.tan||[]).forEach(([x,c,w=12])=>{const y=Y(x),k=YD(x),a=Math.max(0,x-w)-x,b=Math.min(XL,x+w)-x;s+=`<line class="a" style="--d:${m.d}s" x1="${sx(x+a)}" y1="${sy(y+k*a)}" x2="${sx(x+b)}" y2="${sy(y+k*b)}" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>`;});
+    (m.p||[]).forEach(([x,y,l,c,dy=0])=>{s+=`<g class="a" style="--d:${m.d}s"><line x1="${sx(x)}" y1="${sy(y)}" x2="${sx(x)}" y2="${zy}" stroke="${COL.navy}" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${sx(x)}" cy="${sy(y)}" r="7" fill="${c||COL.coral}" stroke="#fff" stroke-width="3"/>${l?heT(sx(x),sy(y)-14+dy,l,c||COL.coral):''}</g>`;});
+  });
+  if(opt.ball&&firstPath) s+=`<circle r="8" fill="#222" stroke="#fff" stroke-width="2" opacity="0"><set attributeName="opacity" to="1" begin="${d0+1.4}s"/><animateMotion dur="${opt.dur||4}s" begin="${d0+1.4}s" repeatCount="indefinite" path="${firstPath}"/></circle>`;
+  if(opt.note) s+=heT((X0+X1)/2,Y1+4,opt.note,opt.noteC||B_,15);
+  return s+'</svg>';
+}
+const GY={x0:-16,x1:100,y0:0,y1:90,xs:10,ys:10,sea:true,ships:[80]};
+const GD={x1:8,y0:-45,y1:45,xs:1,ys:15,xl:'t'};
+const YDf=t=>VY(AH,t); YDf.xe=7.73;
+const BALL=(marks=[],d0=.2,opt={})=>curve(GY,[[YC,B_,'']],marks,d0,330,Object.assign({ball:true},opt));
+function slopeTable(ts){
+  return `<table class="sub"><tr><th>${L_('t')}</th><th>${L_('y(t)')}</th><th>${LT("<i>y</i>'(<i>t</i>) = 40sin(<i>α</i>) − 10<i>t</i>")}</th><th>מה עושה הכדור</th></tr>`+
+    ts.map(t=>{const v=Math.round(VY(AH,t)*10)/10;return `<tr class="${v===0?'hi':''}"><td><b>${fmt(t)}</b></td><td>${LT(fmt(Math.round(YT(AH,t)*10)/10))}</td><td class="${v>0?'gain':v<0?'loss':''}"><b>${LT(fmt(v))}</b></td><td class="${v>0?'gain':v<0?'loss':''}">${v>0?'עולה':v<0?'יורד':'בשיא'}</td></tr>`;}).join('')+`</table>`;
+}
+
+/* ===== The problem picture (2D fallback of the opening 3D scene) ===== */
+function pbBattle(){
+  const o={x0:-16,x1:100,y0:0,y1:90,xs:10,ys:10,sea:true,ships:[80]};
+  return curve(o,[[PATH(AL,27),LOSS,''],[YC,B_,'']],[{d:.6,rock:[30,20]},{d:.8,h:9},{d:1.8,p:[[27,YX(AL,27),'15° – בסלע',LOSS,-8],[80,9,'75° – פגיעה',B_,-8]]}],.2,360,{ball:true,dur:3.5});
+}
+
+/* ================= 3D scenes (three.js) =================
+   A sea battle. World units: 1 unit = 10 m (world x = x/10, world y = y/10). The warship lies along z with its cannon at (0, 0.9, 0)
+   pointing towards +x; the pirate ship lies along z with its near side at x = 8 (80 m), or 10 (100 m) in the aim scene.
+   Modes: 'problem' – two shots at 40 m/s: at 15° the ball hits the 20 m rock; at 75° it passes over and hits the pirate ship 9 m above the sea.
+          'graph'   – a board with the 75° path behind the ships; the camera turns until the flight is seen from the side and lies on the board.
+          'aim'     – the pirate ship at 100 m, the rock, and a slider for the angle α: fire, and see hit, rock, short or over.
+   The camera turns slowly by itself until the user drags. Without WebGL or the library the 2D drawing stays. */
+const scene3D=(mode,fallback)=>`<div class="t3wrap"><div class="t3" data-mode="${mode}"><div class="t3info"></div><div class="t3hint">🖱️ גררו כדי לסובב · גלגלת לזום</div>${mode==='aim'?`<div class="t3ctl"><span>זווית היציאה ${LT('<i>α</i> = <b class="tv">45</b>°')}</span><input type="range" min="5" max="85" step="0.1" value="45"><span style="font-size:14px">הגובה ב־100 מ׳: ${LT('<b class="yv"></b>')}</span></div>`:''}</div><div class="t3fb">${fallback}</div></div>`;
+let T3=null;
+function stop3D(){ if(!T3) return; cancelAnimationFrame(T3.raf); try{T3.controls&&T3.controls.dispose(); T3.renderer.dispose(); T3.renderer.forceContextLoss();}catch(e){} T3=null; }
+function init3D(root){
+  stop3D();
+  const box=root.querySelector('.t3'); if(!box||!window.THREE) return;
+  let renderer; try{ renderer=new THREE.WebGLRenderer({antialias:true}); }catch(e){ return; }
+  const mode=box.dataset.mode, info=box.querySelector('.t3info');
+  box.parentNode.classList.add('on');
+  const W=box.clientWidth||560, H=box.clientHeight||460;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2)); renderer.setSize(W,H);
+  renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  box.insertBefore(renderer.domElement,box.firstChild);
+  const scene=new THREE.Scene(); scene.background=new THREE.Color('#CFE6F7'); scene.fog=new THREE.Fog('#CFE6F7',30,70);
+  const cam=new THREE.PerspectiveCamera(40,W/H,.1,200);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x6E8FB0,.9));
+  const sun=new THREE.DirectionalLight(0xffffff,.75); sun.position.set(6,12,8); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
+  Object.assign(sun.shadow.camera,{left:-8,right:20,top:8,bottom:-8}); scene.add(sun);
+  const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:0},o));
+  const mesh=(geo,m,x=0,y=0,z=0,parent=scene)=>{const me=new THREE.Mesh(geo,m); me.position.set(x,y,z); me.castShadow=true; me.receiveShadow=true; parent.add(me); return me;};
+  const V=(x,y,z=0)=>new THREE.Vector3(x,y,z);
+  const sprite=(txt,col,size=.5,bg='rgba(255,255,255,.9)')=>{const c=document.createElement('canvas'),k=c.getContext('2d');c.width=512;c.height=96;
+    k.font='bold 50px Rubik, Arial';const w=Math.min(506,k.measureText(txt).width+34);k.fillStyle=bg;k.beginPath();if(k.roundRect)k.roundRect(256-w/2,12,w,72,18);else k.rect(256-w/2,12,w,72);k.fill();
+    k.fillStyle=col;k.textAlign='center';k.textBaseline='middle';k.direction=/[\u0590-\u05FF]/.test(txt)?'rtl':'ltr';k.fillText(txt,256,50);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true})); sp.scale.set(size*5.33,size,1); sp.renderOrder=5; scene.add(sp); return sp;};
+
+  /* the sea: a wavy plane */
+  const seaGeo=new THREE.PlaneGeometry(90,50,90,50), sea=new THREE.Mesh(seaGeo,mat('#2F7DB5',{roughness:.35,metalness:.15,flatShading:true}));
+  sea.rotation.x=-Math.PI/2; sea.position.set(5,0,0); sea.receiveShadow=true; scene.add(sea);
+  const seaPos=seaGeo.attributes.position;
+  const wave=(x,z,t)=>.035*Math.sin(.9*x+1.3*t)+.025*Math.sin(1.3*z+.9*t);
+  function waves(t){ for(let i=0;i<seaPos.count;i++){const lx=seaPos.getX(i), ly=seaPos.getY(i); seaPos.setZ(i,wave(lx+5,-ly,t));} seaPos.needsUpdate=true; seaGeo.computeVertexNormals(); }
+
+  /* a skull for the pirate sails and flag (a plain drawn symbol) */
+  const skullTex=bg=>{const c=document.createElement('canvas'),k=c.getContext('2d');c.width=c.height=128;k.fillStyle=bg;k.fillRect(0,0,128,128);
+    k.strokeStyle='#fff';k.lineWidth=10;k.lineCap='round';k.beginPath();k.moveTo(30,84);k.lineTo(98,116);k.moveTo(98,84);k.lineTo(30,116);k.stroke();
+    k.fillStyle='#fff';k.beginPath();k.arc(64,52,30,0,7);k.fill();k.fillRect(48,70,32,18);k.fillStyle=bg;k.beginPath();k.arc(52,50,8,0,7);k.arc(76,50,8,0,7);k.fill();return new THREE.CanvasTexture(c);};
+
+  /* a ship along z, bow at +z, modelled on an 18th-century full-rigged ship (ship of the line): a curved hull with sheer, painted strakes and
+     two rows of gun ports, a raised quarterdeck with stern windows, a forecastle, a bowsprit with jibs, three masts (fore, main, mizzen),
+     each with lower mast, top and topmast, three square sails on yards (course, topsail, topgallant), a spanker on the mizzen, shrouds and stays.
+     The hull is 0.9 wide amidships and 3.4 long; its side is at x = ±0.45 and the deck about 0.95 (9.5 m) above the sea */
+  function ship(hullC,trimC,sailC,pirate){
+    const g=new THREE.Group(); scene.add(g);
+    const L=3.4, HL=L/2, B=.45, spar=mat('#5A3A20'), dark=mat('#141414');
+    const bw=u=>Math.max(.025,B*(u<.12?.8+.2*u/.12:u<.6?1:Math.sqrt(Math.max(0,1-Math.pow((u-.6)/.4,2))))), top=u=>.95+.14*Math.pow(2*u-1,2), keel=u=>-.25+(u>.84?Math.pow((u-.84)/.16,2)*.45:0);
+    const C=new THREE.Color(), cHull=new THREE.Color(hullC), cTrim=new THREE.Color(trimC), cBot=new THREE.Color(pirate?'#3B2A1E':'#B5653A');
+    const NZ=34, NS=16, pos=[], col=[], ix=[];
+    for(let i=0;i<=NZ;i++){const u=i/NZ, z=-HL+L*u, b=bw(u), tp=top(u), kl=keel(u);
+      for(let j=0;j<=NS;j++){const th=-Math.PI/2+Math.PI*j/NS, c=Math.cos(th), x=b*Math.sin(th)*(1+.06*c), y=tp-(tp-kl)*Math.pow(c,.55);
+        pos.push(x,y,z); C.copy(y<.06?cBot:(y>.3&&y<.36)||(y>.6&&y<.67)?cTrim:cHull); col.push(C.r,C.g,C.b);}}
+    for(let i=0;i<NZ;i++) for(let j=0;j<NS;j++){const a=i*(NS+1)+j, b2=a+NS+1; ix.push(a,b2,a+1, a+1,b2,b2+1);}
+    const ci=pos.length/3; pos.push(0,(top(0)+keel(0))/2,-HL); C.copy(cHull); col.push(C.r,C.g,C.b);
+    for(let j=0;j<NS;j++) ix.push(ci,j+1,j);
+    const hg=new THREE.BufferGeometry(); hg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); hg.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); hg.setIndex(ix); hg.computeVertexNormals();
+    const hull=new THREE.Mesh(hg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75,side:THREE.DoubleSide})); hull.castShadow=hull.receiveShadow=true; g.add(hull);
+    /* deck */
+    const sh=new THREE.Shape(); for(let i=0;i<=20;i++){const u=i/20; sh[i?'lineTo':'moveTo'](bw(u)*.96,-(-HL+L*u));} for(let i=20;i>=0;i--){const u=i/20; sh.lineTo(-bw(u)*.96,-(-HL+L*u));}
+    const deck=mesh(new THREE.ShapeGeometry(sh),mat('#B9905E'),0,.93,0,g); deck.rotation.x=-Math.PI/2;
+    /* gun ports with guns on the side facing the enemy, closed ports on the other side */
+    const face=pirate?-1:1;
+    [.45,.76].forEach(y=>{for(let k=-3;k<=3;k++){const z=k*.4-.05, u=(z+HL)/L, b=bw(u);
+      [1,-1].forEach(sd=>{mesh(new THREE.BoxGeometry(.03,.085,.12),sd===face?dark:mat(trimC),sd*(b+.012),y,z,g);
+        if(sd===face){const gun=mesh(new THREE.CylinderGeometry(.018,.024,.12,8),dark,sd*(b+.05),y,z,g); gun.rotation.z=Math.PI/2;}});}});
+    /* quarterdeck and stern with windows and lanterns, forecastle */
+    mesh(new THREE.BoxGeometry(.78,.3,.8),mat(hullC),0,1.12,-1.25,g);
+    mesh(new THREE.BoxGeometry(.8,.05,.82),mat(trimC),0,1.29,-1.25,g);
+    for(let k=-2;k<=2;k++) mesh(new THREE.BoxGeometry(.1,.08,.02),new THREE.MeshStandardMaterial({color:'#F6D77A',emissive:'#8A6A20',emissiveIntensity:.6}),k*.14,1.12,-1.66,g);
+    [-.33,.33].forEach(x=>mesh(new THREE.SphereGeometry(.045,10,8),new THREE.MeshStandardMaterial({color:'#FFD866',emissive:'#B88A10',emissiveIntensity:.8}),x,1.4,-1.66,g));
+    mesh(new THREE.BoxGeometry(.6,.14,.5),mat(hullC),0,1.04,1.2,g);
+    /* bowsprit with jibboom */
+    const bs=mesh(new THREE.CylinderGeometry(.025,.045,1.4,8),spar,0,1.3,2.15,g); bs.rotation.x=Math.PI/2-.35;
+    /* masts and sails */
+    const sailM=pirate?mat('#262626',{side:THREE.DoubleSide,roughness:.95}):mat(sailC,{side:THREE.DoubleSide,roughness:.95});
+    const skullM=new THREE.MeshStandardMaterial({map:skullTex('#1E1E1E'),side:THREE.DoubleSide,roughness:.95});
+    const sailGeo=(wb,wt,h)=>{const sg=new THREE.PlaneGeometry(1,1,8,4),p=sg.attributes.position; for(let q=0;q<p.count;q++){const x=p.getX(q),y=p.getY(q),w=wt+(wb-wt)*(.5-y); p.setXYZ(q,x*w,y*h,.14*h*Math.cos(x*Math.PI)*(1-.6*Math.pow(2*y,2)));} sg.computeVertexNormals(); return sg;};
+    const lines=[], D0=.95;
+    const MASTS=[[1.05,2.55,.88,'fore'],[.05,3,1,'main'],[-.95,2.15,.72,'mizzen']];
+    MASTS.forEach(([z,h,s,nm])=>{
+      const yt=D0+h*.56;
+      mesh(new THREE.CylinderGeometry(.045,.06,h*.6,10),spar,0,D0+h*.3,z,g);
+      mesh(new THREE.CylinderGeometry(.025,.035,h*.48,8),spar,0,D0+h*.76,z,g);
+      mesh(new THREE.BoxGeometry(.34,.03,.24),spar,0,yt,z,g);
+      const rows=nm==='mizzen'?[[.44,.24,1.05,.9],[.71,.18,.78,.62]]:[[.13,.27,1.5,1.3],[.44,.24,1.22,1.02],[.71,.18,.9,.72]];
+      rows.forEach(([y0,hh,wb,wt],r)=>{const H=h*hh, sy=D0+h*y0+H/2;
+        const sl=new THREE.Mesh(sailGeo(wb*s,wt*s,H),pirate&&nm==='main'&&r===0?skullM:sailM); sl.position.set(0,sy,z+.06); sl.castShadow=true; g.add(sl);
+        mesh(new THREE.CylinderGeometry(.016,.016,wt*s+.14,6),spar,0,sy+H/2,z+.03,g).rotation.z=Math.PI/2;});
+      /* shrouds: from the top down to the hull sides */
+      [-1,1].forEach(sd=>{for(let q=-1;q<=1;q++) lines.push(V(0,yt,z),V(sd*.44,D0,z+q*.13));});
+    });
+    /* spanker: a fore-and-aft sail behind the mizzen */
+    const zm=-.95, hm=2.15, sp=new THREE.Shape(); sp.moveTo(0,0); sp.lineTo(0,hm*.42); sp.lineTo(-.75,hm*.36); sp.lineTo(-.82,.02); sp.lineTo(0,0);
+    const spk=mesh(new THREE.ShapeGeometry(sp),sailM,0,D0+.18,zm-.05,g); spk.rotation.y=-Math.PI/2;
+    const gaff=mesh(new THREE.CylinderGeometry(.014,.014,.78,6),spar,0,D0+.18+hm*.39,zm-.42,g); gaff.rotation.x=Math.PI/2-.08;
+    /* jibs: triangles from the foremast to the bowsprit */
+    [[.62,1.7,1.32],[.5,1.25,1.25]].forEach(([yy,zb,yb])=>{const jb=new THREE.Shape(); jb.moveTo(0,D0+2.55*yy); jb.lineTo(zb+.95,yb+.25); jb.lineTo(1.25,1.08); jb.lineTo(0,D0+2.55*yy);
+      const jm=mesh(new THREE.ShapeGeometry(jb),sailM,0,0,0,g); jm.rotation.y=-Math.PI/2;});
+    /* stays */
+    lines.push(V(0,D0+1.43,1.05),V(0,1.52,2.75), V(0,D0+3,.05),V(0,D0+1.6,1.05), V(0,D0+1.68,.05),V(0,D0+.2,1.05), V(0,D0+1.2,-.95),V(0,D0+.3,.05), V(0,D0+2.15,-.95),V(0,D0+2.4,.05));
+    g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(lines),new THREE.LineBasicMaterial({color:'#3A2A1A'})));
+    /* flags: at the main truck and an ensign at the stern */
+    const flagM=pirate?new THREE.MeshBasicMaterial({map:skullTex('#111'),side:THREE.DoubleSide}):mat('#2D5BD7',{side:THREE.DoubleSide});
+    const flag=new THREE.Mesh(new THREE.PlaneGeometry(.5,.32),flagM); flag.position.set(0,D0+3+.12,.05+.27); flag.rotation.y=Math.PI/2; g.add(flag); g.userData.flag=flag;
+    mesh(new THREE.CylinderGeometry(.012,.012,.5,6),spar,0,1.5,-1.68,g);
+    const ens=new THREE.Mesh(new THREE.PlaneGeometry(.34,.22),flagM); ens.position.set(0,1.62,-1.86); ens.rotation.y=Math.PI/2; g.add(ens);
+    return g;
+  }
+  const war=ship('#7A5230','#E8C35A','#F4EFE3',false); war.position.set(-.5,0,0);
+  const PX=mode==='aim'?10:mode==='rule'?16:8;               // near side of the pirate hull (×10 m)
+  const pir=ship('#2B2B2B','#9E1F1F','#1E1E1E',true); pir.position.set((mode==='rule'?8:PX)+.45,0,0);
+  const label=(t,c,x,y,z)=>{const s=sprite(t,c,.42); s.position.set(x,y,z); return s;};
+  label('אוניית מלחמה','#24345C',-.5,4.4,0); const pirLab=label('אוניית פיראטים','#9E1F1F',(mode==='rule'?8:PX)+.45,4.4,0);
+
+  /* the cannon: a barrel through a gun port, its muzzle at (0, 0.9) */
+  const barrel=new THREE.Group(); scene.add(barrel); barrel.position.set(0,.9,0);
+  mesh(new THREE.CylinderGeometry(.055,.08,.5,16),mat('#1E1E1E',{metalness:.6,roughness:.35}),0,-.25,0,barrel);
+  const setAim=a=>{barrel.rotation.z=a*RAD-Math.PI/2;};
+  let aAim=AH; setAim(aAim);
+
+  /* distance scale on the sea surface, every 10 m */
+  const scaleM=mat('#24345C'); mesh(new THREE.BoxGeometry(PX,.015,.04),scaleM,PX/2,.06,1.95);
+  for(let x=0;x<=PX;x++){ mesh(new THREE.BoxGeometry(.025,.02,.16),scaleM,x,.06,1.95); if(x%2===0||x===PX) label(String(x*10),'#24345C',x,.22,2.25).scale.set(1.5,.28,1); }
+  label('מ׳','#24345C',PX+.7,.22,2.25).scale.set(1.5,.28,1);
+
+  /* the rock 30 m away, 20 m tall (problem scene) */
+  if(mode==='problem'||mode==='aim'){ const r=mesh(new THREE.DodecahedronGeometry(.6,0),mat('#8A8F98',{flatShading:true}),3,.55,-.6); r.scale.set(.9,2.4,1.1); label('סלע 20 מ׳','#5D6B86',3,2.35,-.6); }
+
+  /* ball, trail, smoke, splash, flash, hole */
+  const ball=mesh(new THREE.SphereGeometry(.09,20,16),mat('#111',{metalness:.5,roughness:.3}),0,.9,0); ball.visible=false;
+  const NT=160, trailGeo=new THREE.BufferGeometry().setFromPoints(Array.from({length:NT},()=>V(0,.9)));
+  const trail=new THREE.Line(trailGeo,new THREE.LineDashedMaterial({color:'#24345C',dashSize:.12,gapSize:.08})); scene.add(trail); trailGeo.setDrawRange(0,0);
+  const puffs=Array.from({length:7},()=>{const p=mesh(new THREE.SphereGeometry(.12,10,8),mat('#E8E8E8',{transparent:true,opacity:0})); p.castShadow=false; return p;});
+  const drops=Array.from({length:36},()=>{const p=mesh(new THREE.SphereGeometry(.05,8,6),mat('#CFE8FF',{transparent:true,opacity:.9})); p.visible=false; p.castShadow=false; return p;});
+  const flash=mesh(new THREE.SphereGeometry(.3,16,12),new THREE.MeshBasicMaterial({color:'#FFB13B',transparent:true,opacity:0})); flash.castShadow=false;
+  const hole=new THREE.Mesh(new THREE.CircleGeometry(.12,20),new THREE.MeshBasicMaterial({color:'#000'})); hole.rotation.y=-Math.PI/2; hole.position.set(-.451,.05,0); pir.add(hole); hole.visible=false;
+  let splashT=-1, splashAt=V(0,0), splashKind='water';
+  const dropV=drops.map(()=>[0,0,0]);
+  function startSplash(x,y,kind){ splashT=0; splashAt=V(x,y); splashKind=kind; drops.forEach((d,i)=>{const a=Math.random()*Math.PI*2, s=.6+Math.random()*1.4; dropV[i]=[Math.cos(a)*s*.5-(kind==='hull'?.6:0),2+Math.random()*2.2,Math.sin(a)*s*.5]; d.position.copy(splashAt); d.visible=true;}); }
+  function stepSplash(dt){ if(splashT<0) return; splashT+=dt;
+    drops.forEach((d,i)=>{const v=dropV[i]; v[1]-=6*dt; d.position.x+=v[0]*dt; d.position.y+=v[1]*dt; d.position.z+=v[2]*dt; if(d.position.y<0) d.visible=false;});
+    flash.position.copy(splashAt); flash.material.opacity=splashKind!=='water'?Math.max(0,.9-splashT*1.6):0; flash.scale.setScalar(1+splashT*2);
+    if(splashT>1.6){ splashT=-1; drops.forEach(d=>d.visible=false); flash.material.opacity=0; } }
+  function smoke(u){ puffs.forEach((p,i)=>{const k=u-i*.03; if(k<0||k>1.2){p.material.opacity=0;return;} const dir=V(Math.cos(aAim*RAD),Math.sin(aAim*RAD));
+    p.position.set(dir.x*(.1+k*.5)+(i%2?.05:-.05), .9+dir.y*(.1+k*.5)+k*.2, (i-3)*.04); p.scale.setScalar(.6+k*2.2); p.material.opacity=Math.max(0,.75-k*.65);}); }
+  const tdots=Array.from({length:70},()=>{const d=mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:'#FF7A59'})); d.castShadow=false; d.visible=false; return d;});
+  function clearTrail(){ trailGeo.setDrawRange(0,0); tdots.forEach(d=>d.visible=false); }
+  function setTrail(f,xe){ tdots.forEach((d,i)=>{const xi=i*2.5; d.visible=xi<=xe; if(d.visible) d.position.set(xi/10,f(xi)/10,0);}); const pts=[]; const n=Math.max(2,Math.min(NT,Math.round(NT*xe/105))); for(let i=0;i<n&&i<NT;i++){const x=xe*i/(n-1); pts.push(V(x/10,f(x)/10));} const p=trailGeo.attributes.position; pts.forEach((v,i)=>p.setXYZ(i,v.x,v.y,0)); p.needsUpdate=true; trailGeo.setDrawRange(0,pts.length); trail.computeLineDistances(); }
+
+  /* graph board behind the ships (graph scene) */
+  if(mode==='graph'){
+    /* the board stands in the plane of the flight (just behind it), between the two ships, so from the side the path lies on the graph */
+    const board=new THREE.Group(); scene.add(board); const z=-.08;
+    const bp=mesh(new THREE.PlaneGeometry(9,9),mat('#FFFFFF',{transparent:true,opacity:.82,side:THREE.DoubleSide}),4.5,4.5,z-.01,board); bp.castShadow=false;
+    const gl=[]; for(let x=0;x<=9;x++) gl.push(V(x,0,z),V(x,9,z)); for(let y=0;y<=9;y++) gl.push(V(0,y,z),V(9,y,z));
+    board.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(gl),new THREE.LineBasicMaterial({color:'#C9D6E6'})));
+    board.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0,9,z+.01),V(0,0,z+.01),V(9,0,z+.01)]),new THREE.LineBasicMaterial({color:'#5D6B86'})));
+    const cp=[]; for(let i=0;i<=80;i++){const x=80*i/80; cp.push(V(x/10,Y(x)/10,z+.02));}
+    board.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cp),120,.03,6,false),new THREE.MeshBasicMaterial({color:'#7C6CF2'})));
+    for(let x=1;x<=9;x+=1) label(String(x*10),'#5D6B86',x,.14,z+.05).scale.set(1.4,.26,1);
+    for(let y=2;y<=8;y+=2) label(String(y*10),'#5D6B86',.35,y,z+.05).scale.set(1.4,.26,1);
+    label('α = 75° · המרחק x(t) והגובה y(t)','#7C6CF2',5.6,8.6,z+.05).scale.set(3.4,.5,1);
+  }
+
+  /* rule scene: a wide board (0–170 m) with the path for every distance in the table */
+  const RULE=[[15,80,'#2BB3A3'],[75,80,'#1F5FBF'],[24.3,120,'#FF7A59'],[65.7,120,'#FF7A59'],[45,160,'#7C6CF2']];
+  if(mode==='rule'){
+    const board=new THREE.Group(); scene.add(board); const z=-.08, BW=17;
+    mesh(new THREE.PlaneGeometry(BW,9),mat('#FFFFFF',{transparent:true,opacity:.82,side:THREE.DoubleSide}),BW/2,4.5,z-.01,board).castShadow=false;
+    const gl=[]; for(let x=0;x<=BW;x++) gl.push(V(x,0,z),V(x,9,z)); for(let y=0;y<=9;y++) gl.push(V(0,y,z),V(BW,y,z));
+    board.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(gl),new THREE.LineBasicMaterial({color:'#C9D6E6'})));
+    board.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0,9,z+.01),V(0,0,z+.01),V(BW,0,z+.01)]),new THREE.LineBasicMaterial({color:'#5D6B86'})));
+    board.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0,.9,z+.015),V(BW,.9,z+.015)]),new THREE.LineDashedMaterial({color:'#FF7A59',dashSize:.2,gapSize:.12})).computeLineDistances());
+    RULE.forEach(([a,D,c])=>{const cp=[]; for(let i=0;i<=80;i++){const x=D*i/80; cp.push(V(x/10,YX(a,x)/10,z+.02));}
+      board.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cp),140,.035,6,false),new THREE.MeshBasicMaterial({color:c})));
+      const xm=D/2, ym=YX(a,xm); label(a+'°',c,xm/10,Math.min(8.6,ym/10+.45),z+.06).scale.set(2.6,.49,1);});
+    for(let x=2;x<=16;x+=2) label(String(x*10),'#5D6B86',x,.2,z+.05).scale.set(2.1,.4,1);
+    for(let y=2;y<=8;y+=2) label(String(y*10),'#5D6B86',.45,y,z+.05).scale.set(2.1,.4,1);
+  }
+
+  /* aim scene: the slider sets b */
+  const ctl=box.querySelector('.t3ctl'); let cycle0=0;
+  if(ctl){ const inp=ctl.querySelector('input'), bv=ctl.querySelector('.bv'), yv=ctl.querySelector('.yv');
+    const tv=ctl.querySelector('.tv');
+    const upd=()=>{aAim=+inp.value; tv.textContent=aAim.toFixed(1); const yy=YX(aAim,100); yv.textContent=(LANDX(aAim)<100?'במים':fmt(Math.round(yy*10)/10)+' מ׳'); setAim(aAim); cycle0=clock(); pir.position.y=0; pir.rotation.set(0,0,0); hole.visible=false;};
+    ['pointerdown','mousedown','touchstart','wheel'].forEach(ev=>ctl.addEventListener(ev,e=>e.stopPropagation())); inp.oninput=upd; setTimeout(upd,0); }
+
+  /* camera */
+  const target=V(4.2,3.6,0);
+  if(mode==='rule'){ target.set(7.8,4.6,0); scene.fog.near=45; scene.fog.far=95; }
+  const camA=mode==='rule'?V(7.6,6.6,29.5):V(-1.2,5.6,16.5), camB=mode==='rule'?V(8.2,4.6,31):V(4.5,4.4,23);
+  cam.position.copy(camA); cam.lookAt(target);
+  let controls=null; const userMoved={v:false};
+  if(THREE.OrbitControls){ controls=new THREE.OrbitControls(cam,renderer.domElement); controls.target.copy(target); controls.enableDamping=true; controls.maxPolarAngle=Math.PI*.49; controls.minDistance=4; controls.maxDistance=mode==='rule'?60:45;
+    controls.addEventListener('start',()=>{userMoved.v=true; const h=box.querySelector('.t3hint'); if(h) h.style.opacity=0;}); }
+  const t0=performance.now(), clock=()=>(performance.now()-t0)/1000, ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+  let last=0;
+  T3={renderer,controls,raf:0};
+  const f2=v=>fmt(Math.round(v*10)/10);
+
+  function frame(){
+    const t=clock(), dt=Math.min(.05,t-last); last=t;
+    waves(t); stepSplash(dt);
+    war.rotation.z=.012*Math.sin(t*.9); war.position.y=.02*Math.sin(t*1.1);
+    [war,pir].forEach(s=>{const f=s.userData.flag; f.rotation.x=.15*Math.sin(t*3);});
+
+    if(mode==='problem'||mode==='graph'){
+      /* problem: shot 1 at 15° (into the rock), shot 2 at 75° (over the rock, into the ship); graph: only the 75° shot */
+      const shots=mode==='problem'?[[AL,27,1.6,'rock'],[AH,80,4.2,'ship']]:[[AH,80,4.2,'ship']];
+      const SLOT=6.2, P=SLOT*shots.length, u=t%P, k=Math.floor(u/SLOT), w=u-k*SLOT, [a,xe,FLY,end]=shots[k], FIRE=.6;
+      if(Math.abs(aAim-a)>.01){ aAim=a; setAim(a); }
+      smoke(w-FIRE);
+      if(w<FIRE){ ball.visible=false; clearTrail(); pir.rotation.set(0,0,0); hole.visible=false; info.innerHTML=`<span>זווית היציאה ${LT('<i>α</i> = <b>'+a+'</b>°')}: מוכן לירות…</span>`; }
+      else if(w<FIRE+FLY){ const x=xe*(w-FIRE)/FLY, y=YX(a,x), tt=x/(V0*Math.cos(a*RAD)); ball.visible=true; ball.position.set(x/10,y/10,0); setTrail(z=>YX(a,z),x);
+        info.innerHTML=`<span>${LT('<i>α</i> = '+a+'°')}</span><span>${LT('<i>t</i> = <b>'+f2(tt)+'</b>')} ש׳</span><span>${LT('<i>x</i> = <b>'+f2(x)+'</b>')} מ׳</span><span>${LT('<i>y</i> = <b>'+f2(y)+'</b>')} מ׳</span>`; }
+      else { if(ball.visible){ ball.visible=false; if(end==='rock') startSplash(2.7,YX(a,27)/10,'hull'); else { startSplash(PX,.9,'hull'); hole.position.y=.9; hole.visible=true; } }
+        const ss=Math.max(0,w-FIRE-FLY); if(end==='ship') pir.rotation.x=.08*Math.exp(-ss*1.2)*Math.sin(ss*7);
+        info.innerHTML=end==='rock'?'<span class="no">15°: הכדור נמוך מדי – פוגע בסלע</span>':'<span class="ok">💥 75°: מעל הסלע, פגיעה ב־80 מ׳ בגובה 9 מ׳</span>'; }
+      if(mode==='graph'&&!userMoved.v){ const PP=16, ww=(t%PP)/PP, kk=ww<.35?ease(ww/.35):ww<.7?1:1-ease((ww-.7)/.3); cam.position.lerpVectors(camA,camB,kk); if(kk>.98) info.innerHTML='<span class="ok">מהצד: המסלול מכסה בדיוק את הקו על הלוח</span>'; }
+      if(mode==='problem'&&!userMoved.v){ const an=.3*Math.sin(t*.12), dx=camA.x-target.x, dz=camA.z-target.z; cam.position.set(target.x+dx*Math.cos(an)-dz*Math.sin(an),camA.y,target.z+dx*Math.sin(an)+dz*Math.cos(an)); }
+    }
+    if(mode==='rule'){
+      /* the table in 3D: the pirate ship moves to 80, 120 and 160 m, and each shot from the table hits it at 9 m */
+      const SLOT=6.4, P=SLOT*RULE.length, u=t%P, k=Math.floor(u/SLOT), w=u-k*SLOT, [a,D]=RULE[k], FIRE=.9;
+      const FLY=Math.min(5,Math.max(1.4,D/(V0*Math.cos(a*RAD))/1.6)), pd=RULE[(k+RULE.length-1)%RULE.length][1];
+      const px=(w<FIRE?pd+(D-pd)*ease(Math.min(1,w/(FIRE*.8))):D)/10+.45; pir.position.x=px; pirLab.position.x=px;
+      if(Math.abs(aAim-a)>.01){ aAim=a; setAim(a); }
+      smoke(w-FIRE);
+      if(w<FIRE){ ball.visible=false; clearTrail(); pir.rotation.set(0,0,0); hole.visible=false; info.innerHTML=`<span>${LT('<i>D</i> = <b>'+D+'</b>')} מ׳</span><span>${LT('<i>α</i> = <b>'+a+'</b>°')}: מוכן לירות…</span>`; }
+      else if(w<FIRE+FLY){ const x=D*(w-FIRE)/FLY, y=YX(a,x), tt=x/(V0*Math.cos(a*RAD)); ball.visible=true; ball.position.set(x/10,y/10,0); setTrail(z=>YX(a,z),x);
+        info.innerHTML=`<span>${LT('<i>D</i> = '+D)} מ׳</span><span>${LT('<i>α</i> = '+a+'°')}</span><span>${LT('<i>t</i> = <b>'+f2(tt)+'</b>')} ש׳</span><span>${LT('<i>x</i> = <b>'+f2(x)+'</b>')} מ׳</span><span>${LT('<i>y</i> = <b>'+f2(y)+'</b>')} מ׳</span>`; }
+      else { if(ball.visible){ ball.visible=false; startSplash(D/10,.9,'hull'); hole.position.y=.9; hole.visible=true; }
+        const ss=Math.max(0,w-FIRE-FLY); pir.rotation.x=.08*Math.exp(-ss*1.2)*Math.sin(ss*7);
+        info.innerHTML=`<span class="ok">💥 ${a}°: פגיעה ב־${D} מ׳ בגובה 9 מ׳</span>`; }
+      if(!userMoved.v){ const an=.22*Math.sin(t*.1), dx=camA.x-target.x, dz=camA.z-target.z; cam.position.set(target.x+dx*Math.cos(an)-dz*Math.sin(an),camA.y,target.z+dx*Math.sin(an)+dz*Math.cos(an)); }
+    }
+    if(mode==='aim'){
+      const u=t-cycle0, FIRE=.5, a=aAim, land=LANDX(a), rock=YX(a,27)<20, y100=YX(a,100), hit=!rock&&land>=100&&y100<=9.6;
+      const xe=rock?27:hit?100:Math.min(land,125), FLY=Math.min(5,Math.max(1.2,xe/(V0*Math.cos(a*RAD))/1.6)), f=x=>YX(a,x);
+      smoke(u-FIRE);
+      if(u<FIRE){ ball.visible=false; clearTrail(); info.innerHTML='<span>הזיזו את המחוון כדי לשנות את זווית היציאה, והתותח יורה</span>'; }
+      else if(u<FIRE+FLY){ const x=xe*(u-FIRE)/FLY; ball.visible=true; ball.position.set(x/10,f(x)/10,0); setTrail(f,x);
+        info.innerHTML=`<span>${LT('<i>α</i> = <b>'+a.toFixed(1)+'</b>°')}</span><span>${LT('<i>x</i> = <b>'+f2(x)+'</b>')} מ׳</span><span>${LT('<i>y</i> = <b>'+f2(f(x))+'</b>')} מ׳</span>`; }
+      else { if(ball.visible){ ball.visible=false; startSplash(xe/10,rock?f(27)/10:hit?y100/10:0.02,rock||hit?'hull':'water'); if(hit){hole.position.y=Math.max(.05,y100/10); hole.visible=true;} }
+        const bull=hit&&Math.abs(y100-9)<=.8, ss=Math.max(0,u-FIRE-FLY); if(hit) pir.rotation.x=.08*Math.exp(-ss*1.2)*Math.sin(ss*7);
+        info.innerHTML=rock?'<span class="no">נמוך מדי: הכדור פוגע בסלע – הגדילו את הזווית</span>'
+          :bull?`<span class="ok">💥 בול! פגיעה בגובה 9 מ׳ – זווית ${a.toFixed(1)}°</span>`
+          :hit?`<span>פגיעה בדופן, ${f2(y100)} מ׳ מעל המים – לא בגובה 9 מ׳</span>`
+          :land<100?`<span class="no">הכדור נופל למים ב־${f2(land)} מ׳, לפני האונייה</span>`:`<span class="no">הכדור עובר מעל האונייה (${f2(y100)} מ׳ ב־100 מ׳)</span>`;
+        if(u>FIRE+FLY+5.5){ cycle0=t; pir.rotation.set(0,0,0); hole.visible=false; } }
+    }
+    if(controls&&(userMoved.v||mode==='aim')) controls.update(); else cam.lookAt(target);
+    renderer.render(scene,cam);
+    T3.raf=requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+/* the velocity at the muzzle split into its two parts: 40cos(α) forward and 40sin(α) up */
+function velTri(a=75){
+  const W=620,H=330,ox=150,oy=280,L=230, c=Math.cos(a*RAD), s_=Math.sin(a*RAD), ex=ox+L*c, ey=oy-L*s_;
+  const T=(x,y,t,col,fs=15,an='middle')=>heT(x,y,t,col,fs).replace('text-anchor="middle"',`text-anchor="${an}"`);
+  let g=`<rect x="0" y="${oy}" width="${W}" height="${H-oy}" fill="#CFE3F5"/>`;
+  g+=`<line x1="${ox}" y1="${oy}" x2="${ox+L*c}" y2="${oy}" stroke="${COL.coral}" stroke-width="5" marker-end="url(#ah1)"/>`;
+  g+=`<line x1="${ex}" y1="${oy}" x2="${ex}" y2="${ey}" stroke="${GAIN}" stroke-width="5" marker-end="url(#ah2)"/>`;
+  g+=`<line x1="${ox}" y1="${oy}" x2="${ex}" y2="${ey}" stroke="${B_}" stroke-width="6" marker-end="url(#ah3)"/>`;
+  g+=`<path d="M${ox+50} ${oy} A50 50 0 0 0 ${ox+50*c} ${oy-50*s_}" fill="none" stroke="#24345C" stroke-width="2"/>`;
+  g+=T(ox+70,oy-14,'α','#24345C',17)+T((ox+ex)/2-26,(oy+ey)/2,'40 מ׳/ש׳',B_,15)+T((ox+ex)/2,oy+24,'40cos(α)',COL.coral,15)+T(ex+12,(oy+ey)/2,'40sin(α)',GAIN,15,'start');
+  g+=`<defs>${[['ah1',COL.coral],['ah2',GAIN],['ah3',B_]].map(([i,c])=>`<marker id="${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join('')}</defs>`;
+  g+=`<rect x="${ox-60}" y="${oy-24}" width="70" height="24" fill="#7A5230"/><circle cx="${ox}" cy="${oy}" r="9" fill="#222"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" ${SVGBOX}>${g}</svg>`;
+}
+const GT=(y1=90,ys=10)=>({x1:8,y0:0,y1,xs:1,ys,xl:'t'});
+const tline=(f,xe)=>Object.assign(f,{xe});
+
+const STEPS=[
+ {tag:'הבעיה',title:'באיזו זווית לכוון את התותח?',
+  body:()=>`אוניית מלחמה שומרת על הנמל. במרחק <b>80 מ׳</b> ממנה עוגנת <b>אוניית פיראטים</b> 🏴‍☠️.<br>
+   פי התותח נמצא <b>9 מ׳</b> מעל המים, והכדור יוצא ממנו במהירות קבועה של <b>40 מ׳/ש׳</b>. צריך לפגוע באוניית הפיראטים <b>בגובה 9 מ׳</b> – בסיפון.<br>
+   את המהירות אי אפשר לשנות. אפשר לשנות רק את <b>זווית היציאה</b> ${LT('<i>α</i>')}.<br><br>
+   משמאל: שתי יריות. ב־15° הכדור נמוך מדי ופוגע בסלע; ב־75° הוא עובר מעליו ופוגע באונייה.<br><br>
+   <b>השאלה:</b> איך <b>מחשבים</b> את הזווית ${LT('<i>α</i>')} שפוגעת במטרה – ולמה יש שתי זוויות?
+   <div class="tip">💡 נחשו: אם הפיראטים יתרחקו, איך ישתנו שתי הזוויות?</div>`,
+  scene:()=>A(.1,scene3D('problem',pbBattle()))},
+
+ {tag:'שתי פונקציות',title:'שתי פונקציות של הזמן',
+  body:()=>`הכדור זז בשני כיוונים בבת אחת: <b>קדימה</b> ו<b>למעלה</b>. לכן מתארים אותו בשתי פונקציות של הזמן ${L_('t')} (שניות).<br>
+   המהירות 40 מ׳/ש׳ מתפרקת לשני חלקים, לפי הזווית ${LT('<i>α</i>')}:
+   <ul class="why"><li><b style="color:${COL.coral}">קדימה:</b> ${LT('40cos(<i>α</i>)')} מ׳/ש׳.</li><li><b style="color:${GAIN}">למעלה:</b> ${LT('40sin(<i>α</i>)')} מ׳/ש׳.</li></ul>
+   ${MB(XMODEL,MODEL)}
+   <div class="tip">💡 ${L_('x(t)')} – המרחק מהאונייה, ${L_('y(t)')} – הגובה מעל המים. הזווית ${LT('<i>α</i>')} היא <b>פרמטר</b>: לכל זווית יש זוג פונקציות אחר.</div>`,
+  scene:()=>A(.1,velTri(40))},
+
+ {tag:'המרחק',title:'פונקציית המרחק: התמדה',
+  body:()=>`${MB(XMODEL)}
+   קדימה <b>אין כוח</b> שמאט או מאיץ את הכדור (בלי התנגדות אוויר). לפי <b>חוק ההתמדה</b> המהירות קדימה נשארת ${LT('40cos(<i>α</i>)')} כל הזמן – כמו האסטרואיד בחלל.<br><br>
+   לכן ${L_('x(t)')} היא פונקציה <b>ממעלה ראשונה</b>: בכל שנייה הכדור מתקדם אותו מרחק.
+   ${MB(LT('<i>α</i> = 75°:   <i>x</i>(<i>t</i>) = 40·cos75°·<i>t</i> ≈ 10.35<i>t</i>'))}`,
+  scene:()=>A(.1,curve({x1:8,y0:0,y1:90,xs:1,ys:10,xl:'t',yl:'x'},[[tline(t=>XT(AH,t),7.73),COL.coral,'x(t)']],[{d:1.4,p:[[1,XT(AH,1),'10.35',COL.coral],[4,XT(AH,4),'41.4',COL.coral],[7.73,80,'(7.73, 80)',COL.coral,-6]]}],.3,330,{note:'α = 75°: אותו מרחק בכל שנייה',noteC:COL.coral}))},
+
+ {tag:'חלק 1',title:'הגובה: פי התותח',
+  body:()=>`${MB(MODEL)}
+   החלק הראשון של פונקציית הגובה הוא ${L_('9')}: הגובה של פי התותח, ${L_('y(0) = 9')}.`,
+  scene:()=>A(.1,curve(GT(),[[tline(t=>9,8),COL.teal,'9']],[],.3,330,{note:'חלק 1: 9',noteC:COL.teal}))},
+
+ {tag:'חלק 2',title:'הגובה: המהירות למעלה',
+  body:()=>`החלק השני הוא ${LT('40sin(<i>α</i>)·<i>t</i>')}: בלי כבידה הכדור היה עולה ${LT('40sin(<i>α</i>)')} מטרים בכל שנייה, בקו ישר.
+   ${MB(LT('<i>α</i> = 75°:   40·sin75° ≈ 38.6 מ׳/ש׳'))}
+   ככל שהזווית גדולה יותר, הכדור עולה מהר יותר – וקדימה הוא מתקדם לאט יותר.`,
+  scene:()=>A(.1,curve({x1:8,y0:0,y1:320,xs:1,ys:40,xl:'t'},[[tline(t=>40*Math.sin(AH*RAD)*t,8),GAIN,'38.6t']],[],.3,330,{note:'חלק 2: 40sin(α)·t',noteC:GAIN}))},
+
+ {tag:'חלק 3',title:'הגובה: הכבידה',
+  body:()=>`החלק השלישי הוא ${L_('−5t²')}: הכבידה מורידה את הכדור – בדיוק כמו בשיעור על כוח הכבידה:
+   ${MB(L_('t = 1:   −5'),L_('t = 2:   −20'),L_('t = 4:   −80'))}
+   הכבידה פועלת רק <b>למעלה–למטה</b>. על המרחק קדימה היא לא משפיעה – לכן ב־${L_('x(t)')} אין איבר כזה.`,
+  scene:()=>A(.1,curve({x1:8,y0:-320,y1:10,xs:1,ys:40,xl:'t'},[[tline(t=>-5*t*t,8),COL.navy,'−5t²']],[],.3,330,{note:'חלק 3: −5t²',noteC:COL.navy}))},
+
+ {tag:'הצבה',title:'איפה הכדור אחרי שנייה?',
+  body:()=>`${TP('הצבה')}<br><b>הקנה מכוון בזווית ${LT('<i>α</i> = 30°')}. איפה הכדור אחרי שנייה אחת?</b><br>
+   מציבים ${L_('t = 1')} <b>בשתי</b> הפונקציות:
+   ${MB(LT('<i>x</i>(1) = 40·cos30°·1 ≈ 40·0.866 ≈ 34.6'),LT('<i>y</i>(1) = 9 + 40·sin30°·1 − 5·1² = 9 + 20 − 5 = 24'))}
+   <div class="ans">✓ אחרי שנייה הכדור 34.6 מ׳ קדימה, בגובה 24 מ׳.</div>
+   <div class="tip">💡 כל רגע ${L_('t')} נותן <b>נקודה</b> ${L_('(x, y)')}. כל הנקודות יחד הן המסלול.</div>`,
+  scene:()=>A(.1,curve(GY,[[PATH(30,40*Math.cos(30*RAD)*2.4),COL.purple,'']],[{d:1.4,p:[[34.64,24,'t = 1: (34.6, 24)',COL.purple]]}],.3,330,{ball:true,note:'α = 30°',noteC:COL.purple}))},
+
+ {tag:'המטרה',title:'המטרה: נקודה עם מרחק וגובה',
+  body:()=>`${TP('משוואה')}<br>המטרה היא הנקודה ${L_('(80, 9)')}: מרחק 80 מ׳, גובה 9 מ׳. בזמן הפגיעה ${L_('t')} שתי הפונקציות צריכות לתת אותה:
+   ${MB(LT('<i>x</i>(<i>t</i>) = 80:   40cos(<i>α</i>)·<i>t</i> = 80'),LT('<i>y</i>(<i>t</i>) = 9:   9 + 40sin(<i>α</i>)·<i>t</i> − 5<i>t</i>² = 9'))}
+   שתי משוואות, שני נעלמים: הזמן ${L_('t')} והזווית ${LT('<i>α</i>')}.<br>
+   <b>מהמשוואה הראשונה:</b>
+   ${MB(LT('<i>t</i> = 80 / (40cos(<i>α</i>)) = 2 / cos(<i>α</i>)'))}
+   <div class="tip">💡 כמו במזרקה: ידוע <b>המרחק</b>, ומחפשים מתי ואיך מגיעים אליו.</div>`,
+  scene:()=>A(.1,BALL([{d:.8,h:9},{d:1.6,p:[[80,9,'המטרה (80, 9)',LOSS,-8]]}]))},
+
+ {tag:'פותרים',title:'מוצאים את הזווית',
+  body:()=>`מציבים ${LT('<i>t</i> = 2 / cos(<i>α</i>)')} במשוואת הגובה (ה־9 מתבטל):
+   ${MB(LT('40sin(<i>α</i>)·2/cos(<i>α</i>) − 5·4/cos²(<i>α</i>) = 0'),LT('80tan(<i>α</i>) − 20/cos²(<i>α</i>) = 0'))}
+   משתמשים בזהות ${LT('1/cos²(<i>α</i>) = 1 + tan²(<i>α</i>)')} ומחלקים ב־20:
+   ${MB(LT('4tan(<i>α</i>) − 1 − tan²(<i>α</i>) = 0'),LT('tan²(<i>α</i>) − 4tan(<i>α</i>) + 1 = 0'))}
+   משוואה <b>ריבועית</b> ב־${LT('tan(<i>α</i>)')}:
+   ${MB(LT('tan(<i>α</i>) = (4 ± √12) / 2 = 2 ± √3'),LT('tan(<i>α</i>) ≈ 3.73 ⇐ <i>α</i> = 75°    ·    tan(<i>α</i>) ≈ 0.27 ⇐ <i>α</i> = 15°'))}
+   <div class="ans">✓ שתי זוויות פוגעות במטרה: 75° ו־15°.</div>`,
+  scene:()=>A(.1,curve(GY,[[PATH(AH,80),B_,'75°'],[PATH(AL,80),COL.teal,'15°',22]],[{d:.8,h:9},{d:2.2,p:[[80,9,'(80, 9)',LOSS,-8]]}],.3,330))},
+
+ {tag:'שני מסלולים',title:'מסלול גבוה ומסלול נמוך',
+  body:()=>`כמה זמן כל כדור באוויר? מציבים ב־${LT('<i>t</i> = 2 / cos(<i>α</i>)')}:
+   <table class="sub"><tr><th>הזווית</th><th>${LT('<i>t</i> = 2/cos(<i>α</i>)')}</th><th>מהירות קדימה</th><th>מהירות למעלה</th></tr>
+   <tr><td><b>15°</b></td><td>${LT('2.07')} ש׳</td><td>${LT('38.6')}</td><td>${LT('10.4')}</td></tr>
+   <tr><td><b>75°</b></td><td>${LT('7.73')} ש׳</td><td>${LT('10.4')}</td><td>${LT('38.6')}</td></tr></table>
+   הזוויות "מתחלפות": ${LT('15° + 75° = 90°')}, ולכן ה־cos של אחת הוא ה־sin של השנייה.
+   <div class="tip">💡 המסלול הנמוך מהיר ושטוח; הגבוה איטי ומתעקל מעל. שניהם עוברים בנקודה ${L_('(80, 9)')}.</div>`,
+  scene:()=>A(.1,curve(GY,[[PATH(AH,80),B_],[PATH(AL,80),COL.teal]],[{d:.8,h:9},{d:2.2,p:[[40,83.6,'75°',B_,34],[40,14.4,'15°',COL.teal,-2],[80,9,'',COL.coral]]}],.3,300,{note:'הגובה לפי המרחק: שני המסלולים פוגעים ב־(80, 9)',noteC:B_}))
+   +A(2.6,curve({x1:8,y0:0,y1:90,xs:1,ys:20,xl:'t',yl:'x'},[[tline(t=>XT(AH,t),7.73),B_,'75°',14],[tline(t=>XT(AL,t),2.07),COL.teal,'15°',62]],[{d:2.8,h:80},{d:4,p:[[2.07,80,'2.07',COL.teal,48],[7.73,80,'7.73',B_,48]]}],2.8,190,{note:'המרחק לפי הזמן: שניהם מגיעים ל־80 מ׳',noteC:B_}))},
+
+ {tag:'הסלע',title:'איזה מסלול עובר מעל הסלע?',
+  body:()=>`${TP('הצבה','פירוש')}<br><b>30 מ׳ מהאונייה בולט סלע בגובה 20 מ׳.</b> מוצאים מתי הכדור במרחק 30, ומציבים בגובה:
+   <table class="sub" style="font-size:14px"><tr><th></th><th>${LT('<i>x</i>(<i>t</i>) = 30')}</th><th>${LT('<i>y</i>(<i>t</i>)')}</th></tr>
+   <tr><td><b>15°</b></td><td>${LT('<i>t</i> = 30/(40cos15°) ≈ 0.78')}</td><td class="loss">${LT('9 + 10.35·0.78 − 5·0.78² ≈ 14')}</td></tr>
+   <tr><td><b>75°</b></td><td>${LT('<i>t</i> = 30/(40cos75°) ≈ 2.90')}</td><td class="gain">${LT('9 + 38.6·2.90 − 5·2.90² ≈ 79')}</td></tr></table>
+   <div class="ans">✓ ב־15° הכדור בגובה 14 מ׳ ופוגע בסלע. רק המסלול הגבוה, 75°, עובר מעליו ופוגע באונייה.</div>`,
+  scene:()=>A(.1,curve(GY,[[YC,B_,'75°'],[PATH(AL,27),LOSS,'15°',20]],[{d:.6,rock:[30,20]},{d:1.8,p:[[30,YX(AH,30),'79',B_],[27,YX(AL,27),'14 – בסלע',LOSS,-8]]}],.3,330))},
+
+ {tag:'הנגזרת',title:'הנגזרות: שתי מהירויות',
+  body:()=>`גוזרים כל פונקציה לפי הזמן:
+   ${MB(LT("<i>x</i>'(<i>t</i>) = 40cos(<i>α</i>)"),LT("<i>y</i>'(<i>t</i>) = 40sin(<i>α</i>) − 10<i>t</i>"))}
+   ${L_("x'(t)")} – המהירות <b>קדימה</b>: קבועה. ${L_("y'(t)")} – המהירות <b>למעלה</b>: הכבידה מורידה ממנה 10 בכל שנייה.<br>
+   <b>השיא</b> (ב־75°): ${L_("y'(t) = 0")} ⇐ ${LT('<i>t</i> = 40sin75° / 10 ≈ 3.86')} ש׳, וגובה ${LT('<i>y</i>(3.86) ≈ 83.6')} מ׳.
+   ${slopeTable([0,2,3.86,6,7.73])}`,
+  scene:()=>A(.1,curve({x1:8,y0:0,y1:90,xs:1,ys:10,xl:'t'},[[tline(t=>YT(AH,t),7.73),B_,'y(t)']],[{d:1.6,p:[[3.86,83.6,'שיא (3.86, 83.6)',COL.navy]]}],.3,220,{note:'הגובה y(t), α = 75°',noteC:B_}))
+   +A(1.2,curve(GD,[[YDf,D_,"y'"]],[{d:2.4,band:[0,3.86],c:GAIN},{d:2.4,band:[3.86,8],c:LOSS},{d:2.6,p:[[0,38.6,'38.6',GAIN],[3.86,0,'0',COL.navy],[7.73,-38.6,'−38.6',LOSS,30]]}],1.4,220,{note:"המהירות למעלה y'(t) = 40sin(α) − 10t",noteC:D_}))},
+
+ {tag:'המסלול',title:'המסלול: הגובה לפי המרחק',
+  body:()=>`בכל רגע ${L_('t')} שתי הפונקציות נותנות נקודה ${L_('(x, y)')}. אם <b>מבטלים את הזמן</b> מקבלים את הגובה לפי <b>המרחק</b> – צורת המסלול מהצד. מבודדים את ${L_('t')} ב־${L_('x(t)')} ומציבים ב־${L_('y(t)')}:
+   ${MB(LT('<i>t</i> = <i>x</i> / (40cos(<i>α</i>))'),LT('<i>y</i>(<i>x</i>) = 9 + 40sin(<i>α</i>)·<i>x</i>/(40cos(<i>α</i>)) − 5<i>x</i>²/(1600cos²(<i>α</i>))'),LT('<i>y</i>(<i>x</i>) = 9 + tan(<i>α</i>)·<i>x</i> − <i>x</i>²/(320cos²(<i>α</i>))'))}
+   כאן ${L_('x')} הוא <b>המרחק מאוניית המלחמה</b> (מ׳), לא זמן. זה פולינום ממעלה 2 ב־${L_('x')} – פרבולה.<br>
+   <b>השיפוע ביציאה</b> הוא המקדם של ${L_('x')}: ${LT('<i>y</i>′(0) = tan(<i>α</i>) = 40sin(<i>α</i>) / 40cos(<i>α</i>)')} 
+   <div class="tip">💡 ב־75°: ${LT('<i>y</i>(<i>x</i>) ≈ 9 + 3.73<i>x</i> − 0.0466<i>x</i>²')}. עולה 3.73 מ׳ לכל מטר – בכיוון הקנה.</div>`,
+  scene:()=>A(.1,curve({...GY,y1:110},[[YC,B_,'y(x)']],[{d:.8,rock:[30,20]},{d:1.8,tan:[[0,COL.coral,16]]},{d:2.2,p:[[0,9,'',COL.coral],[40,83.6,'שיא (40, 83.6)',COL.navy]]}],.3,330,{note:'ב־75° השיפוע ביציאה הוא tan75° ≈ 3.73',noteC:COL.coral,ball:true}))},
+
+ {tag:'כיוון התותח',title:'הפיראטים התרחקו ל־100 מ׳',
+  body:()=>`${TP('משוואה')}<br>המטרה עכשיו ${L_('(100, 9)')}. אותה דרך:
+   ${MB(LT('<i>t</i> = 100 / (40cos(<i>α</i>)) = 2.5 / cos(<i>α</i>)'),LT('100tan(<i>α</i>) − 31.25(1 + tan²(<i>α</i>)) = 0'),LT('tan²(<i>α</i>) − 3.2tan(<i>α</i>) + 1 = 0'),LT('tan(<i>α</i>) = 1.6 ± √1.56 ≈ 2.85 , 0.35'))}
+   ${MB(LT('<i>α</i> ≈ 70.7°   ·   <i>α</i> ≈ 19.3°'))}
+   <div class="ans">✓ שתי זוויות – אבל ב־19.3° הכדור פוגע בסלע (בגובה 16 מ׳). מכוונים ל־70.7°.</div>
+   <div class="tip">💡 נסו במחוון משמאל: מתי הכדור בסלע, מתי נופל למים, מתי עובר מעל – ובאיזו זווית "בול"?</div>`,
+  scene:()=>A(.1,scene3D('aim',curve({x0:-16,x1:110,y0:0,y1:90,xs:10,ys:10,sea:true,ships:[100]},[[PATH(70.7,100),B_,'70.7°'],[PATH(19.3,27),LOSS,'19.3°',20]],[{d:.6,rock:[30,20]},{d:1.2,h:9},{d:1.6,p:[[100,9,'(100, 9)',LOSS,-8]]}],.2,330,{ball:true})))},
+
+ {tag:'הכלל',title:'הזווית לפי המרחק בין האוניות',
+  body:()=>`${TP('משוואה','פירוש')}<br>למטרה ${L_('(D, 9)')}: ${LT('<i>t</i> = <i>D</i>/(40cos(<i>α</i>))')}, ומקבלים:
+   ${MB(LT('tan²(<i>α</i>) − (320/<i>D</i>)·tan(<i>α</i>) + 1 = 0'))}
+   <table class="sub" style="font-size:13px"><tr><th>המרחק ${L_('D')}</th><th>זווית נמוכה</th><th>זווית גבוהה</th></tr>
+   <tr><td><b>40</b> מ׳</td><td>${LT('7.2°')}</td><td>${LT('82.8°')}</td></tr>
+   <tr class="hi"><td><b>80</b> מ׳</td><td>${LT('15°')}</td><td>${LT('75°')}</td></tr>
+   <tr><td><b>100</b> מ׳</td><td>${LT('19.3°')}</td><td>${LT('70.7°')}</td></tr>
+   <tr><td><b>120</b> מ׳</td><td>${LT('24.3°')}</td><td>${LT('65.7°')}</td></tr>
+   <tr><td><b>160</b> מ׳</td><td colspan="2">${LT('45°')} – פתרון אחד</td></tr></table>
+   <div class="tip">💡 למשוואה יש פתרון רק אם ${LT('(320/<i>D</i>)² ≥ 4')}, כלומר ${L_('D ≤ 160')}: זה הטווח המקסימלי בגובה 9 מ׳, בזווית 45°.</div>`,
+  scene:()=>A(.1,scene3D('rule',curve({x0:-16,x1:170,y0:0,y1:90,xs:20,ys:10,sea:true},[[PATH(15,80),COL.teal,'15°'],[PATH(75,80),B_,'75°'],[PATH(45,160),COL.purple,'45°'],[PATH(24.3,120),COL.coral,'24.3°'],[PATH(65.7,120),COL.coral,'65.7°']],[{d:1,h:9},{d:3.6,p:[[80,9,'80',B_,-8],[120,9,'120',COL.coral,-8],[160,9,'160',COL.purple,-8]]}],.2,340)))},
+
+ {tag:'סיכום',title:'מה למדנו מהתותח?',
+  body:()=>`<ul class="why">
+   <li><b>שתי פונקציות של הזמן:</b> ${XMODEL} (התמדה) ו־${MODEL} (כבידה).</li>
+   <li>${TP('הצבה')} כל ${L_('t')} נותן נקודה ${L_('(x(t), y(t))')} על המסלול.</li>
+   <li>${TP('משוואה')} המטרה ${L_('(80, 9)')} נותנת שתי משוואות. מהראשונה ${L_('t')}, מהשנייה משוואה ריבועית ב־${LT('tan(<i>α</i>)')}: ${LT('<i>α</i> = 75°')} או ${LT('15°')}.</li>
+   <li>${TP('פירוש')} הסלע פוסל את המסלול הנמוך. ב־100 מ׳: 70.7°.</li>
+   <li>${TP('קיצון')} ${L_("y'(t) = 0")} נותן את השיא: 83.6 מ׳ אחרי 3.86 ש׳.</li></ul>
+   <div class="tip">💡 הזווית היא פרמטר בשתי הפונקציות. התנאי "לפגוע במטרה" הוא זוג משוואות, והפתרון שלו אומר לתותחן באיזו זווית לכוון.</div>`,
+  scene:()=>A(.1,curve(GY,[[YC,B_,'75°'],[PATH(AL,27),LOSS,'15°',20]],[{d:.6,rock:[30,20]},{d:.8,h:9},{d:1.6,p:[[80,9,'(80, 9)',LOSS,-8]]}],.3,330,{ball:true}))},
+];
+
+/* the two functions of time, shown above every scene; parts in focus are highlighted */
+const PART_OF={'חלק 1':[0],'חלק 2':[1],'חלק 3':[2],'המרחק':[3]};
+function polyBanner(on){
+  const P=[[COL.teal,'9','גובה פי התותח'],[GAIN,'40sin(<i>α</i>)·<i>t</i>','המהירות למעלה'],[COL.navy,'−5<i>t</i>²','הכבידה'],[COL.coral,'40cos(<i>α</i>)·<i>t</i>','המהירות קדימה']];
+  const pp=(k)=>`<div class="pp${on&&on.includes(k)?' on':''}" style="color:${P[k][0]}"><span class="pf" style="font-size:22px">${P[k][1]}</span><span class="pl">${P[k][2]}</span></div>`;
+  const op=t=>`<span class="op" style="font-size:22px">${t}</span>`;
+  const row=(inner,last)=>`<div class="poly${on?' focus':''}" style="margin:0 0 ${last?10:4}px;padding:4px 12px 3px">${inner}</div>`;
+  return row(`${op('<span style="color:'+COL.coral+'"><i>x</i>(<i>t</i>) =</span>')}${pp(3)}`)+row(`${op('<span style="color:'+B_+'"><i>y</i>(<i>t</i>) =</span>')}${pp(0)}${op('+')}${pp(1)}${pp(2)}`,1);
+}
+STEPS.forEach(st=>{const f=st.scene; st.scene=()=>polyBanner(PART_OF[st.tag])+f();});
+/* ================= Engine ================= */
+const items=document.getElementById('items'), dots=document.getElementById('dots'), stage=document.getElementById('stage');
+let cur=0, shown=-1;
+function render(isNew){
+  items.innerHTML=STEPS.slice(0,shown+1).map((s,i)=>
+    `<li data-i="${i}" class="${i===cur?'cur':''} ${i>cur?'ahead':''} ${isNew&&i===shown?'new':''}">
+      <span class="chip">${s.tag}</span><h2>${s.title}</h2><div class="body">${i===cur?s.body():''}</div></li>`).join('');
+  dots.innerHTML=STEPS.map((_,i)=>`<i data-i="${i}" class="${i===cur?'on':''}" title="${i+1}"></i>`).join('');
+  document.getElementById('cnt').textContent=`${cur+1} / ${STEPS.length}`;
+  document.getElementById('prev').disabled=cur===0;
+  document.getElementById('next').disabled=cur===STEPS.length-1;
+  const el=items.querySelector('li.cur'); if(el) el.scrollIntoView({block:'center'});
+}
+function showScene(i){ stop3D(); stage.innerHTML=STEPS[i].scene(); stage.scrollTop=0; if(window.init3D) init3D(stage); }
+function go(i,same){
+  if(i<0||i>=STEPS.length) return;
+  const isNew=i>shown&&!same; if(i>shown) shown=i;
+  cur=i; render(isNew); showScene(i);
+  try{history.replaceState(null,'','#'+(i+1));}catch(e){}
+}
+document.getElementById('next').onclick=()=>go(cur+1);
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('replay').onclick=()=>showScene(cur);
+items.onclick=e=>{const li=e.target.closest('ol.items > li'); if(li&&+li.dataset.i!==cur) go(+li.dataset.i);};
+dots.onclick=e=>{const d=e.target.closest('i[data-i]'); if(d) go(+d.dataset.i);};
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT') return;
+  if(e.target.tagName==='BUTTON'&&e.key===' ') return;
+  if(e.key==='ArrowLeft'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(cur+1);}
+  if(e.key==='ArrowRight'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
+});
+/* URL navigation: file.html#12 opens slide 12 */
+const fromHash=()=>{const n=parseInt((location.hash.match(/\d+/)||[])[0]);return n>=1&&n<=STEPS.length?n-1:0;};
+window.addEventListener('hashchange',()=>{const i=fromHash(); if(i!==cur) go(i);});
+go(fromHash());
+</script>
+</body>
+</html>

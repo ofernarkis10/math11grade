@@ -79,6 +79,15 @@
   .loss{color:var(--red)}.gain{color:var(--green)}
   li.cur table.sub{font-size:16px}
   .legend{display:flex;gap:14px;justify-content:center;font-size:13px;font-weight:700;margin:4px 0}
+  /* 3D scenes (three.js); the 2D drawing stays when 3D can't run */
+  .t3wrap{position:relative}
+  .t3{display:none;position:relative;height:440px;border-radius:14px;overflow:hidden;box-shadow:5px 5px 0 rgba(36,52,92,.10);background:#EAF3FB;cursor:grab}
+  .t3wrap.on .t3{display:block}.t3wrap.on .t3fb{display:none}
+  .t3 canvas{display:block}
+  .t3info{position:absolute;top:10px;right:10px;left:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;direction:rtl;pointer-events:none;z-index:2}
+  .t3info span{background:rgba(255,255,255,.92);border-radius:9px;padding:3px 10px;font-weight:700;font-size:14px;color:#24345C;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .t3info .ok{background:#1E9E78;color:#fff}.t3info .no{background:#E0533D;color:#fff}
+  .t3hint{position:absolute;bottom:8px;left:10px;font-size:12px;color:#5D6B86;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:8px;transition:opacity .4s;pointer-events:none}
 </style>
 </head>
 <body>
@@ -97,6 +106,8 @@
   <span id="cnt"></span>
   <button id="next" class="main">הבא ←</button>
 </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 /* ================= The model and the drawing helpers =================
    P(d) = 12 + 2d : the price (₪) of a taxi ride of d km – 12 ₪ opening fee and 2 ₪ per km.
@@ -252,6 +263,149 @@ function pbTaxi(){
   return `<svg viewBox="0 0 ${W} ${H}" ${PB_BOX}>${g}</svg>`;
 }
 
+
+/* ================= 3D scenes (three.js) =================
+   A straight road along x; 1 km = 2 units, posts every 2 km from 0 to 16 km.
+   Company A: 12 ₪ to start + 2 ₪ per km (yellow taxi). Company B: 3 ₪ per km (blue taxi).
+   Modes: 'race'  – both taxis drive 0 → 16 km side by side, a price sign above each one; at 12 km the prices meet;
+          'bars'  – the yellow taxi drives, and at every 2 km a column of the price stays behind it:
+                    the grey bottom is the 12 ₪ start fee, the yellow top is 2 ₪ per km;
+          'q8'    – the yellow taxi drives 8 km and stops: 28 ₪.
+   The camera turns slowly by itself; drag to turn it, scroll to zoom. Without WebGL or the library the 2D drawing stays. */
+const scene3D=(mode,fallback,h=440)=>`<div class="t3wrap"><div class="t3" data-mode="${mode}" style="height:${h}px"><div class="t3info"></div><div class="t3hint">🖱️ גררו כדי לסובב</div></div><div class="t3fb">${fallback}</div></div>`;
+let T3=null;
+function stop3D(){ if(!T3) return; cancelAnimationFrame(T3.raf); try{T3.controls&&T3.controls.dispose(); T3.renderer.dispose(); T3.renderer.forceContextLoss();}catch(e){} T3=null; }
+function init3D(root){
+  stop3D();
+  const box=root.querySelector('.t3'); if(!box||!window.THREE) return;
+  let renderer; try{ renderer=new THREE.WebGLRenderer({antialias:true}); }catch(e){ return; }
+  const mode=box.dataset.mode, info=box.querySelector('.t3info');
+  box.parentNode.classList.add('on');
+  const W=box.clientWidth, H=box.clientHeight, KS=H<300?1.5:1;
+  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1)); renderer.setSize(W,H);
+  renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  box.insertBefore(renderer.domElement,box.firstChild);
+  const scene=new THREE.Scene(); scene.background=new THREE.Color('#DCEBFA'); scene.fog=new THREE.Fog('#DCEBFA',70,160);
+  const cam=new THREE.PerspectiveCamera(40,W/H,.1,300);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x7E93AA,.55));
+  const sun=new THREE.DirectionalLight(0xffffff,.75); sun.position.set(10,30,20); sun.castShadow=true; sun.shadow.mapSize.set(2048,1024);
+  Object.assign(sun.shadow.camera,{left:-25,right:25,top:15,bottom:-15,far:90}); scene.add(sun);
+  const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:0},o));
+  const add=(geo,m,x=0,y=0,z=0,sh=true,par=scene)=>{const me=new THREE.Mesh(geo,m); me.position.set(x,y,z); me.castShadow=sh; me.receiveShadow=true; par.add(me); return me;};
+  const sprite=(text,color='#24345C',scale=1,bg='rgba(255,255,255,.92)',par=scene)=>{
+    const c=document.createElement('canvas'); c.width=512; c.height=128; const g=c.getContext('2d');
+    const draw=t=>{g.clearRect(0,0,512,128); let fs=60; g.font=`bold ${fs}px Rubik, Arial, sans-serif`; while(g.measureText(t).width>440&&fs>28){fs-=4; g.font=`bold ${fs}px Rubik, Arial, sans-serif`;}
+      g.direction=/[֐-׿]/.test(t)?'rtl':'ltr'; const w=Math.min(500,g.measureText(t).width+40);
+      g.fillStyle=bg; g.beginPath(); (g.roundRect?g.roundRect(256-w/2,14,w,100,26):g.rect(256-w/2,14,w,100)); g.fill();
+      g.fillStyle=color; g.textAlign='center'; g.textBaseline='middle'; g.fillText(t,256,66);};
+    draw(text); const tex=new THREE.CanvasTexture(c);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false,transparent:true}));
+    sp.scale.set(scale*4*KS,scale*KS,1); sp.renderOrder=10; par.add(sp);
+    sp.userData.set=t=>{ if(sp.userData.last===t) return; sp.userData.last=t; draw(t); tex.needsUpdate=true; }; return sp;};
+  const SX=2, X0=-16, kx=d=>X0+d*SX;        // km → x
+  const PA=d=>12+2*d, PB=d=>3*d;
+  const fmt=v=>(Math.round(v*10)/10).toString(), L=x=>`<b style="direction:ltr;unicode-bidi:isolate;display:inline-block">${x}</b>`;
+  // ground and a two-lane street (lane 2 units ≈ 3.5 m): asphalt, white edge lines, a dashed line between the lanes
+  // (segment : gap = 1 : 3, as in road-marking standards), curbs, sidewalks and street lights; km posts on the near sidewalk
+  const g0=add(new THREE.PlaneGeometry(240,240),mat('#8DB87A'),0,0,0,false); g0.rotation.x=-Math.PI/2;
+  const flat=(w,d,c,x,y,z)=>{const m=add(new THREE.PlaneGeometry(w,d),mat(c,{roughness:.95}),x,y,z,false); m.rotation.x=-Math.PI/2; return m;};
+  flat(52,4.4,'#3F444C',0,.012,0);
+  flat(52,.1,'#F4F4F4',0,.02,2.05); flat(52,.1,'#F4F4F4',0,.02,-2.05);
+  for(let x=-26;x<26;x+=4) flat(1,.1,'#F4F4F4',x+.5,.02,0);
+  [-1,1].forEach(sd=>{ add(new THREE.BoxGeometry(52,.16,.25),mat('#C7CCD3'),0,.08,sd*2.33); flat(52,2.2,'#D6CFC3',0,.16,sd*3.55);
+    for(let x=-25;x<26;x+=1.1) flat(.04,2.2,'#C4BCAF',x,.165,sd*3.55); });
+  for(let x=-24;x<=24;x+=8){ add(new THREE.CylinderGeometry(.07,.09,3.6,10),mat('#5D6B86',{metalness:.5,roughness:.4}),x,1.96,-4.2);
+    add(new THREE.BoxGeometry(.9,.08,.08),mat('#5D6B86',{metalness:.5}),x,3.72,-3.8); add(new THREE.BoxGeometry(.4,.1,.22),mat('#FFF6D5',{emissive:'#7a6a30'}),x,3.66,-3.4,false); }
+  for(let d=0;d<=16;d+=2){ add(new THREE.CylinderGeometry(.05,.05,1.1,8),mat('#24345C'),kx(d),.7,2.9); sprite(d+' ק״מ','#24345C',.55,'rgba(255,255,255,.85)').position.set(kx(d),1.6,2.9); }
+  [[-20,-9],[-9,-11],[3,-9],[14,-10],[21,-8]].forEach(([x,z],i)=>{const h=2+i%3*1.4; add(new THREE.BoxGeometry(3,h,3),mat(['#E8D8C4','#C9D3E0','#F0C9A8'][i%3]),x,h/2,z); const r=add(new THREE.ConeGeometry(2.3,1.4,4),mat('#B05A45'),x,h+.7,z); r.rotation.y=Math.PI/4;});
+  [[-14,7],[-4,8],[8,7.5],[18,8]].forEach(([x,z])=>{add(new THREE.CylinderGeometry(.15,.2,1.2,8),mat('#7A5A3A'),x,.6,z); add(new THREE.SphereGeometry(1,14,10),mat('#4F9A55'),x,1.8,z);});
+  /* Two different car models, built in metres from a side profile (extruded, with wheel arches cut out) and scaled to the street:
+     'sedan'   – yellow taxi: low body, trunk at the back, sloped windscreen and rear window, a TAXI light on the roof;
+     'minivan' – blue taxi: tall boxy body, short hood, almost upright back, a longer roof with a roof sign.
+     Each has glass side windows, windscreen and rear window, pillars, tyres with rims, head- and tail-lights, bumpers and mirrors. */
+  const signTex=(txt,bg,fg)=>{const c=document.createElement('canvas'); c.width=256; c.height=64; const g=c.getContext('2d'); g.fillStyle=bg; g.fillRect(0,0,256,64); g.fillStyle=fg; g.font='bold 44px Rubik, Arial, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.direction=/[֐-׿]/.test(txt)?'rtl':'ltr'; g.fillText(txt,128,34); return new THREE.CanvasTexture(c);};
+  const CARS={
+    sedan:{L:4.6,W:1.78,prof:[[0,.38],[0,.78],[.12,.95],[.3,1.0],[1.0,1.03],[1.62,1.43],[2.9,1.46],[3.62,1.02],[4.45,.88],[4.6,.72],[4.6,.38]],
+           wf:3.72,wr:.98,win:[[1.18,1.06],[1.66,1.38],[2.86,1.41],[3.48,1.06]],ws:[[2.9,1.46],[3.62,1.02]],rw:[[1.0,1.03],[1.62,1.43]],pill:[2.28],sign:'TAXI',signX:2.25,top:1.46},
+    minivan:{L:4.85,W:1.85,prof:[[0,.38],[0,1.0],[.06,1.62],[.32,1.78],[3.45,1.78],[4.18,1.18],[4.72,.98],[4.85,.74],[4.85,.38]],
+           wf:3.95,wr:.92,win:[[.22,1.18],[.42,1.64],[3.42,1.64],[4.02,1.2]],ws:[[3.45,1.78],[4.18,1.18]],rw:[[.06,1.62],[.01,1.12]],pill:[1.45,2.55],sign:'מונית',signX:2.1,top:1.78}};
+  const makeCar=(type,color,lane,label)=>{
+    const C=CARS[type], car=new THREE.Group(), body=new THREE.Group(); car.add(body); scene.add(car);
+    const paint=mat(color,{roughness:.35,metalness:.25}), glass=mat('#22324A',{roughness:.1,metalness:.6}), dark=mat('#1E2228',{roughness:.8}), chrome=mat('#D9DEE5',{metalness:.8,roughness:.25});
+    // the body: the side profile with two wheel arches, extruded across the width
+    const sh=new THREE.Shape(); sh.moveTo(C.prof[0][0],C.prof[0][1]); C.prof.slice(1).forEach(([x,y])=>sh.lineTo(x,y));
+    const R=.43; sh.lineTo(C.wf+R,.38); sh.absarc(C.wf,.36,R,0,Math.PI,false); sh.lineTo(C.wr+R,.38); sh.absarc(C.wr,.36,R,0,Math.PI,false); sh.lineTo(0,.38);
+    const bg=new THREE.ExtrudeGeometry(sh,{depth:C.W-.12,bevelEnabled:true,bevelThickness:.06,bevelSize:.05,bevelSegments:3,curveSegments:16}); bg.translate(0,0,-(C.W-.12)/2);
+    add(bg,paint,0,0,0,true,body);
+    // side windows (a little wider than the body, so they show on both sides) and the pillars between them
+    const ws=new THREE.Shape(); ws.moveTo(...C.win[0]); C.win.slice(1).forEach(p=>ws.lineTo(...p)); ws.lineTo(...C.win[0]);
+    const wg=new THREE.ExtrudeGeometry(ws,{depth:C.W+.03,bevelEnabled:false}); wg.translate(0,0,-(C.W+.03)/2); add(wg,glass,0,0,0,false,body);
+    C.pill.forEach(x=>add(new THREE.BoxGeometry(.1,C.win[1][1]-C.win[0][1]+.05,C.W+.05),paint,x,(C.win[0][1]+C.win[1][1])/2+.01,0,false,body));
+    // windscreen and rear window: thin glass plates lying on the sloped parts of the profile
+    const plate=([a,b],w)=>{const dx=b[0]-a[0], dy=b[1]-a[1], len=Math.hypot(dx,dy), nx=-dy/len, ny=dx/len, s=dx>=0?1:-1;
+      const m=add(new THREE.BoxGeometry(len-.08,.02,w),glass,(a[0]+b[0])/2+nx*.02*s,(a[1]+b[1])/2+ny*.02*s,0,false,body); m.rotation.z=Math.atan2(dy,dx); return m;};
+    plate(C.ws,C.W-.25); plate(C.rw,C.W-.3);
+    // wheels: tyre, rim and hub
+    [C.wf,C.wr].forEach(x=>[-1,1].forEach(sd=>{ const z=sd*(C.W/2-.1);
+      const t=add(new THREE.CylinderGeometry(.34,.34,.24,28),dark,x,.34,z,true,car); t.rotation.x=Math.PI/2;
+      const r=add(new THREE.CylinderGeometry(.21,.21,.25,20),chrome,x,.34,z,false,car); r.rotation.x=Math.PI/2;
+      const h=add(new THREE.CylinderGeometry(.06,.06,.26,10),dark,x,.34,z,false,car); h.rotation.x=Math.PI/2; }));
+    // lights, bumpers, mirrors, roof sign
+    const F=C.prof[C.prof.length-2][0];
+    [-1,1].forEach(sd=>{ add(new THREE.BoxGeometry(.06,.12,.32),mat('#FFFBE8',{emissive:'#fff2b0',emissiveIntensity:.8}),F+.03,.7,sd*(C.W/2-.3),false,body);
+      add(new THREE.BoxGeometry(.06,.14,.3),mat('#E0312B',{emissive:'#a0100a',emissiveIntensity:.7}),-.04,type==='sedan'?.86:1.0,sd*(C.W/2-.25),false,body);
+      add(new THREE.BoxGeometry(.14,.1,.16),paint,type==='sedan'?3.45:4.0,type==='sedan'?1.05:1.22,sd*(C.W/2+.1),false,body); });
+    add(new THREE.BoxGeometry(.12,.2,C.W+.04),dark,F+.04,.45,0,false,body); add(new THREE.BoxGeometry(.12,.2,C.W+.04),dark,-.05,.45,0,false,body);
+    const tex=signTex(C.sign,type==='sedan'?'#FFE58A':'#FFFFFF',type==='sedan'?'#24345C':'#1C5FAF');
+    const plain=mat('#E8ECF2'), tm=new THREE.MeshStandardMaterial({map:tex,emissive:'#ffffff',emissiveMap:tex,emissiveIntensity:.35});
+    const sign=new THREE.Mesh(new THREE.BoxGeometry(.75,.2,.26),[plain,plain,plain,plain,tm,tm]); sign.position.set(C.signX,C.top+.15,0); body.add(sign);
+    body.position.x=-C.L/2; car.children.filter(c=>c!==body).forEach(c=>c.position.x-=C.L/2);
+    car.scale.setScalar(.57); car.position.set(kx(0),0,lane);
+    car.userData.sign=sprite(label,type==='sedan'?'#8A6400':'#1C5FAF',1,'rgba(255,255,255,.95)'); return car; };
+  const A=makeCar('sedan','#FFC845',mode==='race'?-1:1,'12 ₪');
+  let B=null; if(mode==='race') B=makeCar('minivan','#4FA3F7',1,'0 ₪');
+  // price columns (mode 'bars')
+  const cols=[];
+  if(mode==='bars'){
+    const K=.12;
+    for(let d=0;d<=16;d+=2){ const g=new THREE.Group(); g.position.set(kx(d),0,-3.6); scene.add(g);
+      add(new THREE.BoxGeometry(1.1,12*K,1.1),mat('#8796AE'),0,6*K,0,true,g);
+      if(d) add(new THREE.BoxGeometry(1.1,2*d*K,1.1),mat('#FFC845'),0,12*K+d*K,0,true,g);
+      const lb=sprite(PA(d)+' ₪','#24345C',.8,'rgba(255,255,255,.9)',g); lb.position.set(0,PA(d)*K+.5,0);
+      g.visible=false; cols.push([g,d]); }
+    sprite('דמי פתיחה: 12 ₪','#5D6B86',.6).position.set(kx(0)-1.5,2.4,-3.6);
+  }
+  // the camera follows the yellow taxi along the road
+  const target=new THREE.Vector3(kx(0)+3,1,0); cam.position.set(kx(0)+6,6.5,15);
+  if(mode==='bars'){ target.set(kx(0)+3,1.6,-1.6); cam.position.set(kx(0)+7,7.5,17); }
+  if(H<300){ cam.fov=46; cam.updateProjectionMatrix(); cam.position.y-=1; }
+  cam.lookAt(target);
+  let controls=null;
+  if(THREE.OrbitControls){ controls=new THREE.OrbitControls(cam,renderer.domElement); controls.target.copy(target); controls.enableDamping=true;
+    controls.minDistance=6; controls.maxDistance=50; controls.maxPolarAngle=Math.PI/2-.05; controls.enablePan=false;
+    controls.autoRotate=true; controls.autoRotateSpeed=.35; controls.minAzimuthAngle=-1.1; controls.maxAzimuthAngle=1.1;
+    controls.addEventListener('start',()=>{controls.autoRotate=false; box.querySelector('.t3hint').style.opacity=0;}); }
+  // auto-rotate inside a limited arc: turn back at the ends
+  const DRIVE=mode==='q8'?5:10, END=mode==='q8'?8:16, P=DRIVE+3;
+  const t0=performance.now();
+  T3={renderer,controls,raf:0};
+  function frame(){
+    if(!box.isConnected){ stop3D(); return; }
+    const t=(performance.now()-t0)/1000, u=t%P, s=Math.min(u/DRIVE,1), d=END*(s<.5?2*s*s:1-Math.pow(-2*s+2,2)/2);
+    if(controls){ const dx=Math.min(kx(d)+3,kx(END)-1)-controls.target.x; controls.target.x+=dx; cam.position.x+=dx; }
+    A.position.x=kx(d); A.userData.sign.position.set(kx(d),B?2.9:2.2,A.position.z); A.userData.sign.userData.set(fmt(PA(d))+' ₪');
+    if(B){ B.position.x=kx(d); B.userData.sign.position.set(kx(d),2.05,B.position.z); B.userData.sign.userData.set(fmt(PB(d))+' ₪');
+      const a=PA(d), b=PB(d), eq=Math.abs(a-b)<.6;
+      info.innerHTML=`<span>${L('d = '+fmt(d))} ק״מ</span><span style="color:#8A6400">א: ${L(fmt(a))} ₪</span><span style="color:#1C5FAF">ב: ${L(fmt(b))} ₪</span><span class="${eq?'ok':''}">${eq?'אותו מחיר!':a<b?'א זולה יותר':'ב זולה יותר'}</span>`; }
+    else info.innerHTML=`<span>${L('d = '+fmt(d))} ק״מ</span><span style="color:#8A6400">מחיר: ${L('12 + 2·'+fmt(d)+' = '+fmt(PA(d)))} ₪</span>`+(mode==='q8'&&u>=DRIVE?'<span class="ok">8 ק״מ: 28 ₪</span>':'');
+    cols.forEach(([g,dd])=>g.visible=d>=dd-1e-6);
+    if(controls){ if(controls.autoRotate){ const az=controls.getAzimuthalAngle(); if(az>1.05) controls.autoRotateSpeed=Math.abs(controls.autoRotateSpeed); if(az<-1.05) controls.autoRotateSpeed=-Math.abs(controls.autoRotateSpeed);} controls.update(); }
+    renderer.render(scene,cam);
+    T3.raf=requestAnimationFrame(frame);
+  }
+  frame();
+}
+
 const STEPS=[
  {tag:'הבעיה',title:'כמה תעלה הנסיעה?',
   body:()=>`נוסע עולה למונית. עוד לפני שזזים, המונה כבר מראה <b>12 ₪</b>, ועל כל קילומטר מוסיפים <b>2 ₪</b>.<br><br>
@@ -261,7 +415,7 @@ const STEPS=[
    <li>חברה אחרת לא גובה דמי פתיחה, אבל כל ק״מ עולה 3 ₪. <b>איזו חברה זולה יותר?</b></li></ul>
    משמאל: המחיר בכל חברה כשהמונית מגיעה ל־0, 4, 8, 12 ו־16 ק״מ.
    <div class="tip">💡 נחשו: בנסיעה קצרה איזו חברה כדאית? ובנסיעה ארוכה? מה קורה ב־12 ק״מ?</div>`,
-  scene:()=>A(.1,pbTaxi())+A(.4,`<div class="card" style="font-size:15px;line-height:1.7"><b style="color:#B8860B">חברה א:</b> 12 ₪ דמי פתיחה ועוד 2 ₪ לכל ק״מ.<br><b style="color:${COL.sky}">חברה ב:</b> בלי דמי פתיחה, 3 ₪ לכל ק״מ.</div>`)},
+  scene:()=>A(.1,scene3D('race',pbTaxi(),360))+A(.4,`<div class="card" style="font-size:15px;line-height:1.7"><b style="color:#B8860B">חברה א:</b> 12 ₪ דמי פתיחה ועוד 2 ₪ לכל ק״מ.<br><b style="color:${COL.sky}">חברה ב:</b> בלי דמי פתיחה, 3 ₪ לכל ק״מ.</div>`)},
 
  {tag:'פתיחה',title:'מונית: מחיר לפי מרחק',
   body:()=>`נוסע מזמין מונית.<br>
@@ -270,7 +424,7 @@ const STEPS=[
    ${LT('<i>d</i>')} – המרחק בקילומטרים.<br><br>
    נבנה פונקציה שמתארת את המחיר, ונשאל עליה שלוש שאלות.<br>
    <b>אחרי כל תשובה נציב עוד ערכים</b> – מרחק קצר יותר ומרחק ארוך יותר – כדי להבין מה התשובה אומרת.`,
-  scene:()=>street(['fee','km','d'])},
+  scene:()=>scene3D('bars',street(['fee','km','d']))},
 
  {tag:'המודל',title:'שני חלקים במחיר',
   body:()=>`המחיר בנוי משני חלקים:<br>
@@ -280,7 +434,7 @@ const STEPS=[
    שם הפונקציה ${LT('<i>P</i>')} מגיע מהמילה באנגלית ${LT('<b>P</b>rice')} – מחיר.<br>
    למשל, נסיעה של 3 ק״מ:
    ${MB(LT('<i>P</i>(3) = 12 + 2·3 = 18'))}`,
-  scene:()=>street(['fee','km'])+MCARD('מחיר',Y,MODEL,'קבוע: דמי פתיחה · משתנה: 2 ₪ לכל ק״מ',1.6)},
+  scene:()=>scene3D('bars',street(['fee','km']),330)+MCARD('מחיר',Y,MODEL,'קבוע: דמי פתיחה · משתנה: 2 ₪ לכל ק״מ',1.6)},
 
  {tag:'המודל',title:'פונקציה ממעלה ראשונה',
   body:()=>`<b>המשמעות של כל חלק:</b>
@@ -297,7 +451,7 @@ const STEPS=[
    ${MB(LT('<i>P</i>(<i>d</i>) = 12 + 2<i>d</i>'),LT('<i>P</i>(8) = 12 + 2·8'),LT('<i>P</i>(8) = 12 + 16 = 28'))}
    דמי פתיחה 12 ₪ ועוד 16 ₪ על הנסיעה.
    <div class="ans">✓ 28 ₪</div>`,
-  scene:()=>street([],8)+A(.6,graph([[PF,Y,'']],[{d:1,p:[[8,28,'(8, 28)']]}],.2,200))},
+  scene:()=>scene3D('q8',street([],8),260)+A(.6,graph([[PF,Y,'']],[{d:1,p:[[8,28,'(8, 28)']]}],.2,200))},
 
  {tag:'בדיקה בהצבה',title:'ומה אם נוסעים 6, 10 או 16 ק״מ?',
   body:()=>`מציבים עוד ערכים, קרובים לתשובה:
@@ -354,7 +508,7 @@ const STEPS=[
    <li>${TP('פירוש')} הצבה של ערכים קרובים, לפני ואחרי, מסבירה את התשובה: עד 19 ק״מ יש מספיק כסף; עד 12 ק״מ חברה ב זולה יותר.</li>
    <li>${LT('<i>P</i>')} היא פונקציה ממעלה ראשונה: כל ק״מ מוסיף 2 ₪, והגרף הוא קו ישר שמתחיל ב־12.</li></ul>
    <div class="tip">💡 <b>טיפ:</b> אחרי כל תשובה, הציבו ערך קצת קטן יותר וקצת גדול יותר – ובדקו שהתשובה הגיונית.</div>`,
-  scene:()=>street(['fee','km'])+A(.6,graph([[PF,Y,'חברה א'],[QF,B2,'חברה ב']],[{d:.8,p:[[8,28,''],[19,50,'(19, 50)'],[12,36,'']]}],.2,200))},
+  scene:()=>scene3D('race',street(['fee','km']),260)+A(.6,graph([[PF,Y,'חברה א'],[QF,B2,'חברה ב']],[{d:.8,p:[[8,28,''],[19,50,'(19, 50)'],[12,36,'']]}],.2,200))},
 ];
 
 /* ================= Engine ================= */
@@ -370,7 +524,7 @@ function render(isNew){
   document.getElementById('next').disabled=cur===STEPS.length-1;
   const el=items.querySelector('li.cur'); if(el) el.scrollIntoView({block:'center'});
 }
-function showScene(i){ stage.innerHTML=STEPS[i].scene(); stage.scrollTop=0; }
+function showScene(i){ stage.innerHTML=STEPS[i].scene(); stage.scrollTop=0; if(window.init3D) init3D(stage); }
 function go(i,same){
   if(i<0||i>=STEPS.length) return;
   const isNew=i>shown&&!same; if(i>shown) shown=i;

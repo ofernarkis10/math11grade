@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>פתרונות מלאים: דף עבודה תותח באוניית מלחמה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false})"></script>
+<style>
+/* Full worked solutions for polynomial-lessons-22 (cannon MCQ worksheet). A regular public page: every solution is shown, nothing is collapsed.
+   Site solution format: step headings are sentences on the right, every expression on its own line on the left. */
+:root{--bg:#f3f5f7;--paper:#fff;--ink:#1c2633;--muted:#5b6878;--line:#d9dfe6;--accent:#1f6f8b;--accent-soft:#e3f0f5;--mark:#b4561e;--ok:#2f7a4a;--ok-soft:#e5f3ea;
+  --f-display:"Frank Ruhl Libre","David",Georgia,serif;--f-body:"Assistant","Arial Hebrew",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.65}
+.wrap{max-width:860px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:18px}
+h1,h2{font-family:var(--f-display);margin:0;line-height:1.25} h1{font-size:2rem} h2{font-size:1.35rem;color:var(--accent)}
+p{margin:0}
+.m{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.back{color:var(--accent);font-weight:600;text-decoration:none;font-size:.95rem}
+.lead{color:var(--muted)}
+.keytab{border-collapse:collapse;width:100%;table-layout:fixed;background:var(--paper)}
+.keytab th,.keytab td{border:1px solid var(--line);text-align:center;padding:4px}
+.keytab th{background:var(--accent-soft)}
+.keytab td{font-weight:700;color:var(--ok)}
+.sec-h{margin-top:8px}
+section.q{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 18px 16px;break-inside:avoid}
+.qh{display:flex;gap:10px;align-items:baseline;font-weight:700}
+.qh .n{font-family:var(--f-display);color:var(--accent);font-size:1.1rem}
+.qh .a{margin-inline-start:auto;background:var(--ok-soft);color:var(--ok);border-radius:99px;padding:0 12px;font-size:.95rem;white-space:nowrap}
+.stem{color:var(--muted);margin:8px 0 6px}
+ol.st{margin:4px 0 0;padding-inline-start:24px;display:flex;flex-direction:column;gap:8px}
+ol.st li::marker{font-weight:700;color:var(--mark)}
+ol.st .lab{display:block;font-weight:700;color:var(--mark)}
+.ml{display:flex;flex-direction:column;gap:3px}
+.ml-m{direction:ltr;text-align:left;unicode-bidi:isolate;line-height:2.1}
+.ml-t{text-align:right;line-height:2}
+.ans{background:var(--ok-soft);border-radius:6px;padding:6px 12px;font-weight:600;margin-top:8px}
+.ans b{color:var(--ok)}
+.why{font-size:.94rem;color:var(--muted);margin-top:6px}
+.tools{display:flex;gap:8px}
+.tools button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--paper);color:var(--accent);border-radius:99px;padding:3px 14px;cursor:pointer}
+@media print{.tools,.back{display:none}body{background:#fff}section.q{break-inside:avoid}}
+</style>
+<script src="font-size.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header style="display:flex;flex-direction:column;gap:8px">
+  <a class="back" href="index.html#poly-lesson-cannon">→ חזרה לשיעור: תותח באוניית מלחמה</a>
+  <h1>פתרונות מלאים: דף עבודה תותח באוניית מלחמה</h1>
+  <p class="lead">הסבר מלא לכל 8 השאלות של <a href="polynomial-lessons-22-cannon-worksheet.html">דף העבודה</a>, כולל למה התשובות האחרות שגויות. המודל: <span class="m">\(x(t) = 40\cos(\alpha)\cdot t\)</span> ו־<span class="m">\(y(t) = 9 + 40\sin(\alpha)\cdot t - 5t^{2}\)</span>, והמטרה <span class="m">\((80,\ 9)\)</span>.</p>
+</header>
+
+<table class="keytab">
+  <tr><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr>
+  <tr><td>ב</td><td>ד</td><td>א</td><td>ג</td><td>ב</td><td>א</td><td>ד</td><td>ג</td></tr>
+</table>
+
+<section class="q"><div class="qh"><span class="n">שאלה 1</span><span class="a">תשובה ב</span></div>
+  <p class="stem">התותחן מכוון בזווית <span class="m">\(\alpha = 30^{\circ}\)</span>. מה המרחק של הכדור מהאונייה אחרי 2 שניות? (<span class="m">\(\cos 30^{\circ}\approx 0.866\)</span>) <i>(הצבה)</i></p>
+  <ol class="st"><li><span class="lab">מציבים <span class="m">\(\alpha = 30^{\circ}\)</span> ו־<span class="m">\(t = 2\)</span> בפונקציית המרחק</span><div class="ml"><div class="ml-m"><span class="m">\(x(t) = 40\cos(\alpha)\cdot t\)</span></div><div class="ml-m"><span class="m">\(x(2) = 40\cdot 0.866\cdot 2\approx 69.3\)</span></div></div></li></ol>
+  <div class="ans"><b>ב:</b> 69.3 מ׳.</div>
+  <p class="why">40 מ׳ מתקבל כשמשתמשים ב־<span class="m">\(\sin 30^{\circ} = 0.5\)</span> במקום ב־cos. 80 מ׳ מתקבל כששוכחים את ה־cos (כאילו הכדור נורה אופקית). 34.6 מ׳ הוא המרחק אחרי שנייה אחת.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 2</span><span class="a">תשובה ד</span></div>
+  <p class="stem">באותה זווית, <span class="m">\(\alpha = 30^{\circ}\)</span>, מה הגובה של הכדור אחרי 2 שניות? (<span class="m">\(\sin 30^{\circ} = 0.5\)</span>) <i>(הצבה)</i></p>
+  <ol class="st"><li><span class="lab">מציבים <span class="m">\(\alpha = 30^{\circ}\)</span> ו־<span class="m">\(t = 2\)</span> בפונקציית הגובה</span><div class="ml"><div class="ml-m"><span class="m">\(y(t) = 9 + 40\sin(\alpha)\cdot t - 5t^{2}\)</span></div><div class="ml-m"><span class="m">\(y(2) = 9 + 40\cdot 0.5\cdot 2 - 5\cdot 2^{2}\)</span></div><div class="ml-m"><span class="m">\(y(2) = 9 + 40 - 20 = 29\)</span></div></div></li></ol>
+  <div class="ans"><b>ד:</b> 29 מ׳.</div>
+  <p class="why">49 מ׳ מתקבל כששוכחים את הכבידה (<span class="m">\(9 + 40\)</span>). 9 מ׳ הוא הגובה ביציאה מהתותח. 24 מ׳ הוא הגובה אחרי שנייה אחת.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 3</span><span class="a">תשובה א</span></div>
+  <p class="stem">מה המשמעות של <span class="m">\(40\cos(\alpha)\)</span> בפונקציה <span class="m">\(x(t) = 40\cos(\alpha)\cdot t\)</span>? <i>(פירוש)</i></p>
+  <ol class="st"><li><span class="lab">המרחק הוא פונקציה ממעלה ראשונה של הזמן</span><div class="ml"><div class="ml-m"><span class="m">\(x(t) = 40\cos(\alpha)\cdot t\)</span></div><div class="ml-t">המקדם של <span class="m">\(t\)</span> הוא השיפוע: כמה המרחק גדל בכל שנייה. קדימה אין כוח שמאט את הכדור (התמדה), ולכן המהירות הזאת קבועה.</div></div></li></ol>
+  <div class="ans"><b>א:</b> כמה מטרים הכדור מתקדם קדימה בכל שנייה.</div>
+  <p class="why">המהירות למעלה (בתחילת הדרך) היא <span class="m">\(40\sin(\alpha)\)</span>, המקדם של <span class="m">\(t\)</span> בפונקציית הגובה. הגובה המקסימלי והמרחק למטרה תלויים גם בכבידה, ולא רק במספר אחד.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 4</span><span class="a">תשובה ג</span></div>
+  <p class="stem">מה הנגזרת של פונקציית הגובה <span class="m">\(y(t) = 9 + 40\sin(\alpha)\cdot t - 5t^{2}\)</span> לפי הזמן? <i>(גזירה)</i></p>
+  <ol class="st"><li><span class="lab">גוזרים איבר־איבר לפי <span class="m">\(t\)</span>. הזווית <span class="m">\(\alpha \)</span> היא פרמטר קבוע, ולכן <span class="m">\(40\sin(\alpha)\)</span> הוא מקדם רגיל</span><div class="ml"><div class="ml-m"><span class="m">\((9)' = 0\)</span></div><div class="ml-m"><span class="m">\((40\sin(\alpha)\cdot t)' = 40\sin(\alpha)\)</span></div><div class="ml-m"><span class="m">\((-5t^{2})' = -10t\)</span></div><div class="ml-m"><span class="m">\(y'(t) = 40\sin(\alpha) - 10t\)</span></div></div></li></ol>
+  <div class="ans"><b>ג:</b> <span class="m">\(y'(t) = 40\sin(\alpha) - 10t\)</span>.</div>
+  <p class="why">בתשובה א שכחו להכפיל בחזקה 2. בתשובה ב לא גזרו את 9 (הנגזרת של קבוע היא 0). בתשובה ד החליפו sin ב־cos – ה־cos שייך לפונקציית המרחק.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 5</span><span class="a">תשובה ב</span></div>
+  <p class="stem">המטרה היא הנקודה <span class="m">\((80,\ 9)\)</span>. מציבים <span class="m">\(x = 80\)</span> בפונקציית המרחק. מה הזמן <span class="m">\(t\)</span> שבו הכדור מגיע לאוניית הפיראטים? <i>(משוואה)</i></p>
+  <ol class="st"><li><span class="lab">מציבים <span class="m">\(x = 80\)</span> ומבודדים את <span class="m">\(t\)</span></span><div class="ml"><div class="ml-m"><span class="m">\(40\cos(\alpha)\cdot t = 80\)</span></div><div class="ml-m"><span class="m">\(t = \dfrac{80}{40\cos(\alpha)} = \dfrac{2}{\cos(\alpha)}\)</span></div></div></li></ol>
+  <div class="ans"><b>ב:</b> <span class="m">\(t = \dfrac{2}{\cos(\alpha)}\)</span>.</div>
+  <p class="why">בתשובה א הכפילו ב־cos במקום לחלק. בתשובה ג שכחו לחלק ב־40. בתשובה ד הכפילו במקום לחלק.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 6</span><span class="a">תשובה א</span></div>
+  <p class="stem">מציבים <span class="m">\(t = \dfrac{2}{\cos(\alpha)}\)</span> ו־<span class="m">\(y = 9\)</span> בפונקציית הגובה, ומשתמשים בזהות <span class="m">\(\dfrac{1}{\cos^{2}\alpha} = 1 + \tan^{2}\alpha \)</span>. איזו משוואה מתקבלת? <i>(משוואה)</i></p>
+  <ol class="st"><li><span class="lab">מציבים ומחסירים 9</span><div class="ml"><div class="ml-m"><span class="m">\(40\sin \alpha \cdot\dfrac{2}{\cos \alpha} - 5\cdot\dfrac{4}{\cos^{2}\alpha} = 0\)</span></div><div class="ml-m"><span class="m">\(80\tan \alpha - 20\left(1 + \tan^{2}\alpha \right) = 0\)</span></div></div></li><li><span class="lab">מחלקים ב־20 ומסדרים</span><div class="ml"><div class="ml-m"><span class="m">\(4\tan \alpha - 1 - \tan^{2}\alpha = 0\)</span></div><div class="ml-m"><span class="m">\(\tan^{2}\alpha - 4\tan \alpha + 1 = 0\)</span></div></div></li></ol>
+  <div class="ans"><b>א:</b> <span class="m">\(\tan^{2}\alpha - 4\tan \alpha + 1 = 0\)</span>.</div>
+  <p class="why">בתשובה ב טעו בסימן כשהעבירו אגף. בתשובה ג שכחו את ה־1 שמגיע מהזהות (<span class="m">\(\frac{1}{\cos^{2}\alpha} = 1 + \tan^{2}\alpha \)</span>). בתשובה ד לא חילקו ב־20 ולא פתחו נכון.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 7</span><span class="a">תשובה ד</span></div>
+  <p class="stem">למשוואה יש שני פתרונות: <span class="m">\(\alpha = 75^{\circ}\)</span> ו־<span class="m">\(\alpha = 15^{\circ}\)</span>. 30 מ׳ מאוניית המלחמה יש סלע בגובה 20 מ׳. באיזו זווית צריך לכוון? <i>(פירוש)</i></p>
+  <ol class="st"><li><span class="lab">α = 15°: מתי הכדור במרחק 30 מ׳, ומה הגובה אז?</span><div class="ml"><div class="ml-m"><span class="m">\(t = \dfrac{30}{40\cos 15^{\circ}}\approx 0.78\)</span></div><div class="ml-m"><span class="m">\(y(0.78)\approx 9 + 40\cdot 0.259\cdot 0.78 - 5\cdot 0.78^{2}\approx 14 < 20\)</span></div><div class="ml-t">המסלול הנמוך נתקע בסלע.</div></div></li><li><span class="lab">α = 75°: אותו חישוב</span><div class="ml"><div class="ml-m"><span class="m">\(t = \dfrac{30}{40\cos 75^{\circ}}\approx 2.90\)</span></div><div class="ml-m"><span class="m">\(y(2.90)\approx 9 + 40\cdot 0.966\cdot 2.90 - 5\cdot 2.90^{2}\approx 79 > 20\)</span></div><div class="ml-t">המסלול הגבוה עובר הרבה מעל הסלע.</div></div></li></ol>
+  <div class="ans"><b>ד:</b> רק 75°.</div>
+  <p class="why">15° נותן מסלול שטוח שבמרחק 30 מ׳ נמצא רק בגובה 14 מ׳. 45° לא פותר את המשוואה: <span class="m">\(\tan^{2}45^{\circ} - 4\tan 45^{\circ} + 1 = -2 \ne 0\)</span>, כלומר הכדור לא מגיע לנקודה (80, 9).</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 8</span><span class="a">תשובה ג</span></div>
+  <p class="stem">בזווית <span class="m">\(\alpha = 75^{\circ}\)</span> (<span class="m">\(40\sin 75^{\circ}\approx 38.64\)</span>), מה הגובה המקסימלי של הכדור? <i>(קיצון)</i></p>
+  <ol class="st"><li><span class="lab">בשיא הנגזרת מתאפסת</span><div class="ml"><div class="ml-m"><span class="m">\(y'(t) = 40\sin(\alpha) - 10t = 0\)</span></div><div class="ml-m"><span class="m">\(t = \dfrac{38.64}{10}\approx 3.86\)</span></div></div></li><li><span class="lab">מציבים את זמן השיא בפונקציית הגובה</span><div class="ml"><div class="ml-m"><span class="m">\(y(3.86) = 9 + 38.64\cdot 3.86 - 5\cdot 3.86^{2}\)</span></div><div class="ml-m"><span class="m">\(y(3.86)\approx 9 + 149.3 - 74.6\approx 83.6\)</span></div></div></li></ol>
+  <div class="ans"><b>ג:</b> 83.6 מ׳.</div>
+  <p class="why">74.6 מ׳ מתקבל כששוכחים את גובה התותח 9. 158.3 מ׳ מתקבל כששוכחים את הכבידה. 42.6 מ׳ מתקבל כשמציבים <span class="m">\(t = 1\)</span>.</p>
+</section>
+
+</div>
+</body>
+</html>
