@@ -19,6 +19,11 @@
 @media (prefers-color-scheme:dark){:root{--bg:#141a21;--paper:#1c242e;--ink:#e6ebf0;--muted:#9aa7b5;--line:#2e3a47;--accent:#6cc0dc;--accent-soft:#1f3442;--mark:#f0a070;--mark-soft:#3a2a20;--ok:#7fd19b;--ok-soft:#1d3426;--bad:#f2a49c;--bad-soft:#3d2220}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.65}
+/* clearer gaps between Hebrew words; the math keeps its own spacing, and the options get more room between g, h and k */
+body{word-spacing:.22em}
+.katex{word-spacing:normal}
+/* math inside a sentence (question, rules, explanation lines) gets room on both sides */
+.stem .katex,.ml-t .katex,.rules .katex,.verdict .katex,.sec-h .katex{padding:0 .3em}
 .wrap{max-width:860px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:16px}
 h1,h2{font-family:var(--f-display);margin:0;line-height:1.25} h1{font-size:2rem} h2{font-size:1.4rem;color:var(--accent)}
 p{margin:0}
@@ -57,7 +62,7 @@ details.sol[open] summary{margin-bottom:6px}
 .ml-m{direction:ltr;text-align:left;unicode-bidi:isolate;line-height:2.2}
 .ml-t{text-align:right;line-height:1.9}
 .write{display:flex;flex-wrap:wrap;gap:10px 28px;direction:ltr;justify-content:flex-start}
-.write span{display:flex;align-items:flex-end;gap:6px;min-width:260px}
+.write > span{display:flex;align-items:flex-end;gap:6px;min-width:260px}  /* only the answer slots: the math inside keeps KaTeX's own layout */
 .write .blank{flex:1;border-bottom:1.5px solid var(--muted);height:1.6em;min-width:180px}
 .score{position:sticky;bottom:10px;align-self:center;background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:4px 16px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 @media print{
@@ -81,15 +86,15 @@ details.sol[open] summary{margin-bottom:6px}
   <div class="idrow"><span>שם:</span><span>כיתה:</span><span>תאריך:</span></div>
   <nav class="toc" aria-label="חלקי העבודה"><a href="#partA">א · מכפלה</a><a href="#partB">ב · פונקציה מורכבת</a><a href="#partC">ג · מכפלה, תרגילים פתוחים</a><a href="#partD">ד · מורכבת, תרגילים פתוחים</a></nav>
 </header>
-<h2 class="sec-h" id="partA">חלק א: מכפלה של שתי פונקציות <small>שאלות 1–30</small></h2>
-<div class="rules"><p>בכל שאלה נתונה פונקציה שהיא מכפלה של שתי פונקציות.<br>
-צריך למצוא את שתי הפונקציות, \(g(x)\) ו־\(h(x)\), כך ש־\(f(x) = g(x)\cdot h(x)\).<br>
-הסדר לא משנה: אפשר להחליף בין \(g\) לבין \(h\).<br>
-רמז: גם שבר הוא כפל, כי \(\dfrac{u}{v} = u\cdot\dfrac{1}{v}\).<br>
+<h2 class="sec-h" id="partA">חלק א: מכפלה של שתיים או שלוש פונקציות <small>שאלות 1–30</small></h2>
+<div class="rules"><p>בכל שאלה נתונה פונקציה שהיא מכפלה של שתי פונקציות, ובחלק מהשאלות של שלוש.<br>
+צריך למצוא את שתי הפונקציות, <span class="m">\(g(x)\)</span> ו־<span class="m">\(h(x)\)</span>, כך ש־<span class="m">\(f(x) = g(x)\cdot h(x)\)</span>.<br>בשאלות 14, 18, 26, 27 ו־30 יש <b>שלושה גורמים</b>: מוצאים שלוש פונקציות, <span class="m">\(g(x)\)</span>, <span class="m">\(h(x)\)</span> ו־<span class="m">\(k(x)\)</span>, כך ש־<span class="m">\(f(x) = g(x)\cdot h(x)\cdot k(x)\)</span>. כל גורם נלקח שלם, עם המקדם, החזקה והשורש שלו.<br>
+הסדר לא משנה: אפשר להחליף בין <span class="m">\(g\)</span> לבין <span class="m">\(h\)</span>.<br>
+רמז: גם שבר הוא כפל, כי <span class="m">\(\dfrac{u}{v} = u\cdot\dfrac{1}{v}\)</span>.<br>
 לחצו על התשובה שבחרתם, ותראו מיד אם היא נכונה, עם הסבר.</p></div>
 <section class="q" id="q1">
   <div class="q-head"><span class="q-num">1.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x^{2}(x+1)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(g(x) = x^{2},\quad h(x) = x+1\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = x+1\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x^{2},\quad h(x) = x\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x^{3},\quad h(x) = x+1\)</span></button></li></ul>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(g(x) = x^{2},\qquad h(x) = x+1\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x,\qquad h(x) = x+1\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x^{2},\qquad h(x) = x\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x^{3},\qquad h(x) = x+1\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: א</div>
@@ -98,7 +103,7 @@ details.sol[open] summary{margin-bottom:6px}
 </section>
 <section class="q" id="q2">
   <div class="q-head"><span class="q-num">2.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = 3x(x-4)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = 3,\quad h(x) = x-4\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = 3x,\quad h(x) = x+4\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = x-4\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(g(x) = 3x,\quad h(x) = x-4\)</span></button></li></ul>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = 3,\qquad h(x) = x-4\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = 3x,\qquad h(x) = x+4\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x,\qquad h(x) = x-4\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(g(x) = 3x,\qquad h(x) = x-4\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: ד</div>
@@ -107,7 +112,7 @@ details.sol[open] summary{margin-bottom:6px}
 </section>
 <section class="q" id="q3">
   <div class="q-head"><span class="q-num">3.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (x+2)(x-5)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x+2,\quad h(x) = x+5\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x-2,\quad h(x) = x-5\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(g(x) = x+2,\quad h(x) = x-5\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x+2,\quad h(x) = 5-x\)</span></button></li></ul>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x+2,\qquad h(x) = x+5\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x-2,\qquad h(x) = x-5\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(g(x) = x+2,\qquad h(x) = x-5\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x+2,\qquad h(x) = 5-x\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: ג</div>
@@ -116,7 +121,7 @@ details.sol[open] summary{margin-bottom:6px}
 </section>
 <section class="q" id="q4">
   <div class="q-head"><span class="q-num">4.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (2x-1)(x^{2}+3)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = 2x-1,\quad h(x) = x^{2}\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(g(x) = 2x-1,\quad h(x) = x^{2}+3\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = 2x,\quad h(x) = x^{2}+3\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = 2x+1,\quad h(x) = x^{2}+3\)</span></button></li></ul>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = 2x-1,\qquad h(x) = x^{2}\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(g(x) = 2x-1,\qquad h(x) = x^{2}+3\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = 2x,\qquad h(x) = x^{2}+3\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = 2x+1,\qquad h(x) = x^{2}+3\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: ב</div>
@@ -125,7 +130,7 @@ details.sol[open] summary{margin-bottom:6px}
 </section>
 <section class="q" id="q5">
   <div class="q-head"><span class="q-num">5.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x^{3}(5-x)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(g(x) = x^{3},\quad h(x) = 5-x\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x^{2},\quad h(x) = 5-x\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x^{3},\quad h(x) = x-5\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x^{3},\quad h(x) = 5\)</span></button></li></ul>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(g(x) = x^{3},\qquad h(x) = 5-x\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x^{2},\qquad h(x) = 5-x\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x^{3},\qquad h(x) = x-5\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x^{3},\qquad h(x) = 5\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: א</div>
@@ -134,7 +139,7 @@ details.sol[open] summary{margin-bottom:6px}
 </section>
 <section class="q" id="q6">
   <div class="q-head"><span class="q-num">6.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \sqrt{x}\,(x+4)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = x+4\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = \sqrt{x},\quad h(x) = x\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = \sqrt{x+4}\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(g(x) = \sqrt{x},\quad h(x) = x+4\)</span></button></li></ul>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x,\qquad h(x) = x+4\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = \sqrt{x},\qquad h(x) = x\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x,\qquad h(x) = \sqrt{x+4}\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(g(x) = \sqrt{x},\qquad h(x) = x+4\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: ד</div>
@@ -143,7 +148,7 @@ details.sol[open] summary{margin-bottom:6px}
 </section>
 <section class="q" id="q7">
   <div class="q-head"><span class="q-num">7.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x\sqrt{x-1}\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = \sqrt{x}-1\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = x-1\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(g(x) = x,\quad h(x) = \sqrt{x-1}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x-1,\quad h(x) = \sqrt{x}\)</span></button></li></ul>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x,\qquad h(x) = \sqrt{x}-1\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x,\qquad h(x) = x-1\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(g(x) = x,\qquad h(x) = \sqrt{x-1}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x-1,\qquad h(x) = \sqrt{x}\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: ג</div>
@@ -152,7 +157,7 @@ details.sol[open] summary{margin-bottom:6px}
 </section>
 <section class="q" id="q8">
   <div class="q-head"><span class="q-num">8.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (x^{2}+1)(x^{3}-2x)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x^{2}+1,\quad h(x) = x^{3}\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(g(x) = x^{2}+1,\quad h(x) = x^{3}-2x\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x^{2},\quad h(x) = x^{3}-2x\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x^{2}-1,\quad h(x) = x^{3}-2x\)</span></button></li></ul>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x^{2}+1,\qquad h(x) = x^{3}\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(g(x) = x^{2}+1,\qquad h(x) = x^{3}-2x\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x^{2},\qquad h(x) = x^{3}-2x\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x^{2}-1,\qquad h(x) = x^{3}-2x\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: ב</div>
@@ -161,7 +166,7 @@ details.sol[open] summary{margin-bottom:6px}
 </section>
 <section class="q" id="q9">
   <div class="q-head"><span class="q-num">9.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = 4x^{2}(3x+7)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(g(x) = 4x^{2},\quad h(x) = 3x+7\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = 4x,\quad h(x) = 3x+7\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = 4x^{2},\quad h(x) = 3x\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x^{2},\quad h(x) = 3x+7\)</span></button></li></ul>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(g(x) = 4x^{2},\qquad h(x) = 3x+7\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = 4x,\qquad h(x) = 3x+7\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = 4x^{2},\qquad h(x) = 3x\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x^{2},\qquad h(x) = 3x+7\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: א</div>
@@ -170,7 +175,7 @@ details.sol[open] summary{margin-bottom:6px}
 </section>
 <section class="q" id="q10">
   <div class="q-head"><span class="q-num">10.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \dfrac{x-3}{x}\)</span>.<br>אפשר לכתוב את השבר ככפל.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x-3,\quad h(x) = x\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = \dfrac{1}{x-3}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = \dfrac{1}{x},\quad h(x) = x+3\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(g(x) = x-3,\quad h(x) = \dfrac{1}{x}\)</span></button></li></ul>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x-3,\qquad h(x) = x\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x,\qquad h(x) = \dfrac{1}{x-3}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = \dfrac{1}{x},\qquad h(x) = x+3\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(g(x) = x-3,\qquad h(x) = \dfrac{1}{x}\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: ד</div>
@@ -179,7 +184,7 @@ details.sol[open] summary{margin-bottom:6px}
 </section>
 <section class="q" id="q11">
   <div class="q-head"><span class="q-num">11.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (x+1)^{2}(x-2)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x+1,\quad h(x) = x-2\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x^{2}+1,\quad h(x) = x-2\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(g(x) = (x+1)^{2},\quad h(x) = x-2\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = (x+1)^{2},\quad h(x) = x+2\)</span></button></li></ul>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x+1,\qquad h(x) = x-2\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x^{2}+1,\qquad h(x) = x-2\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(g(x) = (x+1)^{2},\qquad h(x) = x-2\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = (x+1)^{2},\qquad h(x) = x+2\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: ג</div>
@@ -188,7 +193,7 @@ details.sol[open] summary{margin-bottom:6px}
 </section>
 <section class="q" id="q12">
   <div class="q-head"><span class="q-num">12.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x^{4}(2-3x)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x^{4},\quad h(x) = 2x-3\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(g(x) = x^{4},\quad h(x) = 2-3x\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x^{3},\quad h(x) = 2-3x\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x^{4},\quad h(x) = -3x\)</span></button></li></ul>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x^{4},\qquad h(x) = 2x-3\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(g(x) = x^{4},\qquad h(x) = 2-3x\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x^{3},\qquad h(x) = 2-3x\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x^{4},\qquad h(x) = -3x\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: ב</div>
@@ -197,7 +202,7 @@ details.sol[open] summary{margin-bottom:6px}
 </section>
 <section class="q" id="q13">
   <div class="q-head"><span class="q-num">13.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (5x+2)\sqrt{x}\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(g(x) = 5x+2,\quad h(x) = \sqrt{x}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = 5x,\quad h(x) = \sqrt{x}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = 5x+2,\quad h(x) = x\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = 5x+2,\quad h(x) = \sqrt{5x+2}\)</span></button></li></ul>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(g(x) = 5x+2,\qquad h(x) = \sqrt{x}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = 5x,\qquad h(x) = \sqrt{x}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = 5x+2,\qquad h(x) = x\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = 5x+2,\qquad h(x) = \sqrt{5x+2}\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: א</div>
@@ -205,17 +210,17 @@ details.sol[open] summary{margin-bottom:6px}
   </details>
 </section>
 <section class="q" id="q14">
-  <div class="q-head"><span class="q-num">14.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (x^{2}-4x)(x+6)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x^{2},\quad h(x) = x+6\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x^{2}-4x,\quad h(x) = x\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x-4,\quad h(x) = x+6\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(g(x) = x^{2}-4x,\quad h(x) = x+6\)</span></button></li></ul>
+  <div class="q-head"><span class="q-num">14.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x(x-4)(x+6)\)</span>.<br>כאן יש <b>שלושה גורמים</b>. איזו שלישייה של פונקציות נותנת אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\cdot k(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x,\qquad h(x) = x+4,\qquad k(x) = x+6\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(g(x) = x,\qquad h(x) = x-4,\qquad k(x) = x+6\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x^{2},\qquad h(x) = x-4,\qquad k(x) = x+6\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x,\qquad h(x) = x-4,\qquad k(x) = 6\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
-    <div class="ans">התשובה הנכונה: ד</div>
-    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = x^{2}-4x\)</span></div><div class="ml-m"><span class="m">\(h(x) = x+6\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(x^{2}-4x\right)\cdot\left(x+6\right) = (x^{2}-4x)(x+6)\)</span></div><div class="ml-t">בזוג \(x-4\) ו־\(x+6\) חסר הגורם \(x\), כי \(x^{2}-4x = x(x-4)\).</div></div>
+    <div class="ans">התשובה הנכונה: ב</div>
+    <div class="ml"><div class="ml-t">מחפשים את שלושת הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = x\)</span></div><div class="ml-m"><span class="m">\(h(x) = x-4\)</span></div><div class="ml-m"><span class="m">\(k(x) = x+6\)</span></div><div class="ml-t">בודקים: מכפילים את שלוש הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(\left(x\right)\cdot\left(x-4\right)\cdot\left(x+6\right) = x(x-4)(x+6)\)</span></div><div class="ml-t">בתשובה א הסימן התהפך: <span class="m">\(x+4\)</span> במקום <span class="m">\(x-4\)</span>. בתשובה ג נוספה חזקה ל־<span class="m">\(x\)</span>, ובתשובה ד הגורם <span class="m">\(x+6\)</span> איבד את ה־<span class="m">\(x\)</span>.</div><div class="ml-t">אפשר גם לפרק לשני גורמים, למשל <span class="m">\(g(x) = x(x-4)\)</span> ו־<span class="m">\(h(x) = x+6\)</span>. שני גורמים שמוכפלים זה בזה הם גם גורם אחד.</div></div>
   </details>
 </section>
 <section class="q" id="q15">
   <div class="q-head"><span class="q-num">15.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = 2x(x^{2}+x+1)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = 2,\quad h(x) = x^{2}+x+1\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = 2x,\quad h(x) = x^{2}+x\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(g(x) = 2x,\quad h(x) = x^{2}+x+1\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = x^{2}+x+1\)</span></button></li></ul>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = 2,\qquad h(x) = x^{2}+x+1\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = 2x,\qquad h(x) = x^{2}+x\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(g(x) = 2x,\qquad h(x) = x^{2}+x+1\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x,\qquad h(x) = x^{2}+x+1\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: ג</div>
@@ -224,7 +229,7 @@ details.sol[open] summary{margin-bottom:6px}
 </section>
 <section class="q" id="q16">
   <div class="q-head"><span class="q-num">16.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (3-x)(3+x)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = 3-x,\quad h(x) = x-3\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(g(x) = 3-x,\quad h(x) = 3+x\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = 3,\quad h(x) = x\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = 3-x,\quad h(x) = 3-x\)</span></button></li></ul>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = 3-x,\qquad h(x) = x-3\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(g(x) = 3-x,\qquad h(x) = 3+x\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = 3,\qquad h(x) = x\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = 3-x,\qquad h(x) = 3-x\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: ב</div>
@@ -233,7 +238,7 @@ details.sol[open] summary{margin-bottom:6px}
 </section>
 <section class="q" id="q17">
   <div class="q-head"><span class="q-num">17.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x^{2}\sqrt{x+5}\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(g(x) = x^{2},\quad h(x) = \sqrt{x+5}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x^{2},\quad h(x) = \sqrt{x}+5\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = \sqrt{x+5}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x^{2}+5,\quad h(x) = \sqrt{x}\)</span></button></li></ul>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(g(x) = x^{2},\qquad h(x) = \sqrt{x+5}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x^{2},\qquad h(x) = \sqrt{x}+5\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x,\qquad h(x) = \sqrt{x+5}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x^{2}+5,\qquad h(x) = \sqrt{x}\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: א</div>
@@ -241,17 +246,17 @@ details.sol[open] summary{margin-bottom:6px}
   </details>
 </section>
 <section class="q" id="q18">
-  <div class="q-head"><span class="q-num">18.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (x-1)^{3}(x+4)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x-1,\quad h(x) = x+4\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x^{3}-1,\quad h(x) = x+4\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = (x-1)^{3},\quad h(x) = x\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(g(x) = (x-1)^{3},\quad h(x) = x+4\)</span></button></li></ul>
+  <div class="q-head"><span class="q-num">18.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x^{2}(x-1)^{3}(x+4)\)</span>.<br>כאן יש <b>שלושה גורמים</b>. איזו שלישייה של פונקציות נותנת אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\cdot k(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x^{2},\qquad h(x) = x-1,\qquad k(x) = x+4\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x,\qquad h(x) = (x-1)^{3},\qquad k(x) = x+4\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(g(x) = x^{2},\qquad h(x) = (x-1)^{3},\qquad k(x) = x+4\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x^{2},\qquad h(x) = x^{3}-1,\qquad k(x) = x+4\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
-    <div class="ans">התשובה הנכונה: ד</div>
-    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = (x-1)^{3}\)</span></div><div class="ml-m"><span class="m">\(h(x) = x+4\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left((x-1)^{3}\right)\cdot\left(x+4\right) = (x-1)^{3}(x+4)\)</span></div><div class="ml-t">\((x-1)^{3}\) הוא גורם אחד. הוא לא שווה ל־\(x^{3}-1\).</div></div>
+    <div class="ans">התשובה הנכונה: ג</div>
+    <div class="ml"><div class="ml-t">מחפשים את שלושת הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = x^{2}\)</span></div><div class="ml-m"><span class="m">\(h(x) = (x-1)^{3}\)</span></div><div class="ml-m"><span class="m">\(k(x) = x+4\)</span></div><div class="ml-t">בודקים: מכפילים את שלוש הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(\left(x^{2}\right)\cdot\left((x-1)^{3}\right)\cdot\left(x+4\right) = x^{2}(x-1)^{3}(x+4)\)</span></div><div class="ml-t">כל גורם נלקח עם החזקה שלו. בתשובה א החזקה 3 נשמטה, בתשובה ב החזקה של <span class="m">\(x\)</span> נשמטה, ובתשובה ד החזקה נכנסה רק ל־<span class="m">\(x\)</span>: <span class="m">\((x-1)^{3} \neq x^{3}-1\)</span>.</div><div class="ml-t">אפשר גם לפרק לשני גורמים, למשל <span class="m">\(g(x) = x^{2}(x-1)^{3}\)</span> ו־<span class="m">\(h(x) = x+4\)</span>.</div></div>
   </details>
 </section>
 <section class="q" id="q19">
   <div class="q-head"><span class="q-num">19.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \dfrac{x+7}{x^{2}}\)</span>.<br>אפשר לכתוב את השבר ככפל.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x+7,\quad h(x) = x^{2}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x+7,\quad h(x) = \dfrac{1}{x}\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(g(x) = x+7,\quad h(x) = \dfrac{1}{x^{2}}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = \dfrac{7}{x^{2}}\)</span></button></li></ul>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x+7,\qquad h(x) = x^{2}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x+7,\qquad h(x) = \dfrac{1}{x}\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(g(x) = x+7,\qquad h(x) = \dfrac{1}{x^{2}}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x,\qquad h(x) = \dfrac{7}{x^{2}}\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: ג</div>
@@ -260,7 +265,7 @@ details.sol[open] summary{margin-bottom:6px}
 </section>
 <section class="q" id="q20">
   <div class="q-head"><span class="q-num">20.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = 6x^{3}(x^{2}-2)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = 6x^{2},\quad h(x) = x^{2}-2\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(g(x) = 6x^{3},\quad h(x) = x^{2}-2\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x^{3},\quad h(x) = x^{2}-2\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = 6x^{3},\quad h(x) = x^{2}\)</span></button></li></ul>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = 6x^{2},\qquad h(x) = x^{2}-2\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(g(x) = 6x^{3},\qquad h(x) = x^{2}-2\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x^{3},\qquad h(x) = x^{2}-2\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = 6x^{3},\qquad h(x) = x^{2}\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: ב</div>
@@ -269,7 +274,7 @@ details.sol[open] summary{margin-bottom:6px}
 </section>
 <section class="q" id="q21">
   <div class="q-head"><span class="q-num">21.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \sqrt{x}\cdot\sqrt{x+2}\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(g(x) = \sqrt{x},\quad h(x) = \sqrt{x+2}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = \sqrt{x+2}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = \sqrt{x},\quad h(x) = \sqrt{x}+2\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = \sqrt{x},\quad h(x) = x+2\)</span></button></li></ul>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(g(x) = \sqrt{x},\qquad h(x) = \sqrt{x+2}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x,\qquad h(x) = \sqrt{x+2}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = \sqrt{x},\qquad h(x) = \sqrt{x}+2\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = \sqrt{x},\qquad h(x) = x+2\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: א</div>
@@ -278,7 +283,7 @@ details.sol[open] summary{margin-bottom:6px}
 </section>
 <section class="q" id="q22">
   <div class="q-head"><span class="q-num">22.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (2x+5)^{2}(x-1)^{2}\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = 2x+5,\quad h(x) = x-1\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = (2x+5)^{2},\quad h(x) = x-1\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = 4x^{2}+25,\quad h(x) = (x-1)^{2}\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(g(x) = (2x+5)^{2},\quad h(x) = (x-1)^{2}\)</span></button></li></ul>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = 2x+5,\qquad h(x) = x-1\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = (2x+5)^{2},\qquad h(x) = x-1\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = 4x^{2}+25,\qquad h(x) = (x-1)^{2}\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(g(x) = (2x+5)^{2},\qquad h(x) = (x-1)^{2}\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: ד</div>
@@ -287,7 +292,7 @@ details.sol[open] summary{margin-bottom:6px}
 </section>
 <section class="q" id="q23">
   <div class="q-head"><span class="q-num">23.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x(x+3)^{4}\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = x^{4}+81\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x,\quad h(x) = (x+3)^{3}\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(g(x) = x,\quad h(x) = (x+3)^{4}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x^{4},\quad h(x) = x+3\)</span></button></li></ul>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x,\qquad h(x) = x^{4}+81\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x,\qquad h(x) = (x+3)^{3}\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(g(x) = x,\qquad h(x) = (x+3)^{4}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x^{4},\qquad h(x) = x+3\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: ג</div>
@@ -296,7 +301,7 @@ details.sol[open] summary{margin-bottom:6px}
 </section>
 <section class="q" id="q24">
   <div class="q-head"><span class="q-num">24.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (1-2x)(x^{3}+x)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = 1-2x,\quad h(x) = x^{3}\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(g(x) = 1-2x,\quad h(x) = x^{3}+x\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = 2x-1,\quad h(x) = x^{3}+x\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = 1-2x,\quad h(x) = x^{2}+1\)</span></button></li></ul>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = 1-2x,\qquad h(x) = x^{3}\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(g(x) = 1-2x,\qquad h(x) = x^{3}+x\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = 2x-1,\qquad h(x) = x^{3}+x\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = 1-2x,\qquad h(x) = x^{2}+1\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: ב</div>
@@ -305,7 +310,7 @@ details.sol[open] summary{margin-bottom:6px}
 </section>
 <section class="q" id="q25">
   <div class="q-head"><span class="q-num">25.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = 5(x^{2}-3)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(g(x) = 5,\quad h(x) = x^{2}-3\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = 5x,\quad h(x) = x-3\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = 5,\quad h(x) = x^{2}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = 5x^{2},\quad h(x) = -3\)</span></button></li></ul>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(g(x) = 5,\qquad h(x) = x^{2}-3\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = 5x,\qquad h(x) = x-3\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = 5,\qquad h(x) = x^{2}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = 5x^{2},\qquad h(x) = -3\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: א</div>
@@ -313,26 +318,26 @@ details.sol[open] summary{margin-bottom:6px}
   </details>
 </section>
 <section class="q" id="q26">
-  <div class="q-head"><span class="q-num">26.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \sqrt{2x+1}\,(x^{2}+4)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = \sqrt{2x}+1,\quad h(x) = x^{2}+4\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = 2x+1,\quad h(x) = x^{2}+4\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = \sqrt{2x+1},\quad h(x) = x^{2}\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(g(x) = \sqrt{2x+1},\quad h(x) = x^{2}+4\)</span></button></li></ul>
+  <div class="q-head"><span class="q-num">26.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x\sqrt{2x+1}\,(x^{2}+4)\)</span>.<br>כאן יש <b>שלושה גורמים</b>. איזו שלישייה של פונקציות נותנת אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\cdot k(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x,\qquad h(x) = \sqrt{2x}+1,\qquad k(x) = x^{2}+4\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x^{2},\qquad h(x) = \sqrt{2x+1},\qquad k(x) = x+4\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x,\qquad h(x) = 2x+1,\qquad k(x) = x^{2}+4\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(g(x) = x,\qquad h(x) = \sqrt{2x+1},\qquad k(x) = x^{2}+4\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: ד</div>
-    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = \sqrt{2x+1}\)</span></div><div class="ml-m"><span class="m">\(h(x) = x^{2}+4\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(\sqrt{2x+1}\right)\cdot\left(x^{2}+4\right) = \sqrt{2x+1}\,(x^{2}+4)\)</span></div><div class="ml-t">השורש הוא על כל הביטוי \(2x+1\), ולכן הגורם הוא \(\sqrt{2x+1}\).</div></div>
+    <div class="ml"><div class="ml-t">מחפשים את שלושת הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = x\)</span></div><div class="ml-m"><span class="m">\(h(x) = \sqrt{2x+1}\)</span></div><div class="ml-m"><span class="m">\(k(x) = x^{2}+4\)</span></div><div class="ml-t">בודקים: מכפילים את שלוש הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(\left(x\right)\cdot\left(\sqrt{2x+1}\right)\cdot\left(x^{2}+4\right) = x\sqrt{2x+1}\,(x^{2}+4)\)</span></div><div class="ml-t">השורש הוא על כל הביטוי <span class="m">\(2x+1\)</span>: <span class="m">\(\sqrt{2x+1} \neq \sqrt{2x}+1\)</span> (תשובה א). בתשובה ג השורש נשמט, ובתשובה ב החזקה עברה מגורם לגורם.</div><div class="ml-t">אפשר גם לפרק לשני גורמים, למשל <span class="m">\(g(x) = x\sqrt{2x+1}\)</span> ו־<span class="m">\(h(x) = x^{2}+4\)</span>.</div></div>
   </details>
 </section>
 <section class="q" id="q27">
-  <div class="q-head"><span class="q-num">27.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \dfrac{x^{2}+2}{x-3}\)</span>.<br>אפשר לכתוב את השבר ככפל.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x^{2}+2,\quad h(x) = x-3\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x^{2}+2,\quad h(x) = \dfrac{1}{x}-3\)</span></button></li><li><button type="button" data-l="ג" data-ok="1"><span class="m">\(g(x) = x^{2}+2,\quad h(x) = \dfrac{1}{x-3}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = \dfrac{1}{x^{2}+2},\quad h(x) = x-3\)</span></button></li></ul>
+  <div class="q-head"><span class="q-num">27.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = \dfrac{x(x+2)}{x-3}\)</span>.<br>כאן יש <b>שלושה גורמים</b>. איזו שלישייה של פונקציות נותנת אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\cdot k(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(g(x) = x,\qquad h(x) = x+2,\qquad k(x) = \dfrac{1}{x-3}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x,\qquad h(x) = x+2,\qquad k(x) = x-3\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x+2,\qquad h(x) = \dfrac{1}{x},\qquad k(x) = \dfrac{1}{x-3}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x,\qquad h(x) = \dfrac{1}{x+2},\qquad k(x) = x-3\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
-    <div class="ans">התשובה הנכונה: ג</div>
-    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = x^{2}+2\)</span></div><div class="ml-m"><span class="m">\(h(x) = \dfrac{1}{x-3}\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left(x^{2}+2\right)\cdot\left(\dfrac{1}{x-3}\right) = \dfrac{x^{2}+2}{x-3}\)</span></div><div class="ml-t">המכנה כולו הופך לגורם \(\dfrac{1}{x-3}\). הביטוי \(\dfrac{1}{x}-3\) שונה ממנו.</div></div>
+    <div class="ans">התשובה הנכונה: א</div>
+    <div class="ml"><div class="ml-t">מחפשים את שלושת הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = x\)</span></div><div class="ml-m"><span class="m">\(h(x) = x+2\)</span></div><div class="ml-m"><span class="m">\(k(x) = \dfrac{1}{x-3}\)</span></div><div class="ml-t">בודקים: מכפילים את שלוש הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(\left(x\right)\cdot\left(x+2\right)\cdot\left(\dfrac{1}{x-3}\right) = \dfrac{x(x+2)}{x-3}\)</span></div><div class="ml-t">גם שבר הוא כפל: <span class="m">\(\dfrac{u}{v} = u\cdot\dfrac{1}{v}\)</span>. המונה נותן שני גורמים, <span class="m">\(x\)</span> ו־<span class="m">\(x+2\)</span>, והמכנה נותן את הגורם <span class="m">\(\dfrac{1}{x-3}\)</span> ולא את <span class="m">\(x-3\)</span> (תשובה ב). בתשובה ד המונה והמכנה התחלפו, ובתשובה ג ה־<span class="m">\(x\)</span> עבר למכנה.</div><div class="ml-t">אפשר גם לפרק לשני גורמים, למשל <span class="m">\(g(x) = x(x+2)\)</span> ו־<span class="m">\(h(x) = \dfrac{1}{x-3}\)</span>.</div></div>
   </details>
 </section>
 <section class="q" id="q28">
   <div class="q-head"><span class="q-num">28.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x^{3}(x-2)^{2}\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x^{3},\quad h(x) = x^{2}-4\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(g(x) = x^{3},\quad h(x) = (x-2)^{2}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x^{2},\quad h(x) = (x-2)^{3}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x^{3},\quad h(x) = x-2\)</span></button></li></ul>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x^{3},\qquad h(x) = x^{2}-4\)</span></button></li><li><button type="button" data-l="ב" data-ok="1"><span class="m">\(g(x) = x^{3},\qquad h(x) = (x-2)^{2}\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x^{2},\qquad h(x) = (x-2)^{3}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = x^{3},\qquad h(x) = x-2\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: ב</div>
@@ -341,7 +346,7 @@ details.sol[open] summary{margin-bottom:6px}
 </section>
 <section class="q" id="q29">
   <div class="q-head"><span class="q-num">29.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (4-x^{2})\sqrt{x}\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(g(x) = 4-x^{2},\quad h(x) = \sqrt{x}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = 4-x^{2},\quad h(x) = x\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x^{2}-4,\quad h(x) = \sqrt{x}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = 4,\quad h(x) = \sqrt{x}\)</span></button></li></ul>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="1"><span class="m">\(g(x) = 4-x^{2},\qquad h(x) = \sqrt{x}\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = 4-x^{2},\qquad h(x) = x\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x^{2}-4,\qquad h(x) = \sqrt{x}\)</span></button></li><li><button type="button" data-l="ד" data-ok="0"><span class="m">\(g(x) = 4,\qquad h(x) = \sqrt{x}\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: א</div>
@@ -349,12 +354,12 @@ details.sol[open] summary{margin-bottom:6px}
   </details>
 </section>
 <section class="q" id="q30">
-  <div class="q-head"><span class="q-num">30.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (x+1)(x+2)(x+3)\)</span>.<br>איזה זוג של פונקציות נותן אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\)</span>?</p></div>
-  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = (x+1)(x+2),\quad h(x) = (x+2)(x+3)\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x+1,\quad h(x) = x+2\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x+1,\quad h(x) = x+5\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(g(x) = (x+1)(x+2),\quad h(x) = x+3\)</span></button></li></ul>
+  <div class="q-head"><span class="q-num">30.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (x+1)(x+2)(x+3)\)</span>.<br>כאן יש <b>שלושה גורמים</b>. איזו שלישייה של פונקציות נותנת אותה כמכפלה <span class="m">\(g(x)\cdot h(x)\cdot k(x)\)</span>?</p></div>
+  <ul class="opts wide"><li><button type="button" data-l="א" data-ok="0"><span class="m">\(g(x) = x,\qquad h(x) = x+2,\qquad k(x) = x+3\)</span></button></li><li><button type="button" data-l="ב" data-ok="0"><span class="m">\(g(x) = x+1,\qquad h(x) = x+2,\qquad k(x) = x+5\)</span></button></li><li><button type="button" data-l="ג" data-ok="0"><span class="m">\(g(x) = x+1,\qquad h(x) = x+1,\qquad k(x) = x+3\)</span></button></li><li><button type="button" data-l="ד" data-ok="1"><span class="m">\(g(x) = x+1,\qquad h(x) = x+2,\qquad k(x) = x+3\)</span></button></li></ul>
   <p class="verdict" hidden></p>
   <details class="sol"><summary>הצג תשובה והסבר</summary>
     <div class="ans">התשובה הנכונה: ד</div>
-    <div class="ml"><div class="ml-t">מחפשים את שני הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = (x+1)(x+2)\)</span></div><div class="ml-m"><span class="m">\(h(x) = x+3\)</span></div><div class="ml-t">בודקים: מכפילים את שתי הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(g(x)\cdot h(x) = \left((x+1)(x+2)\right)\cdot\left(x+3\right) = (x+1)(x+2)(x+3)\)</span></div><div class="ml-t">יש כאן שלושה גורמים, ולכן יש יותר מפירוק נכון אחד. למשל גם \(g(x) = x+1\) ו־\(h(x) = (x+2)(x+3)\). בתשובות כאן רק אחד מהם.</div></div>
+    <div class="ml"><div class="ml-t">מחפשים את שלושת הגורמים שמוכפלים זה בזה.</div><div class="ml-m"><span class="m">\(g(x) = x+1\)</span></div><div class="ml-m"><span class="m">\(h(x) = x+2\)</span></div><div class="ml-m"><span class="m">\(k(x) = x+3\)</span></div><div class="ml-t">בודקים: מכפילים את שלוש הפונקציות, ומקבלים בחזרה את הפונקציה.</div><div class="ml-m"><span class="m">\(\left(x+1\right)\cdot\left(x+2\right)\cdot\left(x+3\right) = (x+1)(x+2)(x+3)\)</span></div><div class="ml-t">כל סוגריים הם גורם אחד, כמו שהוא. בתשובה א נשמט ה־1, בתשובה ב חיברו את 2 ו־3 לגורם אחד, ובתשובה ג הגורם <span class="m">\(x+2\)</span> הוחלף.</div><div class="ml-t">אפשר גם לפרק לשני גורמים, למשל <span class="m">\(g(x) = (x+1)(x+2)\)</span> ו־<span class="m">\(h(x) = x+3\)</span>.</div></div>
   </details>
 </section>
 <h2 class="sec-h" id="partB">חלק ב: פונקציה מורכבת <small>שאלות 31–60</small></h2>
