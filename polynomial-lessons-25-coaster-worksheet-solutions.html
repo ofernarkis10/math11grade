@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>פתרונות מלאים: דף עבודה רכבת הרים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false})"></script>
+<style>
+/* Full worked solutions for polynomial-lessons-24 (roller-coaster MCQ worksheet). A regular public page: every solution is shown, nothing is collapsed.
+   Site solution format: step headings are sentences on the right, every expression on its own line on the left. */
+:root{--bg:#f3f5f7;--paper:#fff;--ink:#1c2633;--muted:#5b6878;--line:#d9dfe6;--accent:#1f6f8b;--accent-soft:#e3f0f5;--mark:#b4561e;--ok:#2f7a4a;--ok-soft:#e5f3ea;
+  --f-display:"Frank Ruhl Libre","David",Georgia,serif;--f-body:"Assistant","Arial Hebrew",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.65}
+.wrap{max-width:860px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:18px}
+h1,h2{font-family:var(--f-display);margin:0;line-height:1.25} h1{font-size:2rem} h2{font-size:1.35rem;color:var(--accent)}
+p{margin:0}
+.m{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.back{color:var(--accent);font-weight:600;text-decoration:none;font-size:.95rem}
+.lead{color:var(--muted)}
+.keytab{border-collapse:collapse;width:100%;table-layout:fixed;background:var(--paper)}
+.keytab th,.keytab td{border:1px solid var(--line);text-align:center;padding:4px}
+.keytab th{background:var(--accent-soft)}
+.keytab td{font-weight:700;color:var(--ok)}
+.sec-h{margin-top:8px}
+section.q{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 18px 16px;break-inside:avoid}
+.qh{display:flex;gap:10px;align-items:baseline;font-weight:700}
+.qh .n{font-family:var(--f-display);color:var(--accent);font-size:1.1rem}
+.qh .a{margin-inline-start:auto;background:var(--ok-soft);color:var(--ok);border-radius:99px;padding:0 12px;font-size:.95rem;white-space:nowrap}
+.stem{color:var(--muted);margin:8px 0 6px}
+ol.st{margin:4px 0 0;padding-inline-start:24px;display:flex;flex-direction:column;gap:8px}
+ol.st li::marker{font-weight:700;color:var(--mark)}
+ol.st .lab{display:block;font-weight:700;color:var(--mark)}
+.ml{display:flex;flex-direction:column;gap:3px}
+.ml-m{direction:ltr;text-align:left;unicode-bidi:isolate;line-height:2.1}
+.ml-t{text-align:right;line-height:2}
+.ans{background:var(--ok-soft);border-radius:6px;padding:6px 12px;font-weight:600;margin-top:8px}
+.ans b{color:var(--ok)}
+.why{font-size:.94rem;color:var(--muted);margin-top:6px}
+.tools{display:flex;gap:8px}
+.tools button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--paper);color:var(--accent);border-radius:99px;padding:3px 14px;cursor:pointer}
+@media print{.tools,.back{display:none}body{background:#fff}section.q{break-inside:avoid}}
+</style>
+<script src="font-size.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header style="display:flex;flex-direction:column;gap:8px">
+  <a class="back" href="index.html#poly-lesson-coaster">→ חזרה לשיעור: רכבת הרים</a>
+  <h1>פתרונות מלאים: דף עבודה רכבת הרים</h1>
+  <p class="lead">הסבר מלא לכל 8 השאלות של <a href="polynomial-lessons-24-coaster-worksheet.html">דף העבודה</a>, כולל למה התשובות האחרות שגויות. המסילה: <span class="m">\(h(x) = 0.01x^{3} - 0.3x^{2} + 50\)</span>, בתחום <span class="m">\(0 \le x \le 20\)</span>.</p>
+</header>
+
+<table class="keytab">
+  <tr><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr>
+  <tr><td>ב</td><td>א</td><td>ד</td><td>ג</td><td>ב</td><td>א</td><td>ג</td><td>ד</td></tr>
+</table>
+
+<section class="q"><div class="qh"><span class="n">שאלה 1</span><span class="a">תשובה ב</span></div>
+  <p class="stem">מה גובה המסילה במרחק 10 מ׳ מרציף A?</p>
+  <ol class="st">
+    <li><span class="lab">מציבים <span class="m">\(x = 10\)</span> בפונקציית הגובה</span><div class="ml"><div class="ml-m"><span class="m">\(h(x) = 0.01x^{3} - 0.3x^{2} + 50\)</span></div><div class="ml-m"><span class="m">\(h(10) = 0.01 \cdot 10^{3} - 0.3 \cdot 10^{2} + 50\)</span></div><div class="ml-m"><span class="m">\(h(10) = 10 - 30 + 50\)</span></div><div class="ml-m"><span class="m">\(h(10) = 30\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> 30 מ׳.</div>
+  <p class="why">20 מ׳ מתקבל כששוכחים את האיבר <span class="m">\(0.01x^{3}\)</span>. 10 מ׳ מתקבל כשמחסירים את 10 במקום לחבר. 90 מ׳ מתקבל כשמחברים את 30 במקום להחסיר.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 2</span><span class="a">תשובה א</span></div>
+  <p class="stem">למה המסילה מתוארת בפולינום ממעלה שלישית, ולא בפרבולה?</p>
+  <ol class="st">
+    <li><span class="lab">סופרים את התנאים שהמסילה צריכה לקיים</span><div class="ml"><div class="ml-m"><span class="m">\(h(0) = 50\)</span></div><div class="ml-m"><span class="m">\(h'(0) = 0\)</span></div><div class="ml-m"><span class="m">\(h(20) = 10\)</span></div><div class="ml-m"><span class="m">\(h'(20) = 0\)</span></div></div></li><li><span class="lab">סופרים את המקדמים שאפשר לבחור בכל פונקציה</span><div class="ml"><div class="ml-m"><span class="m">\(ax^{2} + bx + c \;\Rightarrow\; 3\)</span></div><div class="ml-m"><span class="m">\(ax^{3} + bx^{2} + cx + d \;\Rightarrow\; 4\)</span></div></div></li><li><span class="lab">מסיקים</span><div class="ml"><div class="ml-t">כל מקדם מאפשר לקיים תנאי אחד. לארבעה תנאים צריך ארבעה מקדמים – פולינום ממעלה שלישית.</div></div></li>
+  </ol>
+  <div class="ans"><b>א:</b> יש 4 תנאים, ולפרבולה יש רק 3 מקדמים.</div>
+  <p class="why">פרבולה יכולה לעבור בשתי הנקודות – ראינו את <span class="m">\(50 - 0.1x^{2}\)</span> – אבל אז היא לא אופקית ב־B (השיפוע שם −4). פולינום ממעלה שלישית יכול גם לעלות (כמו המסילה העולה בשיעור), ולכל פולינום יש נגזרת.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 3</span><span class="a">תשובה ד</span></div>
+  <p class="stem">מה הנגזרת של <span class="m">\(h(x) = 0.01x^{3} - 0.3x^{2} + 50\)</span>?</p>
+  <ol class="st">
+    <li><span class="lab">גוזרים כל איבר לפי הכלל: החזקה יורדת לפנים וקטנה ב־1</span><div class="ml"><div class="ml-m"><span class="m">\((0.01x^{3})' = 0.01 \cdot 3x^{2} = 0.03x^{2}\)</span></div><div class="ml-m"><span class="m">\((0.3x^{2})' = 0.3 \cdot 2x = 0.6x\)</span></div><div class="ml-m"><span class="m">\((50)' = 0\)</span></div></div></li><li><span class="lab">מחברים את הנגזרות של האיברים</span><div class="ml"><div class="ml-m"><span class="m">\(h'(x) = 0.03x^{2} - 0.6x\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ד:</b> <span class="m">\(h'(x) = 0.03x^{2} - 0.6x\)</span>.</div>
+  <p class="why">בתשובה א לא גזרו את הקבוע 50 (הנגזרת שלו 0). בתשובה ב שכחו להכפיל ב־2 את <span class="m">\(0.3x^{2}\)</span>. בתשובה ג טעו בכפל: <span class="m">\(0.01 \cdot 3 = 0.03\)</span>, לא 0.3.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 4</span><span class="a">תשובה ג</span></div>
+  <p class="stem">מה המשמעות של <span class="m">\(h^{\prime}(0) = 0\)</span>?</p>
+  <ol class="st">
+    <li><span class="lab">גוזרים ומציבים <span class="m">\(x = 0\)</span> בנגזרת</span><div class="ml"><div class="ml-m"><span class="m">\(h'(x) = 0.03x^{2} - 0.6x\)</span></div><div class="ml-m"><span class="m">\(h'(0) = 0.03 \cdot 0^{2} - 0.6 \cdot 0\)</span></div><div class="ml-m"><span class="m">\(h'(0) = 0\)</span></div></div></li><li><span class="lab">מפרשים את התוצאה</span><div class="ml"><div class="ml-t">הנגזרת היא השיפוע של המסילה. שיפוע 0 פירושו שהמסילה אופקית ב־A – בדיוק כמו הרציף, ולכן אין שבירה.</div></div></li>
+  </ol>
+  <div class="ans"><b>ג:</b> ב־A המסילה אופקית – היא ממשיכה את הרציף בלי שבירה.</div>
+  <p class="why">הגובה של A הוא <span class="m">\(h(0) = 50\)</span>, לא 0. המשתנה <span class="m">\(x\)</span> הוא מרחק ולא זמן, ולכן הנגזרת היא שיפוע המסילה – לא המהירות של הקרון. המסילה מתחילה ב־A, היא לא מסתיימת שם.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 5</span><span class="a">תשובה ב</span></div>
+  <p class="stem">כותבים את המסילה בצורה הכללית <span class="m">\(h(x) = ax^{3} + bx^{2} + cx + d\)</span>.<br>מה מקבלים משני התנאים בנקודה A: הגובה 50 מ׳, והמסילה אופקית?</p>
+  <ol class="st">
+    <li><span class="lab">מציבים <span class="m">\(x = 0\)</span> בפונקציה ומשווים לגובה של A</span><div class="ml"><div class="ml-m"><span class="m">\(h(x) = ax^{3} + bx^{2} + cx + d\)</span></div><div class="ml-m"><span class="m">\(h(0) = d\)</span></div><div class="ml-m"><span class="m">\(d = 50\)</span></div></div></li><li><span class="lab">גוזרים, מציבים <span class="m">\(x = 0\)</span> בנגזרת ומשווים ל־0</span><div class="ml"><div class="ml-m"><span class="m">\(h'(x) = 3ax^{2} + 2bx + c\)</span></div><div class="ml-m"><span class="m">\(h'(0) = c\)</span></div><div class="ml-m"><span class="m">\(c = 0\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> <span class="m">\(d = 50,\ c = 0\)</span>.</div>
+  <p class="why">ב־<span class="m">\(x = 0\)</span> כל האיברים עם <span class="m">\(x\)</span> מתאפסים, ולכן הגובה נותן את <span class="m">\(d\)</span> והשיפוע נותן את <span class="m">\(c\)</span>. השיפוע −2 שייך לקו הישר מהניסיון הראשון. את <span class="m">\(a\)</span> ואת <span class="m">\(b\)</span> מוצאים מהנקודה B.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 6</span><span class="a">תשובה א</span></div>
+  <p class="stem">אחרי שמצאנו <span class="m">\(c = 0\)</span>, איזו משוואה מתקבלת מהתנאי שהמסילה אופקית ב־B, כלומר <span class="m">\(h^{\prime}(20) = 0\)</span>?</p>
+  <ol class="st">
+    <li><span class="lab">גוזרים את הפונקציה הכללית, עם <span class="m">\(c = 0\)</span></span><div class="ml"><div class="ml-m"><span class="m">\(h(x) = ax^{3} + bx^{2} + 50\)</span></div><div class="ml-m"><span class="m">\(h'(x) = 3ax^{2} + 2bx\)</span></div></div></li><li><span class="lab">מציבים <span class="m">\(x = 20\)</span> בנגזרת ומשווים ל־0</span><div class="ml"><div class="ml-m"><span class="m">\(h'(20) = 3a \cdot 20^{2} + 2b \cdot 20\)</span></div><div class="ml-m"><span class="m">\(h'(20) = 1{,}200a + 40b\)</span></div><div class="ml-m"><span class="m">\(1{,}200a + 40b = 0\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>א:</b> <span class="m">\(1{,}200a + 40b = 0\)</span>.</div>
+  <p class="why"><span class="m">\(8{,}000a + 400b\)</span> מתקבל מהצבה בפונקציה (<span class="m">\(h(20)\)</span>), ושם משווים ל־−40 ולא ל־0. בתשובה ג שכחו להכפיל ב־3. בתשובה ד השוו את השיפוע לגובה של B.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 7</span><span class="a">תשובה ג</span></div>
+  <p class="stem">באיזה מרחק מ־A המסילה הכי תלולה, ומה השיפוע שם?</p>
+  <ol class="st">
+    <li><span class="lab">המקום הכי תלול הוא הקודקוד של הנגזרת, שהיא פרבולה: מוצאים אותו בנוסחת הקודקוד</span><div class="ml"><div class="ml-t">בנגזרת <span class="m">\(h^{\prime}(x) = 0.03x^{2} - 0.6x\)</span> המקדם של <span class="m">\(x^{2}\)</span> הוא 0.03, והמקדם של <span class="m">\(x\)</span> הוא −0.6.</div></div><div class="ml"><div class="ml-m"><span class="m">\(x = -\dfrac{b}{2a}\)</span></div><div class="ml-m"><span class="m">\(x = -\dfrac{-0.6}{2 \cdot 0.03}\)</span></div><div class="ml-m"><span class="m">\(x = 10\)</span></div></div></li><li><span class="lab">מציבים <span class="m">\(x = 10\)</span> בנגזרת כדי למצוא את השיפוע</span><div class="ml"><div class="ml-m"><span class="m">\(h'(10) = 0.03 \cdot 10^{2} - 0.6 \cdot 10\)</span></div><div class="ml-m"><span class="m">\(h'(10) = 3 - 6\)</span></div><div class="ml-m"><span class="m">\(h'(10) = -3\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ג:</b> ב־<span class="m">\(x = 10\)</span>, שיפוע −3.</div>
+  <p class="why">30 הוא הגובה <span class="m">\(h(10)\)</span>, לא השיפוע. ב־<span class="m">\(x = 0\)</span> המסילה הכי שטוחה, לא הכי תלולה. השיפוע −4 ב־<span class="m">\(x = 20\)</span> שייך לפרבולה מהניסיון השני – במסילה שלנו <span class="m">\(h^{\prime}(20) = 0\)</span>.</p>
+</section>
+<section class="q"><div class="qh"><span class="n">שאלה 8</span><span class="a">תשובה ד</span></div>
+  <p class="stem">מה עושה המסילה במרחק 15 מ׳ מ־A?</p>
+  <ol class="st">
+    <li><span class="lab">מציבים <span class="m">\(x = 15\)</span> בנגזרת</span><div class="ml"><div class="ml-m"><span class="m">\(h'(x) = 0.03x^{2} - 0.6x\)</span></div><div class="ml-m"><span class="m">\(h'(15) = 0.03 \cdot 15^{2} - 0.6 \cdot 15\)</span></div><div class="ml-m"><span class="m">\(h'(15) = 6.75 - 9\)</span></div><div class="ml-m"><span class="m">\(h'(15) = -2.25\)</span></div></div></li><li><span class="lab">מפרשים את הסימן ואת הגודל</span><div class="ml"><div class="ml-t">הנגזרת שלילית – המסילה יורדת. הגודל 2.25 אומר שעל כל מטר קדימה המסילה יורדת בערך 2.25 מ׳.</div></div></li>
+  </ol>
+  <div class="ans"><b>ד:</b> יורדת 2.25 מ׳ על כל מטר קדימה.</div>
+  <p class="why">הנגזרת שלילית, ולכן המסילה לא עולה. 16.25 הוא הגובה <span class="m">\(h(15)\)</span>, ו־2.25 הוא שיפוע ולא גובה.</p>
+</section>
+
+<footer style="color:var(--muted);font-size:.9rem">פונקציות של פולינומים · פתרונות מלאים: רכבת הרים · <a href="polynomial-lessons-20-coaster-presentation.html">המצגת</a> · <a href="polynomial-lessons-24-coaster-worksheet.html">דף העבודה</a></footer>
+</div>
+</body>
+</html>
