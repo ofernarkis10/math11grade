@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מצגת – התפלגות נורמלית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Layout: 1024×768 class presentation, same engine as the polynomial lessons. Text sections on the right (each "next" adds a section at the bottom, the current one large), the drawing on the left: normal curves, the Φ table and binomial bars (SVG). Basic probability and the binomial distribution are in probability-01. Every normal curve gets small signs (bellTags), one at a time: the peak μ, the width of one σ, then each marked value; each stays 2 s. */
+  :root{--ink:#24345C;--muted:#5D6B86;--line:#DCE4EE;--bg:#EEF3F8;--blue:#24345C;--acc:#7C6CF2;--sand:#E4EAF3;--gold:#FFC845;--green:#1E9E78;--red:#E0533D;--sky:#4FA3F7;--coral:#FF7A59;--teal:#2BB3A3}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:"Rubik","Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
+  header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:var(--blue)}
+  header h1{font-size:19px;margin:0;font-weight:500;color:#fff}
+  header a{color:var(--gold);text-decoration:none;font-size:14px}
+  .wrap{flex:1;min-height:0;display:flex;gap:10px;padding:10px}
+  .panel{flex:0 0 47%;overflow-y:auto;padding-left:6px;scroll-behavior:smooth}
+  .panel::after{content:"";display:block;height:40vh}
+  .stage{flex:1;min-width:0;background:#fff;border-radius:14px;padding:12px 14px;overflow-y:auto;box-shadow:0 1px 0 var(--line)}
+  @media (max-width:700px){body{overflow:auto;display:block}.wrap{flex-direction:column}.panel{flex:none;overflow:visible}.stage{order:-1}}
+
+  ol.items{list-style:none;margin:0;padding:0}
+  ol.items > li{background:#fff;border-radius:12px;box-shadow:0 1px 0 var(--line);cursor:pointer}
+  ol.items > li.cur{cursor:default;margin:30px 0;padding:16px 20px;font-size:17px;line-height:1.65;box-shadow:inset 4px 0 0 var(--acc),0 1px 0 var(--line)}
+  ol.items > li.cur h2{font-size:22px;margin:6px 0 8px;color:var(--blue)}
+  ol.items > li.new{animation:pop .5s ease both}
+  ol.items > li:not(.cur){padding:6px 12px;margin-bottom:6px;font-size:14px;opacity:.6}
+  ol.items > li:not(.cur):hover{opacity:.9}
+  ol.items > li:not(.cur) .body{display:none}
+  ol.items > li:not(.cur) h2{display:inline;font-size:15px;font-weight:500;margin:0 6px 0 0;color:var(--blue)}
+  ol.items > li.ahead{opacity:.35}
+  .chip{display:inline-block;font-size:12px;font-weight:500;border-radius:6px;padding:1px 9px;background:#E4ECF1;color:var(--blue)}
+  li.cur .chip{background:var(--acc);color:#fff}
+  .math{direction:ltr;text-align:left;font-family:"Cambria Math","Times New Roman",serif;font-size:18px;background:var(--bg);border-radius:8px;padding:6px 12px;margin:6px 0}
+  .math div{padding:2px 0}
+  .math bdi{font-family:"Rubik","Segoe UI",Arial,sans-serif;font-size:15px}
+  .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.86em;line-height:1.15;margin:0 2px}
+  .fr > span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  ul.why{margin:4px 0;padding-right:20px}
+  ul.why li{margin:2px 0}
+  .step{margin:8px 0 2px;font-weight:700;color:var(--blue);font-size:16px}
+  .fin .fq{color:#24345C;font-weight:500;font-size:15px;margin:6px 0 2px} .fin .fq:first-child{margin-top:2px}
+  .fin .fh{color:#5D6B86;font-weight:700;font-size:13px;margin-bottom:2px}
+  .ans{background:#E2F6EF;color:#16735F;border-radius:10px;padding:6px 12px;font-weight:700;margin:8px 0}
+  .tip{background:#EEF0FF;border-radius:10px;padding:6px 12px;margin:8px 0}
+  .src{font-size:13px;color:var(--muted)}
+  details{background:var(--bg);border-radius:10px;padding:6px 12px;margin:8px 0}
+  details summary{cursor:pointer;font-weight:700;color:var(--acc)}
+  details[open] summary{margin-bottom:4px}
+  .q{margin:10px 0 2px}
+  .q b.n{display:inline-block;background:var(--acc);color:#fff;border-radius:6px;padding:0 8px;margin-left:6px;font-size:14px}
+  table.sub{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0;direction:rtl}
+  table.sub th{font-size:13px;color:var(--muted);text-align:right;padding:3px 6px;border-bottom:2px solid var(--line);font-weight:500}
+  table.sub td{padding:4px 6px;border-bottom:1px solid #EDF1F6}
+  table.sub td.n{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+  table.sub tr.hi td{background:#FFF4D6}
+  .ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .bar{flex:none;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;padding:7px;flex-wrap:wrap}
+  .bar button{font:inherit;font-size:16px;border:0;border-radius:8px;padding:8px 18px;cursor:pointer;background:var(--sand);color:var(--blue);font-weight:500}
+  .bar button.main{background:var(--acc);color:#fff}
+  .bar button:disabled{opacity:.4;cursor:default}
+  .dots{display:flex;gap:5px;flex-wrap:wrap;max-width:420px;justify-content:center}
+  .dots i{width:10px;height:10px;border-radius:50%;background:#E4DCCF;cursor:pointer}
+  .dots i.on{background:var(--acc)}
+  #cnt{color:var(--muted);min-width:50px;text-align:center}
+
+  /* ---- scene elements ---- */
+  .a{animation:fadeUp .6s ease both;animation-delay:var(--d,0s)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.4s ease forwards;animation-delay:var(--d,0s)}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .grow{animation:grow .7s cubic-bezier(.2,.8,.3,1) both;animation-delay:var(--d,0s);transform-box:fill-box;transform-origin:bottom}
+  @keyframes grow{from{transform:scaleY(0)}to{transform:none}}
+  .stage{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M24 0H0V24' fill='none' stroke='%23DFE7F0'/%3E%3C/svg%3E")}
+  .stage svg{display:block;width:100%;height:auto;font-family:"Rubik","Segoe UI",Arial,sans-serif}
+  .card{background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10);padding:8px 12px;margin:8px 0}
+  .card h3{margin:0 0 4px;font-size:14px;color:var(--muted)}
+  .mcard{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10);padding:8px 14px;margin:8px 0}
+  .mcard .tg{font-size:13px;font-weight:700;color:#fff;border-radius:8px;padding:2px 10px;flex:none}
+  .mcard .f{flex:1;text-align:left;direction:ltr;font-family:"Cambria Math","Times New Roman",serif;font-size:21px;font-weight:700}
+  .types{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .types .card{margin:0}
+  .types b{color:var(--acc)}
+  table.phi{width:100%;border-collapse:collapse;font-size:15px;direction:rtl;background:#fff;border-radius:12px;overflow:hidden}
+  table.phi th,table.phi td{padding:5px 4px;border-bottom:1px solid #EDF1F6;text-align:center;font-variant-numeric:tabular-nums}
+  table.phi th{background:var(--blue);color:#fff;font-weight:500}
+  table.phi tr.hi td{background:#FFF4D6;font-weight:700}
+  table.grid2{width:100%;border-collapse:collapse;font-size:17px;direction:rtl;background:#fff}
+  table.grid2 th,table.grid2 td{border:1px solid var(--line);padding:8px;text-align:center}
+  table.grid2 th{background:#E4ECF1;font-weight:500}
+  table.grid2 td.hi{background:#FFE9A8;font-weight:700}
+  table.grid2 td.hi2{background:#DCD7FF;font-weight:700}
+  .sq{opacity:0;animation:sq 2.7s ease both;animation-delay:var(--d)}
+  @keyframes sq{0%{opacity:0;transform:translateY(6px)}13%{opacity:1;transform:none}87%{opacity:1;transform:none}100%{opacity:0}}
+  .csign{opacity:0;transition:opacity .35s ease} .csign.on{opacity:1}
+  .calc{background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10);padding:8px 12px;margin-top:6px}
+  .crow{display:flex;align-items:center;gap:12px;padding:4px 8px;border-radius:8px}
+  .crow.gen{background:#EEF0FF}
+  .clab{flex:none;width:74px;font-size:13px;font-weight:500;color:#5D6B86}
+  .cf{flex:1;direction:ltr;text-align:left;font-family:"Cambria Math","Times New Roman",serif;font-size:23px;white-space:nowrap}
+  .slot{display:inline-block;min-width:46px;height:1.15em;border-bottom:3px solid #B8C4D6;text-align:center;vertical-align:-.15em;line-height:1.15em;transition:border-color .3s}
+  .slot.full{border-bottom-color:transparent;color:#7C6CF2;font-weight:700;min-width:0;padding:0 1px;transition:min-width .35s ease}
+  .res{opacity:0;transform:translateY(6px);transition:opacity .5s ease,transform .5s ease} .res.on{opacity:1;transform:none}
+  .res.ok.on{background:#E2F6EF}
+  .flyer{position:fixed;left:0;top:0;z-index:50;pointer-events:none;font-family:"Cambria Math","Times New Roman",serif;font-size:23px;font-weight:700;color:#7C6CF2;background:rgba(255,200,69,.45);border-radius:6px;padding:0 3px;transform-origin:0 0;filter:drop-shadow(0 6px 6px rgba(36,52,92,.25))}
+  .axl{opacity:0;transition:opacity .6s ease} .stage.reveal .axl{opacity:1}
+  .calc{display:none} .stage.reveal .calc{display:block}
+  .solpart{display:none} .solpart.on{display:block;animation:fadeUp .6s ease both}
+  .ask{background:#FFF4D6;border-radius:10px;padding:8px 12px;margin:10px 0;font-weight:500}
+  .gate{text-align:center;padding:18px 10px 6px}
+  .gate p{margin:0 0 12px;font-size:17px;color:#24345C;font-weight:500}
+  .gobtn{font:inherit;font-size:20px;font-weight:700;border:0;border-radius:12px;padding:12px 30px;cursor:pointer;background:#7C6CF2;color:#fff;box-shadow:0 6px 0 #5B4BD1;transition:transform .1s}
+  .gobtn:hover{transform:translateY(-1px)} .gobtn:active{transform:translateY(4px);box-shadow:0 2px 0 #5B4BD1}
+  .sp{display:none} .sp.on{display:block;animation:fadeUp .6s ease both}
+  .stage{position:relative}
+  .expl{position:absolute;z-index:40;max-width:440px;background:#fff;border:2px solid #7C6CF2;border-radius:12px;padding:8px 12px;font-size:16px;line-height:1.5;color:#24345C;box-shadow:0 8px 18px rgba(36,52,92,.18);opacity:0;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease;pointer-events:none}
+  .expl.on{opacity:1;transform:none}
+  .expl::after{content:"";position:absolute;left:calc(var(--ax) - 9px);bottom:-11px;border:9px solid transparent;border-top:10px solid #7C6CF2;border-bottom:0}
+  .expl.up::after{bottom:auto;top:-11px;border-top:0;border-bottom:10px solid #7C6CF2}
+  .log .lt{margin:10px 0 4px;animation:fadeUp .5s ease both}
+  .log .lt .ln{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#7C6CF2;color:#fff;font-size:13px;font-weight:700;margin-left:4px}
+  .log .lc{animation:fadeUp .5s ease both}
+  .fin{display:none} .fin.on{display:block;animation:fadeUp .6s ease both}
+  .expl .why,.log .why{display:block;font-size:14px;line-height:1.5;color:#5D6B86;margin-top:4px}
+  .expl .why b,.log .why b{color:#7C6CF2}
+  .stepbar{display:none;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap;white-space:nowrap;margin-top:auto;padding:10px 4px 2px}
+  .stage.reveal{display:flex;flex-direction:column} .stage.reveal > *{flex:none}
+  .stage.reveal .stepbar{display:flex}
+  .stepbar button{font:inherit;font-size:15px;font-weight:500;border:0;border-radius:8px;padding:7px 11px;cursor:pointer;background:#E4EAF3;color:#24345C}
+  .stepbar button[data-sb="next"]{background:#7C6CF2;color:#fff}
+  .stepbar button:disabled{opacity:.4;cursor:default}
+  .stepbar .sbc{color:#5D6B86;font-size:14px;min-width:92px;text-align:center}
+  .log .le{border-radius:10px;padding:2px 6px;transition:background .3s}
+  .log .le.now{background:#F1EEFF;box-shadow:inset -3px 0 0 #7C6CF2}
+  /* the board: the whole presentation is designed at 1024×768 and scaled to fit the window (fit() in the engine) */
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1c2633}
+  body{display:block!important}
+  #app{position:absolute;left:50%;top:50%;width:1024px;height:768px;transform-origin:center;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+  @media (max-width:700px){#app{position:static;transform:none!important;width:auto;height:auto}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <h1>🔔 התפלגות נורמלית</h1>
+  <a href="index.html#probability">→ לרשימת הסתברות והתפלגות נורמלית</a>
+</header>
+<div class="wrap">
+  <section class="panel" id="panel"><ol class="items" id="items"></ol></section>
+  <section class="stage" id="stage"></section>
+</div>
+<div class="bar">
+  <button id="prev">→ הקודם</button>
+  <button id="replay">↻ נגן שוב</button>
+  <div class="dots" id="dots"></div>
+  <span id="cnt"></span>
+  <button id="next" class="main">הבא ←</button>
+</div>
+</div>
+
+<script>
+/* ================= Helpers ================= */
+/* Hebrew words inside left-to-right math are isolated so they keep their order */
+const HB=s=>s.replace(/(^|>)([^<]*)/g,(m,a,b)=>a+b.replace(/[\u0590-\u05FF]+(?: [\u0590-\u05FF\d]+)*/g,w=>'<bdi>'+w+'</bdi>'));
+const LT=x=>`<span class="ltr">${HB(x)}</span>`;
+const A=(d,html,tag='div',cls='')=>`<${tag} class="a ${cls}" style="--d:${d}s">${html}</${tag}>`;
+/* a math block: each expression on its own line, left aligned */
+const MB=(...lines)=>`<div class="math">${lines.map(l=>`<div>${HB(l)}</div>`).join('')}</div>`;
+const FR=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const ST=t=>`<div class="step">${t}</div>`;
+const C={purple:'#7C6CF2',teal:'#2BB3A3',yellow:'#FFC845',navy:'#24345C',coral:'#FF7A59',sky:'#4FA3F7',gray:'#B8C4D6',green:'#1E9E78',red:'#E0533D',soft:'#E4ECF1'};
+const MCARD=(tag,col,f,d)=>A(d,`<span class="tg" style="background:${col}">${tag}</span><span class="f">${f}</span>`,'div','mcard');
+const CARD=(title,html,d)=>A(d,`<h3>${title}</h3>${html}`,'div','card');
+const fx=(v,k=4)=>(+v.toFixed(k)).toString();
+
+/* ---------- dice ---------- */
+const PIPS={1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[2,0],[0,2],[2,2]],5:[[0,0],[2,0],[1,1],[0,2],[2,2]],6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]};
+function die(x,y,n,hi,s=70){
+  let g=`<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="14" fill="${hi?C.yellow:'#fff'}" stroke="${hi?'#D9A300':C.gray}" stroke-width="3"/>`;
+  PIPS[n].forEach(([i,j])=>g+=`<circle cx="${x+s*(.25+.25*i)}" cy="${y+s*(.25+.25*j)}" r="${s*.075}" fill="${C.navy}"/>`);
+  return g;
+}
+function dice(hiSet,caption){
+  let s=`<svg viewBox="0 0 640 260">`;
+  for(let n=1;n<=6;n++){const x=560-(n-1)*100;s+=`<g class="a" style="--d:${.1*n}s">${die(x,40,n,hiSet.includes(n),76)}<text x="${x+38}" y="150" text-anchor="middle" font-size="18" fill="${C.muted||'#5D6B86'}">${n}</text></g>`;}
+  if(caption)s+=`<text x="320" y="210" text-anchor="middle" direction="rtl" font-size="20" font-weight="700" fill="${C.navy}" class="a" style="--d:.9s">${caption}</text>`;
+  return s+'</svg>';
+}
+/* ---------- Venn diagram on a die ---------- */
+function venn(){
+  const pos={1:[100,90],3:[110,200],2:[250,90],4:[250,200],6:[360,145],5:[500,145]};
+  let s=`<svg viewBox="0 0 640 320"><rect x="20" y="20" width="600" height="280" rx="18" fill="#fff" stroke="${C.gray}" stroke-width="2"/>
+  <text x="600" y="48" text-anchor="end" direction="rtl" font-size="16" fill="#5D6B86">מרחב המדגם: 6 תוצאות</text>
+  <g class="a" style="--d:.2s"><circle cx="300" cy="160" r="110" fill="${C.sky}" fill-opacity=".25" stroke="${C.sky}" stroke-width="3"/><text x="250" y="60" font-size="20" font-weight="700" fill="${C.sky}">A: זוגי</text></g>
+  <g class="a" style="--d:.5s"><circle cx="430" cy="160" r="105" fill="${C.coral}" fill-opacity=".25" stroke="${C.coral}" stroke-width="3"/><text x="470" y="60" font-size="20" font-weight="700" fill="${C.coral}">B: גדול מ־4</text></g>`;
+  Object.entries(pos).forEach(([n,[x,y]])=>s+=`<text class="a" style="--d:.8s" x="${x}" y="${y}" text-anchor="middle" font-size="30" font-weight="700" fill="${C.navy}">${n}</text>`);
+  s+=`<text class="a" style="--d:1s" x="360" y="190" text-anchor="middle" font-size="14" fill="${C.navy}">A∩B</text>`;
+  return s+'</svg>';
+}
+/* ---------- 6×6 grid of two dice ---------- */
+function grid36(hiFn,label){
+  let s=`<svg viewBox="0 0 640 400">`;const x0=150,y0=40,c=48;
+  for(let i=1;i<=6;i++){s+=`<text x="${x0+(i-.5)*c}" y="${y0-10}" text-anchor="middle" font-size="16" font-weight="700" fill="${C.sky}">${i}</text><text x="${x0-16}" y="${y0+(i-.5)*c+6}" text-anchor="middle" font-size="16" font-weight="700" fill="${C.coral}">${i}</text>`;}
+  for(let r=1;r<=6;r++)for(let k=1;k<=6;k++){const h=hiFn(r,k);
+    s+=`<rect class="a" style="--d:${(r+k)*.04}s" x="${x0+(k-1)*c+2}" y="${y0+(r-1)*c+2}" width="${c-4}" height="${c-4}" rx="7" fill="${h?C.yellow:'#fff'}" stroke="${h?'#D9A300':'#DCE4EE'}"/><text class="a" style="--d:${(r+k)*.04}s" x="${x0+(k-.5)*c}" y="${y0+(r-.5)*c+5}" text-anchor="middle" font-size="12" fill="#5D6B86" direction="ltr">${k},${r}</text>`;}
+  s+=`<text x="${x0+3*c}" y="${y0+6*c+34}" text-anchor="middle" direction="rtl" font-size="17" font-weight="700" fill="${C.navy}">${label}</text>`;
+  s+=`<text x="${x0+6*c+20}" y="${y0+20}" direction="rtl" font-size="14" fill="${C.sky}">← קובייה ראשונה</text><text x="${x0+6*c+20}" y="${y0+44}" direction="rtl" font-size="14" fill="${C.coral}">↓ קובייה שנייה</text>`;
+  return s+'</svg>';
+}
+/* ---------- tree diagram (top-down, two levels) ----------
+   t = {root, l1:[{n,p}], l2:[[{n,p},{n,p}],[...]], leaf:[...4 texts], hi:[leaf indexes], d} */
+function tree(t){
+  const X1=[460,180],X2=[540,380,260,100],Y0=36,Y1=150,Y2=268;
+  let s=`<svg viewBox="0 0 640 360">`;
+  const node=(x,y,txt,col,dd)=>`<g class="a" style="--d:${dd}s"><rect x="${x-56}" y="${y-18}" width="112" height="36" rx="10" fill="#fff" stroke="${col}" stroke-width="2.5"/><text x="${x}" y="${y+6}" text-anchor="middle" direction="rtl" font-size="16" font-weight="700" fill="${C.navy}">${txt}</text></g>`;
+  const edge=(x1,y1,x2,y2,p,hi,dd)=>`<line class="draw" pathLength="1" style="--d:${dd}s" x1="${x1}" y1="${y1+18}" x2="${x2}" y2="${y2-18}" stroke="${hi?C.purple:C.gray}" stroke-width="${hi?5:3}"/><g class="a" style="--d:${dd+.4}s"><rect x="${(x1+x2)/2-30}" y="${(y1+y2)/2-13}" width="60" height="26" rx="8" fill="${hi?C.purple:'#fff'}" stroke="${hi?C.purple:'#DCE4EE'}"/><text x="${(x1+x2)/2}" y="${(y1+y2)/2+6}" text-anchor="middle" direction="ltr" font-size="15" font-weight="700" fill="${hi?'#fff':C.navy}">${p}</text></g>`;
+  const hi=t.hi||[];
+  s+=node(320,Y0,t.root,C.navy,.05);
+  t.l1.forEach((a,i)=>{const h=hi.some(k=>Math.floor(k/2)===i);s+=edge(320,Y0,X1[i],Y1,a.p,h,.2+i*.1)+node(X1[i],Y1,a.n,C.sky,.4+i*.1);
+    t.l2[i].forEach((b,j)=>{const k=i*2+j,hh=hi.includes(k);s+=edge(X1[i],Y1,X2[k],Y2,b.p,hh,.8+k*.1)+node(X2[k],Y2,b.n,C.coral,1+k*.1);
+      if(t.leaf)s+=`<text class="a" style="--d:${1.3+k*.1}s" x="${X2[k]}" y="${Y2+48}" text-anchor="middle" direction="ltr" font-size="15" font-weight="${hh?700:500}" fill="${hh?C.purple:'#5D6B86'}">${t.leaf[k]}</text>`;});});
+  return s+'</svg>';
+}
+/* ---------- binomial bars ---------- */
+const nCk=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r;};
+const binP=(n,p,k)=>nCk(n,k)*p**k*(1-p)**(n-k);
+function bars(n,p,hi=[],title=''){
+  const W=640,H=330,x0=60,x1=600,yb=270,ps=[...Array(n+1)].map((_,k)=>binP(n,p,k)),mx=Math.max(...ps);
+  const bw=(x1-x0)/(n+1);
+  let s=`<svg viewBox="0 0 ${W} ${H}"><line x1="${x0-10}" y1="${yb}" x2="${x1+10}" y2="${yb}" stroke="${C.navy}" stroke-width="2"/>`;
+  if(title)s+=`<text x="${W/2}" y="24" text-anchor="middle" direction="rtl" font-size="17" font-weight="700" fill="${C.navy}">${title}</text>`;
+  ps.forEach((v,k)=>{const h=v/mx*200,x=x0+k*bw+bw*.15,w=bw*.7,on=hi.includes(k);
+    s+=`<rect class="grow" style="--d:${.1+k*.08}s" x="${x}" y="${yb-h}" width="${w}" height="${h}" rx="6" fill="${on?C.purple:C.gray}"/>
+    <text class="a" style="--d:${.5+k*.08}s" x="${x+w/2}" y="${yb-h-8}" text-anchor="middle" font-size="${n>6?12:15}" font-weight="700" fill="${on?C.purple:'#5D6B86'}">${v.toFixed(3)}</text>
+    <text x="${x+w/2}" y="${yb+24}" text-anchor="middle" font-size="16" fill="${C.navy}">${k}</text>`;});
+  s+=`<text x="${W/2}" y="${yb+52}" text-anchor="middle" direction="rtl" font-size="15" fill="#5D6B86">מספר ההצלחות k  ·  n = ${n},  p = ${p}</text>`;
+  return s+'</svg>';
+}
+/* ---------- normal curve ----------
+   o = {mu, s, shade:[[za,zb,color]], pct:true, marks:[[z,label,color]], d, unit} ; z values from -3.5 to 3.5 */
+const PHI=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2);let p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p;};
+function bell(o){
+  const X=z=>40+(z+3.5)/7*560,Y=z=>250-195*Math.exp(-z*z/2);
+  let s=`<svg viewBox="0 0 640 ${o.pct?330:310}">`;
+  (o.shade||[]).forEach(([a,b,c],i)=>{a=Math.max(a,-3.5);b=Math.min(b,3.5);let p=`M${X(a)},250 `;for(let z=a;z<=b+1e-9;z+=.02)p+=`L${X(z).toFixed(1)},${Y(z).toFixed(1)} `;p+=`L${X(b)},${Y(b)} L${X(b)},250 Z`;
+    s+=`<path class="a" style="--d:${.9+i*.25}s" d="${p}" fill="${c}" fill-opacity=".55"/>`;});
+  let p='';for(let z=-3.5;z<=3.5001;z+=.02)p+=(p?'L':'M')+X(z).toFixed(1)+','+Y(z).toFixed(1)+' ';
+  s+=`<line x1="30" y1="250" x2="610" y2="250" stroke="${C.navy}" stroke-width="2"/><path class="draw" pathLength="1" d="${p}" fill="none" stroke="${C.navy}" stroke-width="3.5"/>`;
+  for(let k=-3;k<=3;k++){s+=`<line x1="${X(k)}" y1="${k===0?Y(0):250}" x2="${X(k)}" y2="258" stroke="${k===0?C.purple:C.gray}" stroke-width="${k===0?2.5:1.5}" ${k===0?'stroke-dasharray="6 4"':''}/>`;
+    if(o.mu!==undefined)s+=`<text class="${o.hideAx?'axl':''}" x="${X(k)}" y="276" text-anchor="middle" font-size="15" font-weight="700" fill="${C.navy}">${fx(o.mu+k*o.s,2)}</text>`;
+    s+=`<text class="${o.hideAx?'axl':''}" x="${X(k)}" y="${o.mu!==undefined?296:276}" text-anchor="middle" direction="ltr" font-size="13" fill="#5D6B86">${k===0?'μ':(k>0?'μ+':'μ−')+(Math.abs(k)===1?'':Math.abs(k))+(k===0?'':'σ')}</text>`;}
+  if(o.pct){const P=[[-.5,'34.13%',215],[.5,'34.13%',215],[-1.5,'13.59%',235],[1.5,'13.59%',235],[-2.5,'2.14%',244],[2.5,'2.14%',244],[-3.3,'0.13%',236],[3.3,'0.13%',236]];
+    P.forEach(([z,t,y],i)=>s+=`<text class="a" style="--d:${1.2+i*.08}s" x="${X(z)}" y="${y}" text-anchor="middle" font-size="${Math.abs(z)>2?11:15}" font-weight="700" fill="${C.navy}">${t}</text>`);
+    s+=`<text x="320" y="322" text-anchor="middle" direction="rtl" font-size="14" fill="#5D6B86">האחוזים בכל רצועה ברוחב סטיית תקן אחת</text>`;}
+  (o.marks||[]).forEach(([z,lab,c],i)=>{s+=`<g class="a" style="--d:${1.4+i*.2}s"><line x1="${X(z)}" y1="40" x2="${X(z)}" y2="250" stroke="${c}" stroke-width="3"/><rect x="${X(z)-48}" y="14" width="96" height="28" rx="8" fill="${c}"/><text x="${X(z)}" y="34" text-anchor="middle" direction="ltr" font-size="15" font-weight="700" fill="#fff">${lab}</text></g>`;});
+  (o.notes||[]).forEach(([x,y,t,c],i)=>s+=`<text class="a" style="--d:${1.6+i*.2}s" x="${x}" y="${y}" text-anchor="middle" direction="rtl" font-size="17" font-weight="700" fill="${c||C.purple}">${t}</text>`);
+  if(o.tags!==false) s+=bellTags(o,X,Y);
+  if(o.extra) s+=o.extra(X,Y);
+  return s+'</svg>';
+}
+/* small signs that point at the important values of the curve, one at a time in the order of the explanation:
+   the peak μ, then the width of one σ, then each marked value. Each sign is a box with an arrow to the value; it stays
+   2 seconds, fades out, and only then the next one appears (CSS .sq). The peak sign picks a spot clear of the value banners. */
+const SQ_START=1.9, SQ_STEP=2.7;   /* slide 8 has its own sequence (playCalc) */    /* 0.35 s in + 2 s hold + 0.35 s out */
+function sqArrow(x1,y1,x2,y2,c){
+  const ang=Math.atan2(y2-y1,x2-x1), L=10, W=6, bx=x2-L*Math.cos(ang), by=y2-L*Math.sin(ang);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="2.2"/>`+
+    `<path d="M${x2},${y2} L${bx+W*Math.sin(ang)},${by-W*Math.cos(ang)} L${bx-W*Math.sin(ang)},${by+W*Math.cos(ang)} Z" fill="${c}"/>`;
+}
+function sqSign(cx,cy,l1,l2,c,tx,ty,d,extra=''){
+  const w=Math.max(l1.length*7+22,l2.length*8.2+22), h=38, dx=tx-cx, dy=ty-cy;
+  const k=Math.min(dx?(w/2)/Math.abs(dx):1e9, dy?(h/2)/Math.abs(dy):1e9), ex=cx+dx*k, ey=cy+dy*k;
+  return `<g class="sq" style="--d:${d.toFixed(2)}s">${extra}${sqArrow(ex,ey,tx,ty,c)}
+    <rect x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" rx="9" fill="#fff" stroke="${c}" stroke-width="2"/>
+    <text x="${cx}" y="${cy-4}" text-anchor="middle" direction="rtl" font-size="12" font-weight="700" fill="${c}">${l1}</text>
+    <text x="${cx}" y="${cy+13}" text-anchor="middle" direction="ltr" font-size="14" font-weight="700" fill="${C.navy}">${l2}</text></g>`;
+}
+function bellTags(o,X,Y,start=SQ_START){
+  const has=o.mu!==undefined, mu=has?fx(o.mu,2):'', sg=has?fx(o.s,3):'';
+  const marks=o.marks||[], marksX=marks.map(m=>X(m[0]));
+  let g='', d=start;
+  /* 1. the peak: top row clear of the value banners, or a second row clear of their lines */
+  const spots=[[320,25,118],[195,25,118],[445,25,118],[380,77,104],[260,77,104]];
+  const spot=spots.find(([x,y,w])=>marksX.every(mx=>Math.abs(mx-x)>(y<50?w/2+52:w/2+6)));
+  if(spot){ g+=sqSign(spot[0],spot[1],'השיא · הממוצע',has?'μ = '+mu:'μ',C.purple,X(0),Y(0)-3,d,
+      `<circle cx="${X(0)}" cy="${Y(0)}" r="5" fill="${C.purple}" stroke="#fff" stroke-width="2"/>`); d+=SQ_STEP; }
+  /* 2. σ: the two-headed measure from μ to μ+σ inside the curve, and a sign pointing at it */
+  { const y=Y(1)+34, x0=X(0)+5, x1=X(1)-5, ah=7, mx=(x0+x1)/2;
+    const meas=`<line x1="${X(1)}" y1="${Y(1)}" x2="${X(1)}" y2="${y}" stroke="${C.teal}" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <circle cx="${X(1)}" cy="${Y(1)}" r="4.5" fill="${C.teal}" stroke="#fff" stroke-width="2"/>
+      <line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${C.teal}" stroke-width="2.5"/>
+      <path d="M${x0},${y} l${ah},-${ah*.6} l0,${ah*1.2} Z M${x1},${y} l-${ah},-${ah*.6} l0,${ah*1.2} Z" fill="${C.teal}"/>`;
+    g+=sqSign(mx,y-46,'סטיית התקן',has?'σ = '+sg:'σ',C.teal,mx,y-5,d,meas); d+=SQ_STEP; }
+  /* 3. each marked value: a sign on the inner side of its line, arrow to the value on the axis */
+  marks.forEach(([z,lab,c])=>{
+    const dir=z>0?1:-1, cx=Math.min(570,Math.max(70,X(z)-dir*82)), cy=Math.min(214,Y(z)+(250-Y(z))*.45);
+    g+=sqSign(cx,cy,'הערך המסומן',lab,c,X(z),247,d); d+=SQ_STEP; });
+  return g;
+}
+/* ---------- slide 8: the calculation builds from the graph ----------
+   The formula starts with blank lines. One sign at a time points at a value on the graph (x = 40, z = −1, x = 70, z = 2);
+   after 2 s its value flies from the sign into its blank and the sign disappears. Then the solution lines appear,
+   and at the end the μ and σ signs confirm the result on the graph. */
+const BX=z=>40+(z+3.5)/7*560, BY=z=>250-195*Math.exp(-z*z/2);
+function calcSign(id,cx,cy,l1,pre,val,c,tx,ty){
+  const w=Math.max(l1.length*7+24,(pre+val).length*9+26), h=40, dx=tx-cx, dy=ty-cy;
+  const k=Math.min(dx?(w/2)/Math.abs(dx):1e9, dy?(h/2)/Math.abs(dy):1e9);
+  return `<g class="csign" id="${id}">${sqArrow(cx+dx*k,cy+dy*k,tx,ty,c)}
+    <rect x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" rx="9" fill="#fff" stroke="${c}" stroke-width="2"/>
+    <text x="${cx}" y="${cy-5}" text-anchor="middle" direction="rtl" font-size="12" font-weight="700" fill="${c}">${l1}</text>
+    <text x="${cx}" y="${cy+14}" text-anchor="middle" direction="ltr" font-size="16" font-weight="700" fill="${C.navy}">${pre}<tspan class="val">${val}</tspan></text></g>`;
+}
+const calcSigns=()=>calcSign('cs1',322,205,'הערך x','','40',C.sky,BX(-1),247)
+  +calcSign('cs2',150,140,'15.87% מתחת','z = ','−1',C.sky,BX(-1.5),236)
+  +calcSign('cs3',400,205,'הערך x','','70',C.coral,BX(2),247)
+  +calcSign('cs4',520,150,'2.28% מעל','z = ','2',C.coral,BX(2.4),243);
+const STEPBAR=`<div class="stepbar"><button type="button" data-sb="prev">→ שלב קודם</button><button type="button" data-sb="again">↻ שוב</button>
+  <button type="button" data-sb="pause">⏸ עצירה</button><button type="button" data-sb="next">שלב הבא ←</button><span class="sbc"></span></div>`;
+const CALC_HTML=`<div class="calc a" style="--d:1.6s">
+  <div class="crow gen"><span class="clab">הנוסחה</span><span class="cf">x = μ + z·σ</span></div>
+  <div class="crow"><span class="clab">ערך ראשון</span><span class="cf"><span class="slot" id="sx1"></span> = μ + (<span class="slot" id="sz1"></span>)·σ</span></div>
+  <div class="crow"><span class="clab">ערך שני</span><span class="cf"><span class="slot" id="sx2"></span> = μ + (<span class="slot" id="sz2"></span>)·σ</span></div>
+  <div class="crow res" id="cr1"><span class="clab">מחסירים</span><span class="cf">70 − 40 = 2σ − (−σ)  ⇒  3σ = 30</span></div>
+  <div class="crow res" id="cr2"><span class="clab"></span><span class="cf">σ = 10</span></div>
+  <div class="crow res ok" id="cr3"><span class="clab">מציבים</span><span class="cf">μ = 40 + σ = 50</span></div></div>
+${STEPBAR}`;
+const GATE_HTML=`<div class="gate a" style="--d:1.2s"><p>קראו את השאלה ודברו עליה: איך עונים?</p><button type="button" class="gobtn">▶ הצגת הפתרון</button></div>`;
+let CT=[];
+/* gated slides: the question first; the button reveals the axis labels, the calculation and the solution text, then plays */
+function openGate(stage,i){
+  const g=stage.querySelector('.gate'); if(g) g.remove();
+  stage.classList.add('reveal');
+  const sp=items.querySelector('li.cur .solpart'); if(sp) sp.classList.add('on');
+  const a=items.querySelector('li.cur .ask'); if(a) a.style.display='none';
+  STEPS[i].play(stage);
+}
+/* the steps of the calculation. Before each action an explanation sign appears with an arrow to where the action
+   happens (4.5 s: the action, why this action, and its goal; then it goes), and the same explanation is added to the log on the right; after the action,
+   its calculation line is added under it. */
+const W=(act,why,goal)=>`<b>${act}</b><span class="why"><b>המטרה:</b> ${goal}<br><b>למה:</b> ${why}</span>`;
+const CALC_STEPS=[
+  {intro:true,
+   text:`<b>מה נתון?</b><span class="why">זמני הנסיעה מתפלגים נורמלית. 15.87% נוסעים פחות מ־40 דקות, ו־2.28% נוסעים יותר מ־70 דקות. את ${LT('μ')} ואת ${LT('σ')} לא יודעים – אותם צריך למצוא.</span>
+   <b>הדרך לפתרון:</b><span class="why">1. מהאחוזים מוצאים את ${LT('z')} של כל ערך, לפי כלל האחוזים.<br>2. מציבים כל ערך ואת ה־${LT('z')} שלו בנוסחה ${LT('x = μ + z·σ')}, ומקבלים שתי משוואות.<br>3. פותרים את מערכת המשוואות ומוצאים את ${LT('μ')} ואת ${LT('σ')}.</span>`},
+  {sign:'cs1',slot:'sx1',calc:['x = 40'],
+   text:W(`הערך הראשון הוא 40 דקות. מציבים אותו במקום ${LT('x')}.`,
+     `הנוסחה ${LT('x = μ + z·σ')} מקשרת בין ערך לבין המיקום שלו בפעמון, וכך הנעלמים ${LT('μ')} ו־${LT('σ')} נכנסים לחישוב.`,
+     `לכתוב משוואה ראשונה עם ${LT('μ')} ו־${LT('σ')}.`)},
+  {sign:'cs2',slot:'sz1',calc:['40 = μ + (−1)·σ','μ − σ = 40'],
+   text:W(`מתחת ל־40 יש 15.87%. לפי כלל האחוזים זה השטח מתחת ל־${LT('μ − σ')}, ולכן ${LT('z = −1')}.`,
+     `את ${LT('z')} אפשר לדעת מהאחוזים בלבד, בלי לדעת את ${LT('μ')} ואת ${LT('σ')}.`,
+     `להשלים את המשוואה הראשונה.`)},
+  {sign:'cs3',slot:'sx2',calc:['x = 70'],
+   text:W(`הערך השני הוא 70 דקות. מציבים אותו בשורה השנייה.`,
+     `יש שני נעלמים, ${LT('μ')} ו־${LT('σ')}, ולכן משוואה אחת לא מספיקה.`,
+     `לכתוב משוואה שנייה.`)},
+  {sign:'cs4',slot:'sz2',calc:['70 = μ + 2·σ','μ + 2σ = 70'],
+   text:W(`מעל 70 יש 2.28%. זה השטח מעל ${LT('μ + 2σ')}, ולכן ${LT('z = 2')}.`,
+     `כמו בערך הראשון: את ${LT('z')} מוצאים מהאחוזים.`,
+     `להשלים את המשוואה השנייה, וכך יש מערכת של שתי משוואות.`)},
+  {row:'cr1',calc:['70 − 40 = 2σ − (−σ)','3σ = 30'],
+   text:W(`מחסירים את המשוואה הראשונה מהשנייה.`,
+     `בשתי המשוואות יש ${LT('μ')} אחד בדיוק, ולכן בחיסור הוא מתבטל.`,
+     `לקבל משוואה עם נעלם אחד בלבד, ${LT('σ')}.`)},
+  {row:'cr2',calc:['σ = 30 : 3 = 10'],
+   text:W(`מחלקים את שני האגפים ב־3.`,
+     `${LT('σ')} מוכפל ב־3, וחילוק מבטל את הכפל.`,
+     `לבודד את ${LT('σ')} ולמצוא את סטיית התקן.`)},
+  {row:'cr3',calc:['μ = 40 + σ = 40 + 10 = 50'],
+   text:W(`מציבים ${LT('σ = 10')} במשוואה הראשונה, ${LT('μ − σ = 40')}.`,
+     `עכשיו ${LT('σ')} ידוע, ונשאר במשוואה רק הנעלם ${LT('μ')}.`,
+     `למצוא את הממוצע.`)},
+  {check:true,
+   text:W(`בודקים על הגרף.`,
+     `הממוצע חייב להיות באמצע הפעמון, וסטיית התקן היא המרחק מהממוצע עד ${LT('μ + σ')}.`,
+     `לוודא שהתשובה מתאימה לנתונים: 40 הוא ${LT('μ − σ')} ו־70 הוא ${LT('μ + 2σ')}.`)}
+];
+
+/* ---------- slide 2: the percent rule — within one σ of μ, and above μ+σ ---------- */
+const calcSigns2=()=>calcSign('pa1',140,150,'הרצועה משמאל','','34.13',C.sky,BX(-.5),198)
+  +calcSign('pa2',500,150,'הרצועה מימין','','34.13',C.sky,BX(.5),198)
+  +calcSign('pb1',470,85,'מעל הממוצע','','50',C.coral,BX(0)+3,120)
+  +calcSign('pb2',500,150,'הרצועה מימין','','34.13',C.purple,BX(.5),198);
+const CALC2_HTML=`<div class="calc a" style="--d:1.6s">
+  <div class="crow gen"><span class="clab">א. מחברים</span><span class="cf">P(μ − σ &lt; X &lt; μ + σ)</span></div>
+  <div class="crow"><span class="clab">מציבים</span><span class="cf">= <span class="slot" id="va1"></span>% + <span class="slot" id="va2"></span>%</span></div>
+  <div class="crow res ok" id="vr1"><span class="clab"></span><span class="cf">= 68.26%</span></div>
+  <div class="crow gen"><span class="clab">ב. מחסירים</span><span class="cf">P(X &gt; μ + σ)</span></div>
+  <div class="crow"><span class="clab">מציבים</span><span class="cf">= <span class="slot" id="vb1"></span>% − <span class="slot" id="vb2"></span>%</span></div>
+  <div class="crow res ok" id="vr2"><span class="clab"></span><span class="cf">= 15.87%</span></div></div>
+${STEPBAR}`;
+const CALC2_STEPS=[
+  {intro:true,
+   text:`<b>מה נתון?</b><span class="why">כלל האחוזים: בכל התפלגות נורמלית האחוז בכל רצועה ברוחב ${LT('σ')} קבוע – 34.13%, 13.59%, 2.14%, 0.13% – והפעמון סימטרי, 50% מכל צד של ${LT('μ')}. מחפשים: א. כמה אחוזים בין ${LT('μ − σ')} ל־${LT('μ + σ')}; ב. כמה אחוזים מעל ${LT('μ + σ')}.</span>
+   <b>הדרך לפתרון:</b><span class="why">1. מסמנים בגרף את השטח המבוקש בכל סעיף.<br>2. בסעיף א מחברים את שתי הרצועות שבתוך השטח.<br>3. בסעיף ב מתחילים מהחצי שמעל הממוצע ומורידים את הרצועה שבין ${LT('μ')} ל־${LT('μ + σ')}.</span>`},
+  {sign:'pa1',slot:'va1',calc:['μ − σ ↔ μ :  34.13%'],
+   text:W(`לוקחים את הרצועה בין ${LT('μ − σ')} ל־${LT('μ')}: 34.13%.`,
+     `השטח המבוקש בנוי משתי רצועות, ואת האחוז של כל רצועה נותן כלל האחוזים.`,
+     `להתחיל לבנות את השטח מהחלק השמאלי שלו.`)},
+  {sign:'pa2',slot:'va2',calc:['μ ↔ μ + σ :  34.13%'],
+   text:W(`מוסיפים את הרצועה בין ${LT('μ')} ל־${LT('μ + σ')}: גם בה 34.13%.`,
+     `הפעמון סימטרי, ולכן הרצועה מימין לממוצע שווה לרצועה משמאלו.`,
+     `לכסות את כל השטח שבין ${LT('μ − σ')} ל־${LT('μ + σ')}.`)},
+  {row:'vr1',calc:['34.13% + 34.13% = 68.26%'],
+   text:W(`מחברים: ${LT('34.13% + 34.13% = 68.26%')}.`,
+     `שטח הוא אחוז, ושטחים של חלקים שלא חופפים מתחברים.`,
+     `לקבל את האחוז בטווח של סטיית תקן אחת מהממוצע – בערך שני שלישים.`)},
+  {sign:'pb1',slot:'vb1',calc:['P(X > μ) = 50%'],
+   text:W(`בסעיף ב מתחילים מ־50%: כל מה שמעל הממוצע.`,
+     `מעל ${LT('μ + σ')} יש שלוש רצועות קטנות. קל יותר לקחת את כל החצי ולהוריד ממנו את מה שלא צריך.`,
+     `להתחיל מחלק ידוע שמכיל את השטח המבוקש.`)},
+  {sign:'pb2',slot:'vb2',calc:['μ ↔ μ + σ :  34.13%'],
+   text:W(`מורידים את הרצועה בין ${LT('μ')} ל־${LT('μ + σ')}: 34.13%.`,
+     `הרצועה הזאת נמצאת מעל הממוצע אבל מתחת ל־${LT('μ + σ')}, ולכן היא לא חלק מהשטח המבוקש.`,
+     `להשאיר רק את מה שמעל ${LT('μ + σ')}.`)},
+  {row:'vr2',calc:['50% − 34.13% = 15.87%'],
+   text:W(`מחשבים: ${LT('50% − 34.13% = 15.87%')}.`,
+     `חיסור שטחים: מהחצי מורידים את החלק שאינו בשטח המבוקש.`,
+     `לקבל את האחוז מעל ${LT('μ + σ')}.`)},
+  {check:true,
+   text:W(`בודקים על הגרף.`,
+     `68.26% הם בערך שני שלישים מהפעמון, ו־15.87% הם בערך שישית – זה מתאים לגודל השטחים בציור.`,
+     `לוודא שהתשובות הגיוניות ולזכור אותן: 15.87% (ובאותו אופן 2.28% מעל ${LT('μ + 2σ')}) מופיעים בהרבה שאלות.`)}
+];
+const chk2=()=>sqSign(320,130,'השטח הכחול','68.26%',C.sky,BX(0),186,0)+sqSign(520,150,'השטח הכתום','15.87%',C.coral,BX(1.45),222,2.7);
+
+/* ---------- slide 3: z-score both ways (μ = 73, σ = 8): x = 85 → z, and z = −1 → x ---------- */
+const sigma3=()=>{ const y=232, x0=BX(0)+4, x1=BX(1)-4, ah=7;
+  return `<g><line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${C.teal}" stroke-width="2.5"/>
+    <path d="M${x0},${y} l${ah},-${ah*.6} l0,${ah*1.2} Z M${x1},${y} l-${ah},-${ah*.6} l0,${ah*1.2} Z" fill="${C.teal}"/></g>`; };
+const calcSigns3=()=>sigma3()
+  +calcSign('ta1',540,150,'הציון x','','85',C.purple,BX(1.5),247)
+  +calcSign('ta2',320,125,'הממוצע','μ = ','73',C.navy,BX(0),60)
+  +calcSign('ta3',360,180,'סטיית התקן','σ = ','8',C.teal,BX(.5),226)
+  +calcSign('tb1',110,150,'ציון התקן','z = ','−1',C.coral,BX(-1),247)
+  +calcSign('tb2',320,125,'הממוצע','μ = ','73',C.navy,BX(0),60)
+  +calcSign('tb3',360,180,'סטיית התקן','σ = ','8',C.teal,BX(.5),226);
+const CALC3_HTML=`<div class="calc a" style="--d:1.6s">
+  <div class="crow gen"><span class="clab">א. מ־x ל־z</span><span class="cf">z = ${FR('x − μ','σ')}</span></div>
+  <div class="crow"><span class="clab">מציבים</span><span class="cf">z = ${FR('<span class="slot" id="ua1"></span> − <span class="slot" id="ua2"></span>','<span class="slot" id="ua3"></span>')}</span></div>
+  <div class="crow res ok" id="ur1"><span class="clab"></span><span class="cf">z = ${FR('12','8')} = 1.5</span></div>
+  <div class="crow gen"><span class="clab">ב. מ־z ל־x</span><span class="cf">x = μ + z·σ</span></div>
+  <div class="crow"><span class="clab">מציבים</span><span class="cf">x = <span class="slot" id="ub2"></span> + (<span class="slot" id="ub1"></span>)·<span class="slot" id="ub3"></span></span></div>
+  <div class="crow res ok" id="ur2"><span class="clab"></span><span class="cf">x = 73 − 8 = 65</span></div></div>
+${STEPBAR}`;
+const CALC3_STEPS=[
+  {intro:true,
+   text:`<b>מה נתון?</b><span class="why">במבחן הארצי הממוצע הוא ${LT('μ = 73')} וסטיית התקן היא ${LT('σ = 8')}. בסעיף א נתון ציון, ${LT('x = 85')}, ומחפשים את ציון התקן ${LT('z')}. בסעיף ב נתון ציון תקן, ${LT('z = −1')}, ומחפשים את הציון ${LT('x')}.</span>
+   <b>הדרך לפתרון:</b><span class="why">1. בסעיף א מציבים את ${LT('x')}, ${LT('μ')} ו־${LT('σ')} בנוסחת ציון התקן ומחשבים.<br>2. בסעיף ב משתמשים בנוסחה ההפוכה ${LT('x = μ + z·σ')}: מציבים את ${LT('z')}, ${LT('μ')} ו־${LT('σ')}.<br>3. בודקים על הגרף שהתוצאות במקום הנכון.</span>`},
+  {sign:'ta1',slot:'ua1',calc:['x = 85'],
+   text:W(`מציבים את הציון 85 במקום ${LT('x')}.`,
+     `ציון התקן מודד את המרחק של הציון הזה מהממוצע, ולכן מתחילים מהציון עצמו.`,
+     `לחשב כמה הציון 85 רחוק מהממוצע.`)},
+  {sign:'ta2',slot:'ua2',calc:['μ = 73','x − μ = 85 − 73 = 12'],
+   text:W(`מציבים את הממוצע 73 במקום ${LT('μ')}.`,
+     `ההפרש ${LT('x − μ')} אומר כמה נקודות הציון מעל הממוצע (או מתחתיו).`,
+     `לקבל את המרחק מהממוצע בנקודות: 12.`)},
+  {sign:'ta3',slot:'ua3',calc:['σ = 8'],
+   text:W(`מציבים את סטיית התקן 8 במכנה.`,
+     `${LT('z')} סופר את המרחק ביחידות של סטיית תקן, ולכן מחלקים ב־${LT('σ')}.`,
+     `להפוך 12 נקודות למספר סטיות תקן.`)},
+  {row:'ur1',calc:['z = 12 : 8 = 1.5'],
+   text:W(`מחלקים: ${LT('12 : 8 = 1.5')}.`,
+     `12 נקודות הן סטיית תקן אחת (8) ועוד חצי (4).`,
+     `לקבל את ציון התקן של 85: הוא 1.5 סטיות תקן מעל הממוצע.`)},
+  {sign:'tb1',slot:'ub1',calc:['z = −1'],
+   text:W(`בסעיף ב מציבים את ציון התקן ${LT('−1')} במקום ${LT('z')}.`,
+     `כאן ${LT('z')} נתון ו־${LT('x')} לא, ולכן משתמשים בנוסחה ההפוכה, שבה ${LT('x')} כבר מבודד.`,
+     `לדעת כמה סטיות תקן זזים מהממוצע, ולאיזה כיוון: סטיית תקן אחת למטה.`)},
+  {sign:'tb2',slot:'ub2',calc:['μ = 73'],
+   text:W(`מציבים את הממוצע 73 במקום ${LT('μ')}.`,
+     `ציון התקן נמדד מהממוצע, ולכן נקודת ההתחלה היא הממוצע.`,
+     `לדעת מאיפה מתחילים לזוז.`)},
+  {sign:'tb3',slot:'ub3',calc:['σ = 8','x = 73 + (−1)·8'],
+   text:W(`מציבים את סטיית התקן 8 במקום ${LT('σ')}.`,
+     `כל יחידה של ${LT('z')} שווה סטיית תקן אחת, כלומר 8 נקודות.`,
+     `להשלים את הנוסחה ולקבל תרגיל חשבון.`)},
+  {row:'ur2',calc:['x = 73 − 8 = 65'],
+   text:W(`מחשבים: ${LT('73 + (−1)·8 = 73 − 8 = 65')}.`,
+     `${LT('z')} שלילי, ולכן יורדים מהממוצע: מחסירים סטיית תקן אחת.`,
+     `לקבל את הציון שמתאים לציון התקן ${LT('−1')}.`)},
+  {check:true,
+   text:W(`בודקים על הגרף.`,
+     `85 צריך להיות בין ${LT('μ + σ = 81')} לבין ${LT('μ + 2σ = 89')}, ו־65 צריך להיות בדיוק ב־${LT('μ − σ')}.`,
+     `לוודא ששתי התשובות במקום הנכון בפעמון.`)}
+];
+/* ---------- slide 5: percent between two values (μ = 73, σ = 8, between 65 and 89) ---------- */
+const calcSigns5=()=>sigma3()
+  +calcSign('ga1',110,150,'הגבול התחתון','','65',C.sky,BX(-1),247)
+  +calcSign('ga2',320,125,'הממוצע','μ = ','73',C.navy,BX(0),60)
+  +calcSign('ga3',380,178,'סטיית התקן','σ = ','8',C.teal,BX(.5),226)
+  +calcSign('gb1',565,150,'הגבול העליון','','89',C.coral,BX(2),247);
+const CALC5_HTML=`<div class="calc a" style="--d:1.6s">
+  <div class="crow gen"><span class="clab">ציון תקן</span><span class="cf">z = ${FR('x − μ','σ')}</span></div>
+  <div class="crow"><span class="clab">הגבול 65</span><span class="cf">z = ${FR('<span class="slot" id="ha1"></span> − <span class="slot" id="ha2"></span>','<span class="slot" id="ha3"></span>')}</span></div>
+  <div class="crow res" id="hr1"><span class="clab"></span><span class="cf">z = −8 : 8 = −1</span></div>
+  <div class="crow"><span class="clab">הגבול 89</span><span class="cf">z = ${FR('<span class="slot" id="hb1"></span> − 73','8')}</span></div>
+  <div class="crow res" id="hr2"><span class="clab"></span><span class="cf">z = 16 : 8 = 2</span></div>
+  <div class="crow res ok" id="hr3"><span class="clab">מחברים</span><span class="cf">34.13% + 34.13% + 13.59% = 81.85%</span></div></div>
+${STEPBAR}`;
+const CALC5_STEPS=[
+  {intro:true,
+   text:`<b>מה נתון?</b><span class="why">ציוני המבחן מתפלגים נורמלית, עם ממוצע ${LT('μ = 73')} וסטיית תקן ${LT('σ = 8')}. מחפשים כמה אחוזים מהתלמידים קיבלו ציון בין 65 ל־89.</span>
+   <b>הדרך לפתרון:</b><span class="why">1. מחשבים ציון תקן לכל גבול, כדי לדעת איפה הוא נמצא בפעמון.<br>2. רואים אילו רצועות נמצאות בין שני ציוני התקן.<br>3. מחברים את האחוזים של הרצועות, לפי כלל האחוזים.</span>`},
+  {sign:'ga1',slot:'ha1',calc:['x = 65'],
+   text:W(`מציבים את הגבול התחתון, 65, במקום ${LT('x')}.`,
+     `כלל האחוזים עובד ביחידות של סטיות תקן, ולכן צריך לתרגם את 65 לציון תקן.`,
+     `למצוא איפה 65 נמצא בפעמון.`)},
+  {sign:'ga2',slot:'ha2',calc:['μ = 73','x − μ = 65 − 73 = −8'],
+   text:W(`מציבים את הממוצע 73 במקום ${LT('μ')}.`,
+     `ציון התקן נמדד מהממוצע.`,
+     `לחשב את המרחק של 65 מהממוצע: ${LT('65 − 73 = −8')}.`)},
+  {sign:'ga3',slot:'ha3',calc:['σ = 8'],
+   text:W(`מציבים את סטיית התקן 8 במכנה.`,
+     `מחלקים ב־${LT('σ')} כדי לספור את המרחק בסטיות תקן.`,
+     `להפוך 8 נקודות מתחת לממוצע למספר סטיות תקן.`)},
+  {row:'hr1',calc:['z = −8 : 8 = −1'],
+   text:W(`מחלקים: ${LT('−8 : 8 = −1')}.`,
+     `המרחק הוא סטיית תקן אחת בדיוק, והמינוס אומר שהציון מתחת לממוצע.`,
+     `לדעת ש־65 נמצא בדיוק ב־${LT('μ − σ')}, על גבול של רצועה.`)},
+  {sign:'gb1',slot:'hb1',calc:['x = 89','x − μ = 89 − 73 = 16'],
+   text:W(`עושים אותו דבר לגבול העליון: מציבים 89 במקום ${LT('x')}.`,
+     `גם את הגבול השני צריך לתרגם לציון תקן. ${LT('μ')} ו־${LT('σ')} לא משתנים, ולכן הם כבר כתובים.`,
+     `למצוא איפה 89 נמצא בפעמון.`)},
+  {row:'hr2',calc:['z = 16 : 8 = 2'],
+   text:W(`מחלקים: ${LT('16 : 8 = 2')}.`,
+     `16 נקודות הן שתי סטיות תקן מעל הממוצע.`,
+     `לדעת ש־89 נמצא בדיוק ב־${LT('μ + 2σ')}, גם הוא על גבול של רצועה.`)},
+  {row:'hr3',calc:['34.13% + 34.13% + 13.59% = 81.85%'],
+   text:W(`מחברים את הרצועות שבין ${LT('z = −1')} ל־${LT('z = 2')}.`,
+     `שני הגבולות נפלו על גבולות של רצועות, ולכן אפשר להשתמש בכלל האחוזים בלי טבלה: שתי רצועות של 34.13% ורצועה של 13.59%.`,
+     `לקבל את האחוז של כל השטח בין 65 ל־89.`)},
+  {check:true,
+   text:W(`בודקים על הגרף.`,
+     `השטח הסגול מכסה את שתי הרצועות הגדולות ועוד רצועה אחת מימין, ולכן הוא צריך להיות יותר מ־68.26% ופחות מ־95.44%.`,
+     `לוודא שהתשובה הגיונית.`)}
+];
+const chk5=()=>sqSign(110,150,'הציון 65','z = −1',C.sky,BX(-1),247,0)+sqSign(565,150,'הציון 89','z = 2',C.coral,BX(2),247,2.7)
+  +sqSign(320,130,'השטח הסגול','81.85%',C.purple,BX(.4),190,5.4);
+
+function explainSign(stage,target,html,up){
+  const e=document.createElement('div'); e.className='expl'; e.innerHTML='💬 '+html; stage.appendChild(e);
+  const sr=stage.getBoundingClientRect(), k=sr.width/stage.offsetWidth||1, r=target.getBoundingClientRect();
+  const w=e.offsetWidth, h=e.offsetHeight, H=stage.clientHeight, top0=stage.scrollTop;
+  const tx=(r.left+r.width/2-sr.left)/k+stage.scrollLeft, tTop=(r.top-sr.top)/k+top0, tBot=(r.bottom-sr.top)/k+top0;
+  const left=Math.max(6,Math.min(stage.clientWidth-w-6,tx-w/2));
+  /* below the target if it fits, otherwise above it, otherwise pulled inside the board */
+  let below=up, top=below?tBot+14:tTop-h-14;
+  if(below&&top+h>top0+H-6){ const t2=tTop-h-14; if(t2>=top0+6){ below=false; top=t2; } }
+  if(!below&&top<top0+6){ const t2=tBot+14; if(t2+h<=top0+H-6){ below=true; top=t2; } }
+  top=Math.max(top0+6,Math.min(top0+H-h-6,top));
+  e.classList.toggle('up',below);
+  e.style.left=left+'px'; e.style.top=top+'px'; e.style.setProperty('--ax',Math.max(14,Math.min(w-14,tx-left))+'px');
+  requestAnimationFrame(()=>e.classList.add('on'));
+  return ()=>{ e.classList.remove('on'); setTimeout(()=>e.remove(),400); };
+}
+function logAdd(html,cls){
+  const log=items.querySelector('li.cur .log'); if(!log) return;
+  const d=document.createElement('div'); d.className=cls; d.innerHTML=html; log.appendChild(d);
+  d.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+/* step player: every step can start from the exact state before it (applyState), so the students can go back
+   and see an action again, with its explanation. auto = the steps follow each other by themselves. */
+const CP={k:0,auto:true,stage:null,steps:[],chk:{}};
+function stopTimers(){ CT.forEach(t=>{clearTimeout(t);cancelAnimationFrame(t);}); CT=[]; document.querySelectorAll('.flyer,.expl').forEach(e=>e.remove()); }
+function logEntry(k,withCalc){
+  const st=CP.steps[k], log=items.querySelector('li.cur .log'); if(!log) return null;
+  const e=document.createElement('div'); e.className='le'; e.dataset.k=k;
+  e.innerHTML=`<div class="lt"><span class="ln">${k+1}</span> ${st.text}</div>`+(withCalc&&st.calc?`<div class="lc">${MB(...st.calc)}</div>`:'');
+  log.appendChild(e); return e;
+}
+function markLog(k){ items.querySelectorAll('li.cur .log .le').forEach(e=>e.classList.toggle('now',+e.dataset.k===k)); const e=items.querySelector(`li.cur .log .le[data-k="${k}"]`); if(e) e.scrollIntoView({block:'nearest',behavior:'smooth'}); }
+function applyState(stage,n){   /* the board and the log as they are after steps 0..n-1 */
+  const q=id=>stage.querySelector('#'+id);
+  stage.querySelectorAll('.csign').forEach(g=>{ g.classList.remove('on'); const v=g.querySelector('.val'); if(v) v.style.opacity=''; });
+  CP.steps.forEach((st,j)=>{
+    if(st.slot){ const sl=q(st.slot); sl.textContent=j<n?q(st.sign).querySelector('.val').textContent:''; sl.classList.toggle('full',j<n); }
+    if(st.row) q(st.row).classList.toggle('on',j<n);
+  });
+  stage.querySelectorAll('.chk').forEach(g=>g.remove());
+  if(n>=CP.steps.length){ const svg=stage.querySelector('svg'); if(svg) svg.insertAdjacentHTML('beforeend','<g class="chk">'+chkSvg()+'</g>'); }
+  const log=items.querySelector('li.cur .log'); if(log) log.innerHTML='';
+  for(let j=0;j<n;j++) logEntry(j,true);
+  const f=items.querySelector('li.cur .fin'); if(f) f.classList.toggle('on',n>=CP.steps.length);
+}
+const chkSvg=()=>typeof CP.chk==='function'?CP.chk():bellTags(CP.chk,BX,BY,0);
+function sbUpdate(){
+  const bar=CP.stage&&CP.stage.querySelector('.stepbar'); if(!bar) return;
+  bar.querySelector('.sbc').textContent=`שלב ${Math.min(CP.k+1,CP.steps.length)} מתוך ${CP.steps.length}`;
+  bar.querySelector('[data-sb="pause"]').textContent=CP.auto?'⏸ עצירה':'▶ המשך';
+  bar.querySelector('[data-sb="prev"]').disabled=CP.k===0;
+  bar.querySelector('[data-sb="next"]').disabled=CP.k>=CP.steps.length-1;
+}
+function playStep(stage,k){
+  stopTimers(); CP.k=k; CP.stage=stage; applyState(stage,k); sbUpdate();
+  const st=CP.steps[k], at=(ms,fn)=>CT.push(setTimeout(fn,ms)), q=id=>stage.querySelector('#'+id);
+  const target=st.slot?q(st.slot):st.row?q(st.row).querySelector('.cf'):stage.querySelector(st.intro?'.calc':'svg');
+  const hide=explainSign(stage,target,st.text,true);   /* below its target, so the graph above stays clear */
+  const entry=logEntry(k,false); markLog(k);
+  if(st.sign) q(st.sign).classList.add('on');
+  const addCalc=()=>{ if(entry&&st.calc&&!entry.querySelector('.lc')) entry.insertAdjacentHTML('beforeend',`<div class="lc">${MB(...st.calc)}</div>`); };
+  let end;
+  if(st.intro){ at(9500,()=>hide()); end=9600; }
+  else if(st.sign){ at(4600,()=>{ hide(); flyVal(q(st.sign),q(st.slot)); }); at(5600,addCalc); end=5800; }
+  else if(st.row){ at(4500,()=>{ hide(); q(st.row).classList.add('on'); addCalc(); }); end=4800; }
+  else { at(4600,()=>{ hide(); const svg=stage.querySelector('svg'); if(svg) svg.insertAdjacentHTML('beforeend','<g class="chk">'+chkSvg()+'</g>'); });
+         at(10200,()=>{ const f=items.querySelector('li.cur .fin'); if(f){ f.classList.add('on'); f.scrollIntoView({block:'nearest',behavior:'smooth'}); } }); end=10300; }
+  at(end+500,()=>{ if(CP.auto&&k<CP.steps.length-1) playStep(stage,k+1); });
+}
+function playCalc(stage,wt){
+  CP.auto=true; CP.stage=stage; CP.steps=wt.steps; CP.chk=wt.chk;
+  stage.querySelector('.stepbar').onclick=e=>{
+    const b=e.target.closest('button[data-sb]'); if(!b) return;
+    const act=b.dataset.sb;
+    if(act==='pause'){ CP.auto=!CP.auto; sbUpdate(); if(CP.auto) playStep(stage,CP.k); return; }   /* resume: play the current step again, then go on */
+    CP.auto=false;
+    if(act==='prev') playStep(stage,Math.max(0,CP.k-1));
+    if(act==='again') playStep(stage,CP.k);
+    if(act==='next') playStep(stage,Math.min(CP.steps.length-1,CP.k+1));
+  };
+  CT.push(setTimeout(()=>playStep(stage,0),500));
+}
+function flyVal(sign,slot){
+  if(!sign||!slot) return;
+  const v=sign.querySelector('.val'), a=v.getBoundingClientRect();
+  const f=document.createElement('span'); f.className='flyer'; f.textContent=v.textContent; document.body.appendChild(f);
+  const fr=f.getBoundingClientRect(), K=document.getElementById('app').getBoundingClientRect().width/1024||1;   /* the canvas scale */
+  const s0=a.height/fr.height, T=900, t0=performance.now();
+  v.style.opacity=.25; sign.classList.remove('on');
+  const ez=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+  const step=now=>{
+    const u=Math.min(1,(now-t0)/T), e=ez(u), b=slot.getBoundingClientRect();
+    const x0=a.left, y0=a.top, x1=b.left+(b.width-fr.width*K)/2, y1=b.bottom-fr.height*K;
+    const sc=s0+(K-s0)*e, x=x0+(x1-x0)*e, y=y0+(y1-y0)*e-Math.sin(Math.PI*u)*50*K;
+    f.style.transform=`translate(${x}px,${y}px) scale(${sc})`;
+    if(u<1) CT.push(requestAnimationFrame(step));
+    else { slot.textContent=f.textContent; slot.classList.add('full'); f.remove(); }
+  };
+  CT.push(requestAnimationFrame(step));
+}
+/* ---------- table of Φ(z) ---------- */
+const PHI_ROWS=[[0,.5],[1,.8413],[1.28,.8997],[1.5,.9332],[1.645,.95],[2,.9772],[3,.9987]];
+function phiTable(hi=[]){
+  return `<table class="phi"><tr><th>${LT('z')}</th>${PHI_ROWS.map(r=>`<td class="${hi.includes(r[0])?'hi':''}" style="${hi.includes(r[0])?'background:#FFF4D6;font-weight:700':''}">${r[0]}</td>`).join('')}</tr>
+  <tr><th>${LT('Φ(z)')}</th>${PHI_ROWS.map(r=>`<td style="${hi.includes(r[0])?'background:#FFF4D6;font-weight:700':''}">${r[1]}</td>`).join('')}</tr></table>`;
+}
+
+/* ================= The slides ================= */
+const SCHOOL={root:'תלמיד',l1:[{n:'5 יח״ל',p:'0.4'},{n:'לא 5 יח״ל',p:'0.6'}],l2:[[{n:'מעל 80',p:'0.7'},{n:'80 ומטה',p:'0.3'}],[{n:'מעל 80',p:'0.5'},{n:'80 ומטה',p:'0.5'}]],leaf:['0.4·0.7 = 0.28','0.4·0.3 = 0.12','0.6·0.5 = 0.30','0.6·0.5 = 0.30']};
+const SACKS={root:'בחירת שק',l1:[{n:'שק א',p:'0.5'},{n:'שק ב',p:'0.5'}],l2:[[{n:'רך, רך',p:'0.4²'},{n:'לא',p:'…'}],[{n:'רך, רך',p:'(x/12)²'},{n:'לא',p:'…'}]],leaf:['0.5·0.16 = 0.08','','0.5·x²/144','']};
+
+const STEPS=[
+ {tag:'התפלגות נורמלית',title:'עקומת הפעמון',
+  body:()=>`תופעות רבות מתפלגות <b>נורמלית</b>: גובה של אנשים, ציונים במבחן ארצי, משקל של תפוחים, כמות חלב בקרטון.
+   <ul class="why"><li>רוב הערכים קרובים לממוצע ${LT('μ')}, וככל שמתרחקים – יש פחות.</li>
+   <li>העקומה <b>סימטרית</b> סביב הממוצע: חצי מהערכים מעליו וחצי מתחתיו.</li>
+   <li><b>סטיית התקן</b> ${LT('σ')} מודדת כמה הערכים מפוזרים: σ גדולה = פעמון רחב ונמוך.</li>
+   <li>השטח מתחת לעקומה הוא 1 (100%). <b>שטח = הסתברות = אחוז</b>.</li></ul>
+   <div class="tip">💡 בבגרות ההתפלגות הנורמלית נבחנת בשאלונים של 3 ו־4 יח״ל (381, 481), ולא בשאלון 571.</div>`,
+  scene:()=>bell({mu:170,s:6,shade:[[-3.5,0,C.sky]],notes:[[200,150,'50%'],[440,150,'50%',C.navy]]})+CARD('דוגמה','גובה תלמידים: ממוצע 170 ס״מ, סטיית תקן 6 ס״מ.',.6)},
+
+ {tag:'התפלגות נורמלית',title:'כלל האחוזים',
+  body:()=>`בכל התפלגות נורמלית – בלי קשר ל־${LT('μ')} ול־${LT('σ')} – האחוזים ברצועות זהים:
+   ${MB('μ ↔ μ+σ :  34.13%','μ+σ ↔ μ+2σ :  13.59%','μ+2σ ↔ μ+3σ :  2.14%','מעל μ+3σ :  0.13%')}
+   א. כמה אחוזים נמצאים בטווח של סטיית תקן אחת מהממוצע, בין ${LT('μ − σ')} ל־${LT('μ + σ')}?<br>ב. כמה אחוזים נמצאים מעל ${LT('μ + σ')}?
+   <div class="ask">🤔 קראו את השאלה. אילו רצועות נמצאות בכל אחד מהשטחים?</div>
+   <div class="solpart"><div class="log"></div><div class="ans fin"><div class="fh">מה היה צריך למצוא, והתשובות:</div><div class="fq">א. כמה אחוזים נמצאים בטווח של סטיית תקן אחת מהממוצע?</div>✓ 68.26%<div class="fq">ב. כמה אחוזים נמצאים מעל ${LT('μ + σ')}?</div>✓ 15.87%</div></div>`,
+  scene:()=>bell({pct:true,tags:false,extra:calcSigns2,shade:[[-1,1,C.sky],[1,3.5,C.coral]]})+GATE_HTML+CALC2_HTML,
+  play:s=>playCalc(s,{steps:CALC2_STEPS,chk:chk2}), gate:true},
+
+ {tag:'ציון תקן',title:'כמה סטיות תקן מהממוצע?',
+  body:()=>`<b>ציון תקן</b> ${LT('z')} אומר כמה סטיות תקן ערך נמצא מעל הממוצע (או מתחתיו, כשהוא שלילי).
+   ${MB('z = '+FR('x − μ','σ'),'x = μ + z·σ')}
+   במבחן ארצי הממוצע 73 וסטיית התקן 8.<br>א. מה ציון התקן של הציון 85?<br>ב. איזה ציון מתאים לציון התקן ${LT('−1')}?
+   <div class="ask">🤔 קראו את השאלה. באיזו נוסחה משתמשים בכל סעיף, ולמה?</div>
+   <div class="solpart"><div class="log"></div><div class="ans fin"><div class="fh">מה היה צריך למצוא, והתשובות:</div><div class="fq">א. מה ציון התקן של הציון 85?</div>✓ ${LT('z = 1.5')}<div class="fq">ב. איזה ציון מתאים לציון התקן ${LT('−1')}?</div>✓ הציון 65</div></div>`,
+  scene:()=>bell({mu:73,s:8,tags:false,hideAx:true,extra:calcSigns3})+GATE_HTML+CALC3_HTML,
+  play:s=>playCalc(s,{steps:CALC3_STEPS,chk:{mu:73,s:8,marks:[[1.5,'85 ⇐ z = 1.5',C.purple],[-1,'65 ⇐ z = −1',C.coral]]}}), gate:true},
+
+ {tag:'טבלה',title:'הטבלה של Φ(z)',
+  body:()=>`${LT('Φ(z)')} היא ההסתברות לקבל ציון תקן <b>קטן</b> מ־${LT('z')} – השטח <b>משמאל</b> ל־z. הטבלה מופיעה בדפי הנוסחאות.
+   ${ST('שלושה כללים לשימוש בטבלה')}
+   ${MB('P(Z < z) = Φ(z)','P(Z > z) = 1 − Φ(z)','Φ(−z) = 1 − Φ(z)')}
+   ${ST('דוגמה: השטח מעל z = 1.5')}
+   ${MB('P(Z > 1.5) = 1 − 0.9332 = 0.0668')}
+   <div class="tip">💡 בטבלה יש רק z חיוביים. ל־z שלילי משתמשים בסימטריה.</div>`,
+  scene:()=>A(.1,phiTable([1.5]),'div','card')+bell({shade:[[-3.5,1.5,C.sky],[1.5,3.5,C.coral]],marks:[[1.5,'z = 1.5',C.purple]],notes:[[260,180,'Φ(1.5) = 0.9332',C.navy],[560,200,'0.0668',C.coral]]})},
+
+ {tag:'דוגמה 1',title:'אחוז בין שני ערכים',
+  body:()=>`ציוני מבחן ארצי מתפלגים נורמלית עם ממוצע 73 וסטיית תקן 8.<br>כמה אחוזים מהתלמידים קיבלו ציון בין 65 ל־89?
+   <div class="ask">🤔 קראו את השאלה. כלל האחוזים עובד בסטיות תקן – איך יודעים באילו רצועות נמצאים 65 ו־89?</div>
+   <div class="solpart"><div class="log"></div><div class="ans fin"><div class="fh">מה היה צריך למצוא, והתשובות:</div><div class="fq">כמה אחוזים מהתלמידים קיבלו ציון בין 65 ל־89?</div>✓ 81.85% מהתלמידים</div></div>`,
+  scene:()=>bell({mu:73,s:8,pct:true,tags:false,hideAx:true,extra:calcSigns5,shade:[[-1,2,C.purple]],marks:[[-1,'65',C.sky],[2,'89',C.coral]]})+GATE_HTML+CALC5_HTML,
+  play:s=>playCalc(s,{steps:CALC5_STEPS,chk:chk5}), gate:true},
+
+ {tag:'דוגמה 2',title:'אחוז מעל ערך – עם הטבלה',
+  body:()=>`באותו מבחן: כמה אחוזים קיבלו ציון מעל 85?
+   ${ST('מחשבים את ציון התקן של 85')}
+   ${MB('z = '+FR('x − μ','σ'),'z = '+FR('85 − 73','8')+' = 1.5')}
+   ${ST('השטח מעל z הוא 1 פחות השטח משמאל')}
+   ${MB('P(Z > z) = 1 − Φ(z)','P(X > 85) = 1 − Φ(1.5)','P(X > 85) = 1 − 0.9332 = 0.0668')}
+   <div class="ans">✓ 6.68% מהתלמידים קיבלו מעל 85.</div>
+   <div class="tip">💡 z = 1.5 לא נמצא על גבול רצועה – לכן צריך את הטבלה.</div>`,
+  scene:()=>bell({mu:73,s:8,shade:[[1.5,3.5,C.coral]],marks:[[1.5,'85',C.coral]],notes:[[560,200,'6.68%',C.coral]]})},
+
+ {tag:'דוגמה 3',title:'מוצאים ערך לפי אחוז',
+  body:()=>`10% מהתלמידים עם הציונים הגבוהים ביותר יקבלו פרס. מה הציון המינימלי לקבלת פרס?
+   ${ST('מתרגמים לשטח משמאל')}
+   מעל הציון – 10%, ולכן משמאל לו – 90%.
+   ${MB('Φ(z) = 0.90')}
+   ${ST('מחפשים בטבלה את z')}
+   ${MB('Φ(1.28) ≈ 0.90  ⇐  z = 1.28')}
+   ${ST('ממציאים את הציון מתוך z')}
+   ${MB('x = μ + z·σ','x = 73 + 1.28 · 8 = 83.24')}
+   <div class="ans">✓ ציון 83.24 ומעלה</div>`,
+  scene:()=>A(.1,phiTable([1.28]),'div','card')+bell({mu:73,s:8,shade:[[-3.5,1.28,C.sky],[1.28,3.5,C.purple]],marks:[[1.28,'83.24',C.purple]],notes:[[260,180,'90%',C.navy],[560,200,'10%']]})},
+
+ {tag:'דוגמה 4',title:'מוצאים את הממוצע ואת סטיית התקן',
+  body:()=>`זמני הנסיעה לבית הספר מתפלגים נורמלית.<br>15.87% מהתלמידים נוסעים פחות מ־40 דקות.<br>2.28% נוסעים יותר מ־70 דקות. מצאו ${LT('μ')} ו־${LT('σ')}.
+   <div class="ask">🤔 קראו את השאלה. איך הייתם עונים? מה אפשר לדעת מהאחוזים?</div>
+   <div class="solpart"><div class="log"></div><div class="ans fin"><div class="fh">מה היה צריך למצוא, והתשובות:</div><div class="fq">מצאו את הממוצע ${LT('μ')} ואת סטיית התקן ${LT('σ')} של זמני הנסיעה.</div>✓ ממוצע ${LT('μ = 50')} דקות, סטיית תקן ${LT('σ = 10')} דקות</div></div>`,
+  scene:()=>bell({mu:50,s:10,tags:false,hideAx:true,extra:calcSigns,shade:[[-3.5,-1,C.sky],[2,3.5,C.coral]],marks:[[-1,'40',C.sky],[2,'70',C.coral]],notes:[[110,200,'15.87%',C.sky],[580,200,'2.28%',C.coral]]})+GATE_HTML+CALC_HTML,
+  play:s=>playCalc(s,{steps:CALC_STEPS,chk:{mu:50,s:10}}), gate:true},
+
+ {tag:'דוגמה 5',title:'נורמלית ובינומית יחד',
+  body:()=>`כמות החלב בקרטון מתפלגת נורמלית: ממוצע 1.02 ליטר, סטיית תקן 0.01 ליטר.
+   ${ST('א. מחשבים את ההסתברות שבקרטון פחות מליטר')}
+   ${MB('z = '+FR('x − μ','σ'),'z = '+FR('1 − 1.02','0.01')+' = −2','P(X < 1) = 0.13% + 2.14% = 2.28%')}
+   ${ST('ב. קונים 5 קרטונים: מה ההסתברות שלפחות באחד יש פחות מליטר?')}
+   ההסתברות מסעיף א היא ${LT('p')} של התפלגות בינומית (ראו <a href="probability-01-presentation.html#9">מצגת ההסתברות</a>).
+   ${MB('n = 5,   p = 0.0228','P(X ≥ 1) = 1 − P(X = 0)','P(X ≥ 1) = 1 − 0.9772<sup>5</sup> ≈ 0.109')}`,
+  scene:()=>bell({mu:1.02,s:.01,shade:[[-3.5,-2,C.coral]],marks:[[-2,'1 ליטר',C.coral]],notes:[[90,200,'2.28%',C.coral]]})+bars(5,.0228,[1,2,3,4,5],'5 קרטונים · הצלחה = פחות מליטר')},
+
+ {tag:'תרגול',title:'תרגול: התפלגות נורמלית',
+  body:()=>`<div class="q"><b class="n">4</b>גובה תלמידים: ממוצע 170 ס״מ, סטיית תקן 6 ס״מ.<br>כמה אחוזים מהתלמידים גובהם בין 164 ל־182 ס״מ?</div>
+   <details><summary>הצגת פתרון</summary>${ST('מחשבים ציוני תקן לגבולות')}${MB('z = '+FR('x − μ','σ'),'z<sub>164</sub> = −1,   z<sub>182</sub> = 2')}${ST('מחברים רצועות')}${MB('34.13% + 34.13% + 13.59% = 81.85%')}</details>
+   <div class="q"><b class="n">5</b>זמני ריצה: ממוצע 45 דקות. 84.13% מהרצים סיימו בפחות מ־50 דקות. מצאו את סטיית התקן.</div>
+   <details><summary>הצגת פתרון</summary>${ST('מזהים את z לפי כלל האחוזים')}${MB('84.13% = 50% + 34.13%  ⇐  z = 1')}${ST('מציבים ב־x = μ + z·σ')}${MB('50 = 45 + 1·σ','σ = 5')}</details>
+   <div class="q"><b class="n">6</b>האיחור של אוטובוס מתפלג נורמלית: ממוצע 10 דקות, סטיית תקן 2 דקות.<br>מה ההסתברות שבשלושה ימים, אף פעם האיחור לא יעלה על 14 דקות?</div>
+   <details><summary>הצגת פתרון</summary>${ST('מחשבים את ההסתברות לאיחור של יותר מ־14 דקות ביום אחד')}${MB('z = '+FR('14 − 10','2')+' = 2','P(X > 14) = 2.28%')}${ST('מחשבים את ההסתברות שזה לא קרה באף אחד מ־3 הימים')}${MB('P = (1 − 0.0228)<sup>3</sup> = 0.9772<sup>3</sup> ≈ 0.933')}</details>`,
+  scene:()=>bell({pct:true})},
+
+ {tag:'סיכום',title:'כל הנוסחאות של ההתפלגות הנורמלית',
+  body:()=>`<ul class="why">
+   <li><b>שטח = הסתברות = אחוז.</b> כל השטח מתחת לעקומה הוא 1.</li>
+   <li><b>סימטריה:</b> 50% מעל הממוצע ו־50% מתחתיו.</li>
+   <li><b>כלל האחוזים:</b> 34.13%, 13.59%, 2.14%, 0.13% בכל צד.</li>
+   <li><b>ציון תקן:</b> ${LT('z = (x − μ) / σ')}  ⇔  ${LT('x = μ + z·σ')}</li>
+   <li><b>טבלה:</b> ${LT('P(Z < z) = Φ(z)')},  ${LT('P(Z > z) = 1 − Φ(z)')},  ${LT('Φ(−z) = 1 − Φ(z)')}</li>
+   <li><b>שני נתונים באחוזים:</b> שתי משוואות ${LT('x = μ + z·σ')} ⇐ ${LT('μ')} ו־${LT('σ')}.</li></ul>
+   <div class="tip">💡 תמיד מציירים פעמון ומסמנים את השטח המבוקש לפני שמחשבים.</div>`,
+  scene:()=>bell({pct:true,shade:[[-1,1,C.sky]]})+MCARD('ציון תקן',C.purple,'z = '+FR('x − μ','σ'),.4)+MCARD('טבלה',C.coral,'P(Z > z) = 1 − Φ(z)',.6)},
+];
+
+/* ================= Engine ================= */
+const items=document.getElementById('items'), dots=document.getElementById('dots'), stage=document.getElementById('stage');
+let cur=0, shown=-1;
+function render(isNew){
+  items.innerHTML=STEPS.slice(0,shown+1).map((s,i)=>
+    `<li data-i="${i}" class="${i===cur?'cur':''} ${i>cur?'ahead':''} ${isNew&&i===shown?'new':''}">
+      <span class="chip">${s.tag}</span><h2>${s.title}</h2><div class="body">${i===cur?s.body():''}</div></li>`).join('');
+  dots.innerHTML=STEPS.map((_,i)=>`<i data-i="${i}" class="${i===cur?'on':''}" title="${i+1}"></i>`).join('');
+  document.getElementById('cnt').textContent=`${cur+1} / ${STEPS.length}`;
+  document.getElementById('prev').disabled=cur===0;
+  document.getElementById('next').disabled=cur===STEPS.length-1;
+  const el=items.querySelector('li.cur'); if(el) el.scrollIntoView({block:'center'});
+}
+function fit(){ const k=Math.min(innerWidth/1024,innerHeight/768); document.getElementById('app').style.transform=`translate(-50%,-50%) scale(${k})`; }
+addEventListener('resize',fit); fit();
+function showScene(i){ CT.forEach(t=>{clearTimeout(t);cancelAnimationFrame(t);}); CT=[]; document.querySelectorAll('.flyer,.expl').forEach(e=>e.remove());
+  stage.classList.remove('reveal');
+  stage.innerHTML=STEPS[i].scene(); stage.scrollTop=0;
+  if(STEPS[i].gate){ const sp=items.querySelector('li.cur .solpart'); if(sp) sp.classList.remove('on'); const a=items.querySelector('li.cur .ask'); if(a) a.style.display='';
+    const b=stage.querySelector('.gobtn'); if(b) b.onclick=()=>openGate(stage,i); }
+  else if(STEPS[i].play) STEPS[i].play(stage); }
+function go(i,same){
+  if(i<0||i>=STEPS.length) return;
+  const isNew=i>shown&&!same; if(i>shown) shown=i;
+  cur=i; render(isNew); showScene(i);
+  try{history.replaceState(null,'','#'+(i+1));}catch(e){}
+}
+document.getElementById('next').onclick=()=>go(cur+1);
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('replay').onclick=()=>showScene(cur);
+items.onclick=e=>{if(e.target.closest('details,a'))return;const li=e.target.closest('ol.items > li'); if(li&&+li.dataset.i!==cur) go(+li.dataset.i);};
+dots.onclick=e=>{const d=e.target.closest('i[data-i]'); if(d) go(+d.dataset.i);};
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='BUTTON'&&e.key===' ') return;
+  if(e.target.tagName==='SUMMARY') return;
+  if(e.key==='ArrowLeft'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(cur+1);}
+  if(e.key==='ArrowRight'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
+});
+/* URL navigation: file.html#12 opens slide 12 */
+const fromHash=()=>{const n=parseInt((location.hash.match(/\d+/)||[])[0]);return n>=1&&n<=STEPS.length?n-1:0;};
+window.addEventListener('hashchange',()=>{const i=fromHash(); if(i!==cur) go(i);});
+go(fromHash());
+</script>
+</body>
+</html>

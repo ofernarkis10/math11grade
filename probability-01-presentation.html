@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מצגת – הסתברות, עץ ובינומית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Layout: 1024×768 class presentation, same engine as the polynomial lessons. Text sections on the right (each "next" adds a section at the bottom, the current one large), the drawing on the left: dice, Venn diagram, tree diagrams and binomial bars (SVG). The normal distribution has its own presentation (probability-02). */
+  :root{--ink:#24345C;--muted:#5D6B86;--line:#DCE4EE;--bg:#EEF3F8;--blue:#24345C;--acc:#7C6CF2;--sand:#E4EAF3;--gold:#FFC845;--green:#1E9E78;--red:#E0533D;--sky:#4FA3F7;--coral:#FF7A59;--teal:#2BB3A3}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:"Rubik","Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
+  header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:var(--blue)}
+  header h1{font-size:19px;margin:0;font-weight:500;color:#fff}
+  header a{color:var(--gold);text-decoration:none;font-size:14px}
+  .wrap{flex:1;min-height:0;display:flex;gap:10px;padding:10px}
+  .panel{flex:0 0 47%;overflow-y:auto;padding-left:6px;scroll-behavior:smooth}
+  .panel::after{content:"";display:block;height:40vh}
+  .stage{flex:1;min-width:0;background:#fff;border-radius:14px;padding:12px 14px;overflow-y:auto;box-shadow:0 1px 0 var(--line)}
+  @media (max-width:700px){body{overflow:auto;display:block}.wrap{flex-direction:column}.panel{flex:none;overflow:visible}.stage{order:-1}}
+
+  ol.items{list-style:none;margin:0;padding:0}
+  ol.items > li{background:#fff;border-radius:12px;box-shadow:0 1px 0 var(--line);cursor:pointer}
+  ol.items > li.cur{cursor:default;margin:30px 0;padding:16px 20px;font-size:17px;line-height:1.65;box-shadow:inset 4px 0 0 var(--acc),0 1px 0 var(--line)}
+  ol.items > li.cur h2{font-size:22px;margin:6px 0 8px;color:var(--blue)}
+  ol.items > li.new{animation:pop .5s ease both}
+  ol.items > li:not(.cur){padding:6px 12px;margin-bottom:6px;font-size:14px;opacity:.6}
+  ol.items > li:not(.cur):hover{opacity:.9}
+  ol.items > li:not(.cur) .body{display:none}
+  ol.items > li:not(.cur) h2{display:inline;font-size:15px;font-weight:500;margin:0 6px 0 0;color:var(--blue)}
+  ol.items > li.ahead{opacity:.35}
+  .chip{display:inline-block;font-size:12px;font-weight:500;border-radius:6px;padding:1px 9px;background:#E4ECF1;color:var(--blue)}
+  li.cur .chip{background:var(--acc);color:#fff}
+  .math{direction:ltr;text-align:left;font-family:"Cambria Math","Times New Roman",serif;font-size:18px;background:var(--bg);border-radius:8px;padding:6px 12px;margin:6px 0}
+  .math div{padding:2px 0}
+  .math bdi{font-family:"Rubik","Segoe UI",Arial,sans-serif;font-size:15px}
+  .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.86em;line-height:1.15;margin:0 2px}
+  .fr > span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  ul.why{margin:4px 0;padding-right:20px}
+  ul.why li{margin:2px 0}
+  .step{margin:8px 0 2px;font-weight:700;color:var(--blue);font-size:16px}
+  .ans{background:#E2F6EF;color:#16735F;border-radius:10px;padding:6px 12px;font-weight:700;margin:8px 0}
+  .tip{background:#EEF0FF;border-radius:10px;padding:6px 12px;margin:8px 0}
+  .src{font-size:13px;color:var(--muted)}
+  details{background:var(--bg);border-radius:10px;padding:6px 12px;margin:8px 0}
+  details summary{cursor:pointer;font-weight:700;color:var(--acc)}
+  details[open] summary{margin-bottom:4px}
+  .q{margin:10px 0 2px}
+  .q b.n{display:inline-block;background:var(--acc);color:#fff;border-radius:6px;padding:0 8px;margin-left:6px;font-size:14px}
+  table.sub{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0;direction:rtl}
+  table.sub th{font-size:13px;color:var(--muted);text-align:right;padding:3px 6px;border-bottom:2px solid var(--line);font-weight:500}
+  table.sub td{padding:4px 6px;border-bottom:1px solid #EDF1F6}
+  table.sub td.n{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+  table.sub tr.hi td{background:#FFF4D6}
+  .ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .bar{flex:none;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;padding:7px;flex-wrap:wrap}
+  .bar button{font:inherit;font-size:16px;border:0;border-radius:8px;padding:8px 18px;cursor:pointer;background:var(--sand);color:var(--blue);font-weight:500}
+  .bar button.main{background:var(--acc);color:#fff}
+  .bar button:disabled{opacity:.4;cursor:default}
+  .dots{display:flex;gap:5px;flex-wrap:wrap;max-width:420px;justify-content:center}
+  .dots i{width:10px;height:10px;border-radius:50%;background:#E4DCCF;cursor:pointer}
+  .dots i.on{background:var(--acc)}
+  #cnt{color:var(--muted);min-width:50px;text-align:center}
+
+  /* ---- scene elements ---- */
+  .a{animation:fadeUp .6s ease both;animation-delay:var(--d,0s)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.4s ease forwards;animation-delay:var(--d,0s)}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .grow{animation:grow .7s cubic-bezier(.2,.8,.3,1) both;animation-delay:var(--d,0s);transform-box:fill-box;transform-origin:bottom}
+  @keyframes grow{from{transform:scaleY(0)}to{transform:none}}
+  .stage{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M24 0H0V24' fill='none' stroke='%23DFE7F0'/%3E%3C/svg%3E")}
+  .stage svg{display:block;width:100%;height:auto;font-family:"Rubik","Segoe UI",Arial,sans-serif}
+  .card{background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10);padding:8px 12px;margin:8px 0}
+  .card h3{margin:0 0 4px;font-size:14px;color:var(--muted)}
+  .mcard{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10);padding:8px 14px;margin:8px 0}
+  .mcard .tg{font-size:13px;font-weight:700;color:#fff;border-radius:8px;padding:2px 10px;flex:none}
+  .mcard .f{flex:1;text-align:left;direction:ltr;font-family:"Cambria Math","Times New Roman",serif;font-size:21px;font-weight:700}
+  .types{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .types .card{margin:0}
+  .types b{color:var(--acc)}
+  table.phi{width:100%;border-collapse:collapse;font-size:15px;direction:rtl;background:#fff;border-radius:12px;overflow:hidden}
+  table.phi th,table.phi td{padding:5px 4px;border-bottom:1px solid #EDF1F6;text-align:center;font-variant-numeric:tabular-nums}
+  table.phi th{background:var(--blue);color:#fff;font-weight:500}
+  table.phi tr.hi td{background:#FFF4D6;font-weight:700}
+  table.grid2{width:100%;border-collapse:collapse;font-size:17px;direction:rtl;background:#fff}
+  table.grid2 th,table.grid2 td{border:1px solid var(--line);padding:8px;text-align:center}
+  table.grid2 th{background:#E4ECF1;font-weight:500}
+  table.grid2 td.hi{background:#FFE9A8;font-weight:700}
+  table.grid2 td.hi2{background:#DCD7FF;font-weight:700}
+  /* 3D dice experiment */
+  .t3d{position:relative;height:270px;border-radius:14px;overflow:hidden;box-shadow:5px 5px 0 rgba(36,52,92,.10);background:#EAF1F8}
+  .t3d canvas{display:block}
+  .t3msg{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--muted)}
+  .dctl,.evs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+  .dctl button,.evs button{font:inherit;font-size:14px;border:0;border-radius:8px;padding:5px 12px;cursor:pointer;background:#fff;color:var(--blue);box-shadow:0 1px 0 var(--line)}
+  .dctl button.go{background:var(--acc);color:#fff;font-weight:700}
+  .evs button.on{background:var(--gold);font-weight:700}
+  .dwrap{display:flex;gap:8px;align-items:flex-start}
+  #dgrid{flex:0 0 58%}
+  #dstats{flex:1;min-width:0}
+  table.dg{border-collapse:collapse;width:100%;direction:rtl;font-size:11px;background:#fff}
+  table.dg td,table.dg th{border:1px solid #E3E9F1;text-align:center;padding:3px 0}
+  table.dg td{direction:ltr}
+  table.dg th.h1{color:#2F7FD8;font-size:13px}table.dg th.h2{color:#E2663F;font-size:13px}
+  table.dg td{color:#8A96AB}
+  table.dg td.ev{background:#FFE9A8;color:var(--ink);font-weight:700}
+  table.dg td.last{outline:3px solid var(--acc);outline-offset:-3px}
+  .dlg{font-size:12px;color:var(--muted);margin-top:3px}.dlg .c1{color:#7FB6F5}.dlg .c2{color:#FFB08F}
+  .dres{background:#fff;border-radius:10px;padding:6px 10px;text-align:center;font-size:15px;margin-bottom:6px}
+  table.ds{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;font-size:14px}
+  table.ds td{padding:4px 8px;border-bottom:1px solid #EDF1F6}
+  table.ds td.n{direction:ltr;text-align:left;font-weight:700;font-variant-numeric:tabular-nums}
+  table.ds tr.p td{background:#EEF0FF;color:var(--acc)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎲 הסתברות: עץ, הסתברות מותנית ובינומית</h1>
+  <a href="index.html#probability">→ לרשימת הסתברות והתפלגות נורמלית</a>
+</header>
+<div class="wrap">
+  <section class="panel" id="panel"><ol class="items" id="items"></ol></section>
+  <section class="stage" id="stage"></section>
+</div>
+<div class="bar">
+  <button id="prev">→ הקודם</button>
+  <button id="replay">↻ נגן שוב</button>
+  <div class="dots" id="dots"></div>
+  <span id="cnt"></span>
+  <button id="next" class="main">הבא ←</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ================= Helpers ================= */
+/* Hebrew words inside left-to-right math are isolated so they keep their order */
+const HB=s=>s.replace(/(^|>)([^<]*)/g,(m,a,b)=>a+b.replace(/[\u0590-\u05FF]+(?: [\u0590-\u05FF\d]+)*/g,w=>'<bdi>'+w+'</bdi>'));
+const LT=x=>`<span class="ltr">${HB(x)}</span>`;
+const A=(d,html,tag='div',cls='')=>`<${tag} class="a ${cls}" style="--d:${d}s">${html}</${tag}>`;
+/* a math block: each expression on its own line, left aligned */
+const MB=(...lines)=>`<div class="math">${lines.map(l=>`<div>${HB(l)}</div>`).join('')}</div>`;
+const FR=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const ST=t=>`<div class="step">${t}</div>`;
+const C={purple:'#7C6CF2',teal:'#2BB3A3',yellow:'#FFC845',navy:'#24345C',coral:'#FF7A59',sky:'#4FA3F7',gray:'#B8C4D6',green:'#1E9E78',red:'#E0533D',soft:'#E4ECF1'};
+const MCARD=(tag,col,f,d)=>A(d,`<span class="tg" style="background:${col}">${tag}</span><span class="f">${f}</span>`,'div','mcard');
+const CARD=(title,html,d)=>A(d,`<h3>${title}</h3>${html}`,'div','card');
+const fx=(v,k=4)=>(+v.toFixed(k)).toString();
+
+/* ---------- dice ---------- */
+const PIPS={1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[2,0],[0,2],[2,2]],5:[[0,0],[2,0],[1,1],[0,2],[2,2]],6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]};
+function die(x,y,n,hi,s=70){
+  let g=`<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="14" fill="${hi?C.yellow:'#fff'}" stroke="${hi?'#D9A300':C.gray}" stroke-width="3"/>`;
+  PIPS[n].forEach(([i,j])=>g+=`<circle cx="${x+s*(.25+.25*i)}" cy="${y+s*(.25+.25*j)}" r="${s*.075}" fill="${C.navy}"/>`);
+  return g;
+}
+function dice(hiSet,caption){
+  let s=`<svg viewBox="0 0 640 260">`;
+  for(let n=1;n<=6;n++){const x=560-(n-1)*100;s+=`<g class="a" style="--d:${.1*n}s">${die(x,40,n,hiSet.includes(n),76)}<text x="${x+38}" y="150" text-anchor="middle" font-size="18" fill="${C.muted||'#5D6B86'}">${n}</text></g>`;}
+  if(caption)s+=`<text x="320" y="210" text-anchor="middle" direction="rtl" font-size="20" font-weight="700" fill="${C.navy}" class="a" style="--d:.9s">${caption}</text>`;
+  return s+'</svg>';
+}
+/* ---------- Venn diagram on a die ---------- */
+function venn(){
+  const pos={1:[100,90],3:[110,200],2:[250,90],4:[250,200],6:[360,145],5:[500,145]};
+  let s=`<svg viewBox="0 0 640 320"><rect x="20" y="20" width="600" height="280" rx="18" fill="#fff" stroke="${C.gray}" stroke-width="2"/>
+  <text x="600" y="48" text-anchor="end" direction="rtl" font-size="16" fill="#5D6B86">מרחב המדגם: 6 תוצאות</text>
+  <g class="a" style="--d:.2s"><circle cx="300" cy="160" r="110" fill="${C.sky}" fill-opacity=".25" stroke="${C.sky}" stroke-width="3"/><text x="250" y="60" font-size="20" font-weight="700" fill="${C.sky}">A: זוגי</text></g>
+  <g class="a" style="--d:.5s"><circle cx="430" cy="160" r="105" fill="${C.coral}" fill-opacity=".25" stroke="${C.coral}" stroke-width="3"/><text x="470" y="60" font-size="20" font-weight="700" fill="${C.coral}">B: גדול מ־4</text></g>`;
+  Object.entries(pos).forEach(([n,[x,y]])=>s+=`<text class="a" style="--d:.8s" x="${x}" y="${y}" text-anchor="middle" font-size="30" font-weight="700" fill="${C.navy}">${n}</text>`);
+  s+=`<text class="a" style="--d:1s" x="360" y="190" text-anchor="middle" font-size="14" fill="${C.navy}">A∩B</text>`;
+  return s+'</svg>';
+}
+/* ---------- 6×6 grid of two dice ---------- */
+function grid36(hiFn,label){
+  let s=`<svg viewBox="0 0 640 400">`;const x0=150,y0=40,c=48;
+  for(let i=1;i<=6;i++){s+=`<text x="${x0+(i-.5)*c}" y="${y0-10}" text-anchor="middle" font-size="16" font-weight="700" fill="${C.sky}">${i}</text><text x="${x0-16}" y="${y0+(i-.5)*c+6}" text-anchor="middle" font-size="16" font-weight="700" fill="${C.coral}">${i}</text>`;}
+  for(let r=1;r<=6;r++)for(let k=1;k<=6;k++){const h=hiFn(r,k);
+    s+=`<rect class="a" style="--d:${(r+k)*.04}s" x="${x0+(k-1)*c+2}" y="${y0+(r-1)*c+2}" width="${c-4}" height="${c-4}" rx="7" fill="${h?C.yellow:'#fff'}" stroke="${h?'#D9A300':'#DCE4EE'}"/><text class="a" style="--d:${(r+k)*.04}s" x="${x0+(k-.5)*c}" y="${y0+(r-.5)*c+5}" text-anchor="middle" font-size="12" fill="#5D6B86" direction="ltr">${k},${r}</text>`;}
+  s+=`<text x="${x0+3*c}" y="${y0+6*c+34}" text-anchor="middle" direction="rtl" font-size="17" font-weight="700" fill="${C.navy}">${label}</text>`;
+  s+=`<text x="${x0+6*c+20}" y="${y0+20}" direction="rtl" font-size="14" fill="${C.sky}">← קובייה ראשונה</text><text x="${x0+6*c+20}" y="${y0+44}" direction="rtl" font-size="14" fill="${C.coral}">↓ קובייה שנייה</text>`;
+  return s+'</svg>';
+}
+/* ---------- tree diagram (top-down, two levels) ----------
+   t = {root, l1:[{n,p}], l2:[[{n,p},{n,p}],[...]], leaf:[...4 texts], hi:[leaf indexes], d} */
+function tree(t){
+  const X1=[460,180],X2=[540,380,260,100],Y0=36,Y1=150,Y2=268;
+  let s=`<svg viewBox="0 0 640 360">`;
+  const node=(x,y,txt,col,dd)=>`<g class="a" style="--d:${dd}s"><rect x="${x-56}" y="${y-18}" width="112" height="36" rx="10" fill="#fff" stroke="${col}" stroke-width="2.5"/><text x="${x}" y="${y+6}" text-anchor="middle" direction="rtl" font-size="16" font-weight="700" fill="${C.navy}">${txt}</text></g>`;
+  const edge=(x1,y1,x2,y2,p,hi,dd)=>`<line class="draw" pathLength="1" style="--d:${dd}s" x1="${x1}" y1="${y1+18}" x2="${x2}" y2="${y2-18}" stroke="${hi?C.purple:C.gray}" stroke-width="${hi?5:3}"/><g class="a" style="--d:${dd+.4}s"><rect x="${(x1+x2)/2-30}" y="${(y1+y2)/2-13}" width="60" height="26" rx="8" fill="${hi?C.purple:'#fff'}" stroke="${hi?C.purple:'#DCE4EE'}"/><text x="${(x1+x2)/2}" y="${(y1+y2)/2+6}" text-anchor="middle" direction="ltr" font-size="15" font-weight="700" fill="${hi?'#fff':C.navy}">${p}</text></g>`;
+  const hi=t.hi||[];
+  s+=node(320,Y0,t.root,C.navy,.05);
+  t.l1.forEach((a,i)=>{const h=hi.some(k=>Math.floor(k/2)===i);s+=edge(320,Y0,X1[i],Y1,a.p,h,.2+i*.1)+node(X1[i],Y1,a.n,C.sky,.4+i*.1);
+    t.l2[i].forEach((b,j)=>{const k=i*2+j,hh=hi.includes(k);s+=edge(X1[i],Y1,X2[k],Y2,b.p,hh,.8+k*.1)+node(X2[k],Y2,b.n,C.coral,1+k*.1);
+      if(t.leaf)s+=`<text class="a" style="--d:${1.3+k*.1}s" x="${X2[k]}" y="${Y2+48}" text-anchor="middle" direction="ltr" font-size="15" font-weight="${hh?700:500}" fill="${hh?C.purple:'#5D6B86'}">${t.leaf[k]}</text>`;});});
+  return s+'</svg>';
+}
+/* ---------- binomial bars ---------- */
+const nCk=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r;};
+const binP=(n,p,k)=>nCk(n,k)*p**k*(1-p)**(n-k);
+function bars(n,p,hi=[],title=''){
+  const W=640,H=330,x0=60,x1=600,yb=270,ps=[...Array(n+1)].map((_,k)=>binP(n,p,k)),mx=Math.max(...ps);
+  const bw=(x1-x0)/(n+1);
+  let s=`<svg viewBox="0 0 ${W} ${H}"><line x1="${x0-10}" y1="${yb}" x2="${x1+10}" y2="${yb}" stroke="${C.navy}" stroke-width="2"/>`;
+  if(title)s+=`<text x="${W/2}" y="24" text-anchor="middle" direction="rtl" font-size="17" font-weight="700" fill="${C.navy}">${title}</text>`;
+  ps.forEach((v,k)=>{const h=v/mx*200,x=x0+k*bw+bw*.15,w=bw*.7,on=hi.includes(k);
+    s+=`<rect class="grow" style="--d:${.1+k*.08}s" x="${x}" y="${yb-h}" width="${w}" height="${h}" rx="6" fill="${on?C.purple:C.gray}"/>
+    <text class="a" style="--d:${.5+k*.08}s" x="${x+w/2}" y="${yb-h-8}" text-anchor="middle" font-size="${n>6?12:15}" font-weight="700" fill="${on?C.purple:'#5D6B86'}">${v.toFixed(3)}</text>
+    <text x="${x+w/2}" y="${yb+24}" text-anchor="middle" font-size="16" fill="${C.navy}">${k}</text>`;});
+  s+=`<text x="${W/2}" y="${yb+52}" text-anchor="middle" direction="rtl" font-size="15" fill="#5D6B86">מספר ההצלחות k  ·  n = ${n},  p = ${p}</text>`;
+  return s+'</svg>';
+}
+/* ---------- normal curve ----------
+   o = {mu, s, shade:[[za,zb,color]], pct:true, marks:[[z,label,color]], d, unit} ; z values from -3.5 to 3.5 */
+const PHI=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2);let p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p;};
+function bell(o){
+  const X=z=>40+(z+3.5)/7*560,Y=z=>250-195*Math.exp(-z*z/2);
+  let s=`<svg viewBox="0 0 640 ${o.pct?330:310}">`;
+  (o.shade||[]).forEach(([a,b,c],i)=>{a=Math.max(a,-3.5);b=Math.min(b,3.5);let p=`M${X(a)},250 `;for(let z=a;z<=b+1e-9;z+=.02)p+=`L${X(z).toFixed(1)},${Y(z).toFixed(1)} `;p+=`L${X(b)},${Y(b)} L${X(b)},250 Z`;
+    s+=`<path class="a" style="--d:${.9+i*.25}s" d="${p}" fill="${c}" fill-opacity=".55"/>`;});
+  let p='';for(let z=-3.5;z<=3.5001;z+=.02)p+=(p?'L':'M')+X(z).toFixed(1)+','+Y(z).toFixed(1)+' ';
+  s+=`<line x1="30" y1="250" x2="610" y2="250" stroke="${C.navy}" stroke-width="2"/><path class="draw" pathLength="1" d="${p}" fill="none" stroke="${C.navy}" stroke-width="3.5"/>`;
+  for(let k=-3;k<=3;k++){s+=`<line x1="${X(k)}" y1="${k===0?Y(0):250}" x2="${X(k)}" y2="258" stroke="${k===0?C.purple:C.gray}" stroke-width="${k===0?2.5:1.5}" ${k===0?'stroke-dasharray="6 4"':''}/>`;
+    if(o.mu!==undefined)s+=`<text x="${X(k)}" y="276" text-anchor="middle" font-size="15" font-weight="700" fill="${C.navy}">${fx(o.mu+k*o.s,2)}</text>`;
+    s+=`<text x="${X(k)}" y="${o.mu!==undefined?296:276}" text-anchor="middle" direction="ltr" font-size="13" fill="#5D6B86">${k===0?'μ':(k>0?'μ+':'μ−')+(Math.abs(k)===1?'':Math.abs(k))+(k===0?'':'σ')}</text>`;}
+  if(o.pct){const P=[[-.5,'34.13%',215],[.5,'34.13%',215],[-1.5,'13.59%',235],[1.5,'13.59%',235],[-2.5,'2.14%',244],[2.5,'2.14%',244],[-3.3,'0.13%',236],[3.3,'0.13%',236]];
+    P.forEach(([z,t,y],i)=>s+=`<text class="a" style="--d:${1.2+i*.08}s" x="${X(z)}" y="${y}" text-anchor="middle" font-size="${Math.abs(z)>2?11:15}" font-weight="700" fill="${C.navy}">${t}</text>`);
+    s+=`<text x="320" y="322" text-anchor="middle" direction="rtl" font-size="14" fill="#5D6B86">האחוזים בכל רצועה ברוחב סטיית תקן אחת</text>`;}
+  (o.marks||[]).forEach(([z,lab,c],i)=>{s+=`<g class="a" style="--d:${1.4+i*.2}s"><line x1="${X(z)}" y1="40" x2="${X(z)}" y2="250" stroke="${c}" stroke-width="3"/><rect x="${X(z)-48}" y="14" width="96" height="28" rx="8" fill="${c}"/><text x="${X(z)}" y="34" text-anchor="middle" direction="ltr" font-size="15" font-weight="700" fill="#fff">${lab}</text></g>`;});
+  (o.notes||[]).forEach(([x,y,t,c],i)=>s+=`<text class="a" style="--d:${1.6+i*.2}s" x="${x}" y="${y}" text-anchor="middle" direction="rtl" font-size="17" font-weight="700" fill="${c||C.purple}">${t}</text>`);
+  return s+'</svg>';
+}
+/* ---------- table of Φ(z) ---------- */
+const PHI_ROWS=[[0,.5],[1,.8413],[1.28,.8997],[1.5,.9332],[1.645,.95],[2,.9772],[3,.9987]];
+function phiTable(hi=[]){
+  return `<table class="phi"><tr><th>${LT('z')}</th>${PHI_ROWS.map(r=>`<td class="${hi.includes(r[0])?'hi':''}" style="${hi.includes(r[0])?'background:#FFF4D6;font-weight:700':''}">${r[0]}</td>`).join('')}</tr>
+  <tr><th>${LT('Φ(z)')}</th>${PHI_ROWS.map(r=>`<td style="${hi.includes(r[0])?'background:#FFF4D6;font-weight:700':''}">${r[1]}</td>`).join('')}</tr></table>`;
+}
+
+/* ================= 3D experiment: two dice rolling on a table (three.js r128) =================
+   The die model is built here in code: a rounded cube (a segmented box whose corners are pushed onto spheres)
+   with a canvas texture on every face – white body, dark pips, opposite faces add up to 7.
+   A roll is scripted: the result is drawn at random first, then each die flies in, bounces and tumbles
+   until it lands exactly with that face up. The history of results is kept, so changing the event recounts it. */
+const DICE={hist:[],ev:'66',busy:false,R:null};
+const DEV=[
+  {id:'66',  name:'שתי שישיות',        f:(a,b)=>a===6&&b===6},
+  {id:'s7',  name:'סכום 7',            f:(a,b)=>a+b===7},
+  {id:'even',name:'שתי הקוביות זוגיות', f:(a,b)=>a%2===0&&b%2===0},
+  {id:'one6',name:'לפחות שישייה אחת',   f:(a,b)=>a===6||b===6},
+];
+const devOf=()=>DEV.find(e=>e.id===DICE.ev);
+const devCount=e=>{let c=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(e.f(a,b))c++;return c;};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+
+function diceScene(){
+  return `<div class="t3d" id="dice3d"><div class="t3msg" id="d3msg"></div></div>
+  <div class="dctl"><button class="go" onclick="diceRoll(1)">🎲 הטלה</button><button onclick="diceRoll(10)">× 10</button><button onclick="diceRoll(100)">× 100</button><button onclick="diceReset()">איפוס</button></div>
+  <div class="evs">${DEV.map(e=>`<button data-ev="${e.id}" onclick="diceEv('${e.id}')">${e.name}</button>`).join('')}</div>
+  <div class="dwrap"><div id="dgrid"></div><div id="dstats"></div></div>`;
+}
+function diceEv(id){DICE.ev=id;diceUpdate();}
+function diceReset(){if(DICE.busy)return;DICE.hist=[];diceUpdate();}
+function diceUpdate(){
+  const e=devOf(), last=DICE.hist[DICE.hist.length-1];
+  document.querySelectorAll('.evs button').forEach(b=>b.classList.toggle('on',b.dataset.ev===DICE.ev));
+  let g=`<table class="dg"><tr><th></th>${[1,2,3,4,5,6].map(a=>`<th class="h1">${a}</th>`).join('')}</tr>`;
+  for(let b=1;b<=6;b++){g+=`<tr><th class="h2">${b}</th>`;
+    for(let a=1;a<=6;a++){const on=e.f(a,b), L=last&&last[0]===a&&last[1]===b;
+      g+=`<td class="${on?'ev':''} ${L?'last':''}">${a},${b}</td>`;}
+    g+='</tr>';}
+  g+='</table><div class="dlg"><span class="c1">■</span> קובייה כחולה (עמודה)   <span class="c2">■</span> קובייה כתומה (שורה)</div>';
+  document.getElementById('dgrid').innerHTML=g;
+  const N=DICE.hist.length, K=DICE.hist.filter(([a,b])=>e.f(a,b)).length, m=devCount(e), d=gcd(m,36);
+  document.getElementById('dstats').innerHTML=`
+    <div class="dres">${last?`<b>${LT('('+last[0]+', '+last[1]+')')}</b><br>${e.f(last[0],last[1])?'<span class="ok">✓ המאורע קרה</span>':'<span class="bad">✗ המאורע לא קרה</span>'}`:'עוד לא הטלנו'}</div>
+    <table class="ds"><tr><td>מספר הטלות</td><td class="n">${N.toLocaleString('en-US')}</td></tr>
+    <tr><td>המאורע קרה</td><td class="n">${K.toLocaleString('en-US')}</td></tr>
+    <tr><td>שכיחות יחסית</td><td class="n">${N?(K/N).toFixed(3):'–'}</td></tr>
+    <tr class="p"><td>הסתברות</td><td class="n">${m}/36${d>1?' = '+(m/d)+'/'+(36/d):''} ≈ ${(m/36).toFixed(3)}</td></tr></table>`;
+}
+function diceRoll(k){
+  if(DICE.busy)return;
+  const r=()=>1+Math.floor(Math.random()*6);
+  for(let i=0;i<k-1;i++)DICE.hist.push([r(),r()]);
+  const res=[r(),r()];
+  if(DICE.R&&DICE.R.ok){DICE.busy=true;diceThrow3D(res,()=>{DICE.hist.push(res);DICE.busy=false;diceUpdate();});}
+  else{DICE.hist.push(res);diceUpdate();}
+  if(k>1)diceUpdate();
+}
+
+/* ---------- the 3D model ---------- */
+const DFACE=[3,4,1,6,2,5];                      /* BoxGeometry material order: +x, −x, +y, −y, +z, −z */
+const DNORM={3:[1,0,0],4:[-1,0,0],1:[0,1,0],6:[0,-1,0],2:[0,0,1],5:[0,0,-1]};
+function dieTexture(n,body){
+  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  g.fillStyle=body;g.fillRect(0,0,256,256);
+  const ed=g.createRadialGradient(128,128,90,128,128,190);ed.addColorStop(0,'rgba(0,0,0,0)');ed.addColorStop(1,'rgba(0,0,0,.10)');g.fillStyle=ed;g.fillRect(0,0,256,256);
+  PIPS[n].forEach(([i,j])=>{const x=58+70*i,y=58+70*j,rr=n===1?30:21;
+    const gr=g.createRadialGradient(x+rr*.35,y+rr*.35,1,x,y,rr);gr.addColorStop(0,'#5A6A8E');gr.addColorStop(.7,'#1B2540');gr.addColorStop(1,'#0E1426');
+    g.fillStyle=gr;g.beginPath();g.arc(x,y,rr,0,Math.PI*2);g.fill();});
+  const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;
+}
+function roundedBox(s,r,seg){
+  const g=new THREE.BoxGeometry(s,s,s,seg,seg,seg),p=g.attributes.position,nr=g.attributes.normal,h=s/2-r,v=new THREE.Vector3(),c=new THREE.Vector3();
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);
+    c.set(Math.max(-h,Math.min(h,v.x)),Math.max(-h,Math.min(h,v.y)),Math.max(-h,Math.min(h,v.z)));
+    const d=v.clone().sub(c).normalize(),q=c.clone().addScaledVector(d,r);p.setXYZ(i,q.x,q.y,q.z);nr.setXYZ(i,d.x,d.y,d.z);}
+  return g;
+}
+function makeDie(body){
+  const geo=roundedBox(1,.14,8),mats=DFACE.map(n=>new THREE.MeshStandardMaterial({map:dieTexture(n,body),roughness:.35,metalness:0}));
+  const m=new THREE.Mesh(geo,mats);m.castShadow=true;return m;
+}
+const REST=.26+.5;                                 /* felt height + half a die */
+function faceUpQuat(n){
+  const up=new THREE.Vector3(0,1,0),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(...DNORM[n]),up);
+  return new THREE.Quaternion().setFromAxisAngle(up,Math.random()*Math.PI*2).multiply(q);
+}
+function diceInit(){
+  const el=document.getElementById('dice3d');if(!el)return;
+  if(DICE.R){cancelAnimationFrame(DICE.R.raf);try{DICE.R.renderer.dispose();}catch(e){}}
+  DICE.R={ok:false};
+  const msg=document.getElementById('d3msg');
+  try{
+    if(typeof THREE==='undefined')throw new Error('no three');
+    const W=el.clientWidth,H=el.clientHeight;
+    const renderer=new THREE.WebGLRenderer({antialias:true});
+    renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));renderer.setSize(W,H);
+    renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    if(THREE.sRGBEncoding)renderer.outputEncoding=THREE.sRGBEncoding;
+    el.appendChild(renderer.domElement);
+    const scene=new THREE.Scene();scene.background=new THREE.Color('#EAF1F8');
+    const cam=new THREE.PerspectiveCamera(38,W/H,.1,100);cam.position.set(0,8.2,8.4);cam.lookAt(0,-.2,.3);
+    scene.add(new THREE.HemisphereLight('#ffffff','#9aa7b6',.75));
+    const sun=new THREE.DirectionalLight('#ffffff',.85);sun.position.set(-4,10,5);sun.castShadow=true;
+    sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-8,right:8,top:6,bottom:-6,near:1,far:30});scene.add(sun);
+    /* the table: wooden top, felt, rim and legs */
+    const wood=new THREE.MeshStandardMaterial({color:'#9A6233',roughness:.6}),dark=new THREE.MeshStandardMaterial({color:'#6E4220',roughness:.7});
+    const top=new THREE.Mesh(new THREE.BoxGeometry(13,.5,8.4),wood);top.receiveShadow=true;scene.add(top);
+    const felt=new THREE.Mesh(new THREE.BoxGeometry(11.8,.04,7.2),new THREE.MeshStandardMaterial({color:'#0E5A3A',roughness:.95}));felt.position.y=.25;felt.receiveShadow=true;scene.add(felt);
+    [[0,3.9,13,.8],[0,-3.9,13,.8]].forEach(([x,z,w,d])=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,.5,d),dark);b.position.set(x,.5,z);b.castShadow=b.receiveShadow=true;scene.add(b);});
+    [[-6.2,0],[6.2,0]].forEach(([x,z])=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.6,.5,8.6),dark);b.position.set(x,.5,z);b.castShadow=b.receiveShadow=true;scene.add(b);});
+    [[-5.8,-3.5],[5.8,-3.5],[-5.8,3.5],[5.8,3.5]].forEach(([x,z])=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.3,.24,4,16),dark);l.position.set(x,-2.25,z);scene.add(l);});
+    const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:'#D9E2EC',roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-4.25;floor.receiveShadow=true;scene.add(floor);
+    /* the two dice: blue = first die, orange = second die */
+    const dA=makeDie('#8FC2F4'),dB=makeDie('#FFAE88');scene.add(dA,dB);
+    const last=DICE.hist[DICE.hist.length-1]||[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];
+    dA.position.set(-1.4,REST,.4);dA.quaternion.copy(faceUpQuat(last[0]));
+    dB.position.set(1.4,REST,.6);dB.quaternion.copy(faceUpQuat(last[1]));
+    Object.assign(DICE.R,{ok:true,renderer,scene,cam,dice:[dA,dB],anims:[]});
+    const loop=now=>{
+      const R=DICE.R;
+      R.anims=R.anims.filter(a=>{const s=Math.min(1,(now-a.t0)/a.dur),e=1-Math.pow(1-s,3);
+        a.m.position.x=a.from.x+(a.to.x-a.from.x)*e;a.m.position.z=a.from.z+(a.to.z-a.from.z)*e;
+        a.m.position.y=REST+a.h*Math.abs(Math.cos(Math.PI*(.5+3.2*s)))*Math.pow(1-s,1.6);
+        a.m.quaternion.copy(new THREE.Quaternion().setFromAxisAngle(a.axis,a.spin*Math.pow(1-s,2)).multiply(a.qEnd));
+        if(s>=1){a.m.position.y=REST;a.m.quaternion.copy(a.qEnd);a.done&&a.done();return false;}return true;});
+      renderer.render(scene,cam);R.raf=requestAnimationFrame(loop);};
+    DICE.R.raf=requestAnimationFrame(loop);
+  }catch(err){DICE.R={ok:false};if(msg){msg.style.display='flex';msg.textContent='התלת־ממד לא נטען במכשיר הזה – ההטלות עדיין עובדות, והתוצאה מופיעה בטבלה.';}}
+}
+function diceThrow3D(res,done){
+  const R=DICE.R,t0=performance.now();let left=2;
+  R.dice.forEach((m,i)=>{
+    const from=new THREE.Vector3(-5.2+Math.random()*.6,REST,(i?1.6:-1.6)+Math.random()*.6);
+    const to=new THREE.Vector3((i?1.3:-1.7)+Math.random()*1.4,REST,(i?.9:-.2)+Math.random()*1.4);
+    const dir=to.clone().sub(from).setY(0).normalize(),axis=new THREE.Vector3(0,1,0).cross(dir).normalize().negate();
+    m.position.copy(from);
+    R.anims.push({m,from,to,t0:t0+i*90,dur:1500+Math.random()*300,h:2.2+Math.random()*.6,axis,spin:Math.PI*(5+Math.random()*3),qEnd:faceUpQuat(res[i]),
+      done:()=>{if(--left===0)done();}});
+  });
+}
+
+/* ================= The slides ================= */
+const SCHOOL={root:'תלמיד',l1:[{n:'5 יח״ל',p:'0.4'},{n:'לא 5 יח״ל',p:'0.6'}],l2:[[{n:'מעל 80',p:'0.7'},{n:'80 ומטה',p:'0.3'}],[{n:'מעל 80',p:'0.5'},{n:'80 ומטה',p:'0.5'}]],leaf:['0.4·0.7 = 0.28','0.4·0.3 = 0.12','0.6·0.5 = 0.30','0.6·0.5 = 0.30']};
+const SACKS={root:'בחירת שק',l1:[{n:'שק א',p:'0.5'},{n:'שק ב',p:'0.5'}],l2:[[{n:'רך, רך',p:'0.4²'},{n:'לא',p:'…'}],[{n:'רך, רך',p:'(x/12)²'},{n:'לא',p:'…'}]],leaf:['0.5·0.16 = 0.08','','0.5·x²/144','']};
+
+const STEPS=[
+ {tag:'פתיחה',title:'מה זה הסתברות?',
+  body:()=>`<b>ניסוי מקרי</b> – פעולה שהתוצאה שלה לא ידועה מראש: הטלת קובייה, בחירת תלמיד, הוצאת כדור.<br>
+   <b>מרחב המדגם</b> – כל התוצאות האפשריות. בקובייה: ${LT('1, 2, 3, 4, 5, 6')}.<br>
+   <b>מאורע</b> – קבוצה של תוצאות, למשל "יצא מספר זוגי".
+   ${ST('כשכל התוצאות שוות סיכוי, מחשבים כך:')}
+   ${MB('P(A) = '+FR('מספר התוצאות המתאימות','מספר כל התוצאות'))}
+   ${ST('מציבים: מספר זוגי בהטלת קובייה')}
+   ${MB('P(זוגי) = '+FR('3','6')+' = '+FR('1','2'))}`,
+  scene:()=>dice([2,4,6],'3 תוצאות מתאימות מתוך 6')+MCARD('נוסחה',C.purple,'P(A) = '+FR('|A|','|Ω|'),.6)},
+
+ {tag:'כללי יסוד',title:'משלים ואיחוד',
+  body:()=>`<ul class="why"><li>ההסתברות תמיד בין 0 ל־1.</li>
+   <li><b>משלים</b> – "לא A": ${LT('P(Ā) = 1 − P(A)')}.</li>
+   <li><b>איחוד</b> – "A או B": מחברים ומחסירים את מה שנספר פעמיים.</li></ul>
+   ${ST('כותבים את נוסחת האיחוד')}
+   ${MB('P(A∪B) = P(A) + P(B) − P(A∩B)')}
+   ${ST('מציבים: A – זוגי, B – גדול מ־4')}
+   ${MB('P(A) = '+FR(3,6)+',   P(B) = '+FR(2,6)+',   P(A∩B) = '+FR(1,6),'P(A∪B) = '+FR(3,6)+' + '+FR(2,6)+' − '+FR(1,6)+' = '+FR(4,6)+' = '+FR(2,3))}
+   <div class="tip">💡 6 נמצא בשני העיגולים – לכן מחסירים אותו פעם אחת.</div>`,
+  scene:()=>venn()+MCARD('משלים',C.teal,'P(Ā) = 1 − P(A)',.8)},
+
+ {tag:'כפל',title:'מאורעות בלתי תלויים',
+  body:()=>`שני מאורעות <b>בלתי תלויים</b> אם תוצאת האחד לא משנה את הסיכוי של השני: שתי קוביות, שתי הוצאות <b>עם החזרה</b>.
+   ${ST('כותבים את כלל הכפל')}
+   ${MB('P(A∩B) = P(A) · P(B)')}
+   ${ST('מציבים: שתי שישיות בהטלת שתי קוביות')}
+   ${MB('P(6 , 6) = '+FR(1,6)+' · '+FR(1,6)+' = '+FR(1,36))}
+   <div class="tip">💡 בבגרות: "בית אריזה גדול" או "מוציאים ומחזירים" = בלתי תלויים, וכל בחירה עם אותה הסתברות.</div>`,
+  scene:()=>grid36((r,k)=>r===6&&k===6,'תוצאה אחת מתוך 36 תוצאות שוות סיכוי')},
+
+ {tag:'ניסוי',title:'מטילים שתי קוביות על השולחן',
+  body:()=>`לחצו <b>הטלה</b>: שתי קוביות מתגלגלות על השולחן – כחולה וכתומה.
+   ${ST('מרחב המדגם: 36 זוגות שווי סיכוי')}
+   כל תוצאה היא זוג: המספר בקובייה הכחולה והמספר בקובייה הכתומה. לכן יש ${LT('6 · 6 = 36')} תוצאות.
+   ${ST('בוחרים מאורע – התאים הצהובים הם התוצאות שלו')}
+   ${MB('P(A) = '+FR('מספר התאים הצהובים','36'))}
+   ${ST('משווים להסתברות את השכיחות היחסית בניסוי')}
+   ${MB('שכיחות יחסית = '+FR('מספר הפעמים שהמאורע קרה','מספר ההטלות'))}
+   <div class="tip">💡 אחרי כמה הטלות השכיחות היחסית רחוקה מההסתברות. לחצו ×100 כמה פעמים – והיא מתקרבת אליה.</div>`,
+  scene:()=>diceScene()},
+ {tag:'דיאגרמת עץ',title:'בונים עץ ומכפילים לאורך מסלול',
+  body:()=>`<b>דוגמה:</b> 40% מתלמידי השכבה לומדים 5 יח״ל.<br>מבין לומדי 5 יח״ל, 70% קיבלו במבחן ציון מעל 80.<br>מבין האחרים, 50% קיבלו ציון מעל 80.
+   ${ST('רושמים בכל ענף את ההסתברות שלו')}
+   בקומה השנייה ההסתברויות <b>מותנות</b>: 0.7 היא "מעל 80, בהינתן 5 יח״ל".
+   ${ST('מכפילים לאורך המסלול "5 יח״ל ומעל 80"')}
+   ${MB('P(5 ∩ מעל 80) = P(5) · P(מעל 80 | 5)','P(5 ∩ מעל 80) = 0.4 · 0.7 = 0.28')}
+   <div class="tip">💡 בכל צומת סכום הענפים הוא 1.</div>`,
+  scene:()=>tree({...SCHOOL,hi:[0]})},
+
+ {tag:'הסתברות שלמה',title:'מחברים את כל המסלולים המתאימים',
+  body:()=>`<b>שאלה:</b> מה ההסתברות שתלמיד מקרי קיבל ציון מעל 80?
+   ${ST('מוצאים את כל המסלולים שמסתיימים ב"מעל 80"')}
+   יש שניים: דרך 5 יח״ל ודרך לא 5 יח״ל.
+   ${ST('כותבים את נוסחת ההסתברות השלמה ומציבים')}
+   ${MB('P(B) = P(A)·P(B|A) + P(Ā)·P(B|Ā)','P(מעל 80) = 0.4·0.7 + 0.6·0.5','P(מעל 80) = 0.28 + 0.30 = 0.58')}
+   <div class="ans">✓ 58% מהתלמידים קיבלו ציון מעל 80.</div>`,
+  scene:()=>tree({...SCHOOL,hi:[0,2]})},
+
+ {tag:'הסתברות מותנית',title:'"בהינתן ש…" – מצמצמים את מרחב המדגם',
+  body:()=>`<b>שאלה:</b> נבחר תלמיד שקיבל ציון מעל 80. מה ההסתברות שהוא לומד 5 יח״ל?
+   ${ST('כותבים את נוסחת ההסתברות המותנית')}
+   ${MB('P(A|B) = '+FR('P(A∩B)','P(B)'))}
+   ${ST('מציבים את המסלול במונה ואת סכום המסלולים במכנה')}
+   ${MB('P(5 | מעל 80) = '+FR('0.28','0.58')+' = '+FR(14,29)+' ≈ 0.483')}
+   <div class="tip">💡 שימו לב לסדר! ${LT('P(מעל 80 | 5) = 0.7')} – זה נתון מהעץ.<br>${LT('P(5 | מעל 80) ≈ 0.483')} – זה מה שחישבנו עכשיו. אלה שאלות שונות.</div>`,
+  scene:()=>tree({...SCHOOL,hi:[0,2]})+MCARD('מונה',C.purple,'0.28',.2)+MCARD('מכנה',C.coral,'0.28 + 0.30 = 0.58',.4)},
+
+ {tag:'טבלה דו־ממדית',title:'אותם נתונים בטבלה',
+  body:()=>`במקום עץ אפשר לבנות <b>טבלה של 100 תלמידים</b>: בכל תא – מספר התלמידים (או ההסתברות).
+   ${ST('ממלאים את התאים מהעץ')}
+   ${MB('0.4 · 0.7 · 100 = 28','0.6 · 0.5 · 100 = 30')}
+   ${ST('קוראים הסתברות מותנית: "בהינתן" = השורה או העמודה שבה נמצאים')}
+   ${MB('P(5 | מעל 80) = '+FR(28,58)+' = '+FR(14,29))}
+   <div class="tip">💡 הטבלה נוחה כשהנתונים הם באחוזים מתוך כלל האוכלוסייה, ועץ נוח כשהנתונים הם "מבין…".</div>`,
+  scene:()=>A(.1,`<table class="grid2"><tr><th></th><th>מעל 80</th><th>80 ומטה</th><th>סה״כ</th></tr>
+   <tr><th>5 יח״ל</th><td class="hi">28</td><td>12</td><td>40</td></tr>
+   <tr><th>לא 5 יח״ל</th><td class="hi2">30</td><td>30</td><td>60</td></tr>
+   <tr><th>סה״כ</th><td><b>58</b></td><td>42</td><td>100</td></tr></table>`,'div','card')
+   +CARD('קריאה מהטבלה',`עמודת "מעל 80" היא מרחב המדגם החדש: 58 תלמידים.<br>מתוכם 28 לומדים 5 יח״ל ⇐ ${LT('28/58')}`,.5)},
+
+ {tag:'התפלגות בינומית',title:'חוזרים על אותו ניסוי n פעמים',
+  body:()=>`משתמשים בהתפלגות בינומית כשכל התנאים מתקיימים:
+   <ul class="why"><li>חוזרים על ניסוי <b>${LT('n')} פעמים</b>.</li><li>בכל פעם שתי תוצאות: <b>הצלחה</b> או כישלון.</li><li>הסתברות ההצלחה <b>${LT('p')} קבועה</b>, והחזרות בלתי תלויות.</li></ul>
+   ${ST('כותבים את נוסחת ברנולי – הסתברות ל־k הצלחות בדיוק')}
+   ${MB('P(X = k) = C(n,k) · p<sup>k</sup> · (1−p)<sup>n−k</sup>','C(n,k) = '+FR('n!','k!·(n−k)!'))}
+   <div class="tip">💡 ${LT('C(n,k)')} סופר באילו מהפעמים קרו ההצלחות. במחשבון: ${LT('nCr')}.</div>`,
+  scene:()=>bars(4,.58,[],'בוחרים 4 תלמידים · הצלחה = ציון מעל 80')},
+
+ {tag:'בינומית – דוגמה',title:'בדיוק 3, ולפחות 1',
+  body:()=>`בוחרים באקראי 4 תלמידים מהשכבה. לכל אחד הסתברות 0.58 לציון מעל 80.
+   ${ST('מזהים את הפרמטרים')}
+   ${MB('n = 4,   p = 0.58,   1 − p = 0.42')}
+   ${ST('מציבים בנוסחת ברנולי: בדיוק 3 קיבלו מעל 80')}
+   ${MB('P(X = k) = C(n,k) · p<sup>k</sup> · (1−p)<sup>n−k</sup>','P(X = 3) = C(4,3) · 0.58<sup>3</sup> · 0.42','P(X = 3) = 4 · 0.195112 · 0.42 ≈ 0.328')}
+   ${ST('עוברים למשלים: לפחות אחד = 1 פחות "אף אחד"')}
+   ${MB('P(X ≥ 1) = 1 − P(X = 0)','P(X ≥ 1) = 1 − 0.42<sup>4</sup> ≈ 0.969')}`,
+  scene:()=>bars(4,.58,[3],'בדיוק 3 מתוך 4')+bars(4,.58,[1,2,3,4],'לפחות 1 = הכול חוץ מ־0')},
+
+ {tag:'בגרות 571',title:'שני שקים – בניית משוואה מהעץ',
+  body:()=>`<span class="src">על פי קיץ תשפ״ו, מועד א׳ (2026), שאלה 3</span><br>
+   בשק א 10 כדורים, 4 מהם רכים. בשק ב 12 כדורים, ${LT('x')} מהם רכים.<br>בוחרים שק באקראי, ומוציאים ממנו 2 כדורים <b>עם החזרה</b>.<br>ההסתברות ששני הכדורים רכים היא ${LT('41/200')}. מצאו את ${LT('x')}.
+   ${ST('כותבים את ההסתברות לשני רכים בכל מסלול')}
+   ${MB('P(רך | א) = 0.4,   P(רך | ב) = '+FR('x','12'))}
+   ${ST('מחברים את שני המסלולים ומשווים לנתון')}
+   ${MB('0.5 · 0.4<sup>2</sup> + 0.5 · ('+FR('x','12')+')<sup>2</sup> = '+FR(41,200),'0.08 + '+FR('x<sup>2</sup>','288')+' = 0.205','x<sup>2</sup> = 36','x = 6')}
+   <div class="ans">✓ ${LT('x = 6')}  (מספר כדורים – רק הפתרון החיובי)</div>`,
+  scene:()=>tree({...SACKS,hi:[0,2]})},
+
+ {tag:'בגרות 571',title:'שני שקים – בינומית מתוך עץ',
+  body:()=>`חוזרים על כל התהליך (בחירת שק ושתי הוצאות) 4 פעמים.<br>מה ההסתברות שבדיוק בשתיים מהפעמים יצאו רק כדורים קשים?
+   ${ST('מחשבים מהעץ את ההסתברות ל"שני קשים" בפעם אחת')}
+   ${MB('p = 0.5 · 0.6<sup>2</sup> + 0.5 · 0.5<sup>2</sup> = 0.305')}
+   ${ST('מציבים בנוסחת ברנולי עם n = 4')}
+   ${MB('P(X = k) = C(n,k) · p<sup>k</sup> · (1−p)<sup>n−k</sup>','P(X = 2) = C(4,2) · 0.305<sup>2</sup> · 0.695<sup>2</sup> ≈ 0.27')}
+   <div class="tip">💡 זה המבנה הנפוץ בבגרות: העץ נותן את ${LT('p')}, ואז "בוחרים כמה פעמים" ⇐ בינומית.</div>`,
+  scene:()=>bars(4,.305,[2],'4 חזרות · הצלחה = שני כדורים קשים')},
+
+ {tag:'בגרות 571',title:'מה שואלים בשאלת ההסתברות?',
+  body:()=>`בדקנו את 15 שאלות ההסתברות בשאלון 35571 מ־2022 עד 2026. החומר: <b>הסתברות, הסתברות מותנית ודיאגרמת עץ, התפלגות בינומית</b>.
+   <ul class="why"><li>כמעט בכל בחינה – שאלה 3 שלמה על הסתברות.</li>
+   <li>לפעמים גם סעיף קצר בשאלה 1.</li>
+   <li><b>התפלגות נורמלית לא הופיעה</b> באף אחת מבחינות 571. היא נבחנת בשאלונים של 3 ו־4 יח״ל (381, 481).</li></ul>
+   <div class="tip">💡 כל השאלות עם פתרונות מלאים – בדף <a href="bagrut-571-03-probability.html">שאלות בגרות: הסתברות</a>.</div>`,
+  scene:()=>A(.1,`<div class="types">
+    <div class="card"><b>נעלם בעץ</b><br>הסתברות לא ידועה ${LT('p')} או מספר כדורים ${LT('x')} – בונים משוואה מנתון.</div>
+    <div class="card"><b>מותנית הפוכה</b><br>"בהינתן שהתקבל…" – מסלול חלקי סכום המסלולים.</div>
+    <div class="card"><b>"לפחות" בבינומית</b><br>1 פחות המקרים הקטנים (0, או 0 ו־1).</div>
+    <div class="card"><b>מותנית בתוך בינומית</b><br>למשל "מספר זוגי, בהינתן שיותר מאחד".</div>
+    <div class="card"><b>אחוזים מילוליים</b><br>"חצי מבעלי הרישיון…" – מתרגמים כל משפט לנוסחה.</div>
+    <div class="card"><b>שלוש תוצאות</b><br>רק קשים / רק רכים / מעורב – סופרים סידורים.</div></div>`)},
+
+ {tag:'תרגול',title:'תרגול: הסתברות ובינומית',
+  body:()=>`<div class="q"><b class="n">1</b>מטילים שתי קוביות. מה ההסתברות שסכום התוצאות הוא 7?</div>
+   <details><summary>הצגת פתרון</summary>${ST('סופרים את הזוגות שסכומם 7')}${MB('(1,6), (2,5), (3,4), (4,3), (5,2), (6,1)')}${ST('מחלקים במספר כל התוצאות')}${MB('P = '+FR(6,36)+' = '+FR(1,6))}</details>
+   <div class="q"><b class="n">2</b>5% מהמוצרים במפעל פגומים. בוחרים 6 מוצרים. מה ההסתברות שבדיוק אחד פגום?</div>
+   <details><summary>הצגת פתרון</summary>${ST('מזהים בינומית ומציבים בנוסחת ברנולי')}${MB('P(X = k) = C(n,k) · p<sup>k</sup> · (1−p)<sup>n−k</sup>','P(X = 1) = 6 · 0.05 · 0.95<sup>5</sup> ≈ 0.232')}</details>
+   <div class="q"><b class="n">3</b>מכונה א מייצרת 60% מהמוצרים, ו־2% מהם פגומים.<br>מכונה ב מייצרת 40%, ו־5% מהם פגומים.<br>נבחר מוצר פגום. מה ההסתברות שהוא ממכונה ב?</div>
+   <details><summary>הצגת פתרון</summary>${ST('מחשבים את ההסתברות למוצר פגום – סכום המסלולים')}${MB('P(פגום) = 0.6·0.02 + 0.4·0.05 = 0.032')}${ST('מציבים בנוסחת ההסתברות המותנית')}${MB('P(A|B) = '+FR('P(A∩B)','P(B)'),'P(ב | פגום) = '+FR('0.02','0.032')+' = 0.625')}</details>`,
+  scene:()=>tree({root:'מוצר',l1:[{n:'מכונה א',p:'0.6'},{n:'מכונה ב',p:'0.4'}],l2:[[{n:'פגום',p:'0.02'},{n:'תקין',p:'0.98'}],[{n:'פגום',p:'0.05'},{n:'תקין',p:'0.95'}]],leaf:['0.012','','0.020',''],hi:[0,2]})+CARD('לשאלה 3','העץ של המפעל. לשאלות 1 ו־2 – ציירו בעצמכם.',.4)},
+
+ {tag:'סיכום',title:'כל הנוסחאות של ההסתברות',
+  body:()=>`<ul class="why">
+   <li><b>הגדרה:</b> ${LT('P(A) = |A| / |Ω|')} – כשכל התוצאות שוות סיכוי.</li>
+   <li><b>משלים:</b> ${LT('P(Ā) = 1 − P(A)')}</li>
+   <li><b>איחוד:</b> ${LT('P(A∪B) = P(A) + P(B) − P(A∩B)')}</li>
+   <li><b>בלתי תלויים:</b> ${LT('P(A∩B) = P(A)·P(B)')}</li>
+   <li><b>עץ:</b> מכפילים לאורך מסלול, מחברים בין מסלולים.</li>
+   <li><b>מותנית:</b> ${LT('P(A|B) = P(A∩B) / P(B)')}</li>
+   <li><b>ברנולי:</b> ${LT('P(X=k) = C(n,k)·p<sup>k</sup>·(1−p)<sup>n−k</sup>')}</li></ul>
+   <div class="tip">💡 "לפחות אחד" ⇐ תמיד דרך המשלים: 1 פחות "אף אחד".</div>`,
+  scene:()=>tree({...SCHOOL,hi:[0,2]})+MCARD('מותנית',C.purple,'P(A|B) = '+FR('P(A∩B)','P(B)'),.4)+MCARD('ברנולי',C.coral,'C(n,k)·p<sup>k</sup>·(1−p)<sup>n−k</sup>',.6)},
+];
+
+/* ================= Engine ================= */
+const items=document.getElementById('items'), dots=document.getElementById('dots'), stage=document.getElementById('stage');
+let cur=0, shown=-1;
+function render(isNew){
+  items.innerHTML=STEPS.slice(0,shown+1).map((s,i)=>
+    `<li data-i="${i}" class="${i===cur?'cur':''} ${i>cur?'ahead':''} ${isNew&&i===shown?'new':''}">
+      <span class="chip">${s.tag}</span><h2>${s.title}</h2><div class="body">${i===cur?s.body():''}</div></li>`).join('');
+  dots.innerHTML=STEPS.map((_,i)=>`<i data-i="${i}" class="${i===cur?'on':''}" title="${i+1}"></i>`).join('');
+  document.getElementById('cnt').textContent=`${cur+1} / ${STEPS.length}`;
+  document.getElementById('prev').disabled=cur===0;
+  document.getElementById('next').disabled=cur===STEPS.length-1;
+  const el=items.querySelector('li.cur'); if(el) el.scrollIntoView({block:'center'});
+}
+function showScene(i){ if(DICE.R&&DICE.R.raf){cancelAnimationFrame(DICE.R.raf);try{DICE.R.renderer.dispose();}catch(e){}DICE.R=null;DICE.busy=false;}
+  stage.innerHTML=STEPS[i].scene(); stage.scrollTop=0;
+  if(document.getElementById('dice3d')){diceInit();diceUpdate();} }
+function go(i,same){
+  if(i<0||i>=STEPS.length) return;
+  const isNew=i>shown&&!same; if(i>shown) shown=i;
+  cur=i; render(isNew); showScene(i);
+  try{history.replaceState(null,'','#'+(i+1));}catch(e){}
+}
+document.getElementById('next').onclick=()=>go(cur+1);
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('replay').onclick=()=>showScene(cur);
+items.onclick=e=>{if(e.target.closest('details,a'))return;const li=e.target.closest('ol.items > li'); if(li&&+li.dataset.i!==cur) go(+li.dataset.i);};
+dots.onclick=e=>{const d=e.target.closest('i[data-i]'); if(d) go(+d.dataset.i);};
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='BUTTON'&&e.key===' ') return;
+  if(e.target.tagName==='SUMMARY') return;
+  if(e.key==='ArrowLeft'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(cur+1);}
+  if(e.key==='ArrowRight'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
+});
+/* URL navigation: file.html#12 opens slide 12 */
+const fromHash=()=>{const n=parseInt((location.hash.match(/\d+/)||[])[0]);return n>=1&&n<=STEPS.length?n-1:0;};
+window.addEventListener('hashchange',()=>{const i=fromHash(); if(i!==cur) go(i);});
+go(fromHash());
+</script>
+</body>
+</html>
