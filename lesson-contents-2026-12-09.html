@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>שיעור 9.12.2026: חוקי החזקות, והמשך תרגול של פירוק פונקציות</title>
+<title>שיעור 9.12.2026: כלל השרשרת ופירוק פונקציות, וחוקי החזקות</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
@@ -41,6 +41,8 @@ ul.docs .k{flex:none;font-size:.82rem;font-weight:700;color:var(--accent);min-wi
 ul.docs .d{color:var(--muted);font-size:.94rem}
 ul.docs b{color:var(--accent)}
 @media print{.back{display:none}body{background:#fff}section.part{break-inside:avoid}}
+section.part.key{border:2px solid var(--mark);background:var(--mark-soft)}
+section.part.key h2{color:var(--mark)}
 </style>
 <script src="font-size.js"></script>
 </head>
@@ -48,21 +50,69 @@ ul.docs b{color:var(--accent)}
 <div class="wrap">
 <header style="display:flex;flex-direction:column;gap:8px">
   <a class="back" href="index.html#lesson-contents">→ חזרה לנושא: תכולת שיעורים</a>
-  <h1>שיעור 9.12.2026: חוקי החזקות, והמשך תרגול של פירוק פונקציות</h1>
-  <div class="meta"><span>יום רביעי, 9.12.2026</span><span>חומר בסיסי: חוקי החזקות</span><span>פירוק פונקציות</span></div>
-  <p class="lead">השיעור נפתח בחוקי החזקות והשורשים, כי צריך אותם בכל גזירה: כדי לכתוב שורש ושבר כחזקה, ולפשט את הנגזרת. אחר כך ממשיכים לתרגל פירוק של פונקציה לחלקים: מכפלה של שתי פונקציות, ופונקציה מורכבת בשיטת האותיות.</p>
+  <h1>שיעור 9.12.2026: כלל השרשרת ופירוק פונקציות, וחוקי החזקות</h1>
+  <div class="meta"><span>יום רביעי, 9.12.2026</span><span>פונקציה מורכבת וכלל השרשרת</span><span>מכפלה של שתי פונקציות</span><span>חוקי החזקות</span></div>
+  <p class="lead">השיעור עסק בשני נושאים. הראשון: שוב פונקציה מורכבת וגזירה שלה בכלל השרשרת, ואחר כך פונקציה שבנויה ממכפלה של שתי פונקציות. השני: חוקי החזקות, שצריך אותם בגזירה ובאינטגרלים, ובהמשך גם בפונקציות מעריכיות, ב־log וב־ln.</p>
 </header>
 
+<section class="part key">
+  <h2>הנקודה החשובה ביותר בשיעור: ה־\(x\) בפונקציה הוא מחזיק מקום</h2>
+  <ul class="pts">
+    <li>ב־\(f(x) = x^{2}\) ה־\(x\) אינו מספר מסוים. הוא <b>מקום</b> שאליו נכנס מה שמציבים בפונקציה: מספר, אות או ביטוי שלם.</li>
+    <li>זה חלק מההגדרה של פונקציה: פונקציה היא <b>תוכנית</b> או <b>פעולה</b> – "קח את מה שקיבלת ועשה איתו כך" – ולא משוואה.</li>
+    <li>למרות שהיא נראית כמו משוואה, היא לא משוואה: אין כאן תנאי שצריך למצוא לו פתרון, אלא הוראה מה לעשות עם מה שנכנס.</li>
+  </ul>
+  <div class="f">
+    <div><span class="m">\(f(\square) = \square^{2}\)</span></div>
+    <div><span class="m">\(f(3) = 3^{2} = 9 \qquad f(a) = a^{2} \qquad f(3x+1) = (3x+1)^{2}\)</span></div>
+  </div>
+  <p>זה מה שמאפשר את שיטת האותיות: ב־\((3x+1)^{4}\) הפעולה החיצונית היא "העלה בחזקה 4", ומה שנכנס אליה הוא הביטוי \(3x+1\), שנקרא לו \(a\).</p>
+  <h3>מסמכים לנקודה הזו</h3>
+  <ul class="docs">
+    <li><a href="basics-06-decomposition-presentation.html#2"><span class="k">מצגת</span><span><b>ה־\(x\) בפונקציה הוא מחזיק מקום</b> <span class="d">· השקף השני במצגת על פירוק פונקציה לחלקים.</span></span></a></li>
+    <li><a href="functions-02-what-is-a-function-presentation.html"><span class="k">מצגת</span><span><b>מהי פונקציה ולמה צריך אותה</b> <span class="d">· פונקציה כתוכנית שמקבלת משהו ומחזירה משהו.</span></span></a></li>
+    <li><a href="functions-04-what-is-an-equation-presentation.html"><span class="k">מצגת</span><span><b>משוואה ואי־שוויון</b> <span class="d">· משוואה היא תנאי, ולכן היא שונה מפונקציה.</span></span></a></li>
+  </ul>
+</section>
+
 <section class="part">
-  <h2><span class="tag">חלק 1</span>חוקי החזקות</h2>
+  <h2><span class="tag">חלק 1</span>פונקציה מורכבת, כלל השרשרת ומכפלה של שתי פונקציות</h2>
+  <ul class="pts">
+    <li>פונקציה מורכבת: מתחילים מבפנים, מחליפים את הפנימית באות \(a\), וממשיכים ל־\(b\) כל עוד יש פונקציה בתוך פונקציה.</li>
+    <li>כלל השרשרת: גוזרים את החיצונית, משאירים בה את הפנימית כמו שהיא, וכופלים בנגזרת של הפנימית.</li>
+    <li>מכפלה: מוצאים את שני הגורמים השלמים, ובודקים בכל גורם אם הוא פונקציה מורכבת.</li>
+  </ul>
+  <div class="f">
+    <div><span class="m">\(\big(f(g(x))\big)' = f'(g(x))\cdot g'(x)\)</span></div>
+    <div><span class="m">\(\big(g(x)\cdot h(x)\big)' = g'(x)\cdot h(x) + g(x)\cdot h'(x)\)</span></div>
+  </div>
+  <div class="ex">
+    <span class="t">דוגמה</span>
+    <div class="ml"><span class="m">\(f(x) = (x^{2}+1)^{5}\)</span></div>
+    <div class="ml"><span class="m">\(a = x^{2}+1, \quad f = a^{5}\)</span></div>
+    <div class="ml"><span class="m">\(f'(x) = 5(x^{2}+1)^{4}\cdot 2x = 10x(x^{2}+1)^{4}\)</span></div>
+  </div>
+  <h3>מסמכים לחלק הזה</h3>
+  <ul class="docs">
+    <li><a href="basics-06-decomposition-presentation.html"><span class="k">מצגת</span><span><b>פירוק פונקציה לחלקים: מכפלה ופונקציה מורכבת</b> <span class="d">· ה־\(x\) כמחזיק מקום, ושיטת האותיות \(a\), \(b\).</span></span></a></li>
+    <li><a href="composite-derivatives-06-chain-rule-practice.html"><span class="k">דף תרגול</span><span><b>דף תרגול: כלל השרשרת, 40 שאלות אמריקאיות</b> <span class="d">· התרגול של השיעור, עם תשובות והסברים.</span></span></a></li>
+    <li><a href="basics-07-decomposition-homework.html"><span class="k">עבודת בית</span><span><b>פירוק פונקציה לחלקים, 90 שאלות</b> <span class="d">· מכפלה ופונקציה מורכבת, אמריקאיות ותרגילים פתוחים.</span></span></a></li>
+    <li><a href="composite-derivatives-01-rules.html#chain"><span class="k">דף הסבר</span><span><b>כללי הגזירה של פונקציה מורכבת</b> <span class="d">· כלל השרשרת, וגם שילוב עם כלל המכפלה בפרק 5.</span></span></a></li>
+    <li><a href="composite-derivatives-02-exercises.html#f2"><span class="k">תרגילים</span><span><b>נוסחה 2: מכפלה, תרגילים 11–20</b> <span class="d">· מכפלה שבה גורם אחד או שניהם פונקציה מורכבת.</span></span></a></li>
+  </ul>
+</section>
+
+<section class="part">
+  <h2><span class="tag">חלק 2</span>חוקי החזקות</h2>
+  <p>החוקים האלה נחוצים בגזירה: כותבים שורש ושבר כחזקה, גוזרים, ומפשטים את הנגזרת. הם נחוצים גם באינטגרלים, ובהמשך בפונקציות מעריכיות, ב־log וב־ln.</p>
   <div class="f">
     <div><span class="m">\(x^{m}\cdot x^{n} = x^{m+n} \qquad \dfrac{x^{m}}{x^{n}} = x^{m-n} \qquad (x^{m})^{n} = x^{m\cdot n}\)</span></div>
     <div><span class="m">\((ax)^{n} = a^{n}x^{n} \qquad x^{0} = 1 \qquad x^{-n} = \dfrac{1}{x^{n}} \qquad \sqrt[n]{x^{m}} = x^{\frac{m}{n}}\)</span></div>
   </div>
   <div class="ex">
-    <span class="t">דוגמה</span>
-    <div class="ml"><span class="m">\(\dfrac{(2x^{2})^{3}\cdot\sqrt{x}}{4x^{4}} = \dfrac{8x^{6}\cdot x^{\frac{1}{2}}}{4x^{4}}\)</span></div>
-    <div class="ml"><span class="m">\(= 2x^{\frac{13}{2}-4} = 2x^{\frac{5}{2}}\)</span></div>
+    <span class="t">דוגמה: לפני גזירה</span>
+    <div class="ml"><span class="m">\(f(x) = \dfrac{3}{\sqrt{x}} = 3x^{-\frac{1}{2}}\)</span></div>
+    <div class="ml"><span class="m">\(f'(x) = -\dfrac{3}{2}x^{-\frac{3}{2}}\)</span></div>
   </div>
   <h3>מסמכים לחלק הזה</h3>
   <ul class="docs">
@@ -74,17 +124,9 @@ ul.docs b{color:var(--accent)}
 </section>
 
 <section class="part">
-  <h2><span class="tag">חלק 2</span>המשך תרגול: פירוק פונקציות</h2>
+  <h2>השיעור הבא</h2>
   <ul class="pts">
-    <li>מכפלה: מוצאים את שני הגורמים השלמים, \(f(x) = g(x)\cdot h(x)\).</li>
-    <li>פונקציה מורכבת: מתחילים מבפנים, מחליפים את הפנימית באות \(a\), וממשיכים ל־\(b\) כל עוד יש פונקציה בתוך פונקציה.</li>
-    <li>בודקים: מחזירים את האותיות מהאחרונה לראשונה.</li>
-  </ul>
-  <h3>מסמכים לחלק הזה</h3>
-  <ul class="docs">
-    <li><a href="basics-06-decomposition-presentation.html"><span class="k">מצגת</span><span><b>פירוק פונקציה לחלקים: מכפלה ופונקציה מורכבת</b> <span class="d">· שיטת האותיות, עם דוגמאות של אות אחת ושתי אותיות.</span></span></a></li>
-    <li><a href="basics-07-decomposition-homework.html"><span class="k">עבודת בית</span><span><b>פירוק פונקציה לחלקים, 90 שאלות</b> <span class="d">· בדיקת עבודת הבית, ותרגול של החלקים הפתוחים בכיתה.</span></span></a></li>
-    <li><a href="composite-derivatives-02-exercises.html#f1"><span class="k">תרגילים</span><span><b>נוסחה 1: כלל השרשרת, תרגילים 1–10</b> <span class="d">· פירוק פונקציה מורכבת לחיצונית ולפנימית.</span></span></a></li>
+    <li><a href="lesson-contents-2026-12-13.html">שיעור 13.12.2026: מהי פונקציה, ופירוק פונקציות לקראת גזירה</a></li>
   </ul>
 </section>
 

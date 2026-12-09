@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>שיעור 13.12.2026: מהי פונקציה, ופירוק פונקציות לקראת גזירה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false})"></script>
+<style>
+/* Lesson contents page: a short summary of what the lesson covers and links to the matching site documents. Not a lesson plan. */
+:root{--bg:#f3f5f7;--paper:#fff;--ink:#1c2633;--muted:#5b6878;--line:#d9dfe6;--accent:#1f6f8b;--accent-soft:#e3f0f5;--mark:#b4561e;--mark-soft:#fbeee5;
+  --f-display:"Frank Ruhl Libre","David",Georgia,serif;--f-body:"Assistant","Arial Hebrew",Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#141a21;--paper:#1c242e;--ink:#e6ebf0;--muted:#9aa7b5;--line:#2e3a47;--accent:#6cc0dc;--accent-soft:#1f3442;--mark:#f0a070;--mark-soft:#3a2a20}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.65}
+.wrap{max-width:820px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.25} h1{font-size:2rem} h2{font-size:1.35rem;color:var(--accent)} h3{font-size:1.05rem}
+p,ul,ol{margin:0}
+a{color:var(--accent)}
+.m{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.back{font-weight:600;text-decoration:none;font-size:.95rem}
+.lead{color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.meta span{background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:1px 12px;font-size:.92rem;font-weight:600}
+section.part{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 20px;display:flex;flex-direction:column;gap:10px}
+.tag{display:inline-block;background:var(--mark-soft);color:var(--mark);border-radius:6px;padding:0 8px;font-size:.85rem;font-weight:700;margin-inline-end:6px;vertical-align:middle}
+ul.pts{padding-inline-start:22px;display:flex;flex-direction:column;gap:4px}
+.f{display:flex;flex-direction:column;gap:2px;background:var(--accent-soft);border-radius:8px;padding:8px 14px}
+.f div{direction:ltr;text-align:left;line-height:2.2}
+.ex{display:flex;flex-direction:column;gap:2px}
+.ex .t{font-weight:600}
+.ex .ml{direction:ltr;text-align:left;line-height:2.2}
+ul.docs{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px}
+ul.docs a{display:flex;gap:10px;align-items:baseline;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--bg)}
+ul.docs a:hover{border-color:var(--accent)}
+ul.docs .k{flex:none;font-size:.82rem;font-weight:700;color:var(--accent);min-width:5.5em}
+ul.docs .d{color:var(--muted);font-size:.94rem}
+ul.docs b{color:var(--accent)}
+@media print{.back{display:none}body{background:#fff}section.part{break-inside:avoid}}
+</style>
+<script src="font-size.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header style="display:flex;flex-direction:column;gap:8px">
+  <a class="back" href="index.html#lesson-contents">→ חזרה לנושא: תכולת שיעורים</a>
+  <h1>שיעור 13.12.2026: מהי פונקציה, ופירוק פונקציות לקראת גזירה</h1>
+  <div class="meta"><span>יום ראשון, 13.12.2026</span><span>4 שעות ברצף</span><span>מהי פונקציה</span><span>פירוק פונקציות</span></div>
+  <p class="lead">השיעור הראשון בכיתה הרגילה אחרי חופשת חנוכה, ארבע שעות ברצף. בשעתיים הראשונות: ההסבר על פונקציות – ה־x כמחזיק מקום, ופונקציה כתוכנית ולא כמשוואה – ותרגול בכיתת מחשבים בשאלון אמריקאי. בשעתיים האחרונות חוזרים לכיתה הרגילה ומתחילים לתרגל את דף תרגילי הפירוק לקראת גזירה, שהוא גם שיעורי הבית.</p>
+</header>
+
+<section class="part">
+  <h2><span class="tag">שעות 1–2 · כיתת מחשבים</span>מהי פונקציה: ה־\(x\) הוא מחזיק מקום</h2>
+  <ul class="pts">
+    <li>ה־\(x\) בפונקציה אינו מספר מסוים. הוא <b>מקום</b> שאליו נכנס מה שמציבים: מספר, אות או ביטוי שלם.</li>
+    <li>פונקציה היא <b>תוכנית</b> או <b>פעולה</b>: "קח את מה שקיבלת ועשה איתו כך".</li>
+    <li>היא נראית כמו משוואה, אבל היא לא משוואה: אין בה תנאי שצריך לפתור, אלא הוראה מה לעשות.</li>
+    <li>אחרי ההסבר מתרגלים במחשבים, בשאלון אמריקאי.</li>
+  </ul>
+  <div class="f">
+    <div><span class="m">\(f(\square) = \square^{2}\)</span></div>
+    <div><span class="m">\(f(3) = 9 \qquad f(a) = a^{2} \qquad f(3x+1) = (3x+1)^{2}\)</span></div>
+  </div>
+  <h3>מסמכים לחלק הזה</h3>
+  <ul class="docs">
+    <li><a href="functions-02-what-is-a-function-presentation.html"><span class="k">מצגת</span><span><b>מהי פונקציה ולמה צריך אותה</b> <span class="d">· פונקציה כתוכנית שמקבלת משהו ומחזירה משהו.</span></span></a></li>
+    <li><a href="functions-04-what-is-an-equation-presentation.html"><span class="k">מצגת</span><span><b>משוואה ואי־שוויון</b> <span class="d">· משוואה היא תנאי, ולכן היא שונה מפונקציה.</span></span></a></li>
+    <li><a href="basics-06-decomposition-presentation.html#2"><span class="k">מצגת</span><span><b>ה־\(x\) בפונקציה הוא מחזיק מקום</b> <span class="d">· השקף השני במצגת על פירוק פונקציה לחלקים.</span></span></a></li>
+  </ul>
+</section>
+
+<section class="part">
+  <h2><span class="tag">שעות 3–4 · כיתה רגילה</span>פירוק פונקציות לקראת גזירה</h2>
+  <ul class="pts">
+    <li>מכפלה: מוצאים את שני הגורמים השלמים, \(f(x) = g(x)\cdot h(x)\).</li>
+    <li>פונקציה מורכבת: מחליפים את הפנימית באות \(a\), וממשיכים ל־\(b\) כל עוד יש פונקציה בתוך פונקציה.</li>
+    <li>התלמידים מתחילים לתרגל בכיתה את דף תרגילי הפירוק, ומה שלא הספיקו הוא שיעורי הבית.</li>
+  </ul>
+  <h3>מסמכים לחלק הזה</h3>
+  <ul class="docs">
+    <li><a href="basics-06-decomposition-presentation.html"><span class="k">מצגת</span><span><b>פירוק פונקציה לחלקים: מכפלה ופונקציה מורכבת</b> <span class="d">· לתזכורת קצרה בתחילת החלק הזה.</span></span></a></li>
+    <li><a href="basics-07-decomposition-homework.html"><span class="k">דף תרגילים</span><span><b>פירוק פונקציה לחלקים, 90 שאלות</b> <span class="d">· מתחילים בכיתה, והשאר הוא שיעורי הבית.</span></span></a></li>
+  </ul>
+</section>
+
+<section class="part">
+  <h2>השיעור הקודם</h2>
+  <ul class="pts"><li><a href="lesson-contents-2026-12-09.html">שיעור 9.12.2026: כלל השרשרת ופירוק פונקציות, וחוקי החזקות</a></li></ul>
+</section>
+<section class="part">
+  <h2>השיעור הבא</h2>
+  <ul class="pts"><li><a href="lesson-contents-2026-12-16.html">שיעור 16.12.2026: חזרה על שיטת הנחש</a></li></ul>
+</section>
+</div>
+</body>
+</html>

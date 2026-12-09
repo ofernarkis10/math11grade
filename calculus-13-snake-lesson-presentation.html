@@ -6,6 +6,10 @@
 <title>מצגת שיעור: שיטת הנחש · איך מתארים פולינום ומשרטטים את הגרף שלו</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700&family=Assistant:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"
+  onload="renderMathInElement(document.getElementById('stage'),{delimiters:[{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
 <style>
 /* Lesson presentation for calculus-06 (snake method), 1024x768: text sections in the right column (each "next" adds one at the bottom), simulator on the left.
    All simulations are drawn on canvas by the script at the bottom. */
@@ -27,7 +31,23 @@ html,body{margin:0;height:100%;background:#1c2633;overflow:hidden;font-family:va
 .sec.down{background:var(--down-soft);border-color:transparent}
 .sec.stop{background:var(--stop-soft);border-color:transparent}
 .sec b.u{color:var(--up)} .sec b.d{color:var(--down)} .sec b.s{color:var(--stop)}
-@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* focus (ShotCraft rules Q5/R1): one current section; earlier ones step back but stay readable */
+.sec{transition:opacity .45s ease,font-size .45s ease,padding .45s ease,filter .45s ease}
+.sec.on:not(.cur){opacity:.6;font-size:14.5px;line-height:1.4;padding:5px 12px;filter:saturate(.6)}
+.txt.ex .sec.on:not(.cur){font-size:14px;padding:4px 11px}
+.sec.cur{box-shadow:inset -4px 0 0 var(--accent),0 2px 10px rgba(28,38,51,.08);animation:rise .6s cubic-bezier(.16,1,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* marker stroke under the first bold phrase of the current section, drawn right to left once (ShotCraft: marker-underline-title) */
+.sec b.mk{background-image:linear-gradient(transparent 58%,rgba(255,200,69,.6) 58%,rgba(255,200,69,.6) 92%,transparent 92%);background-repeat:no-repeat;background-position:100% 0;background-size:0% 100%}
+.sec.cur b.mk{animation:mark .38s cubic-bezier(.3,.7,.2,1) .35s forwards}
+@keyframes mark{to{background-size:100% 100%}}
+.slide.on{animation:fadein .4s ease both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.m{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.m .katex{font-size:1.05em}
+h2 .m .katex{font-size:.95em}
+@media (prefers-reduced-motion:reduce){.sec,.sec.cur,.slide.on,.sec.cur b.mk{animation:none;transition:none}.sec.cur b.mk{background-size:100% 100%}}
 .mx{direction:ltr;unicode-bidi:isolate;font-family:"Cambria Math","Times New Roman",serif;font-style:italic;white-space:nowrap}
 .sim{flex:1;min-width:0;overflow:hidden;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}
 .sim canvas{display:block;border-radius:8px}
@@ -70,9 +90,9 @@ nav a{color:var(--accent);font-weight:700;font-size:14px;text-decoration:none}
     <span class="kicker">חשבון דיפרנציאלי · 5 יחידות · שיעור</span>
     <h2>שיטת הנחש: איך מתארים פולינום ומשרטטים את הגרף שלו</h2>
     <div class="sec">הגרף של פולינום הוא קו <b>רציף וחלק</b>: בלי קפיצות, בלי חורים ובלי שבירות.</div>
-    <div class="sec stop">הוא יכול לשנות כיוון <b>רק</b> בנקודה שבה <span class="mx">f′(x) = 0</span>. בין שתי נקודות כאלה הוא רק <b class="u">עולה</b> או רק <b class="d">יורד</b>.</div>
+    <div class="sec stop">הוא יכול לשנות כיוון <b>רק</b> בנקודה שבה <span class="m">\(f'(x) = 0\)</span>. בין שתי נקודות כאלה הוא רק <b class="u">עולה</b> או רק <b class="d">יורד</b>.</div>
     <div class="sec">לכן מספיק לדעת שני דברים: <b>מאיפה הוא מגיע ולאן הוא הולך</b> (האינסוף), ו<b>איפה הוא עוצר</b> (אפסי הנגזרת).</div>
-    <div class="sec key"><b>ארבעת השלבים:</b> 1. ערכי האינסוף · 2. אפסי הנגזרת והריבוי · 3. הנחש · 4. ערכי <span class="mx">y</span> ושרטוט.</div>
+    <div class="sec key"><b>ארבעת השלבים:</b> 1. ערכי האינסוף · 2. אפסי הנגזרת והריבוי · 3. הנחש · 4. ערכי <span class="m">\(y\)</span> ושרטוט.</div>
   </div>
   <div class="sim"></div>
 </section>
@@ -82,13 +102,13 @@ nav a{color:var(--accent);font-weight:700;font-size:14px;text-decoration:none}
   <div class="txt">
     <span class="kicker">שלב 1 · ערכי האינסוף</span>
     <h2>האיבר המוביל קובע את הקצוות</h2>
-    <div class="sec">בפולינום <span class="mx">f(x) = a·xⁿ + …</span> מסתכלים רק על <b>המעלה</b> <span class="mx">n</span> ועל <b>הסימן</b> של <span class="mx">a</span>.</div>
-    <div class="sec up"><b>זוגית, <span class="mx">a &gt; 0</span>:</b> שני הקצוות למעלה.</div>
+    <div class="sec">בפולינום <span class="m">\(f(x) = a\cdot x^{n} + \ldots\)</span> מסתכלים רק על <b>המעלה</b> <span class="m">\(n\)</span> ועל <b>הסימן</b> של <span class="m">\(a\)</span>.</div>
+    <div class="sec up"><b>זוגית, <span class="m">\(a \gt  0\)</span>:</b> שני הקצוות למעלה.</div>
     <div class="sec up"><b>זוגית, מעלה גבוהה יותר:</b> אותם קצוות, רק "שטוח" יותר באמצע.</div>
-    <div class="sec key"><b>אי־זוגית, <span class="mx">a &gt; 0</span>:</b> מתחיל למטה, נגמר למעלה.</div>
-    <div class="sec down"><b>אי־זוגית, <span class="mx">a &lt; 0</span>:</b> מתחיל למעלה, נגמר למטה. מקדם שלילי הופך את הגרף.</div>
-    <div class="sec down"><b>זוגית, <span class="mx">a &lt; 0</span>:</b> שני הקצוות למטה. דוגמה: <span class="mx">−2x⁶ + 30x³</span>. האיבר <span class="mx">30x³</span> משפיע רק על האמצע.</div>
-    <div class="sec key"><b>הקשר לנגזרת (הגרף העליון):</b> המעלה של <span class="mx">f′</span> קטנה ב־1. כש־<span class="mx">f′</span> <b class="u">מעל הציר</b> בקצה, <span class="mx">f</span> <b class="u">עולה</b> שם; כשהיא <b class="d">מתחת</b>, <span class="mx">f</span> <b class="d">יורדת</b>.</div>
+    <div class="sec key"><b>אי־זוגית, <span class="m">\(a \gt  0\)</span>:</b> מתחיל למטה, נגמר למעלה.</div>
+    <div class="sec down"><b>אי־זוגית, <span class="m">\(a \lt  0\)</span>:</b> מתחיל למעלה, נגמר למטה. מקדם שלילי הופך את הגרף.</div>
+    <div class="sec down"><b>זוגית, <span class="m">\(a \lt  0\)</span>:</b> שני הקצוות למטה. דוגמה: <span class="m">\(-2x^{6} + 30x^{3}\)</span>. האיבר <span class="m">\(30x^{3}\)</span> משפיע רק על האמצע.</div>
+    <div class="sec key"><b>הקשר לנגזרת (הגרף העליון):</b> המעלה של <span class="m">\(f'\)</span> קטנה ב־1. כש־<span class="m">\(f'\)</span> <b class="u">מעל הציר</b> בקצה, <span class="m">\(f\)</span> <b class="u">עולה</b> שם; כשהיא <b class="d">מתחת</b>, <span class="m">\(f\)</span> <b class="d">יורדת</b>.</div>
   </div>
   <div class="sim"></div>
 </section>
@@ -98,13 +118,13 @@ nav a{color:var(--accent);font-weight:700;font-size:14px;text-decoration:none}
   <div class="txt">
     <span class="kicker">שלב 2 · אפסי הנגזרת</span>
     <h2>גוזרים, מפרקים, וקובעים ריבוי</h2>
-    <div class="sec">גוזרים לפי כלל החזקה: <span class="mx">(xⁿ)′ = n·xⁿ⁻¹</span>.</div>
-    <div class="sec">מפרקים את <span class="mx">f′</span> לגורמים <b>עד הסוף</b>. החזקה של כל גורם היא <b>הריבוי</b> של השורש.</div>
-    <div class="sec key"><b>כש־<span class="mx">f′(x) = 0</span>, השיפוע של <span class="mx">f</span> הוא 0:</b> המשיק אופקי. זה נכון <b>בכל</b> שורש של הנגזרת. מה שקובע את סוג הנקודה הוא <b>הסימן של <span class="mx">f′</span> לפני ואחרי</b>.</div>
-    <div class="sec up"><b>שורש פשוט</b> (<span class="mx">f′ = 2x</span>): השיפוע 0, ו<b>הסימן של <span class="mx">f′</span> מתחלף</b> (− ← +). לכן <span class="mx">f</span> <b>עוברת</b> מירידה לעלייה: <b class="u">קיצון</b>.</div>
-    <div class="sec stop"><b>שורש כפול</b> (<span class="mx">f′ = 3x²</span>): <b>גם כאן השיפוע 0!</b> אבל <b>הסימן לא מתחלף</b> (+ ← +). <span class="mx">f</span> <b class="s">עוצרת לרגע וממשיכה באותו כיוון</b>: עצירה והמשך.</div>
-    <div class="sec up"><b>ריבוי 3</b> (<span class="mx">f′ = 4x³</span>): השיפוע 0, הסימן מתחלף ← <b class="u">קיצון</b>, רק שטוח יותר.</div>
-    <div class="sec down"><b>זהירות:</b> לא מחלקים ב־<span class="mx">x²</span>! מוציאים גורם משותף: <span class="mx">4x³ − 12x² = 4x²(x − 3)</span>.</div>
+    <div class="sec">גוזרים לפי כלל החזקה: <span class="m">\((x^{n})' = n\cdot x^{n-1}\)</span>.</div>
+    <div class="sec">מפרקים את <span class="m">\(f'\)</span> לגורמים <b>עד הסוף</b>. החזקה של כל גורם היא <b>הריבוי</b> של השורש.</div>
+    <div class="sec key"><b>כש־<span class="m">\(f'(x) = 0\)</span>, השיפוע של <span class="m">\(f\)</span> הוא 0:</b> המשיק אופקי. זה נכון <b>בכל</b> שורש של הנגזרת. מה שקובע את סוג הנקודה הוא <b>הסימן של <span class="m">\(f'\)</span> לפני ואחרי</b>.</div>
+    <div class="sec up"><b>שורש פשוט</b> (<span class="m">\(f' = 2x\)</span>): השיפוע 0, ו<b>הסימן של <span class="m">\(f'\)</span> מתחלף</b> (− ← +). לכן <span class="m">\(f\)</span> <b>עוברת</b> מירידה לעלייה: <b class="u">קיצון</b>.</div>
+    <div class="sec stop"><b>שורש כפול</b> (<span class="m">\(f' = 3x^{2}\)</span>): <b>גם כאן השיפוע 0!</b> אבל <b>הסימן לא מתחלף</b> (+ ← +). <span class="m">\(f\)</span> <b class="s">עוצרת לרגע וממשיכה באותו כיוון</b>: עצירה והמשך.</div>
+    <div class="sec up"><b>ריבוי 3</b> (<span class="m">\(f' = 4x^{3}\)</span>): השיפוע 0, הסימן מתחלף ← <b class="u">קיצון</b>, רק שטוח יותר.</div>
+    <div class="sec down"><b>זהירות:</b> לא מחלקים ב־<span class="m">\(x^{2}\)</span>! מוציאים גורם משותף: <span class="m">\(4x^{3} - 12x^{2} = 4x^{2}(x - 3)\)</span>.</div>
   </div>
   <div class="sim"></div>
 </section>
@@ -113,12 +133,12 @@ nav a{color:var(--accent);font-weight:700;font-size:14px;text-decoration:none}
 <section class="slide" data-sim="snake">
   <div class="txt">
     <span class="kicker">שלב 3 · מציירים את הנחש</span>
-    <h2>הנחש של <span class="mx">f′(x) = (x+2)·x²·(x−3)</span></h2>
+    <h2>הנחש של <span class="m">\(f'(x) = (x+2)\cdot x^{2}\cdot (x-3)\)</span></h2>
     <div class="sec">מסמנים את שורשי הנגזרת על ציר, לפי הסדר (לא בקנה מידה).</div>
     <div class="sec up"><b>חוק 1: מתחילים מימין.</b> מקדם מוביל חיובי ← מעל הציר. שלילי ← מתחת.</div>
     <div class="sec"><b>חוק 2:</b> בשורש <b>פשוט</b> (ב־3) הנחש <b>חוצה</b> את הציר.</div>
     <div class="sec stop"><b>חוק 3:</b> בשורש <b>כפול</b> (ב־0) הנחש <b>נוגע וחוזר</b>.</div>
-    <div class="sec">ב־<span class="mx">−2</span> שוב פשוט: <b>חוצה</b>.</div>
+    <div class="sec">ב־<span class="m">\(-2\)</span> שוב פשוט: <b>חוצה</b>.</div>
     <div class="sec key"><b>חוק 4: מתרגמים.</b> מעל = <b class="u">↗ עולה</b>, מתחת = <b class="d">↘ יורדת</b>. עלייה ← ירידה: מקסימום. ירידה ← עלייה: מינימום. אותו כיוון: עצירה.</div>
     <div class="sec"><b>בדיקה עצמית:</b> הקצוות של הנחש חייבים להתאים לשלב 1.</div>
   </div>
@@ -130,11 +150,11 @@ nav a{color:var(--accent);font-weight:700;font-size:14px;text-decoration:none}
   <div class="txt">
     <span class="kicker">שלב 4 · ערכי y ושרטוט</span>
     <h2>מנקודות לגרף</h2>
-    <div class="sec">מתחילים מהנחש של <span class="mx">f(x) = x³ − 3x</span>: מקסימום ב־<span class="mx">−1</span>, מינימום ב־<span class="mx">1</span>.</div>
-    <div class="sec key">מציבים כל <span class="mx">x</span> בפונקציה <b>המקורית</b> <span class="mx">f</span>, <b>לא</b> בנגזרת: <span class="mx">f(−1) = 2</span>, <span class="mx">f(1) = −2</span>.</div>
-    <div class="sec">מוסיפים נקודות עזר אם קל: חיתוך עם הצירים, <span class="mx">x(x² − 3) = 0</span>.</div>
-    <div class="sec up">משרטטים <b>משמאל לימין</b>: מהקצה של <span class="mx">−∞</span>, דרך הנקודות לפי החצים, ועד הקצה של <span class="mx">+∞</span>.</div>
-    <div class="sec stop"><b>אותו נחש על f עצמה:</b> בשורש פשוט של <span class="mx">f</span> הגרף חוצה את ציר <span class="mx">x</span>, ובשורש כפול הוא משיק לציר.</div>
+    <div class="sec">מתחילים מהנחש של <span class="m">\(f(x) = x^{3} - 3x\)</span>: מקסימום ב־<span class="m">\(-1\)</span>, מינימום ב־<span class="m">\(1\)</span>.</div>
+    <div class="sec key">מציבים כל <span class="m">\(x\)</span> בפונקציה <b>המקורית</b> <span class="m">\(f\)</span>, <b>לא</b> בנגזרת: <span class="m">\(f(-1) = 2\)</span>, <span class="m">\(f(1) = -2\)</span>.</div>
+    <div class="sec">מוסיפים נקודות עזר אם קל: חיתוך עם הצירים, <span class="m">\(x(x^{2} - 3) = 0\)</span>.</div>
+    <div class="sec up">משרטטים <b>משמאל לימין</b>: מהקצה של <span class="m">\(-\infty\)</span>, דרך הנקודות לפי החצים, ועד הקצה של <span class="m">\(+\infty\)</span>.</div>
+    <div class="sec stop"><b>אותו נחש על f עצמה:</b> בשורש פשוט של <span class="m">\(f\)</span> הגרף חוצה את ציר <span class="m">\(x\)</span>, ובשורש כפול הוא משיק לציר.</div>
   </div>
   <div class="sim"></div>
 </section>
@@ -144,7 +164,7 @@ nav a{color:var(--accent);font-weight:700;font-size:14px;text-decoration:none}
   <div class="txt">
     <span class="kicker">עובדות לבדיקה מהירה</span>
     <h2>כמה נקודות קיצון יכולות להיות?</h2>
-    <div class="sec">לפולינום ממעלה <span class="mx">n</span> יש <b>לכל היותר</b> <span class="mx">n − 1</span> נקודות קיצון.</div>
+    <div class="sec">לפולינום ממעלה <span class="m">\(n\)</span> יש <b>לכל היותר</b> <span class="m">\(n - 1\)</span> נקודות קיצון.</div>
     <div class="sec key"><b>מעלה אי־זוגית:</b> קצוות הפוכים ← מספר <b>זוגי</b> של קיצונים (0, 2, 4…).</div>
     <div class="sec up"><b>מעלה זוגית:</b> קצוות באותו כיוון ← מספר <b>אי־זוגי</b> (לפחות 1).</div>
     <div class="sec">מקסימום ומינימום תמיד <b>מתחלפים</b>. נקודות עצירה באמצע לא משנות את זה.</div>
@@ -157,14 +177,14 @@ nav a{color:var(--accent);font-weight:700;font-size:14px;text-decoration:none}
 <section class="slide" data-sim="ex1">
   <div class="txt ex">
     <span class="kicker">דוגמה 1 · שני שורשים פשוטים</span>
-    <h2><span class="mx">f(x) = x³ − 3x</span></h2>
+    <h2><span class="m">\(f(x) = x^{3} - 3x\)</span></h2>
     <div class="sec"><b>המחשבה:</b> מעלה שלישית ומקדם חיובי. אם לנגזרת יש שני שורשים פשוטים, נקבל מקסימום ומינימום.</div>
-    <div class="sec"><b>1. אינסוף:</b> <span class="mx">x³</span>, אי־זוגית, <span class="mx">a &gt; 0</span> ← מתחיל למטה, נגמר למעלה.</div>
-    <div class="sec"><b>2. גוזרים ומפרקים:</b> <span class="mx">f′ = 3x² − 3 = 3(x+1)(x−1)</span>.</div>
-    <div class="sec"><b>3. שורשים:</b> <span class="mx">x = −1</span> ו־<span class="mx">x = 1</span>, שניהם פשוטים.</div>
-    <div class="sec"><b>4. נחש:</b> מימין מעל הציר (3 חיובי), חוצה ב־1, חוצה ב־<span class="mx">−1</span>.</div>
-    <div class="sec"><b>5. ערכי y:</b> <span class="mx">f(−1) = 2</span>, <span class="mx">f(1) = −2</span>.</div>
-    <div class="sec up"><b>תשובה:</b> מקסימום <span class="mx">(−1, 2)</span>, מינימום <span class="mx">(1, −2)</span>. עולה ב־<span class="mx">x &lt; −1</span> או <span class="mx">x &gt; 1</span>.</div>
+    <div class="sec"><b>1. אינסוף:</b> <span class="m">\(x^{3}\)</span>, אי־זוגית, <span class="m">\(a \gt  0\)</span> ← מתחיל למטה, נגמר למעלה.</div>
+    <div class="sec"><b>2. גוזרים ומפרקים:</b> <span class="m">\(f' = 3x^{2} - 3 = 3(x+1)(x-1)\)</span>.</div>
+    <div class="sec"><b>3. שורשים:</b> <span class="m">\(x = -1\)</span> ו־<span class="m">\(x = 1\)</span>, שניהם פשוטים.</div>
+    <div class="sec"><b>4. נחש:</b> מימין מעל הציר (3 חיובי), חוצה ב־1, חוצה ב־<span class="m">\(-1\)</span>.</div>
+    <div class="sec"><b>5. ערכי y:</b> <span class="m">\(f(-1) = 2\)</span>, <span class="m">\(f(1) = -2\)</span>.</div>
+    <div class="sec up"><b>תשובה:</b> מקסימום <span class="m">\((-1, 2)\)</span>, מינימום <span class="m">\((1, -2)\)</span>. עולה ב־<span class="m">\(x \lt  -1\)</span> או <span class="m">\(x \gt  1\)</span>.</div>
   </div>
   <div class="sim"></div>
 </section>
@@ -173,14 +193,14 @@ nav a{color:var(--accent);font-weight:700;font-size:14px;text-decoration:none}
 <section class="slide" data-sim="ex2">
   <div class="txt ex">
     <span class="kicker">דוגמה 2 · שורש כפול</span>
-    <h2><span class="mx">f(x) = x⁴ − 4x³</span></h2>
-    <div class="sec"><b>המחשבה:</b> מעלה רביעית ומקדם חיובי ← לפחות מינימום אחד. בנגזרת יופיע <span class="mx">x²</span>.</div>
-    <div class="sec"><b>1. אינסוף:</b> <span class="mx">x⁴</span>, זוגית, <span class="mx">a &gt; 0</span> ← שני הקצוות למעלה.</div>
-    <div class="sec"><b>2. גוזרים ומפרקים</b> (בלי לחלק!): <span class="mx">f′ = 4x³ − 12x² = 4x²(x − 3)</span>.</div>
-    <div class="sec"><b>3. שורשים:</b> <span class="mx">x = 0</span> <b class="s">כפול</b>, <span class="mx">x = 3</span> פשוט.</div>
+    <h2><span class="m">\(f(x) = x^{4} - 4x^{3}\)</span></h2>
+    <div class="sec"><b>המחשבה:</b> מעלה רביעית ומקדם חיובי ← לפחות מינימום אחד. בנגזרת יופיע <span class="m">\(x^{2}\)</span>.</div>
+    <div class="sec"><b>1. אינסוף:</b> <span class="m">\(x^{4}\)</span>, זוגית, <span class="m">\(a \gt  0\)</span> ← שני הקצוות למעלה.</div>
+    <div class="sec"><b>2. גוזרים ומפרקים</b> (בלי לחלק!): <span class="m">\(f' = 4x^{3} - 12x^{2} = 4x^{2}(x - 3)\)</span>.</div>
+    <div class="sec"><b>3. שורשים:</b> <span class="m">\(x = 0\)</span> <b class="s">כפול</b>, <span class="m">\(x = 3\)</span> פשוט.</div>
     <div class="sec"><b>4. נחש:</b> מימין מעל, חוצה ב־3, <b class="s">נוגע וחוזר</b> ב־0.</div>
-    <div class="sec"><b>5. ערכי y:</b> <span class="mx">f(0) = 0</span>, <span class="mx">f(3) = 81 − 108 = −27</span>.</div>
-    <div class="sec up"><b>תשובה:</b> מינימום <span class="mx">(3, −27)</span>; ב־<span class="mx">(0, 0)</span> <b class="s">עצירה והמשך</b>, לא קיצון!</div>
+    <div class="sec"><b>5. ערכי y:</b> <span class="m">\(f(0) = 0\)</span>, <span class="m">\(f(3) = 81 - 108 = -27\)</span>.</div>
+    <div class="sec up"><b>תשובה:</b> מינימום <span class="m">\((3, -27)\)</span>; ב־<span class="m">\((0, 0)\)</span> <b class="s">עצירה והמשך</b>, לא קיצון!</div>
   </div>
   <div class="sim"></div>
 </section>
@@ -189,14 +209,14 @@ nav a{color:var(--accent);font-weight:700;font-size:14px;text-decoration:none}
 <section class="slide" data-sim="ex3">
   <div class="txt ex">
     <span class="kicker">דוגמה 3 · מקדם מוביל שלילי</span>
-    <h2><span class="mx">f(x) = −x⁴ + 2x²</span></h2>
+    <h2><span class="m">\(f(x) = -x^{4} + 2x^{2}\)</span></h2>
     <div class="sec"><b>המחשבה:</b> זוגית ושלילית ← שני הקצוות למטה. הנחש יתחיל <b>מתחת</b> לציר.</div>
-    <div class="sec"><b>1. אינסוף:</b> <span class="mx">−x⁴</span> ← שני הקצוות למטה.</div>
-    <div class="sec"><b>2. גוזרים ומפרקים:</b> <span class="mx">f′ = −4x³ + 4x = −4x(x+1)(x−1)</span>.</div>
-    <div class="sec"><b>3. שורשים:</b> <span class="mx">−1, 0, 1</span>, כולם פשוטים.</div>
-    <div class="sec down"><b>4. נחש:</b> מימין <b>מתחת</b> לציר (<span class="mx">−4</span> שלילי), חוצה בכל שורש.</div>
-    <div class="sec"><b>5. ערכי y:</b> <span class="mx">f(±1) = −1 + 2 = 1</span>, <span class="mx">f(0) = 0</span>.</div>
-    <div class="sec up"><b>תשובה:</b> מקסימום <span class="mx">(−1, 1)</span> ו־<span class="mx">(1, 1)</span>, מינימום <span class="mx">(0, 0)</span>.</div>
+    <div class="sec"><b>1. אינסוף:</b> <span class="m">\(-x^{4}\)</span> ← שני הקצוות למטה.</div>
+    <div class="sec"><b>2. גוזרים ומפרקים:</b> <span class="m">\(f' = -4x^{3} + 4x = -4x(x+1)(x-1)\)</span>.</div>
+    <div class="sec"><b>3. שורשים:</b> <span class="m">\(-1, 0, 1\)</span>, כולם פשוטים.</div>
+    <div class="sec down"><b>4. נחש:</b> מימין <b>מתחת</b> לציר (<span class="m">\(-4\)</span> שלילי), חוצה בכל שורש.</div>
+    <div class="sec"><b>5. ערכי y:</b> <span class="m">\(f(\pm 1) = -1 + 2 = 1\)</span>, <span class="m">\(f(0) = 0\)</span>.</div>
+    <div class="sec up"><b>תשובה:</b> מקסימום <span class="m">\((-1, 1)\)</span> ו־<span class="m">\((1, 1)\)</span>, מינימום <span class="m">\((0, 0)\)</span>.</div>
   </div>
   <div class="sim"></div>
 </section>
@@ -205,36 +225,52 @@ nav a{color:var(--accent);font-weight:700;font-size:14px;text-decoration:none}
 <section class="slide" data-sim="ex4">
   <div class="txt ex">
     <span class="kicker">דוגמה 4 · מעלה חמישית</span>
-    <h2><span class="mx">f(x) = 3x⁵ − 5x³</span></h2>
-    <div class="sec"><b>המחשבה:</b> אי־זוגית וחיובית ← מספר זוגי של קיצונים. בנגזרת יהיה <span class="mx">x²</span> ← עצירה.</div>
-    <div class="sec"><b>1. אינסוף:</b> <span class="mx">3x⁵</span> ← מתחיל למטה, נגמר למעלה.</div>
-    <div class="sec"><b>2. גוזרים ומפרקים:</b> <span class="mx">f′ = 15x⁴ − 15x² = 15x²(x+1)(x−1)</span>.</div>
-    <div class="sec"><b>3. שורשים:</b> <span class="mx">−1</span> פשוט, <span class="mx">0</span> <b class="s">כפול</b>, <span class="mx">1</span> פשוט.</div>
-    <div class="sec"><b>4. נחש:</b> מימין מעל, חוצה ב־1, נוגע ב־0, חוצה ב־<span class="mx">−1</span>.</div>
-    <div class="sec"><b>5. ערכי y:</b> <span class="mx">f(−1) = 2</span>, <span class="mx">f(0) = 0</span>, <span class="mx">f(1) = −2</span>.</div>
-    <div class="sec up"><b>תשובה:</b> מקסימום <span class="mx">(−1, 2)</span>, <b class="s">עצירה</b> ב־<span class="mx">(0, 0)</span>, מינימום <span class="mx">(1, −2)</span>.</div>
+    <h2><span class="m">\(f(x) = 3x^{5} - 5x^{3}\)</span></h2>
+    <div class="sec"><b>המחשבה:</b> אי־זוגית וחיובית ← מספר זוגי של קיצונים. בנגזרת יהיה <span class="m">\(x^{2}\)</span> ← עצירה.</div>
+    <div class="sec"><b>1. אינסוף:</b> <span class="m">\(3x^{5}\)</span> ← מתחיל למטה, נגמר למעלה.</div>
+    <div class="sec"><b>2. גוזרים ומפרקים:</b> <span class="m">\(f' = 15x^{4} - 15x^{2} = 15x^{2}(x+1)(x-1)\)</span>.</div>
+    <div class="sec"><b>3. שורשים:</b> <span class="m">\(-1\)</span> פשוט, <span class="m">\(0\)</span> <b class="s">כפול</b>, <span class="m">\(1\)</span> פשוט.</div>
+    <div class="sec"><b>4. נחש:</b> מימין מעל, חוצה ב־1, נוגע ב־0, חוצה ב־<span class="m">\(-1\)</span>.</div>
+    <div class="sec"><b>5. ערכי y:</b> <span class="m">\(f(-1) = 2\)</span>, <span class="m">\(f(0) = 0\)</span>, <span class="m">\(f(1) = -2\)</span>.</div>
+    <div class="sec up"><b>תשובה:</b> מקסימום <span class="m">\((-1, 2)\)</span>, <b class="s">עצירה</b> ב־<span class="m">\((0, 0)\)</span>, מינימום <span class="m">\((1, -2)\)</span>.</div>
   </div>
   <div class="sim"></div>
 </section>
 
-<!-- 11. Mistakes + summary -->
+<!-- 11. Try it yourself -->
+<section class="slide" data-sim="ex5">
+  <div class="txt ex">
+    <span class="kicker">נסו בעצמכם · ואחר כך בודקים</span>
+    <h2><span class="m">\(f(x) = x^{3} - 6x^{2} + 9x\)</span></h2>
+    <div class="sec key"><b>נסו לבד, בארבעת השלבים:</b> הקצוות, הנגזרת והריבוי, הנחש, ערכי <span class="m">\(y\)</span> ושרטוט. רק אחר כך ממשיכים לפתרון.</div>
+    <div class="sec"><b>1. אינסוף:</b> <span class="m">\(x^{3}\)</span>, אי־זוגית, <span class="m">\(a \gt 0\)</span> ← מתחיל למטה, נגמר למעלה.</div>
+    <div class="sec"><b>2. גוזרים ומפרקים:</b> <span class="m">\(f' = 3x^{2} - 12x + 9 = 3(x-1)(x-3)\)</span>.</div>
+    <div class="sec"><b>3. שורשים:</b> <span class="m">\(x = 1\)</span> ו־<span class="m">\(x = 3\)</span>, שניהם פשוטים.</div>
+    <div class="sec"><b>4. נחש:</b> מימין מעל הציר (3 חיובי), חוצה ב־3, חוצה ב־1.</div>
+    <div class="sec"><b>5. ערכי y:</b> <span class="m">\(f(1) = 1 - 6 + 9 = 4\)</span>, <span class="m">\(f(3) = 27 - 54 + 27 = 0\)</span>.</div>
+    <div class="sec up"><b>תשובה:</b> מקסימום <span class="m">\((1, 4)\)</span>, מינימום <span class="m">\((3, 0)\)</span>. המינימום יושב על ציר <span class="m">\(x\)</span>: <span class="m">\(f(x) = x(x-3)^{2}\)</span>, ו־3 הוא שורש כפול של <span class="m">\(f\)</span> – הגרף משיק לציר.</div>
+  </div>
+  <div class="sim"></div>
+</section>
+
+<!-- 12. Mistakes + summary -->
 <section class="slide" data-sim="none">
   <div class="txt">
     <span class="kicker">לפני העבודה האישית</span>
     <h2>טעויות נפוצות</h2>
     <div class="sec down"><b>"כל אפס של הנגזרת הוא קיצון."</b> לא! בשורש כפול: עצירה והמשך.</div>
-    <div class="sec down"><b>מחלקים ב־<span class="mx">x²</span></b> ומאבדים שורש. מוציאים גורם משותף.</div>
+    <div class="sec down"><b>מחלקים ב־<span class="m">\(x^{2}\)</span></b> ומאבדים שורש. מוציאים גורם משותף.</div>
     <div class="sec down"><b>שוכחים מקדם שלילי:</b> הנחש מתחיל מימין <b>מתחת</b> לציר.</div>
-    <div class="sec down"><b>מציבים בנגזרת</b> כדי למצוא <span class="mx">y</span>. מציבים ב־<span class="mx">f</span>!</div>
+    <div class="sec down"><b>מציבים בנגזרת</b> כדי למצוא <span class="m">\(y\)</span>. מציבים ב־<span class="m">\(f\)</span>!</div>
     <div class="sec key">ועכשיו: <b>דף העבודה האישי</b>, 30 שאלות אמריקאיות.</div>
   </div>
   <div class="sim" style="justify-content:center;padding:18px">
     <table class="sumtab">
       <tr><th>שלב</th><th>מה עושים</th></tr>
-      <tr><td>1. אינסוף</td><td>מעלה זוגית/אי־זוגית וסימן <span class="mx">a</span> ← הקצוות</td></tr>
+      <tr><td>1. אינסוף</td><td>מעלה זוגית/אי־זוגית וסימן <span class="m">\(a\)</span> ← הקצוות</td></tr>
       <tr><td>2. נגזרת</td><td>גוזרים, מפרקים עד הסוף, רושמים ריבוי לכל שורש</td></tr>
       <tr><td>3. נחש</td><td>מימין לפי הסימן; פשוט: חוצה; כפול: נוגע וחוזר</td></tr>
-      <tr><td>4. שרטוט</td><td>מציבים ב־<span class="mx">f</span>, משרטטים משמאל לימין</td></tr>
+      <tr><td>4. שרטוט</td><td>מציבים ב־<span class="m">\(f\)</span>, משרטטים משמאל לימין</td></tr>
       <tr><td style="color:var(--up)">פשוט</td><td>מקסימום (+ ← −) או מינימום (− ← +)</td></tr>
       <tr><td style="color:var(--stop)">כפול</td><td>עצירה והמשך: אותו כיוון משני הצדדים</td></tr>
     </table>
@@ -258,7 +294,9 @@ nav a{color:var(--accent);font-weight:700;font-size:14px;text-decoration:none}
 const C = {ink:'#1c2633', muted:'#5b6878', grid:'#e8edf2', axis:'#8a97a6', acc:'#1f6f8b',
   up:'#2f7a4a', down:'#b4561e', stop:'#7a4fb0', upA:'rgba(47,122,74,.20)', downA:'rgba(180,86,30,.20)'};
 const FONT = 'Assistant, Arial, sans-serif';
-const SW = 588, SH = 545;            /* canvas size inside the sim column */
+const SW = 588, SH = 545, SHF = 682; /* canvas size inside the sim column; SHF = full height for sims without controls */
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;   /* in-out cubic: no uniform motion (ShotCraft R2) */
+const back = t => { const c = 1.9; t = Math.min(1, Math.max(0, t)); return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };  /* pop with a small overshoot */
 const ev = (c, x) => { let s = 0; for (let i = c.length - 1; i >= 0; i--) s = s * x + c[i]; return s; };
 const mul = (a, b) => { const r = new Array(a.length + b.length - 1).fill(0); a.forEach((x, i) => b.forEach((y, j) => r[i + j] += x * y)); return r; };
 const fromRoots = (lead, roots) => { let d = [lead]; roots.forEach(([r, m]) => { for (let k = 0; k < m; k++) d = mul(d, [-r, 1]); }); return d; };
@@ -428,7 +466,7 @@ const signCol = (dc, x) => { const v = ev(dc, x); return Math.abs(v) < 1e-9 ? C.
 
 /* idea: a single polynomial graph, coloured by direction, with a moving point and tangent */
 SIMS.idea = function(sim){
-  const cv = el('canvas', null, sim), W = SW, H = 500, ctx = setup(cv, W, H);
+  const cv = el('canvas', null, sim), W = SW, H = 640, ctx = setup(cv, W, H);
   const stat = el('div', 'status', sim);
   const f = [0, 0, 0, -5, 0, 3], dc = derivC(f), xr = [-1.55, 1.55], yr = [-3.4, 3.4];
   const pts = [{x: -1, t: 'max'}, {x: 0, t: 'stop'}, {x: 1, t: 'min'}];
@@ -455,7 +493,7 @@ SIMS.idea = function(sim){
 
 /* mult3: three columns, f' above f, for multiplicity 1, 2, 3 */
 SIMS.mult3 = function(sim){
-  const cv = el('canvas', null, sim), W = SW, H = SH, ctx = setup(cv, W, H);
+  const cv = el('canvas', null, sim), W = SW, H = SH, ctx = setup(cv, W, SHF); ctx.translate(0, (SHF - SH) / 2);
   const cols = [
     {f: [0, 0, 1], fl: 'f = x²', dl: 'f′ = 2x', m: 1, t: 'min', yr: [-.6, 2.4], dyr: [-3, 3]},
     {f: [0, 0, 0, 1], fl: 'f = x³', dl: 'f′ = 3x²', m: 2, t: 'stop', yr: [-2.4, 2.4], dyr: [-1, 5]},
@@ -463,7 +501,7 @@ SIMS.mult3 = function(sim){
   ];
   const st = {hi: -1, k: 0, ph: 0};
   const draw = () => {
-    ctx.clearRect(0, 0, W, H);
+    ctx.clearRect(0, -(SHF - SH) / 2, W, SHF);
     const cx = -1.3 + 2.6 * (.5 - .5 * Math.cos(st.ph));
     const cw = (W - 16) / 3;
     cols.forEach((c, i) => {
@@ -502,7 +540,7 @@ SIMS.mult3 = function(sim){
 
 /* facts: four example graphs grouped by degree parity */
 SIMS.facts = function(sim){
-  const cv = el('canvas', null, sim), W = SW, H = SH, ctx = setup(cv, W, H);
+  const cv = el('canvas', null, sim), W = SW, H = SHF, ctx = setup(cv, W, H);
   const items = [
     {f: [0, -3, 0, 1], t: 'מעלה 3: שני קיצונים', pts: [[-1, 'max'], [1, 'min']], yr: [-3.2, 3.2]},
     {f: [0, 1, 0, 1], t: 'מעלה 3: אין קיצונים', pts: [], yr: [-3.2, 3.2]},
@@ -535,7 +573,7 @@ SIMS.facts = function(sim){
 /* board: a worked example built step by step — formulas, snake of f', and the graph of f */
 function board(cfg){
   return function(sim){
-    const cv = el('canvas', null, sim), W = SW, H = SH, ctx = setup(cv, W, H);
+    const cv = el('canvas', null, sim), W = SW, H = SHF, ctx = setup(cv, W, H);
     const roots = cfg.roots, n = roots.length, s = signs(cfg.lead, roots), dc = derivC(cfg.f);
     const axisY = 106, amp = 32, L = 66, R = W - 26, rx = i => L + (R - L) * (i + 1) / (n + 1);
     const segs = [];
@@ -563,7 +601,8 @@ function board(cfg){
     return {
       frame(dt){
         if (st.stage >= 4) st.sp = Math.min(n + 1, st.sp + dt / (cfg.fast ? 250 : 750)); else st.sp = 0;
-        if (st.stage >= 6) st.gp = Math.min(1, st.gp + dt / 2600); else st.gp = 0;
+        if (st.stage >= 6) st.gp = Math.min(1, st.gp + dt / 2800); else st.gp = 0;
+        st.tp = st.stage >= 5 ? (st.tp || 0) + dt : 0;
         ctx.clearRect(0, 0, W, H);
         /* formulas */
         tag(ctx, cfg.fl, 14, 26, C.ink, 'left', false, 18);
@@ -584,13 +623,13 @@ function board(cfg){
           if (st.stage >= 4){
             ctx.save(); ctx.strokeStyle = C.acc; ctx.lineWidth = 3.6; ctx.lineCap = 'round'; ctx.beginPath(); let first = true;
             segs.forEach((sg, j) => {
-              const part = Math.max(0, Math.min(1, st.sp - j)); if (part <= 0) return;
+              const part = ease(Math.max(0, Math.min(1, st.sp - j))); if (part <= 0) return;
               const upto = Math.round(part * 50);
               for (let k = 0; k <= upto; k++){ const [x, y] = sg.pts[k]; if (first){ ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y); }
               if (part > .6){ const g = s[sg.i]; tag(ctx, (g > 0 ? '+ ↗' : '− ↘'), sg.mid, g > 0 ? axisY - amp - 8 : axisY + amp + 22, g > 0 ? C.up : C.down, 'center', false, 18); }
             });
             ctx.stroke(); ctx.restore();
-            if (st.sp >= n + 1) roots.forEach((r, i) => { const t = typeOf(s[i], s[i + 1]); tag(ctx, TYPE[t], rx(i), axisY - 46, TCOL[t], 'center', true, 15); });
+            if (st.sp >= n + 1){ st.tl = (st.tl || 0) + dt; roots.forEach((r, i) => { const a = Math.min(1, Math.max(0, (st.tl - (n - 1 - i) * 200) / 300)); if (!a) return; const t = typeOf(s[i], s[i + 1]); ctx.save(); ctx.globalAlpha = a; tag(ctx, TYPE[t], rx(i), axisY - 46 + (1 - ease(a)) * 8, TCOL[t], 'center', true, 15); ctx.restore(); }); } else st.tl = 0;
           }
         }
         /* graph area */
@@ -598,15 +637,17 @@ function board(cfg){
         frame(ctx, M, 'f(x)');
         if (st.stage >= 1){ endArrow(M.box.x + 46, leftUp, M); endArrow(M.box.x + M.box.w - 26, rightUp, M); }
         if (st.stage >= 6 && st.gp > 0){
-          const xe = cfg.xr[0] + (cfg.xr[1] - cfg.xr[0]) * st.gp;
+          const xe = cfg.xr[0] + (cfg.xr[1] - cfg.xr[0]) * ease(st.gp);
           plotCurve(ctx, Object.assign({}, M, {xr: [cfg.xr[0], xe]}), x => ev(cfg.f, x), x => signCol(dc, x), 4);
         }
         if (st.aux) (cfg.aux || []).forEach(([x, y]) => { ctx.beginPath(); ctx.arc(M.X(x), M.Y(y), 5, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = C.ink; ctx.stroke(); });
-        if (st.stage >= 5) cfg.pts.forEach(p => {
-          clip(ctx, M.box); ctx.strokeStyle = TCOL[p.t]; ctx.lineWidth = 2.6; ctx.setLineDash([7, 5]);
-          ctx.beginPath(); ctx.moveTo(M.X(p.x) - 40, M.Y(p.y)); ctx.lineTo(M.X(p.x) + 40, M.Y(p.y)); ctx.stroke(); ctx.restore();
-          dot(ctx, M.X(p.x), M.Y(p.y), TCOL[p.t], 7, true);
-          tag(ctx, p.l, M.X(p.x), M.Y(p.y) + (p.t === 'min' ? 26 : -14), TCOL[p.t], 'center', false, 15);
+        if (st.stage >= 5) cfg.pts.forEach((p, i) => {
+          const t0 = st.tp - i * 320, a = back(t0 / 420), w = 40 * ease(Math.min(1, Math.max(0, (t0 - 120) / 380)));   /* one point after another: pop, then the horizontal tangent grows */
+          if (t0 <= 0) return;
+          if (w > 0){ clip(ctx, M.box); ctx.strokeStyle = TCOL[p.t]; ctx.lineWidth = 2.6; ctx.setLineDash([7, 5]);
+            ctx.beginPath(); ctx.moveTo(M.X(p.x) - w, M.Y(p.y)); ctx.lineTo(M.X(p.x) + w, M.Y(p.y)); ctx.stroke(); ctx.restore(); }
+          dot(ctx, M.X(p.x), M.Y(p.y), TCOL[p.t], 7 * a, true);
+          ctx.save(); ctx.globalAlpha = Math.min(1, Math.max(0, (t0 - 200) / 300)); tag(ctx, p.l, M.X(p.x), M.Y(p.y) + (p.t === 'min' ? 26 : -14), TCOL[p.t], 'center', false, 15); ctx.restore();
         });
       },
       step(k){
@@ -628,6 +669,8 @@ const EX = {
   ex4: {fl: 'f(x) = 3x⁵ − 5x³', dl: 'f′(x) = 15x²(x+1)(x−1)', f: [0, 0, 0, -5, 0, 3], lead: 15, roots: [[-1, 1], [0, 2], [1, 1]], xr: [-1.7, 1.7], yr: [-3.4, 3.4],
         pts: [{x: -1, y: 2, t: 'max', l: '(−1, 2)'}, {x: 0, y: 0, t: 'stop', l: '(0, 0)'}, {x: 1, y: -2, t: 'min', l: '(1, −2)'}], aux: []}
 };
+EX.ex5 = {fl: 'f(x) = x³ − 6x² + 9x', dl: 'f′(x) = 3(x−1)(x−3)', f: [0, 9, -6, 1], lead: 3, roots: [[1, 1], [3, 1]], xr: [-0.8, 4.4], yr: [-2.6, 6.4],
+        pts: [{x: 1, y: 4, t: 'max', l: '(1, 4)'}, {x: 3, y: 0, t: 'min', l: '(3, 0)'}], aux: [[0, 0]]};
 const EXMAP = [{stage: 0}, {stage: 1}, {stage: 2}, {stage: 3}, {stage: 4}, {stage: 5}, {stage: 6, aux: true}];
 for (const k in EX) SIMS[k] = board(Object.assign({map: EXMAP}, EX[k]));
 SIMS.sketch = board(Object.assign({}, EX.ex1, {fast: true, map: [{stage: 4}, {stage: 5}, {stage: 5, aux: true}, {stage: 6, aux: true}, {stage: 6, aux: true}]}));
@@ -695,7 +738,7 @@ SIMS.ends = function(sim){
 
 /* snake builder */
 SIMS.snake = function(sim){
-  const cv = el('canvas', null, sim), W = SW, H = SH, ctx = setup(cv, W, H);
+  const cv = el('canvas', null, sim), W = SW, H = SHF, ctx = setup(cv, W, H);
   const roots = [[-2, 1], [0, 2], [3, 1]], lead = 1, s = signs(lead, roots), n = roots.length;
   const axisY = 100, amp = 56, L = 60, R = W - 30, rx = i => L + (R - L) * (i + 1) / (n + 1);
   /* snake points from right to left, interval by interval */
@@ -729,24 +772,26 @@ SIMS.snake = function(sim){
       ctx.save(); ctx.strokeStyle = C.acc; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath();
       let first = true;
       segs.forEach((sg, j) => {
-        const part = Math.max(0, Math.min(1, st.prog - j)); if (part <= 0) return;
+        const part = ease(Math.max(0, Math.min(1, st.prog - j))); if (part <= 0) return;
         const upto = Math.round(part * 60);
         for (let k = 0; k <= upto; k++){ const [x, y] = sg.pts[k]; if (first){ ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y); }
         if (part > .5){ const sgn = s[sg.i]; tag(ctx, sgn > 0 ? '+' : '−', sg.mid, axisY - sgn * 22 + (sgn > 0 ? 0 : 14), sgn > 0 ? C.up : C.down, 'center', false, 24); }
       });
       ctx.stroke(); ctx.restore();
-      if (st.prog > 0 && st.prog < n + 1){ const j = Math.min(Math.floor(st.prog), n), sg = segs[j], k = Math.round((st.prog - j) * 60); const p = sg.pts[Math.min(k, 60)]; dot(ctx, p[0], p[1], C.acc, 7, true); }
+      if (st.prog > 0 && st.prog < n + 1){ const j = Math.min(Math.floor(st.prog), n), sg = segs[j], k = Math.round(ease(st.prog - j) * 60); const p = sg.pts[Math.min(k, 60)]; dot(ctx, p[0], p[1], C.acc, 7, true); }
+      st.ta = st.arrows ? (st.ta || 0) + dt : 0; st.tg = st.graph ? (st.tg || 0) + dt : 0;
       if (st.arrows){
         ctx.font = 'italic bold 18px "Cambria Math", serif'; ctx.fillStyle = C.ink; ctx.textAlign = 'left'; ctx.fillText('f', 18, 238);
-        segs.forEach(sg => { const up = s[sg.i] > 0; tag(ctx, up ? '↗' : '↘', sg.mid, 242, up ? C.up : C.down, 'center', false, 28); });
-        roots.forEach((r, i) => { const t = typeOf(s[i], s[i + 1]); tag(ctx, TYPE[t], rx(i), 268, TCOL[t], 'center', true, 16); });
+        segs.forEach((sg, j) => { const a = Math.min(1, Math.max(0, (st.ta - j * 160) / 300)); if (!a) return; const up = s[sg.i] > 0; ctx.save(); ctx.globalAlpha = a; tag(ctx, up ? '↗' : '↘', sg.mid, 242 + (1 - ease(a)) * 10, up ? C.up : C.down, 'center', false, 28); ctx.restore(); });
+        roots.forEach((r, i) => { const a = Math.min(1, Math.max(0, (st.ta - 700 - (n - 1 - i) * 220) / 320)); if (!a) return; const t = typeOf(s[i], s[i + 1]); ctx.save(); ctx.globalAlpha = a; tag(ctx, TYPE[t], rx(i), 268, TCOL[t], 'center', true, 16); ctx.restore(); });
       }
       if (st.graph){
         const box = {x: 8, y: 280, w: W - 16, h: H - 286}, xr = [-3.2, 3.9];
         const M = mapper(box, xr, yRange([x => ev(f, x)], xr));
         frame(ctx, M, 'f(x)');
-        plotCurve(ctx, M, x => ev(f, x), x => { const v = ev(d, x); return Math.abs(v) < 1e-9 ? C.stop : v > 0 ? C.up : C.down; }, 3.6);
-        roots.forEach(([r], i) => { const t = typeOf(s[i], s[i + 1]); dot(ctx, M.X(r), M.Y(ev(f, r)), TCOL[t], 6.5, true); tag(ctx, TYPE[t], M.X(r), M.Y(ev(f, r)) + (t === 'min' ? 24 : -13), TCOL[t]); });
+        const gp = ease(Math.min(1, st.tg / 2400)), xe = xr[0] + (xr[1] - xr[0]) * gp;
+        plotCurve(ctx, Object.assign({}, M, {xr: [xr[0], xe]}), x => ev(f, x), x => { const v = ev(d, x); return Math.abs(v) < 1e-9 ? C.stop : v > 0 ? C.up : C.down; }, 3.6);
+        roots.forEach(([r], i) => { if (r > xe) return; const p = back((st.tg - 2400 * (r - xr[0]) / (xr[1] - xr[0])) / 380); const t = typeOf(s[i], s[i + 1]); dot(ctx, M.X(r), M.Y(ev(f, r)), TCOL[t], 6.5 * p, true); ctx.save(); ctx.globalAlpha = Math.min(1, p); tag(ctx, TYPE[t], M.X(r), M.Y(ev(f, r)) + (t === 'min' ? 24 : -13), TCOL[t]); ctx.restore(); });
       } else {
         ctx.fillStyle = '#fbfcfd'; ctx.fillRect(8, 280, W - 16, H - 286);
         ctx.font = '16px ' + FONT; ctx.fillStyle = C.muted; ctx.textAlign = 'center'; ctx.direction = 'rtl';
@@ -773,20 +818,27 @@ function sim(i){
   if (!inst[i]){ const s = slides[i]; const box = s.querySelector('.sim'); const fn = SIMS[s.dataset.sim] || SIMS.none; inst[i] = fn(box); }
   return inst[i];
 }
+function markCur(i){
+  const on = secs(i).filter(s => s.classList.contains('on'));
+  secs(i).forEach(s => s.classList.remove('cur'));
+  const c = on[on.length - 1]; if (c){ void c.offsetWidth; c.classList.add('cur'); }
+}
+slides.forEach(sl => sl.querySelectorAll('.sec').forEach(sec => { const b = sec.querySelector(':scope > b'); if (b) b.classList.add('mk'); }));
 function show(i, nSecs){
   slides.forEach((s, j) => s.classList.toggle('on', j === i));
   secs(i).forEach((s, j) => s.classList.toggle('on', j < nSecs));
+  markCur(i);
   cur = i; sim(i).step(Math.max(0, nSecs - 1));
   document.getElementById('count').textContent = `${i + 1} / ${slides.length}`;
 }
 function next(){
   const all = secs(cur), k = shown(cur);
-  if (k < all.length){ all[k].classList.add('on'); sim(cur).step(k); }
+  if (k < all.length){ all[k].classList.add('on'); markCur(cur); sim(cur).step(k); }
   else if (cur < slides.length - 1) show(cur + 1, 1);
 }
 function prev(){
   const k = shown(cur);
-  if (k > 1){ secs(cur)[k - 1].classList.remove('on'); sim(cur).step(k - 2); }
+  if (k > 1){ secs(cur)[k - 1].classList.remove('on'); markCur(cur); sim(cur).step(k - 2); }
   else if (cur > 0) show(cur - 1, secs(cur - 1).length);
 }
 document.getElementById('next').onclick = next;

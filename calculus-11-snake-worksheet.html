@@ -72,6 +72,30 @@ footer{color:var(--muted);font-size:.9rem}
   .opts.figs figure{max-width:none}
   @page{size:A4;margin:12mm}
 }
+
+/* interactive: click an option to check it; the detailed solution (from the full-solutions page) opens only from its own button */
+.opts li{cursor:pointer;border:1px solid transparent;transition:background .15s}
+.opts li:hover{border-color:var(--line);background:var(--bg)}
+.opts li.right{background:#e5f3ea;border-color:#2f7a4a}
+.opts li.right::before{background:#2f7a4a;border-color:#2f7a4a;color:#fff}
+.opts li.wrong{background:#fbe9e7;border-color:#b3261e}
+.opts li.wrong::before{background:#b3261e;border-color:#b3261e;color:#fff}
+.verdict{font-weight:700;margin:0}
+.verdict.ok{color:#2f7a4a} .verdict.no{color:#b3261e}
+details.sol summary{cursor:pointer;color:var(--accent);font-weight:600;width:fit-content}
+details.sol[open]{border-inline-start:3px solid var(--mark);background:var(--mark-soft,#fbeee5);border-radius:0 8px 8px 0;padding:8px 14px}
+details.sol[open] summary{margin-bottom:6px}
+ol.st{margin:4px 0 0;padding-inline-start:24px;display:flex;flex-direction:column;gap:8px}
+ol.st li::marker{font-weight:700;color:var(--mark)}
+ol.st .lab{display:block;font-weight:700;color:var(--mark)}
+.ml{display:flex;flex-direction:column;gap:3px}
+.ml-m{direction:ltr;text-align:left;unicode-bidi:isolate;line-height:2.1}
+.ml-t{text-align:right;line-height:2}
+.sol .ans{background:#e5f3ea;border-radius:6px;padding:6px 12px;font-weight:600;margin-top:8px}
+.sol .ans b{color:#2f7a4a}
+.why{font-size:.94rem;color:var(--muted);margin-top:6px}
+.score{position:sticky;bottom:10px;align-self:center;background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:4px 16px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+@media print{details.sol,.verdict,.score{display:none!important} .opts li{border:0;background:none}}
 </style>
 <script src="font-size.js"></script>
 </head>
@@ -89,7 +113,8 @@ footer{color:var(--muted);font-size:.9rem}
 <section class="rules">
   <b>הוראות</b>
   <ul>
-    <li>בכל שאלה יש תשובה נכונה אחת. הקיפו אותה, ורשמו את האות בטבלת התשובות.</li>
+    <li>בכל שאלה יש תשובה נכונה אחת. במחשב: לחצו על התשובה, ותראו מיד אם היא נכונה. בדף מודפס: הקיפו אותה, ורשמו את האות בטבלת התשובות.</li>
+    <li>אחרי שניסיתם, אפשר לפתוח בכל שאלה פתרון מפורט עם הסבר. בהדפסה הפתרונות לא מופיעים.</li>
     <li>כשצריך, גזרו, פרקו לגורמים וציירו נחש בצד הדף או במחברת. אל תנחשו: בדקו.</li>
     <li>תזכורת: שורש פשוט של <span class="m">\(f'\)</span> (ריבוי אי־זוגי) ← הסימן מתחלף ← קיצון. שורש כפול (ריבוי זוגי) ← הסימן לא מתחלף ← עצירה והמשך.</li>
   </ul>
@@ -111,127 +136,400 @@ footer{color:var(--muted);font-size:.9rem}
 <div class="sec-h"><h2>חלק א׳: ערכי האינסוף</h2><small>שאלות 1–6</small></div>
 
 <div class="q"><div class="q-head"><span class="q-num">1.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = -2x^{5} + 3x^{2} - 1\)</span>. איך נראים הקצוות של הגרף שלה?</p></div>
-  <ul class="opts"><li data-l="א">שני הקצוות למעלה</li><li data-l="ב">מתחיל למטה ונגמר למעלה</li><li data-l="ג">מתחיל למעלה ונגמר למטה</li><li data-l="ד">שני הקצוות למטה</li></ul></div>
+  <ul class="opts"><li data-l="א">שני הקצוות למעלה</li><li data-l="ב">מתחיל למטה ונגמר למעלה</li><li data-l="ג" data-ok="1">מתחיל למעלה ונגמר למטה</li><li data-l="ד">שני הקצוות למטה</li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">מזהים את האיבר המוביל ואת המעלה והסימן שלו</span><div class="ml"><div class="ml-m"><span class="m">\(-2x^{5}:\quad n = 5\ (\text{odd}),\quad a = -2 &lt; 0\)</span></div></div></li>
+    <li><span class="lab">קובעים את הקצוות לפי טבלת המעלה והסימן</span><div class="ml"><div class="ml-t">מעלה אי־זוגית ומקדם שלילי: הקצוות בכיוונים הפוכים, והגרף מתחיל למעלה.</div><div class="ml-m"><span class="m">\(x \to -\infty \Rightarrow f \to +\infty\)</span></div><div class="ml-m"><span class="m">\(x \to +\infty \Rightarrow f \to -\infty\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ג:</b> מתחיל למעלה ונגמר למטה.</div>
+  </details></div>
 
 <div class="q"><div class="q-head"><span class="q-num">2.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x^{4} - 10x^{3} + 5\)</span>. לאן שואפת <span class="m">\(f(x)\)</span> כאשר <span class="m">\(x \to -\infty\)</span>?</p></div>
-  <ul class="opts"><li data-l="א"><span class="m">\(+\infty\)</span></li><li data-l="ב"><span class="m">\(-\infty\)</span></li><li data-l="ג"><span class="m">\(0\)</span></li><li data-l="ד"><span class="m">\(5\)</span></li></ul></div>
+  <ul class="opts"><li data-l="א" data-ok="1"><span class="m">\(+\infty\)</span></li><li data-l="ב"><span class="m">\(-\infty\)</span></li><li data-l="ג"><span class="m">\(0\)</span></li><li data-l="ד"><span class="m">\(5\)</span></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">מזהים את האיבר המוביל</span><div class="ml"><div class="ml-m"><span class="m">\(x^{4}:\quad n = 4\ (\text{even}),\quad a = 1 &gt; 0\)</span></div></div></li>
+    <li><span class="lab">קובעים את הקצה השמאלי: מעלה זוגית ומקדם חיובי, שני הקצוות למעלה</span><div class="ml"><div class="ml-m"><span class="m">\(x \to -\infty \Rightarrow f \to +\infty\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>א:</b> <span class="m">\(+\infty\)</span>.</div>
+  <p class="why">המקדם הגדול <span class="m">\(-10\)</span> של <span class="m">\(x^{3}\)</span> לא משנה את הקצוות. הוא משפיע רק על מה שקורה באמצע.</p>
+  </details></div>
 
 <div class="q"><div class="q-head"><span class="q-num">3.</span><p class="stem">איזה מהגרפים הבאים יכול להיות הגרף של <span class="m">\(f(x) = -x^{4} + 3x^{2}\)</span>?</p></div>
   <ul class="opts figs">
     <li data-l="א"><figure><div class="plot" data-plot='{"c":[0,0,-3,0,1],"x":[-2.2,2.2],"y":[-3,3],"mini":1}'></div></figure></li>
     <li data-l="ב"><figure><div class="plot" data-plot='{"c":[0,-3,0,1],"x":[-2.2,2.2],"y":[-3,3],"mini":1}'></div></figure></li>
     <li data-l="ג"><figure><div class="plot" data-plot='{"c":[0,3,0,-1],"x":[-2.2,2.2],"y":[-3,3],"mini":1}'></div></figure></li>
-    <li data-l="ד"><figure><div class="plot" data-plot='{"c":[0,0,3,0,-1],"x":[-2.2,2.2],"y":[-3,3],"mini":1}'></div></figure></li>
-  </ul></div>
+    <li data-l="ד" data-ok="1"><figure><div class="plot" data-plot='{"c":[0,0,3,0,-1],"x":[-2.2,2.2],"y":[-3,3],"mini":1}'></div></figure></li>
+  </ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">קובעים את הקצוות לפי האיבר המוביל</span><div class="ml"><div class="ml-t"><span class="m">\(-x^{4}\)</span>: מעלה זוגית ומקדם שלילי, ולכן שני הקצוות למטה. זה פוסל את א (קצוות למעלה) ואת ב ו־ג (קצוות הפוכים).</div></div></li>
+    <li><span class="lab">מוודאים בעזרת הנגזרת שיש שלוש נקודות קיצון</span><div class="ml"><div class="ml-m"><span class="m">\(f'(x) = -4x^{3} + 6x = -2x(2x^{2} - 3)\)</span></div><div class="ml-m"><span class="m">\(x = 0,\quad x = \pm\sqrt{1.5}\)</span></div><div class="ml-t">שלושה שורשים פשוטים: מקסימום, מינימום, מקסימום (צורת M).</div></div></li>
+  </ol>
+  <div class="ans"><b>ד:</b> הגרף בצורת M, עם שני הקצוות למטה.</div>
+  </details></div>
 
 <div class="q"><div class="q-head"><span class="q-num">4.</span><p class="stem">לאיזו מהפונקציות הבאות שני הקצוות של הגרף פונים <b>למעלה</b>?</p></div>
-  <ul class="opts"><li data-l="א"><span class="m">\(x^{3} - x\)</span></li><li data-l="ב"><span class="m">\(-x^{4} + x\)</span></li><li data-l="ג"><span class="m">\(2x^{6} - x^{5}\)</span></li><li data-l="ד"><span class="m">\(-x^{5} + x^{4}\)</span></li></ul></div>
+  <ul class="opts"><li data-l="א"><span class="m">\(x^{3} - x\)</span></li><li data-l="ב"><span class="m">\(-x^{4} + x\)</span></li><li data-l="ג" data-ok="1"><span class="m">\(2x^{6} - x^{5}\)</span></li><li data-l="ד"><span class="m">\(-x^{5} + x^{4}\)</span></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">בודקים את האיבר המוביל של כל פונקציה</span><div class="ml">
+      <div class="ml-m"><span class="m">\(x^{3}:\ \text{odd} \Rightarrow \text{opposite ends}\)</span></div>
+      <div class="ml-m"><span class="m">\(-x^{4}:\ \text{even},\ a&lt;0 \Rightarrow \text{both down}\)</span></div>
+      <div class="ml-m"><span class="m">\(2x^{6}:\ \text{even},\ a&gt;0 \Rightarrow \text{both up}\)</span></div>
+      <div class="ml-m"><span class="m">\(-x^{5}:\ \text{odd} \Rightarrow \text{opposite ends}\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ג:</b> <span class="m">\(2x^{6} - x^{5}\)</span>.</div>
+  </details></div>
 
 <div class="q"><div class="q-head"><span class="q-num">5.</span><p class="stem">לפניכם גרף של פולינום <span class="m">\(f(x) = a x^{n} + \ldots\)</span>. מה נכון לגבי המעלה <span class="m">\(n\)</span> והמקדם המוביל <span class="m">\(a\)</span>?</p></div>
   <figure><div class="plot" data-plot='{"c":[0,0,0,2,-1],"x":[-1.5,2.6],"y":[-4,3]}'></div><figcaption>הגרף של <span class="m">\(f(x)\)</span></figcaption></figure>
-  <ul class="opts"><li data-l="א"><span class="m">\(n\)</span> זוגי, <span class="m">\(a&gt;0\)</span></li><li data-l="ב"><span class="m">\(n\)</span> זוגי, <span class="m">\(a&lt;0\)</span></li><li data-l="ג"><span class="m">\(n\)</span> אי־זוגי, <span class="m">\(a&gt;0\)</span></li><li data-l="ד"><span class="m">\(n\)</span> אי־זוגי, <span class="m">\(a&lt;0\)</span></li></ul></div>
+  <ul class="opts"><li data-l="א"><span class="m">\(n\)</span> זוגי, <span class="m">\(a&gt;0\)</span></li><li data-l="ב" data-ok="1"><span class="m">\(n\)</span> זוגי, <span class="m">\(a&lt;0\)</span></li><li data-l="ג"><span class="m">\(n\)</span> אי־זוגי, <span class="m">\(a&gt;0\)</span></li><li data-l="ד"><span class="m">\(n\)</span> אי־זוגי, <span class="m">\(a&lt;0\)</span></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">קוראים מהגרף את שני הקצוות</span><div class="ml"><div class="ml-t">בשני הצדדים הגרף יורד אל <span class="m">\(-\infty\)</span>.</div></div></li>
+    <li><span class="lab">מתרגמים: קצוות באותו כיוון ← מעלה זוגית; שניהם למטה ← מקדם שלילי</span><div class="ml"><div class="ml-m"><span class="m">\(n\ \text{even},\quad a &lt; 0\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> <span class="m">\(n\)</span> זוגי, <span class="m">\(a&lt;0\)</span>.</div>
+  </details></div>
 
 <div class="q"><div class="q-head"><span class="q-num">6.</span><p class="stem">לפולינום ממעלה 5 יש מספר מסוים של נקודות קיצון. איזה מהמספרים הבאים <b>אינו אפשרי</b>?</p></div>
-  <ul class="opts"><li data-l="א">0</li><li data-l="ב">2</li><li data-l="ג">4</li><li data-l="ד">3</li></ul></div>
+  <ul class="opts"><li data-l="א">0</li><li data-l="ב">2</li><li data-l="ג">4</li><li data-l="ד" data-ok="1">3</li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">מוצאים את המספר המרבי של נקודות קיצון</span><div class="ml"><div class="ml-t">הנגזרת ממעלה 4, ולכן יש לה לכל היותר 4 שורשים: לכל היותר 4 נקודות קיצון.</div></div></li>
+    <li><span class="lab">משתמשים בכך שהמעלה אי־זוגית</span><div class="ml"><div class="ml-t">הקצוות בכיוונים הפוכים, ולכן אחרי כל עלייה שהתחלפה לירידה חייבת לבוא שוב עלייה. נקודות הקיצון באות בזוגות (מקסימום ומינימום), ומספרן זוגי: 0, 2 או 4.</div></div></li>
+  </ol>
+  <div class="ans"><b>ד:</b> 3 נקודות קיצון אינן אפשריות.</div>
+  </details></div>
 
 <!-- ===== Part B: multiplicity ===== -->
 <div class="sec-h"><h2>חלק ב׳: ריבוי השורש וסוג הנקודה</h2><small>שאלות 7–14</small></div>
 
 <div class="q"><div class="q-head"><span class="q-num">7.</span><p class="stem">הנגזרת של פונקציה היא <span class="m">\(f'(x) = (x-2)^{2}(x+1)\)</span>. מה יש לגרף של <span class="m">\(f\)</span> בנקודה <span class="m">\(x = 2\)</span>?</p></div>
-  <ul class="opts"><li data-l="א">מקסימום</li><li data-l="ב">עצירה והמשך</li><li data-l="ג">מינימום</li><li data-l="ד">הנגזרת לא מתאפסת שם</li></ul></div>
+  <ul class="opts"><li data-l="א">מקסימום</li><li data-l="ב" data-ok="1">עצירה והמשך</li><li data-l="ג">מינימום</li><li data-l="ד">הנגזרת לא מתאפסת שם</li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">קובעים את הריבוי של השורש x = 2</span><div class="ml"><div class="ml-m"><span class="m">\((x-2)^{2} \Rightarrow \text{multiplicity } 2\)</span></div></div></li>
+    <li><span class="lab">מסיקים: בריבוי זוגי הסימן של הנגזרת לא מתחלף</span><div class="ml"><div class="ml-t">הנגזרת חיובית משני הצדדים של 2, ולכן <span class="m">\(f\)</span> עולה, עוצרת וממשיכה לעלות.</div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> עצירה והמשך.</div>
+  </details></div>
 
 <div class="q"><div class="q-head"><span class="q-num">8.</span><p class="stem">לאותה פונקציה מהשאלה הקודמת, <span class="m">\(f'(x) = (x-2)^{2}(x+1)\)</span>. מה יש לגרף של <span class="m">\(f\)</span> בנקודה <span class="m">\(x = -1\)</span>?</p></div>
-  <ul class="opts"><li data-l="א">מינימום</li><li data-l="ב">מקסימום</li><li data-l="ג">עצירה והמשך</li><li data-l="ד">הנקודה לא בתחום</li></ul></div>
+  <ul class="opts"><li data-l="א" data-ok="1">מינימום</li><li data-l="ב">מקסימום</li><li data-l="ג">עצירה והמשך</li><li data-l="ד">הנקודה לא בתחום</li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">מציירים את הנחש מימין: המקדם המוביל חיובי, ולכן מתחילים מעל הציר</span><div class="ml">
+      <div class="ml-m"><span class="m">\(x &gt; 2:\ +\)</span></div>
+      <div class="ml-m"><span class="m">\(-1 &lt; x &lt; 2:\ +\ (\text{double root at } 2)\)</span></div>
+      <div class="ml-m"><span class="m">\(x &lt; -1:\ -\ (\text{simple root at } -1)\)</span></div></div></li>
+    <li><span class="lab">קוראים את המעבר ב־x = −1</span><div class="ml"><div class="ml-t">מ־<span class="m">\(-\)</span> ל־<span class="m">\(+\)</span>: ירידה ואחריה עלייה.</div></div></li>
+  </ol>
+  <div class="ans"><b>א:</b> מינימום.</div>
+  </details></div>
 
 <div class="q"><div class="q-head"><span class="q-num">9.</span><p class="stem">נתון <span class="m">\(f'(x) = -x(x-3)^{2}\)</span>. מה סוג הנקודות של <span class="m">\(f\)</span> ב־<span class="m">\(x=0\)</span> וב־<span class="m">\(x=3\)</span>?</p></div>
-  <ul class="opts wide"><li data-l="א"><span class="m">\(x=0\)</span> מינימום, <span class="m">\(x=3\)</span> מקסימום</li><li data-l="ב"><span class="m">\(x=0\)</span> מקסימום, <span class="m">\(x=3\)</span> מינימום</li><li data-l="ג"><span class="m">\(x=0\)</span> מקסימום, <span class="m">\(x=3\)</span> עצירה והמשך</li><li data-l="ד"><span class="m">\(x=0\)</span> עצירה והמשך, <span class="m">\(x=3\)</span> מקסימום</li></ul></div>
+  <ul class="opts wide"><li data-l="א"><span class="m">\(x=0\)</span> מינימום, <span class="m">\(x=3\)</span> מקסימום</li><li data-l="ב"><span class="m">\(x=0\)</span> מקסימום, <span class="m">\(x=3\)</span> מינימום</li><li data-l="ג" data-ok="1"><span class="m">\(x=0\)</span> מקסימום, <span class="m">\(x=3\)</span> עצירה והמשך</li><li data-l="ד"><span class="m">\(x=0\)</span> עצירה והמשך, <span class="m">\(x=3\)</span> מקסימום</li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">קובעים את הסימן מימין לפי המקדם המוביל, שהוא שלילי</span><div class="ml"><div class="ml-m"><span class="m">\(x &gt; 3:\ -\)</span></div></div></li>
+    <li><span class="lab">זזים שמאלה: ב־3 שורש כפול (נוגעים), ב־0 שורש פשוט (חוצים)</span><div class="ml"><div class="ml-m"><span class="m">\(0 &lt; x &lt; 3:\ -\)</span></div><div class="ml-m"><span class="m">\(x &lt; 0:\ +\)</span></div></div></li>
+    <li><span class="lab">מתרגמים את המעברים לסוגי נקודות</span><div class="ml"><div class="ml-m"><span class="m">\(x = 0:\ + \to - \Rightarrow \max\)</span></div><div class="ml-m"><span class="m">\(x = 3:\ - \to - \Rightarrow \text{stop}\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ג:</b> <span class="m">\(x=0\)</span> מקסימום, <span class="m">\(x=3\)</span> עצירה והמשך.</div>
+  </details></div>
 
 <div class="q"><div class="q-head"><span class="q-num">10.</span><p class="stem">נתון <span class="m">\(f'(x) = x^{3}(x-4)\)</span>. מה יש לגרף של <span class="m">\(f\)</span> בנקודה <span class="m">\(x = 0\)</span>?</p></div>
-  <ul class="opts"><li data-l="א">עצירה והמשך, כי החזקה גבוהה</li><li data-l="ב">מינימום</li><li data-l="ג">אין שם נקודה מיוחדת</li><li data-l="ד">מקסימום</li></ul></div>
+  <ul class="opts"><li data-l="א">עצירה והמשך, כי החזקה גבוהה</li><li data-l="ב">מינימום</li><li data-l="ג">אין שם נקודה מיוחדת</li><li data-l="ד" data-ok="1">מקסימום</li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">קובעים את הריבוי של השורש 0</span><div class="ml"><div class="ml-m"><span class="m">\(x^{3} \Rightarrow \text{multiplicity } 3\ (\text{odd})\)</span></div><div class="ml-t">ריבוי אי־זוגי: הסימן מתחלף, ולכן זו נקודת קיצון.</div></div></li>
+    <li><span class="lab">מציירים נחש כדי לדעת איזה קיצון</span><div class="ml"><div class="ml-m"><span class="m">\(x &gt; 4:\ +\qquad 0 &lt; x &lt; 4:\ -\qquad x &lt; 0:\ +\)</span></div><div class="ml-m"><span class="m">\(x = 0:\ + \to - \Rightarrow \max\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ד:</b> מקסימום.</div>
+  <p class="why">מלכודת (א): "חזקה גבוהה" לא אומרת עצירה. מה שקובע הוא אם הריבוי זוגי או אי־זוגי.</p>
+  </details></div>
 
 <div class="q"><div class="q-head"><span class="q-num">11.</span><p class="stem">לאיזו מהנגזרות הבאות יש לגרף של <span class="m">\(f\)</span> נקודת <b>עצירה והמשך</b> ב־<span class="m">\(x=1\)</span>?</p></div>
-  <ul class="opts"><li data-l="א"><span class="m">\(f'(x) = (x-1)(x+2)\)</span></li><li data-l="ב"><span class="m">\(f'(x) = (x-1)^{2}(x+2)\)</span></li><li data-l="ג"><span class="m">\(f'(x) = (x-1)^{3}\)</span></li><li data-l="ד"><span class="m">\(f'(x) = (x-1)(x+1)\)</span></li></ul></div>
+  <ul class="opts"><li data-l="א"><span class="m">\(f'(x) = (x-1)(x+2)\)</span></li><li data-l="ב" data-ok="1"><span class="m">\(f'(x) = (x-1)^{2}(x+2)\)</span></li><li data-l="ג"><span class="m">\(f'(x) = (x-1)^{3}\)</span></li><li data-l="ד"><span class="m">\(f'(x) = (x-1)(x+1)\)</span></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">מחפשים נגזרת שבה הגורם (x − 1) מופיע בחזקה זוגית</span><div class="ml">
+      <div class="ml-m"><span class="m">\((x-1)(x+2):\ \text{multiplicity } 1\)</span></div>
+      <div class="ml-m"><span class="m">\((x-1)^{2}(x+2):\ \text{multiplicity } 2\ \checkmark\)</span></div>
+      <div class="ml-m"><span class="m">\((x-1)^{3}:\ \text{multiplicity } 3\)</span></div>
+      <div class="ml-m"><span class="m">\((x-1)(x+1):\ \text{multiplicity } 1\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> <span class="m">\(f'(x) = (x-1)^{2}(x+2)\)</span>.</div>
+  </details></div>
 
 <div class="q"><div class="q-head"><span class="q-num">12.</span><p class="stem">נתון <span class="m">\(f'(x) = (x+1)^{2}(x-2)^{2}(x-5)\)</span>. כמה נקודות קיצון יש לפונקציה <span class="m">\(f\)</span>?</p></div>
-  <ul class="opts"><li data-l="א">1</li><li data-l="ב">2</li><li data-l="ג">3</li><li data-l="ד">5</li></ul></div>
+  <ul class="opts"><li data-l="א" data-ok="1">1</li><li data-l="ב">2</li><li data-l="ג">3</li><li data-l="ד">5</li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">רושמים את השורשים ואת הריבוי של כל אחד</span><div class="ml"><div class="ml-m"><span class="m">\(x=-1\ (2),\quad x=2\ (2),\quad x=5\ (1)\)</span></div></div></li>
+    <li><span class="lab">סופרים רק שורשים עם ריבוי אי־זוגי, כי רק בהם הסימן מתחלף</span><div class="ml"><div class="ml-t">רק <span class="m">\(x=5\)</span>. ב־<span class="m">\(-1\)</span> וב־<span class="m">\(2\)</span> יש עצירה והמשך.</div></div></li>
+  </ol>
+  <div class="ans"><b>א:</b> נקודת קיצון אחת (מינימום ב־<span class="m">\(x=5\)</span>).</div>
+  </details></div>
 
 <div class="q"><div class="q-head"><span class="q-num">13.</span><p class="stem">לפניכם הנחש של נגזרת של פונקציה. איזו נגזרת מתאימה לו?</p></div>
   <div class="snake" data-snake='{"lead":1,"roots":[{"r":"-1","m":1},{"r":"2","m":2}]}'></div>
-  <ul class="opts"><li data-l="א"><span class="m">\(-(x+1)(x-2)^{2}\)</span></li><li data-l="ב"><span class="m">\((x+1)^{2}(x-2)\)</span></li><li data-l="ג"><span class="m">\((x+1)(x-2)\)</span></li><li data-l="ד"><span class="m">\((x+1)(x-2)^{2}\)</span></li></ul></div>
+  <ul class="opts"><li data-l="א"><span class="m">\(-(x+1)(x-2)^{2}\)</span></li><li data-l="ב"><span class="m">\((x+1)^{2}(x-2)\)</span></li><li data-l="ג"><span class="m">\((x+1)(x-2)\)</span></li><li data-l="ד" data-ok="1"><span class="m">\((x+1)(x-2)^{2}\)</span></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">קוראים מהנחש את סימן ההתחלה מימין</span><div class="ml"><div class="ml-t">מעל הציר: המקדם המוביל חיובי. זה פוסל את א.</div></div></li>
+    <li><span class="lab">קוראים את סוג כל שורש לפי ההתנהגות של הנחש</span><div class="ml"><div class="ml-t">ב־2 הנחש נוגע וחוזר: ריבוי זוגי. ב־<span class="m">\(-1\)</span> הוא חוצה: ריבוי אי־זוגי.</div><div class="ml-m"><span class="m">\(f'(x) = (x+1)(x-2)^{2}\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ד:</b> <span class="m">\((x+1)(x-2)^{2}\)</span>.</div>
+  </details></div>
 
 <div class="q"><div class="q-head"><span class="q-num">14.</span><p class="stem">לפניכם הנחש של <span class="m">\(f'(x)\)</span>. באיזה תחום הפונקציה <span class="m">\(f\)</span> עולה?</p></div>
   <div class="snake" data-snake='{"lead":-1,"roots":[{"r":"0","m":1},{"r":"3","m":1}]}'></div>
-  <ul class="opts"><li data-l="א"><span class="m">\(x &lt; 0\)</span></li><li data-l="ב"><span class="m">\(0 &lt; x &lt; 3\)</span></li><li data-l="ג"><span class="m">\(x &gt; 3\)</span></li><li data-l="ד"><span class="m">\(x &lt; 0\)</span> או <span class="m">\(x &gt; 3\)</span></li></ul></div>
+  <ul class="opts"><li data-l="א"><span class="m">\(x &lt; 0\)</span></li><li data-l="ב" data-ok="1"><span class="m">\(0 &lt; x &lt; 3\)</span></li><li data-l="ג"><span class="m">\(x &gt; 3\)</span></li><li data-l="ד"><span class="m">\(x &lt; 0\)</span> או <span class="m">\(x &gt; 3\)</span></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">מחפשים בנחש את הקטעים שמעל הציר</span><div class="ml"><div class="ml-t">הנחש מעל הציר רק בין 0 ל־3. מימין ל־3 ומשמאל ל־0 הוא מתחת לציר.</div><div class="ml-m"><span class="m">\(f' &gt; 0 \iff 0 &lt; x &lt; 3\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> <span class="m">\(0 &lt; x &lt; 3\)</span>.</div>
+  </details></div>
 
 <!-- ===== Part C: full investigation ===== -->
 <div class="sec-h"><h2>חלק ג׳: גוזרים, מפרקים ומציירים נחש</h2><small>שאלות 15–22</small></div>
 
 <div class="q"><div class="q-head"><span class="q-num">15.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x^{3} - 12x\)</span>. מהי נקודת המקסימום שלה?</p></div>
-  <ul class="opts"><li data-l="א"><span class="m">\((2,\,-16)\)</span></li><li data-l="ב"><span class="m">\((-2,\,-16)\)</span></li><li data-l="ג"><span class="m">\((-2,\,16)\)</span></li><li data-l="ד"><span class="m">\((2,\,16)\)</span></li></ul></div>
+  <ul class="opts"><li data-l="א"><span class="m">\((2,\,-16)\)</span></li><li data-l="ב"><span class="m">\((-2,\,-16)\)</span></li><li data-l="ג" data-ok="1"><span class="m">\((-2,\,16)\)</span></li><li data-l="ד"><span class="m">\((2,\,16)\)</span></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">גוזרים לפי כלל החזקה ומפרקים</span><div class="ml"><div class="ml-m"><span class="m">\((x^{n})' = n x^{n-1}\)</span></div><div class="ml-m"><span class="m">\(f'(x) = 3x^{2} - 12 = 3(x-2)(x+2)\)</span></div></div></li>
+    <li><span class="lab">מציירים נחש: מקדם חיובי, שני שורשים פשוטים</span><div class="ml"><div class="ml-m"><span class="m">\(x &gt; 2:\ +\qquad -2 &lt; x &lt; 2:\ -\qquad x &lt; -2:\ +\)</span></div><div class="ml-t">המעבר מ־<span class="m">\(+\)</span> ל־<span class="m">\(-\)</span> הוא ב־<span class="m">\(x=-2\)</span>: מקסימום.</div></div></li>
+    <li><span class="lab">מציבים בפונקציה המקורית כדי למצוא את שיעור ה־y</span><div class="ml"><div class="ml-m"><span class="m">\(f(-2) = (-2)^{3} - 12\cdot(-2) = -8 + 24 = 16\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ג:</b> <span class="m">\((-2,\,16)\)</span>.</div>
+  </details></div>
 
 <div class="q"><div class="q-head"><span class="q-num">16.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x^{4} - 8x^{2}\)</span>. מהן נקודות המינימום שלה?</p></div>
-  <ul class="opts"><li data-l="א"><span class="m">\((2,\,-16)\)</span> ו־<span class="m">\((-2,\,-16)\)</span></li><li data-l="ב"><span class="m">\((0,\,0)\)</span> בלבד</li><li data-l="ג"><span class="m">\((2,\,16)\)</span> ו־<span class="m">\((-2,\,16)\)</span></li><li data-l="ד"><span class="m">\((0,\,0)\)</span> ו־<span class="m">\((2,\,-16)\)</span></li></ul></div>
+  <ul class="opts"><li data-l="א" data-ok="1"><span class="m">\((2,\,-16)\)</span> ו־<span class="m">\((-2,\,-16)\)</span></li><li data-l="ב"><span class="m">\((0,\,0)\)</span> בלבד</li><li data-l="ג"><span class="m">\((2,\,16)\)</span> ו־<span class="m">\((-2,\,16)\)</span></li><li data-l="ד"><span class="m">\((0,\,0)\)</span> ו־<span class="m">\((2,\,-16)\)</span></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">גוזרים ומוציאים גורם משותף</span><div class="ml"><div class="ml-m"><span class="m">\(f'(x) = 4x^{3} - 16x = 4x(x^{2}-4) = 4x(x-2)(x+2)\)</span></div></div></li>
+    <li><span class="lab">מציירים נחש: מקדם חיובי, שלושה שורשים פשוטים</span><div class="ml"><div class="ml-m"><span class="m">\(x&gt;2:+\quad 0&lt;x&lt;2:-\quad -2&lt;x&lt;0:+\quad x&lt;-2:-\)</span></div><div class="ml-t">מינימום ב־<span class="m">\(x=\pm 2\)</span> (מ־<span class="m">\(-\)</span> ל־<span class="m">\(+\)</span>), מקסימום ב־<span class="m">\(x=0\)</span>.</div></div></li>
+    <li><span class="lab">מציבים בפונקציה המקורית</span><div class="ml"><div class="ml-m"><span class="m">\(f(\pm 2) = 16 - 32 = -16\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>א:</b> <span class="m">\((2,-16)\)</span> ו־<span class="m">\((-2,-16)\)</span>.</div>
+  </details></div>
 
 <div class="q"><div class="q-head"><span class="q-num">17.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = 3x^{4} - 8x^{3}\)</span>. איזו טענה נכונה?</p></div>
-  <ul class="opts wide"><li data-l="א"><span class="m">\((0,0)\)</span> מקסימום, <span class="m">\((2,-16)\)</span> מינימום</li><li data-l="ב"><span class="m">\((0,0)\)</span> עצירה והמשך, <span class="m">\((2,-16)\)</span> מינימום</li><li data-l="ג"><span class="m">\((0,0)\)</span> מינימום, <span class="m">\((2,-16)\)</span> מינימום</li><li data-l="ד"><span class="m">\((0,0)\)</span> עצירה והמשך, <span class="m">\((2,-16)\)</span> מקסימום</li></ul></div>
+  <ul class="opts wide"><li data-l="א"><span class="m">\((0,0)\)</span> מקסימום, <span class="m">\((2,-16)\)</span> מינימום</li><li data-l="ב" data-ok="1"><span class="m">\((0,0)\)</span> עצירה והמשך, <span class="m">\((2,-16)\)</span> מינימום</li><li data-l="ג"><span class="m">\((0,0)\)</span> מינימום, <span class="m">\((2,-16)\)</span> מינימום</li><li data-l="ד"><span class="m">\((0,0)\)</span> עצירה והמשך, <span class="m">\((2,-16)\)</span> מקסימום</li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">גוזרים ומוציאים גורם משותף (בלי לחלק ב־x²)</span><div class="ml"><div class="ml-m"><span class="m">\(f'(x) = 12x^{3} - 24x^{2} = 12x^{2}(x-2)\)</span></div></div></li>
+    <li><span class="lab">מציירים נחש: ב־2 שורש פשוט, ב־0 שורש כפול</span><div class="ml"><div class="ml-m"><span class="m">\(x&gt;2:+\qquad 0&lt;x&lt;2:-\qquad x&lt;0:-\)</span></div><div class="ml-t">ב־0: מ־<span class="m">\(-\)</span> ל־<span class="m">\(-\)</span>, עצירה והמשך. ב־2: מ־<span class="m">\(-\)</span> ל־<span class="m">\(+\)</span>, מינימום.</div></div></li>
+    <li><span class="lab">מציבים בפונקציה המקורית</span><div class="ml"><div class="ml-m"><span class="m">\(f(0) = 0\)</span></div><div class="ml-m"><span class="m">\(f(2) = 3\cdot 16 - 8\cdot 8 = 48 - 64 = -16\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> <span class="m">\((0,0)\)</span> עצירה והמשך, <span class="m">\((2,-16)\)</span> מינימום.</div>
+  </details></div>
 
 <div class="q"><div class="q-head"><span class="q-num">18.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x^{3} - 3x^{2} + 3x\)</span>. כמה נקודות קיצון יש לה?</p></div>
-  <ul class="opts"><li data-l="א">2</li><li data-l="ב">1</li><li data-l="ג">3</li><li data-l="ד">0</li></ul></div>
+  <ul class="opts"><li data-l="א">2</li><li data-l="ב">1</li><li data-l="ג">3</li><li data-l="ד" data-ok="1">0</li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">גוזרים ומזהים ריבוע שלם</span><div class="ml"><div class="ml-m"><span class="m">\(f'(x) = 3x^{2} - 6x + 3 = 3(x^{2} - 2x + 1) = 3(x-1)^{2}\)</span></div></div></li>
+    <li><span class="lab">מסיקים: שורש כפול יחיד, והנגזרת לא שלילית בשום מקום</span><div class="ml"><div class="ml-t">הפונקציה עולה בכל מקום, עם עצירה והמשך ב־<span class="m">\((1,1)\)</span>. אין נקודות קיצון.</div></div></li>
+  </ol>
+  <div class="ans"><b>ד:</b> 0.</div>
+  </details></div>
 
 <div class="q"><div class="q-head"><span class="q-num">19.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = -x^{3} + 3x^{2} + 9x\)</span>. באיזה תחום היא <b>יורדת</b>?</p></div>
-  <ul class="opts"><li data-l="א"><span class="m">\(-1 &lt; x &lt; 3\)</span></li><li data-l="ב"><span class="m">\(x &gt; 3\)</span> בלבד</li><li data-l="ג"><span class="m">\(x &lt; -1\)</span> או <span class="m">\(x &gt; 3\)</span></li><li data-l="ד"><span class="m">\(x &lt; -1\)</span> בלבד</li></ul></div>
+  <ul class="opts"><li data-l="א"><span class="m">\(-1 &lt; x &lt; 3\)</span></li><li data-l="ב"><span class="m">\(x &gt; 3\)</span> בלבד</li><li data-l="ג" data-ok="1"><span class="m">\(x &lt; -1\)</span> או <span class="m">\(x &gt; 3\)</span></li><li data-l="ד"><span class="m">\(x &lt; -1\)</span> בלבד</li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">גוזרים, מוציאים את המינוס ומפרקים את הטרינום</span><div class="ml"><div class="ml-m"><span class="m">\(f'(x) = -3x^{2} + 6x + 9\)</span></div><div class="ml-m"><span class="m">\(f'(x) = -3(x^{2} - 2x - 3) = -3(x-3)(x+1)\)</span></div></div></li>
+    <li><span class="lab">מציירים נחש: המקדם המוביל שלילי, ולכן מתחילים מימין מתחת לציר</span><div class="ml"><div class="ml-m"><span class="m">\(x &gt; 3:\ -\qquad -1 &lt; x &lt; 3:\ +\qquad x &lt; -1:\ -\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ג:</b> <span class="m">\(x &lt; -1\)</span> או <span class="m">\(x &gt; 3\)</span>.</div>
+  <p class="why">מלכודת (א): מי ששוכח שהמקדם שלילי מתחיל את הנחש מעל הציר ומקבל את התחומים ההפוכים.</p>
+  </details></div>
 
 <div class="q"><div class="q-head"><span class="q-num">20.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x^{5} - 5x^{4}\)</span>. מה יש לגרף שלה בנקודה <span class="m">\(x = 0\)</span>?</p></div>
-  <ul class="opts"><li data-l="א">מקסימום</li><li data-l="ב">עצירה והמשך</li><li data-l="ג">מינימום</li><li data-l="ד">הנגזרת לא מתאפסת שם</li></ul></div>
+  <ul class="opts"><li data-l="א" data-ok="1">מקסימום</li><li data-l="ב">עצירה והמשך</li><li data-l="ג">מינימום</li><li data-l="ד">הנגזרת לא מתאפסת שם</li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">גוזרים ומוציאים גורם משותף</span><div class="ml"><div class="ml-m"><span class="m">\(f'(x) = 5x^{4} - 20x^{3} = 5x^{3}(x-4)\)</span></div></div></li>
+    <li><span class="lab">קובעים את הריבוי של 0: שלוש, אי־זוגי, ולכן הסימן מתחלף</span><div class="ml"><div class="ml-m"><span class="m">\(x&gt;4:+\qquad 0&lt;x&lt;4:-\qquad x&lt;0:+\)</span></div><div class="ml-m"><span class="m">\(x = 0:\ + \to - \Rightarrow \max\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>א:</b> מקסימום (בנקודה <span class="m">\((0,0)\)</span>).</div>
+  </details></div>
 
 <div class="q"><div class="q-head"><span class="q-num">21.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = (x-1)^{2}(x+2)\)</span>. מהי הנגזרת שלה, מפורקת לגורמים?</p></div>
-  <ul class="opts"><li data-l="א"><span class="m">\(2(x-1)(x+2)\)</span></li><li data-l="ב"><span class="m">\(3(x-1)(x+1)\)</span></li><li data-l="ג"><span class="m">\((x-1)(3x+1)\)</span></li><li data-l="ד"><span class="m">\(3(x-1)^{2}\)</span></li></ul></div>
+  <ul class="opts"><li data-l="א"><span class="m">\(2(x-1)(x+2)\)</span></li><li data-l="ב" data-ok="1"><span class="m">\(3(x-1)(x+1)\)</span></li><li data-l="ג"><span class="m">\((x-1)(3x+1)\)</span></li><li data-l="ד"><span class="m">\(3(x-1)^{2}\)</span></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">רושמים את כלל המכפלה ואת שני הגורמים</span><div class="ml"><div class="ml-m"><span class="m">\((g\cdot h)' = g'h + gh'\)</span></div><div class="ml-m"><span class="m">\(g = (x-1)^{2},\quad g' = 2(x-1)\)</span></div><div class="ml-m"><span class="m">\(h = x+2,\quad h' = 1\)</span></div></div></li>
+    <li><span class="lab">מציבים בכלל ומוציאים את הגורם המשותף (x − 1)</span><div class="ml"><div class="ml-m"><span class="m">\(f'(x) = 2(x-1)(x+2) + (x-1)^{2}\)</span></div><div class="ml-m"><span class="m">\(f'(x) = (x-1)\big[2(x+2) + (x-1)\big]\)</span></div><div class="ml-m"><span class="m">\(f'(x) = (x-1)(3x+3) = 3(x-1)(x+1)\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> <span class="m">\(3(x-1)(x+1)\)</span>.</div>
+  </details></div>
 
 <div class="q"><div class="q-head"><span class="q-num">22.</span><p class="stem">נתונה הפונקציה <span class="m">\(f(x) = x^{2}(x-3)^{2}\)</span>. מהי נקודת המקסימום שלה?</p></div>
-  <ul class="opts"><li data-l="א"><span class="m">\((0,\,0)\)</span></li><li data-l="ב"><span class="m">\((3,\,0)\)</span></li><li data-l="ג"><span class="m">\(\left(1.5,\,\tfrac{9}{4}\right)\)</span></li><li data-l="ד"><span class="m">\(\left(1.5,\,\tfrac{81}{16}\right)\)</span></li></ul></div>
+  <ul class="opts"><li data-l="א"><span class="m">\((0,\,0)\)</span></li><li data-l="ב"><span class="m">\((3,\,0)\)</span></li><li data-l="ג"><span class="m">\(\left(1.5,\,\tfrac{9}{4}\right)\)</span></li><li data-l="ד" data-ok="1"><span class="m">\(\left(1.5,\,\tfrac{81}{16}\right)\)</span></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">גוזרים בכלל המכפלה ומוציאים גורם משותף</span><div class="ml"><div class="ml-m"><span class="m">\(f'(x) = 2x(x-3)^{2} + x^{2}\cdot 2(x-3)\)</span></div><div class="ml-m"><span class="m">\(f'(x) = 2x(x-3)\big[(x-3) + x\big] = 2x(x-3)(2x-3)\)</span></div></div></li>
+    <li><span class="lab">מציירים נחש: מקדם חיובי, שורשים פשוטים ב־0, 1.5 ו־3</span><div class="ml"><div class="ml-m"><span class="m">\(x&gt;3:+\quad 1.5&lt;x&lt;3:-\quad 0&lt;x&lt;1.5:+\quad x&lt;0:-\)</span></div><div class="ml-t">מקסימום ב־<span class="m">\(x = 1.5\)</span>, מינימום ב־0 וב־3.</div></div></li>
+    <li><span class="lab">מציבים בפונקציה המקורית</span><div class="ml"><div class="ml-m"><span class="m">\(f(1.5) = 1.5^{2}\cdot(-1.5)^{2} = \tfrac{9}{4}\cdot\tfrac{9}{4} = \tfrac{81}{16}\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ד:</b> <span class="m">\(\left(1.5,\,\tfrac{81}{16}\right)\)</span>.</div>
+  <p class="why">מלכודת (ג): <span class="m">\(\tfrac94\)</span> הוא רק <span class="m">\(x^{2}\)</span>, בלי הגורם <span class="m">\((x-3)^{2}\)</span>.</p>
+  </details></div>
 
 <!-- ===== Part D: reading graphs ===== -->
 <div class="sec-h"><h2>חלק ד׳: קוראים גרפים של <span class="m">\(f'\)</span> ושל <span class="m">\(f\)</span></h2><small>שאלות 23–27</small></div>
 
 <div class="q"><div class="q-head"><span class="q-num">23.</span><p class="stem">לפניכם הגרף של הנגזרת <span class="m">\(f'(x)\)</span>. איזו טענה נכונה לגבי <span class="m">\(f\)</span>?</p></div>
   <figure><div class="plot" data-plot='{"c":[-3,-2,1],"x":[-2.5,4.5],"y":[-5,6]}'></div><figcaption>הגרף של <b>הנגזרת</b> <span class="m">\(f'(x)\)</span></figcaption></figure>
-  <ul class="opts wide"><li data-l="א">ל־<span class="m">\(f\)</span> מינימום ב־<span class="m">\(x=-1\)</span> ומקסימום ב־<span class="m">\(x=3\)</span></li><li data-l="ב">ל־<span class="m">\(f\)</span> מקסימום ב־<span class="m">\(x=-1\)</span> ומינימום ב־<span class="m">\(x=3\)</span></li><li data-l="ג"><span class="m">\(f\)</span> יורדת לכל <span class="m">\(x\)</span></li><li data-l="ד">ל־<span class="m">\(f\)</span> יש נקודת קיצון אחת בלבד, ב־<span class="m">\(x=1\)</span></li></ul></div>
+  <ul class="opts wide"><li data-l="א">ל־<span class="m">\(f\)</span> מינימום ב־<span class="m">\(x=-1\)</span> ומקסימום ב־<span class="m">\(x=3\)</span></li><li data-l="ב" data-ok="1">ל־<span class="m">\(f\)</span> מקסימום ב־<span class="m">\(x=-1\)</span> ומינימום ב־<span class="m">\(x=3\)</span></li><li data-l="ג"><span class="m">\(f\)</span> יורדת לכל <span class="m">\(x\)</span></li><li data-l="ד">ל־<span class="m">\(f\)</span> יש נקודת קיצון אחת בלבד, ב־<span class="m">\(x=1\)</span></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">קוראים מהגרף את הסימן של f′ בכל קטע</span><div class="ml"><div class="ml-m"><span class="m">\(x &lt; -1:\ +\qquad -1 &lt; x &lt; 3:\ -\qquad x &gt; 3:\ +\)</span></div></div></li>
+    <li><span class="lab">מתרגמים את המעברים לסוגי נקודות של f</span><div class="ml"><div class="ml-m"><span class="m">\(x=-1:\ + \to - \Rightarrow \max\)</span></div><div class="ml-m"><span class="m">\(x=3:\ - \to + \Rightarrow \min\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> מקסימום ב־<span class="m">\(-1\)</span>, מינימום ב־3.</div>
+  <p class="why">מלכודת (ד): הקודקוד של גרף הנגזרת (<span class="m">\(x=1\)</span>) הוא לא קיצון של <span class="m">\(f\)</span>. מחפשים איפה <span class="m">\(f'\)</span> פוגשת את הציר.</p>
+  </details></div>
 
 <div class="q"><div class="q-head"><span class="q-num">24.</span><p class="stem">לפניכם הגרף של הנגזרת <span class="m">\(f'(x)\)</span>. איזו טענה נכונה לגבי <span class="m">\(f\)</span>?</p></div>
   <figure><div class="plot" data-plot='{"c":[4,-4,1],"x":[-0.5,4.5],"y":[-2,5]}'></div><figcaption>הגרף של <b>הנגזרת</b> <span class="m">\(f'(x)\)</span></figcaption></figure>
-  <ul class="opts wide"><li data-l="א"><span class="m">\(f\)</span> עולה לכל <span class="m">\(x\)</span>, ויש לה עצירה והמשך ב־<span class="m">\(x=2\)</span></li><li data-l="ב">ל־<span class="m">\(f\)</span> מינימום ב־<span class="m">\(x=2\)</span></li><li data-l="ג">ל־<span class="m">\(f\)</span> מקסימום ב־<span class="m">\(x=2\)</span></li><li data-l="ד"><span class="m">\(f\)</span> יורדת עד <span class="m">\(x=2\)</span> ועולה אחרי זה</li></ul></div>
+  <ul class="opts wide"><li data-l="א" data-ok="1"><span class="m">\(f\)</span> עולה לכל <span class="m">\(x\)</span>, ויש לה עצירה והמשך ב־<span class="m">\(x=2\)</span></li><li data-l="ב">ל־<span class="m">\(f\)</span> מינימום ב־<span class="m">\(x=2\)</span></li><li data-l="ג">ל־<span class="m">\(f\)</span> מקסימום ב־<span class="m">\(x=2\)</span></li><li data-l="ד"><span class="m">\(f\)</span> יורדת עד <span class="m">\(x=2\)</span> ועולה אחרי זה</li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">קוראים את הסימן משני הצדדים של 2</span><div class="ml"><div class="ml-t"><span class="m">\(f' &gt; 0\)</span> לפני 2 וגם אחרי 2, ו־<span class="m">\(f'(2) = 0\)</span>: הגרף נוגע בציר, כמו שורש כפול.</div></div></li>
+  </ol>
+  <div class="ans"><b>א:</b> <span class="m">\(f\)</span> עולה לכל <span class="m">\(x\)</span>, עם עצירה והמשך ב־<span class="m">\(x=2\)</span>.</div>
+  </details></div>
 
 <div class="q"><div class="q-head"><span class="q-num">25.</span><p class="stem">לפניכם הגרף של <span class="m">\(f(x)\)</span>, עם מקסימום ב־<span class="m">\(x=-2\)</span> ומינימום ב־<span class="m">\(x=1\)</span>. איזה גרף יכול להיות הגרף של <b>הנגזרת</b> <span class="m">\(f'(x)\)</span>?</p></div>
   <figure><div class="plot" data-plot='{"c":[0,-6,1.5,1],"x":[-3.6,2.6],"y":[-7,13]}'></div><figcaption>הגרף של <span class="m">\(f(x)\)</span></figcaption></figure>
   <ul class="opts figs">
     <li data-l="א"><figure><div class="plot" data-plot='{"c":[6,-3,-3],"x":[-3.2,2.2],"y":[-8,8],"mini":1}'></div></figure></li>
     <li data-l="ב"><figure><div class="plot" data-plot='{"c":[0.75,3,3],"x":[-3.2,2.2],"y":[-8,8],"mini":1}'></div></figure></li>
-    <li data-l="ג"><figure><div class="plot" data-plot='{"c":[-6,3,3],"x":[-3.2,2.2],"y":[-8,8],"mini":1}'></div></figure></li>
+    <li data-l="ג" data-ok="1"><figure><div class="plot" data-plot='{"c":[-6,3,3],"x":[-3.2,2.2],"y":[-8,8],"mini":1}'></div></figure></li>
     <li data-l="ד"><figure><div class="plot" data-plot='{"c":[3,3],"x":[-3.2,2.2],"y":[-8,8],"mini":1}'></div></figure></li>
-  </ul></div>
+  </ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">קובעים את הסימן של f′ מתוך העלייה והירידה של f</span><div class="ml"><div class="ml-m"><span class="m">\(x &lt; -2:\ \nearrow \Rightarrow f' &gt; 0\)</span></div><div class="ml-m"><span class="m">\(-2 &lt; x &lt; 1:\ \searrow \Rightarrow f' &lt; 0\)</span></div><div class="ml-m"><span class="m">\(x &gt; 1:\ \nearrow \Rightarrow f' &gt; 0\)</span></div></div></li>
+    <li><span class="lab">מחפשים גרף שחיובי, חוצה למטה ב־−2 וחוזר מעל הציר ב־1</span><div class="ml"><div class="ml-t">זו פרבולה "מחייכת" שחותכת את הציר בשתי נקודות. א היא פרבולה הפוכה, ב רק נוגעת בציר, ו־ד היא ישר עם שורש אחד.</div></div></li>
+  </ol>
+  <div class="ans"><b>ג:</b> פרבולה מחייכת שחותכת את הציר ב־<span class="m">\(-2\)</span> וב־1.</div>
+  </details></div>
 
 <div class="q"><div class="q-head"><span class="q-num">26.</span><p class="stem">לפניכם הגרף של הנגזרת <span class="m">\(f'(x)\)</span>. כמה נקודות <b>מקסימום</b> יש לפונקציה <span class="m">\(f\)</span>?</p></div>
   <figure><div class="plot" data-plot='{"c":[0,4,0,-1],"x":[-3,3],"y":[-6,6]}'></div><figcaption>הגרף של <b>הנגזרת</b> <span class="m">\(f'(x)\)</span></figcaption></figure>
-  <ul class="opts"><li data-l="א">1</li><li data-l="ב">2</li><li data-l="ג">3</li><li data-l="ד">0</li></ul></div>
+  <ul class="opts"><li data-l="א">1</li><li data-l="ב" data-ok="1">2</li><li data-l="ג">3</li><li data-l="ד">0</li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">קוראים מהגרף את הסימן של f′ בכל קטע</span><div class="ml"><div class="ml-m"><span class="m">\(x&lt;-2:+\quad -2&lt;x&lt;0:-\quad 0&lt;x&lt;2:+\quad x&gt;2:-\)</span></div></div></li>
+    <li><span class="lab">סופרים מעברים מ־+ ל־−, כי הם נקודות המקסימום</span><div class="ml"><div class="ml-t">ב־<span class="m">\(x=-2\)</span> וב־<span class="m">\(x=2\)</span>. ב־0 יש מינימום.</div></div></li>
+  </ol>
+  <div class="ans"><b>ב:</b> 2 נקודות מקסימום.</div>
+  </details></div>
 
 <div class="q"><div class="q-head"><span class="q-num">27.</span><p class="stem">לפניכם הגרף של הנגזרת <span class="m">\(f'(x)\)</span>. באיזה תחום הפונקציה <span class="m">\(f\)</span> <b>יורדת</b>?</p></div>
   <figure><div class="plot" data-plot='{"c":[0,0,-3,1],"x":[-1.5,4],"y":[-5,5]}'></div><figcaption>הגרף של <b>הנגזרת</b> <span class="m">\(f'(x)\)</span></figcaption></figure>
-  <ul class="opts"><li data-l="א"><span class="m">\(x &lt; 0\)</span> בלבד</li><li data-l="ב"><span class="m">\(0 &lt; x &lt; 3\)</span> בלבד</li><li data-l="ג"><span class="m">\(x &gt; 3\)</span></li><li data-l="ד"><span class="m">\(x &lt; 3\)</span></li></ul></div>
+  <ul class="opts"><li data-l="א"><span class="m">\(x &lt; 0\)</span> בלבד</li><li data-l="ב"><span class="m">\(0 &lt; x &lt; 3\)</span> בלבד</li><li data-l="ג"><span class="m">\(x &gt; 3\)</span></li><li data-l="ד" data-ok="1"><span class="m">\(x &lt; 3\)</span></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">קוראים מהגרף את הסימן של f′ בכל קטע</span><div class="ml"><div class="ml-m"><span class="m">\(x &lt; 0:\ -\qquad 0 &lt; x &lt; 3:\ -\qquad x &gt; 3:\ +\)</span></div></div></li>
+    <li><span class="lab">מאחדים את שני קטעי הירידה, כי ב־0 יש רק עצירה</span><div class="ml"><div class="ml-t">הפונקציה יורדת לפני 0 וגם אחרי 0, ולכן היא יורדת בכל התחום <span class="m">\(x &lt; 3\)</span>.</div></div></li>
+  </ol>
+  <div class="ans"><b>ד:</b> <span class="m">\(x &lt; 3\)</span>.</div>
+  </details></div>
 
 <!-- ===== Part E: synthesis ===== -->
 <div class="sec-h"><h2>חלק ה׳: מחברים הכול</h2><small>שאלות 28–30</small></div>
 
 <div class="q"><div class="q-head"><span class="q-num">28.</span><p class="stem">לפניכם הגרף של <span class="m">\(f(x)\)</span>: עצירה והמשך ב־<span class="m">\(x=0\)</span> ומינימום ב־<span class="m">\(x=3\)</span>. איזו מהנגזרות הבאות יכולה להיות <span class="m">\(f'(x)\)</span>?</p></div>
   <figure><div class="plot" data-plot='{"c":[0,0,0,-4,1],"x":[-1.5,5],"y":[-32,14]}'></div><figcaption>הגרף של <span class="m">\(f(x)\)</span></figcaption></figure>
-  <ul class="opts"><li data-l="א"><span class="m">\(x(x-3)\)</span></li><li data-l="ב"><span class="m">\(-x^{2}(x-3)\)</span></li><li data-l="ג"><span class="m">\(x^{2}(x-3)\)</span></li><li data-l="ד"><span class="m">\(x(x-3)^{2}\)</span></li></ul></div>
+  <ul class="opts"><li data-l="א"><span class="m">\(x(x-3)\)</span></li><li data-l="ב"><span class="m">\(-x^{2}(x-3)\)</span></li><li data-l="ג" data-ok="1"><span class="m">\(x^{2}(x-3)\)</span></li><li data-l="ד"><span class="m">\(x(x-3)^{2}\)</span></li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">מתרגמים את סוגי הנקודות לריבויים</span><div class="ml"><div class="ml-t">עצירה ב־0: ריבוי זוגי, כלומר הגורם <span class="m">\(x^{2}\)</span>. קיצון ב־3: ריבוי אי־זוגי, כלומר הגורם <span class="m">\((x-3)\)</span>.</div></div></li>
+    <li><span class="lab">בודקים את הסימן: מינימום ב־3 פירושו שמימין ל־3 הפונקציה עולה</span><div class="ml"><div class="ml-m"><span class="m">\(f'(x) = x^{2}(x-3):\quad x &gt; 3 \Rightarrow f' &gt; 0\ \checkmark\)</span></div><div class="ml-t">ב־ב, עם המינוס, היה מקסימום ב־3.</div></div></li>
+  </ol>
+  <div class="ans"><b>ג:</b> <span class="m">\(x^{2}(x-3)\)</span>.</div>
+  </details></div>
 
 <div class="q"><div class="q-head"><span class="q-num">29.</span><p class="stem">לפולינום ממעלה 4 עם מקדם מוביל חיובי יש בדיוק נקודת קיצון אחת ונקודת עצירה והמשך אחת. מה סוג נקודת הקיצון?</p></div>
-  <ul class="opts"><li data-l="א">מקסימום</li><li data-l="ב">תלוי במיקום של נקודת העצירה</li><li data-l="ג">אי אפשר לדעת בלי הנוסחה</li><li data-l="ד">מינימום</li></ul></div>
+  <ul class="opts"><li data-l="א">מקסימום</li><li data-l="ב">תלוי במיקום של נקודת העצירה</li><li data-l="ג">אי אפשר לדעת בלי הנוסחה</li><li data-l="ד" data-ok="1">מינימום</li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">קובעים את הקצוות: מעלה זוגית ומקדם חיובי</span><div class="ml"><div class="ml-t">שני הקצוות למעלה: בהתחלה הפונקציה יורדת, ובסוף היא עולה.</div></div></li>
+    <li><span class="lab">מסיקים מה קורה בנקודת הקיצון היחידה</span><div class="ml"><div class="ml-t">נקודת העצירה לא משנה כיוון. לכן המעבר היחיד מירידה לעלייה חייב לקרות בנקודת הקיצון, וזה מינימום.</div></div></li>
+  </ol>
+  <div class="ans"><b>ד:</b> מינימום.</div>
+  </details></div>
 
 <div class="q"><div class="q-head"><span class="q-num">30.</span><p class="stem">נתון <span class="m">\(f'(x) = (x-a)(x-b)^{2}\)</span>, כאשר <span class="m">\(a &lt; b\)</span>. איזו טענה נכונה?</p></div>
-  <ul class="opts wide"><li data-l="א"><span class="m">\(x=a\)</span> מינימום, <span class="m">\(x=b\)</span> עצירה והמשך</li><li data-l="ב"><span class="m">\(x=a\)</span> מקסימום, <span class="m">\(x=b\)</span> מינימום</li><li data-l="ג"><span class="m">\(x=a\)</span> עצירה והמשך, <span class="m">\(x=b\)</span> מינימום</li><li data-l="ד">בשתי הנקודות יש מינימום</li></ul></div>
+  <ul class="opts wide"><li data-l="א" data-ok="1"><span class="m">\(x=a\)</span> מינימום, <span class="m">\(x=b\)</span> עצירה והמשך</li><li data-l="ב"><span class="m">\(x=a\)</span> מקסימום, <span class="m">\(x=b\)</span> מינימום</li><li data-l="ג"><span class="m">\(x=a\)</span> עצירה והמשך, <span class="m">\(x=b\)</span> מינימום</li><li data-l="ד">בשתי הנקודות יש מינימום</li></ul>
+  <p class="verdict" hidden></p>
+  <details class="sol"><summary>הצג פתרון מפורט</summary>
+  <ol class="st">
+    <li><span class="lab">מציירים נחש עם אותיות: המקדם המוביל חיובי</span><div class="ml"><div class="ml-m"><span class="m">\(x &gt; b:\ +\)</span></div><div class="ml-m"><span class="m">\(a &lt; x &lt; b:\ +\ (\text{double root at } b)\)</span></div><div class="ml-m"><span class="m">\(x &lt; a:\ -\ (\text{simple root at } a)\)</span></div></div></li>
+    <li><span class="lab">מתרגמים את המעברים</span><div class="ml"><div class="ml-m"><span class="m">\(x=a:\ - \to + \Rightarrow \min\)</span></div><div class="ml-m"><span class="m">\(x=b:\ + \to + \Rightarrow \text{stop}\)</span></div></div></li>
+  </ol>
+  <div class="ans"><b>א:</b> <span class="m">\(x=a\)</span> מינימום, <span class="m">\(x=b\)</span> עצירה והמשך.</div>
+  </details></div>
 
 <footer>חשבון דיפרנציאלי · 5 יחידות · דף עבודה אישי: שיטת הנחש · <a href="calculus-06-snake-method.html">דף ההסבר</a> · <a href="calculus-07-snake-presentation.html">המצגת</a></footer>
+<p class="score" aria-live="polite" hidden></p>
+<script>
+// clicking an option: mark it right or wrong and count first tries; the detailed solution opens only from its own button
+(function(){
+  let tried = 0, good = 0; const total = document.querySelectorAll('.opts').length, score = document.querySelector('.score');
+  document.addEventListener('click', e => {
+    const li = e.target.closest('.opts li'); if (!li) return;
+    const q = li.closest('.q'), v = q.querySelector('.verdict'), ok = li.dataset.ok === '1';
+    if (!q.dataset.done){ q.dataset.done = 1; tried++; if (ok) good++; score.hidden = false; score.textContent = `ענית על ${tried} מתוך ${total} · נכון בפעם הראשונה: ${good}`; }
+    q.querySelectorAll('.opts li').forEach(x => x.classList.remove('wrong'));
+    li.classList.add(ok ? 'right' : 'wrong');
+    v.hidden = false; v.className = 'verdict ' + (ok ? 'ok' : 'no');
+    v.textContent = ok ? 'נכון! אפשר לפתוח את הפתרון המפורט למטה.' : 'לא נכון. נסו שוב, או פתחו את הפתרון המפורט.';
+  });
+})();
+</script>
 </div>
 
 <script>
