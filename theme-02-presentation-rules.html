@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>כללים להתאמת מצגות לערכת העיצוב</title>
+<link rel="stylesheet" href="theme/math-theme.css">
+<script src="font-size.js"></script>
+<style>
+.wrap{max-width:900px;margin:0 auto;padding:36px 16px 72px;display:flex;flex-direction:column;gap:30px}
+header{display:flex;flex-direction:column;gap:10px}
+header p{margin:0;max-width:70ch;font-size:1.06rem}
+.crumb a{color:var(--accent)}
+h1 .ul,h2 .ul{background-image:linear-gradient(90deg,#d9864f,var(--sought));background-repeat:no-repeat;background-position:100% 93%;background-size:100% .135em;padding-bottom:.1em}
+h1,h2{text-shadow:2px 2px 0 rgba(180,86,30,.16)}
+section{display:flex;flex-direction:column;gap:12px}
+section > p{margin:0;max-width:72ch}
+ol.rules,ul.rules{margin:0;padding-inline-start:1.3em;display:flex;flex-direction:column;gap:6px}
+ol.rules li::marker{color:var(--accent);font-weight:700}
+code{font-family:var(--f-math);font-size:.85em;direction:ltr;unicode-bidi:isolate;background:var(--accent-soft);border-radius:4px;padding:0 .3em}
+pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;overflow:auto;font-family:var(--f-math);font-size:.8rem;line-height:1.6;direction:ltr;text-align:left}
+.t-table{width:100%}
+.t-table td{text-align:right;vertical-align:top}
+.t-table td code{white-space:nowrap}
+.sw{display:inline-block;width:.9em;height:.9em;border-radius:3px;vertical-align:-.1em;margin-inline-end:.35em;border:1px solid rgba(0,0,0,.1)}
+</style>
+</head>
+<body class="t-page">
+<div class="wrap">
+
+<header>
+  <nav class="crumb"><a href="index.html#site-theme">חזרה לערכת העיצוב</a></nav>
+  <h1><span class="ul">כללים להתאמת מצגות לערכת העיצוב</span></h1>
+  <p>הכללים שלפיהם הותאמו המצגות <a href="basics-01-exponent-laws-presentation.html">חוקי החזקות והשורשים</a> ו־<a href="basics-08-exponents-as-repeated-multiplication-presentation.html">חזקה היא כפל חוזר</a>. כל מצגת נוספת באתר מותאמת לפי אותם כללים, כדי שכל המצגות ייראו ויתנהגו אותו דבר.</p>
+  <aside class="t-box warn"><b class="t-box-title">העיקרון</b><p>משנים רק עיצוב והתנהגות. התוכן של השקפים (טקסט, נוסחאות, שאלות, הסברים) לא משתנה. ציורים ואיורים (ביצים, מחברות, תלת־ממד) שומרים על הצבעים הטבעיים שלהם.</p></aside>
+</header>
+
+<section>
+  <h2><span class="ul">1. חיבור לערכת העיצוב</span></h2>
+  <ol class="rules">
+    <li>ב־<code>&lt;head&gt;</code>, לפני ה־<code>&lt;style&gt;</code> של המצגת: <code>&lt;link rel="stylesheet" href="theme/math-theme.css"&gt;</code>.</li>
+    <li>על התג <code>&lt;html&gt;</code>: <code>data-theme="light"</code>. המצגות בהירות בלבד, כך שהן לא יעברו למצב כהה לפי הגדרות המחשב.</li>
+    <li>מוחקים קישור נפרד לגופנים (Rubik וכו'). הערכה טוענת בעצמה את Assistant לטקסט ואת Frank Ruhl Libre לכותרות: <code>var(--f-body)</code>, <code>var(--f-display)</code>.</li>
+    <li>שמות הצבעים של המצגת ממופים לתפקידים של הערכה ב־<code>:root</code>, במקום להחליף כל צבע בנפרד (טבלה בסעיף 2).</li>
+    <li>המחלקה <code>.m</code> של המצגת (KaTeX) לא מושפעת מהערכה. בערכה <code>.m</code> פועלת רק בדפים עם <code>class="t-page"</code>.</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="ul">2. צבעים לפי תפקיד</span></h2>
+  <table class="t-table">
+    <tr><th>מה במצגת</th><th>תפקיד בערכה</th><th>ערך</th></tr>
+    <tr><td>צבע הדגשה (כפתור "הבא", שקף נוכחי, תגיות, כותרות)</td><td><span class="sw" style="background:var(--accent)"></span>accent</td><td><code>var(--accent)</code> #1f6f8b</td></tr>
+    <tr><td>מונים שעפים, המספר שמשתנה, "הנעלם"</td><td><span class="sw" style="background:var(--sought)"></span>sought</td><td><code>var(--sought)</code> #b4561e</td></tr>
+    <tr><td>תשובה נכונה, שורה עם ✓, "עולה"</td><td><span class="sw" style="background:var(--answer)"></span>answer</td><td><code>var(--answer)</code> / <code>--answer-soft</code></td></tr>
+    <tr><td>תשובה שגויה, שורה עם ✗, זהירות, טעות נפוצה</td><td><span class="sw" style="background:var(--error)"></span>error</td><td><code>var(--error)</code> / <code>--error-soft</code></td></tr>
+    <tr><td>חוק, משפט, תיבת סיכום</td><td><span class="sw" style="background:var(--given)"></span>given</td><td>רקע <code>--given-soft</code> + פס <code>4px</code> בצד הימני</td></tr>
+    <tr><td>הסבר "למה", תחום הגדרה, קומת עזר</td><td><span class="sw" style="background:var(--hint)"></span>hint</td><td><code>var(--hint)</code> / <code>--hint-soft</code></td></tr>
+    <tr><td>פס עליון</td><td>ink</td><td>רקע <code>#1c2633</code>, קישור <code>#f0a46f</code></td></tr>
+    <tr><td>סימון מרקר על מילה בטקסט</td><td>sought בשקיפות</td><td><code>rgba(180,86,30,.22)</code></td></tr>
+    <tr><td>צבעי זיהוי (אותיות, גורמים) כשצריך כמה ביחד</td><td>given, sought, hint, answer</td><td>לפי הסדר: #1F6F8B, #B4561E, #6B4FA0, #2C7A4B</td></tr>
+    <tr><td>צללים</td><td>ink בשקיפות</td><td><code>rgba(28,38,51,…)</code></td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="ul">3. פריסה: שני צדדים</span></h2>
+  <ol class="rules">
+    <li>גודל קבוע 1024×768. למעלה פס כהה עם שם המצגת (Frank Ruhl, 19–20px, לבן) וקישור "→ לחומר …" לנושא בדף הבית (<code>index.html#topic</code>).</li>
+    <li><b>צד ימין:</b> הטקסט, כמו שהוא היה. כל "הבא" פותח סעיף. תיבות: חוק = given, זהירות = error, רעיון = answer, תחום = hint, כל אחת עם פס צבעוני בצד הימני.</li>
+    <li><b>צד שמאל: בלי דף.</b> אין דף לבן גדול ואין כותרת "הלוח". הרקע הוא דוגמת מעוינים עם אור מהפינה העליונה ופס תכלת עדין למטה.</li>
+    <li>כל שורת לוח, כרטיס או "מכונה" היא <b>פאנל צף</b> נפרד: רקע לבן, מסגרת לבנה דקה, פינות 12px, וצל משולש <code>--float</code>. פאנל עולה למקומו כשהסעיף שלו נפתח.</li>
+    <li>פאנל חוק: פס ימני 5px בכחול ותווית "החוק". פאנל זהירות: פס אדום ותווית "זהירות". הערה: לבן שקוף, בלי צל עמוק.</li>
+    <li>בדיקה עם מספר, טבלה וכו': פאנל צף משלה בתחתית.</li>
+    <li>בכל שקף, גם כשכל הסעיפים פתוחים, שום דבר לא חורג מהמסגרת. אם משהו חורג, מקטינים ריווח, לא תוכן.</li>
+  </ol>
+<pre>:root{ --float:0 1px 1px rgba(28,38,51,.06),0 4px 8px -2px rgba(28,38,51,.10),0 14px 26px -10px rgba(28,38,51,.22) }
+/* the ground on the left: light from the top corner + teal floor + diamonds */
+.stage{ background:
+  radial-gradient(120% 80% at 85% 0%,rgba(255,255,255,.8),rgba(255,255,255,0) 60%),
+  linear-gradient(180deg,rgba(243,245,247,0) 55%,rgba(31,111,139,.07) 100%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='20'%3E%3Cpath d='M0,10 L17.32,0 L34.64,10 L17.32,20 Z' fill='none' stroke='%23D6DEE6'/%3E%3C/svg%3E"),
+  var(--bg); border-radius:14px }
+/* page */
+body{ background:linear-gradient(155deg,#f6f8fa 0%,#eaeff3 50%,#e2eef2 100%) fixed }
+/* a floating panel */
+.panel{ background:var(--paper); border:1px solid rgba(255,255,255,.9); border-radius:12px; box-shadow:var(--float);
+  animation:rise .45s cubic-bezier(.2,.8,.2,1) }
+@keyframes rise{ from{opacity:0;transform:translateY(14px) scale(.98)} to{opacity:1;transform:none} }
+.panel.law { border-right:5px solid var(--given); padding-top:24px }  .panel.law::before { content:"החוק";  color:var(--given) }
+.panel.warn{ border-right:5px solid var(--error); padding-top:24px }  .panel.warn::before{ content:"זהירות"; color:var(--error) }</pre>
+</section>
+
+<section>
+  <h2><span class="ul">4. כותרות השקפים</span></h2>
+  <ol class="rules">
+    <li>הכותרת של השקף עטופה ב־<code>&lt;span class="ul"&gt;</code>: קו תחתי כתום (מ־<code>#d9864f</code> ל־<code>--sought</code>) בעובי <code>.135em</code>.</li>
+    <li>כשנכנסים לשקף, הקו נמתח מימין לשמאל במשך 0.6 שניות. כותרת בשתי שורות מקבלת קו מתחת לכל שורה.</li>
+    <li>צל כתום עדין מאחורי האותיות. גודל 25–27px, גובה שורה 1.35, Frank Ruhl, צבע accent.</li>
+  </ol>
+<pre>h2{ font-family:var(--f-display); font-size:26px; line-height:1.35; color:var(--accent); text-shadow:2px 2px 0 rgba(180,86,30,.16) }
+h2 .ul{ background-image:linear-gradient(90deg,#d9864f,var(--sought)); background-repeat:no-repeat;
+  background-position:100% 93%; background-size:100% .135em; padding-bottom:.1em;
+  -webkit-box-decoration-break:clone; box-decoration-break:clone; animation:ul .6s cubic-bezier(.3,.7,.2,1) .15s both }
+@keyframes ul{ from{background-size:0 .135em} to{background-size:100% .135em} }</pre>
+</section>
+
+<section>
+  <h2><span class="ul">5. הפס התחתון</span></h2>
+  <ol class="rules">
+    <li>פס לבן עם קו עליון דק. <b>מימין:</b> קישור לדף העבודה (אם יש). <b>באמצע:</b> "→ הקודם", הנקודות, המונה "n / N", "הבא ←" (גלולה בצבע accent). <b>משמאל:</b> תיבת הסימון "אנימציה".</li>
+    <li><b>נקודות:</b> נקודה לכל שקף. הנוכחית בצבע accent ומוגדלת פי 1.2, שקפים שעברו ב־accent בהיר, השאר אפורות. לחיצה על נקודה קופצת לשקף.</li>
+    <li><b>אין כפתור "מסך מלא"</b> (יש F11 בדפדפן).</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="ul">6. תיבת הסימון "אנימציה"</span></h2>
+  <ol class="rules">
+    <li>ברירת המחדל: מסומנת. הבחירה נשמרת בדפדפן במפתח <code>math11grade-anim</code> (<code>on</code>/<code>off</code>), <b>משותף לכל המצגות</b>.</li>
+    <li>כשהיא לא מסומנת, הטקסט, הפאנלים והקו התחתי מופיעים מיד. משתמשים ב־<code>animation-duration:0s</code> ולא ב־<code>animation:none</code>, כדי שאלמנטים שמתחילים שקופים יגיעו למצב הסופי ולא יישארו בלתי נראים.</li>
+    <li>אפקטים של JavaScript מדלגים ישר לסוף: מונים לא עפים (<code>if(!ANIM) return</code> בתחילת הפונקציה), ובתלת־ממד מזיזים את זמן ההתחלה אחורה (<code>t0 = performance.now() - 1e6</code>).</li>
+    <li><b>פתרון מונפש תמיד מונפש.</b> כל אלמנט עם <code>data-anim-solution</code> לא מושפע מהתיבה. במצגות עם פתרון מונפש מוסיפים את התכונה בזמן הצגת השקף (<code>stage.toggleAttribute('data-anim-solution', !!WT.cfg)</code>), גם לצד הטקסט אם היומן שלו מונפש.</li>
+    <li>מקש רווח וחיצים ממשיכים לנווט גם אחרי לחיצה על התיבה. רק <code>&lt;select&gt;</code> ושדות טקסט חוסמים את המקלדת.</li>
+  </ol>
+<pre>body.no-anim :not([data-anim-solution]):not([data-anim-solution] *),
+body.no-anim :not([data-anim-solution]):not([data-anim-solution] *)::before,
+body.no-anim :not([data-anim-solution]):not([data-anim-solution] *)::after{
+  animation-duration:0s!important; animation-delay:0s!important; transition:none!important }
+
+&lt;label class="anim"&gt;&lt;input type="checkbox" id="animToggle" checked&gt; אנימציה&lt;/label&gt;
+
+const ANIM_KEY='math11grade-anim', animBox=document.getElementById('animToggle');
+let ANIM=true; try{ ANIM=localStorage.getItem(ANIM_KEY)!=='off'; }catch(e){}
+const setAnim=on=>{ ANIM=on; animBox.checked=on; document.body.classList.toggle('no-anim',!on); };
+setAnim(ANIM);
+animBox.onchange=()=>{ setAnim(animBox.checked);
+  try{ localStorage.setItem(ANIM_KEY, animBox.checked?'on':'off'); }catch(e){}
+  /* redraw the current slide so it shows in its final state */ };</pre>
+</section>
+
+<section>
+  <h2><span class="ul">7. שקפי שאלות (חידון)</span></h2>
+  <ol class="rules">
+    <li>החוק מעל השאלה: תיבת "משפט" (<code>t-box thm</code>). כשיש שני צדדים (קומת הכפל ↔ קומת החזקה), הם מוצגים כשתי קופסאות זו ליד זו, עם חץ דו־כיווני <code>t-arrow both c-given</code> ביניהן. צד העזר ב־<code>c-hint</code>, הצד העיקרי ב־<code>c-given</code>.</li>
+    <li>תשובה נכונה בירוק (answer), שגויה באדום (error). המספרים של התשובות כחולים עד שבוחרים.</li>
+    <li>ההסבר בתיבת "למה" (<code>t-box why</code>), שמתחילה בתגית ירוקה <code>t-chip c-answer</code> עם "התשובה הנכונה: N".</li>
+    <li>"פתרון והסבר": כפתור מתאר (<code>t-btn ghost</code>). "המשך": כפתור מלא (<code>t-btn</code>). מונה השאלות: <code>t-chip c-given</code>. נקודות ההתקדמות: שאלות שנפתרו ירוקות, הנוכחית כתומה.</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="ul">8. סדר עבודה בהתאמה</span></h2>
+  <ol class="rules">
+    <li>מעתיקים את קובץ המצגת מהאתר ועובדים על העותק.</li>
+    <li>לפני השמירה בודקים שהקובץ באתר לא השתנה בינתיים. אם השתנה (למשל נוסף תלת־ממד), מחילים את השינויים על הגרסה החדשה ולא דורסים אותה.</li>
+    <li>בודקים בדפדפן ב־1024×768: כל שקף כשכל הסעיפים פתוחים (שום דבר לא חורג), עם אנימציה ובלי אנימציה, וטעינה מחדש (הבחירה נשמרת).</li>
+    <li>שומרים באתר ומעדכנים את התיאור של המצגת ב־<code>index.html</code>: משפט על ערכת העיצוב ועל תיבת "אנימציה".</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="ul">מצגות שכבר הותאמו</span></h2>
+  <ul class="rules">
+    <li><a href="basics-01-exponent-laws-presentation.html">מצגת: חוקי החזקות והשורשים</a> (basics-01)</li>
+    <li><a href="basics-08-exponents-as-repeated-multiplication-presentation.html">מצגת: חזקה היא כפל חוזר</a> (basics-08)</li>
+    <li><a href="basics-06-decomposition-presentation.html">מצגת: פירוק פונקציה לחלקים – מכפלה ופונקציה מורכבת</a> (basics-06). כאן יש פתרון מונפש (שקף 15): כשהוא מוצג, הלוח וצד הטקסט מקבלים <code>data-anim-solution</code>, והוא מונפש גם כשתיבת "אנימציה" כבויה. ארבעה צבעי זיהוי: a = given, b = sought, g = hint, h = ירוק.</li>
+  </ul>
+</section>
+
+</div>
+</body>
+</html>

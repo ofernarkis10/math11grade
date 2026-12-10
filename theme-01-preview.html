@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ערכת העיצוב של האתר · צבעים, קווים וחיצים</title>
+<link rel="stylesheet" href="theme/math-theme.css">
+<script src="theme/math-theme.js" defer></script>
+<script src="font-size.js"></script>
+<style>
+/* פריסת דף התצוגה בלבד; כל הרכיבים עצמם באים מ-theme/math-theme.css */
+.wrap{max-width:960px;margin:0 auto;padding:40px 16px 72px;display:flex;flex-direction:column;gap:44px}
+header{display:flex;flex-direction:column;gap:12px}
+header p{max-width:66ch;margin:0;font-size:1.08rem}
+.crumb a{color:var(--accent)}
+.scheme{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.scheme .t-btn[aria-pressed="true"]{background:var(--accent);color:var(--paper)}
+section{display:flex;flex-direction:column;gap:18px}
+section > h2{border-bottom:2px solid var(--accent);padding-bottom:6px}
+section > p{margin:0;max-width:70ch;color:var(--muted)}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.sw{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.sw i{display:block;height:56px;background:var(--t-c);border-bottom:10px solid var(--t-c-soft)}
+.sw div{padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+.sw b{color:var(--t-c)}
+.sw code{font-family:var(--f-math);font-size:.8rem;color:var(--muted);direction:ltr;text-align:right}
+.sw span{font-size:.92rem}
+.rows{display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:200px 1fr 220px;align-items:center;gap:16px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:10px 16px}
+.row code{font-family:var(--f-math);font-size:.8rem;color:var(--muted);direction:ltr;text-align:left}
+.row svg{width:100%;height:24px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.demo{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.demo h3{font-size:1.1rem}
+.demo p{margin:0}
+.arrows-line{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;overflow:auto;
+  font-family:var(--f-math);font-size:.84rem;line-height:1.6;direction:ltr;text-align:left}
+@media (max-width:640px){.row{grid-template-columns:1fr}.row code{text-align:right}}
+</style>
+</head>
+<body class="t-page">
+<div class="wrap">
+
+<header>
+  <nav class="crumb"><a href="index.html">חזרה לדף הבית</a></nav>
+  <h1>ערכת העיצוב של האתר</h1>
+  <p>כל הצבעים, הקווים, החיצים והתיבות שבהם משתמשים בדפי האתר, במקום אחד. כל צבע שומר על אותה משמעות בכל דף: מה שנתון בכחול, מה שמחפשים בכתום, התשובה בירוק, טעות באדום, וההסבר למה בסגול.</p>
+  <div class="scheme" role="group" aria-label="מצב תצוגה">
+    <button class="t-btn ghost" data-s="auto">לפי המערכת</button>
+    <button class="t-btn ghost" data-s="light">בהיר</button>
+    <button class="t-btn ghost" data-s="dark">כהה</button>
+  </div>
+</header>
+
+<!-- ============ צבעים ============ -->
+<section>
+  <h2>צבעים לפי תפקיד</h2>
+  <p>הפס העליון הוא הצבע לקווים ולטקסט, והפס התחתון הוא הרקע הרך שלו, לסימון ולתיבות. בוחרים צבע עם מחלקה אחת, וכל רכיב מקבל אותו.</p>
+  <div class="swatches">
+    <div class="sw c-given"><i></i><div><b>נתון</b><span>מה שידוע בשאלה</span><code>.c-given</code></div></div>
+    <div class="sw c-sought"><i></i><div><b>מבוקש</b><span>הנעלם, מה שמחפשים</span><code>.c-sought</code></div></div>
+    <div class="sw c-answer"><i></i><div><b>תשובה</b><span>תוצאה נכונה, עלייה</span><code>.c-answer</code></div></div>
+    <div class="sw c-error"><i></i><div><b>טעות</b><span>טעות נפוצה, אסור, ירידה</span><code>.c-error</code></div></div>
+    <div class="sw c-hint"><i></i><div><b>הסבר</b><span>למה עושים את הצעד</span><code>.c-hint</code></div></div>
+    <div class="sw c-muted"><i></i><div><b>עזר</b><span>קווי עזר והערות צד</span><code>.c-muted</code></div></div>
+  </div>
+  <p>לגרפים עם כמה פונקציות יש סדרה של שישה צבעים, לפי הסדר:</p>
+  <div class="swatches">
+    <div class="sw c-1"><i></i><div><b>פונקציה 1</b><code>.c-1</code></div></div>
+    <div class="sw c-2"><i></i><div><b>פונקציה 2</b><code>.c-2</code></div></div>
+    <div class="sw c-3"><i></i><div><b>פונקציה 3</b><code>.c-3</code></div></div>
+    <div class="sw c-4"><i></i><div><b>פונקציה 4</b><code>.c-4</code></div></div>
+    <div class="sw c-5"><i></i><div><b>פונקציה 5</b><code>.c-5</code></div></div>
+    <div class="sw c-6"><i></i><div><b>פונקציה 6</b><code>.c-6</code></div></div>
+  </div>
+</section>
+
+<!-- ============ קווים ============ -->
+<section>
+  <h2>קווים</h2>
+  <p>לסוג הקו יש משמעות: קו מלא הוא העצם עצמו, ומקפים מסמנים קווים שעוזרים לחשוב עליו.</p>
+  <div class="rows">
+    <div class="row"><b>עקומה של פונקציה</b><svg class="t-svg" viewBox="0 0 300 24" preserveAspectRatio="none"><path class="t-curve c-1" d="M4 20 C 80 -6, 160 30, 296 4"/></svg><code>.t-curve .c-1</code></div>
+    <div class="row"><b>קו או קטע</b><svg class="t-svg" viewBox="0 0 300 24"><line class="t-line c-ink" x1="4" y1="12" x2="296" y2="12"/></svg><code>.t-line</code></div>
+    <div class="row"><b>קו עזר / בנייה</b><svg class="t-svg" viewBox="0 0 300 24"><line class="t-aux" x1="4" y1="12" x2="296" y2="12"/></svg><code>.t-aux</code></div>
+    <div class="row"><b>אסימפטוטה</b><svg class="t-svg" viewBox="0 0 300 24"><line class="t-asym c-error" x1="4" y1="12" x2="296" y2="12"/></svg><code>.t-asym .c-error</code></div>
+    <div class="row"><b>ציר סימטריה / קו נסתר</b><svg class="t-svg" viewBox="0 0 300 24"><line class="t-hidden c-hint" x1="4" y1="12" x2="296" y2="12"/></svg><code>.t-hidden .c-hint</code></div>
+    <div class="row"><b>מסלול תנועה</b><svg class="t-svg" viewBox="0 0 300 24"><line class="t-path c-sought" x1="4" y1="12" x2="296" y2="12"/></svg><code>.t-path .c-sought</code></div>
+  </div>
+  <div class="rows">
+    <div class="row"><b>עוביים</b>
+      <svg class="t-svg" viewBox="0 0 300 24" style="height:auto">
+        <line class="t-line c-ink w-hair"  x1="4"   y1="12" x2="50"  y2="12"/>
+        <line class="t-line c-ink w-thin"  x1="64"  y1="12" x2="110" y2="12"/>
+        <line class="t-line c-ink w-reg"   x1="124" y1="12" x2="170" y2="12"/>
+        <line class="t-line c-ink w-bold"  x1="184" y1="12" x2="230" y2="12"/>
+        <line class="t-line c-ink w-heavy" x1="244" y1="12" x2="296" y2="12"/>
+      </svg>
+      <code>.w-hair .w-thin .w-reg .w-bold .w-heavy</code></div>
+  </div>
+</section>
+
+<!-- ============ חיצים ============ -->
+<section>
+  <h2>חיצים</h2>
+  <p>החיצים ב-SVG מקבלים ראש בצבע של הקו עצמו, וכך הם מחליפים צבע גם במצב כהה. בטקסט רגיל משתמשים בחץ של HTML, שמצביע קדימה בכיוון הקריאה.</p>
+  <div class="grid2">
+    <div class="demo">
+      <h3>חיצים בשרטוט</h3>
+      <svg class="t-svg" viewBox="0 0 320 170" role="img" aria-label="דוגמאות לחיצים בשרטוט">
+        <path class="t-arr c-ink"    d="M300 20 L 180 20"/>        <text x="170" y="25" text-anchor="end">ראש מלא</text>
+        <path class="t-arr open c-given" d="M300 55 L 180 55"/>    <text x="170" y="60" text-anchor="end">ראש פתוח</text>
+        <path class="t-arr both c-sought" d="M300 90 L 180 90"/>   <text x="170" y="95" text-anchor="end">דו־כיווני (מרחק)</text>
+        <path class="t-arr dot c-answer" d="M300 125 L 180 125"/>  <text x="170" y="130" text-anchor="end">מנקודה</text>
+        <path class="t-arr dashed c-muted" d="M300 160 L 180 160"/> <text x="170" y="165" text-anchor="end">מקווקו</text>
+      </svg>
+    </div>
+    <div class="demo">
+      <h3>חץ מעוקל עם הסבר</h3>
+      <svg class="t-svg" viewBox="0 0 320 170" role="img" aria-label="חץ מעוקל שמצביע מהסבר אל איבר בביטוי">
+        <text x="160" y="130" text-anchor="middle" class="t-label m" style="font-size:22px">f(x) = (2x+1)³</text>
+        <rect class="t-shape c-sought" x="162" y="106" width="74" height="32" rx="6" style="fill:none"/>
+        <text x="300" y="30" text-anchor="end" class="t-ink c-hint" style="fill:var(--hint)">זו הפונקציה הפנימית</text>
+        <path class="t-arr c-hint" d="M250 42 Q 255 80 222 102"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="demo">
+    <h3>חיצים בטקסט ושרשרת שלבים</h3>
+    <div class="arrows-line">
+      <span>קדימה</span><span class="t-arrow c-ink"></span>
+      <span>אחורה</span><span class="t-arrow back c-error"></span>
+      <span>ארוך</span><span class="t-arrow c-given" style="--len:90px"></span>
+      <span>למטה</span><span class="t-arrow down c-hint"></span>
+      <span>דו־כיווני</span><span class="t-arrow both c-sought"></span>
+    </div>
+    <div class="t-flow">
+      <span class="t-node c-given">נתון: <span class="m">f(x)</span></span>
+      <span class="t-arrow-label"><span>גוזרים</span><span class="t-arrow c-hint"></span></span>
+      <span class="t-node c-given"><span class="m">f′(x) = 0</span></span>
+      <span class="t-arrow-label"><span>פותרים</span><span class="t-arrow c-hint"></span></span>
+      <span class="t-node c-sought">נקודות חשודות</span>
+      <span class="t-arrow-label"><span>טבלה</span><span class="t-arrow c-hint"></span></span>
+      <span class="t-node c-answer">סוג הקיצון</span>
+    </div>
+  </div>
+
+  <div class="demo">
+    <h3>שלבי פתרון עם נימוק</h3>
+    <p>כל שורה בפתרון מקבלת חץ ונימוק קצר: מה עשינו כדי לעבור מהשורה הקודמת.</p>
+    <ol class="t-steps">
+      <li><span class="t-expr m">2(x − 3) + 4 = 3x − 1</span></li>
+      <li><span class="t-why">פותחים סוגריים</span><span class="t-expr m">2x − 6 + 4 = 3x − 1</span></li>
+      <li><span class="t-why">מכנסים איברים דומים</span><span class="t-expr m">2x − 2 = 3x − 1</span></li>
+      <li><span class="t-why">מעבירים אגף</span><span class="t-expr m">−1 = x</span></li>
+      <li><span class="t-why">תשובה</span><span class="t-expr final"><span class="t-answer-box m">x = −1</span></span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ סימונים ============ -->
+<section>
+  <h2>סימונים בתוך הטקסט</h2>
+  <div class="demo">
+    <p>במשולש <span class="t-mark c-given">ידוע ש־AB = 6</span> ו־<span class="t-mark c-given">∠C = 90°</span>. מצאו את <span class="t-mark c-sought">אורך הניצב AC</span>.</p>
+    <p>טעות נפוצה: <span class="t-strike m">(a+b)² = a² + b²</span>, הנכון: <span class="t-under c-answer m">(a+b)² = a² + 2ab + b²</span>.</p>
+    <p>השלימו: <span class="m">a³ · a² = a</span><sup><span class="t-blank c-sought">&nbsp;</span></sup> &nbsp; תשובה: <span class="t-answer-box m">a⁵</span></p>
+    <p>תגיות: <span class="t-chip c-given">נתון</span> <span class="t-chip c-sought">מבוקש</span> <span class="t-chip c-answer">פתור</span> <span class="t-chip c-error">טעות</span> <span class="t-chip c-hint">רמז</span></p>
+  </div>
+</section>
+
+<!-- ============ תיבות ============ -->
+<section>
+  <h2>תיבות</h2>
+  <div class="grid2">
+    <aside class="t-box def"><b class="t-box-title">הגדרה</b><p>נגזרת של פונקציה בנקודה היא השיפוע של המשיק לגרף בנקודה הזו.</p></aside>
+    <aside class="t-box thm"><b class="t-box-title">משפט</b><p>אם <span class="m">f′(x) &gt; 0</span> בקטע, הפונקציה עולה בקטע.</p></aside>
+    <aside class="t-box ex"><b class="t-box-title">דוגמה</b><p>עבור <span class="m">f(x) = x²</span>, הנגזרת היא <span class="m">f′(x) = 2x</span>.</p></aside>
+    <aside class="t-box why"><b class="t-box-title">למה זה נכון?</b><p>כשהשיפוע חיובי, כל צעד ימינה מעלה את הגרף.</p></aside>
+    <aside class="t-box tip"><b class="t-box-title">טיפ</b><p>בדקו את התשובה: הציבו אותה במשוואה המקורית.</p></aside>
+    <aside class="t-box warn"><b class="t-box-title">זהירות</b><p>אסור לחלק ב־x בלי לבדוק קודם שהוא לא אפס.</p></aside>
+  </div>
+</section>
+
+<!-- ============ גרף ============ -->
+<section>
+  <h2>גרף לדוגמה</h2>
+  <p>כל הרכיבים יחד: רשת, צירים עם חיצים, שתי פונקציות, אסימפטוטה, נקודה מלאה ונקודה ריקה, קו עזר וחץ הסבר.</p>
+  <div class="demo">
+    <svg class="t-svg" id="graph" viewBox="0 0 520 340" role="img" aria-label="גרף של פרבולה והיפרבולה עם אסימפטוטה ונקודות מסומנות" style="direction:ltr">
+      <g class="t-gridlines">
+        <path d="M60 20V320 M100 20V320 M140 20V320 M180 20V320 M220 20V320 M300 20V320 M340 20V320 M380 20V320 M420 20V320 M460 20V320"/>
+        <path d="M20 40H500 M20 80H500 M20 120H500 M20 160H500 M20 240H500 M20 280H500"/>
+      </g>
+      <line class="t-axis" x1="20" y1="200" x2="500" y2="200"/>
+      <line class="t-axis" x1="260" y1="320" x2="260" y2="20"/>
+      <text x="496" y="222" text-anchor="end" class="t-label m">x</text>
+      <text x="272" y="30" class="t-label m">y</text>
+      <!-- y = (x/40)²·… parabola, vertex (300,240) -->
+      <path class="t-curve c-1" d="M180 60 Q 300 420 420 60"/>
+      <!-- hyperbola branch with asymptote x=380 -->
+      <line class="t-asym c-error" x1="380" y1="20" x2="380" y2="320"/>
+      <path class="t-curve c-2" d="M300 214 C 340 222, 364 250, 374 318"/>
+      <path class="t-curve c-2" d="M386 22 C 396 120, 430 172, 500 186"/>
+      <line class="t-aux" x1="300" y1="240" x2="300" y2="200"/>
+      <circle class="t-point c-sought" cx="300" cy="240" r="6"/>
+      <circle class="t-point open c-2" cx="300" cy="214" r="6"/>
+      
+      <text x="390" y="312" class="t-label" style="fill:var(--error)">x = 3</text>
+      <text x="150" y="60" class="t-label" style="fill:var(--plot-1)">f(x)</text>
+      <text x="460" y="170" class="t-label" style="fill:var(--plot-2)">g(x)</text>
+      <text x="160" y="286" text-anchor="end" class="t-label" style="fill:var(--hint)">קודקוד, נקודת המינימום</text><text x="160" y="304" text-anchor="end" class="t-label m" style="fill:var(--hint)">(1, −1)</text>
+      <path class="t-arr c-hint" d="M168 290 Q 240 300 288 250"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ============ טבלאות ============ -->
+<section>
+  <h2>טבלת סימנים</h2>
+  <div class="demo" style="overflow:auto">
+    <table class="t-table t-sign">
+      <tr><th>x</th><td class="m">x &lt; −1</td><td class="m">−1</td><td class="m">−1 &lt; x &lt; 1</td><td class="m">1</td><td class="m">x &gt; 1</td></tr>
+      <tr><th class="m">f′(x)</th><td class="pos">+</td><td class="zero">0</td><td class="neg">−</td><td class="zero">0</td><td class="pos">+</td></tr>
+      <tr><th class="m">f(x)</th><td class="up"></td><td>מקס׳</td><td class="down"></td><td>מינ׳</td><td class="up"></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ שימוש ============ -->
+<section>
+  <h2>איך משתמשים בערכה בדף חדש</h2>
+  <p>מוסיפים שתי שורות ל־head. הקבצים נמצאים בתיקייה theme שליד index.html. אפשר להוסיף אותם גם לדף קיים: כל המחלקות מתחילות ב־t־ או c־, כך שהן לא מתנגשות עם העיצוב שכבר יש בדף.</p>
+<pre>&lt;link rel="stylesheet" href="theme/math-theme.css"&gt;
+&lt;script src="theme/math-theme.js" defer&gt;&lt;/script&gt;
+
+&lt;body class="t-page"&gt;   &lt;!-- optional: background, fonts, headings --&gt;
+
+&lt;!-- SVG --&gt;
+&lt;path class="t-curve c-1" d="..."/&gt;            function curve
+&lt;line class="t-asym c-error" .../&gt;             asymptote
+&lt;path class="t-arr c-hint" d="M.. Q.. .."/&gt;    arrow (open / both / dot / dashed)
+MathTheme.arrow(svg, x1, y1, x2, y2, {color:'hint', bend:30});
+
+&lt;!-- HTML --&gt;
+&lt;span class="t-mark c-given"&gt;given&lt;/span&gt;
+&lt;span class="t-arrow c-hint"&gt;&lt;/span&gt;   (back / down / both)
+&lt;aside class="t-box def"&gt;&lt;b class="t-box-title"&gt;הגדרה&lt;/b&gt;&lt;p&gt;…&lt;/p&gt;&lt;/aside&gt;
+&lt;ol class="t-steps"&gt;&lt;li&gt;&lt;span class="t-why"&gt;…&lt;/span&gt;&lt;span class="t-expr m"&gt;…&lt;/span&gt;&lt;/li&gt;&lt;/ol&gt;
+
+MathTheme.setScheme('dark' | 'light' | 'auto');</pre>
+</section>
+
+</div>
+<script>
+(function(){
+  var btns = document.querySelectorAll('.scheme .t-btn');
+  function mark(){ var s = window.MathTheme ? MathTheme.getScheme() : 'auto';
+    btns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.s === s); }); }
+  btns.forEach(function(b){ b.addEventListener('click', function(){ MathTheme.setScheme(b.dataset.s); mark(); }); });
+  window.addEventListener('DOMContentLoaded', mark);
+})();
+</script>
+</body>
+</html>
