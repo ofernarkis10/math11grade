@@ -33,7 +33,7 @@ header a{color:#f0a46f;text-decoration:none;font-size:14px;font-weight:600}
 .txt{width:395px;flex:none;display:flex;flex-direction:column;gap:9px;overflow:hidden}
 /* slide titles: a thick underline in the theme's "sought" orange, drawn from the right when the slide opens,
    plus a soft offset shadow in the same orange behind the letters */
-.txt h2{font-family:var(--f-display);font-size:27px;line-height:1.35;margin:2px 0 6px;color:var(--accent);align-self:flex-start;
+.txt h2{font-family:var(--f-display);font-weight:800;font-size:27px;line-height:1.35;margin:2px 0 6px;color:var(--accent);align-self:flex-start;
   text-shadow:2px 2px 0 rgba(180,86,30,.16)}
 .txt h2 .ul{background-image:linear-gradient(90deg,#d9864f,var(--sought));background-repeat:no-repeat;
   background-position:100% 93%;background-size:100% .135em;padding-bottom:.1em;
@@ -108,6 +108,21 @@ nav .dots i.on{background:var(--accent);transform:scale(1.2)}
 #stage.no-anim :not([data-anim-solution]):not([data-anim-solution] *),#stage.no-anim :not([data-anim-solution]):not([data-anim-solution] *)::before{animation:none!important;transition:none!important}
 nav .anim{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--muted);cursor:pointer;user-select:none}
 nav .anim input{width:17px;height:17px;margin:0;accent-color:var(--accent);cursor:pointer}
+
+/* ---------- flyer cards (theme-02 rules, section 3א): page color #F6F7FB, flat white cards, a warm yellow-orange bar on the
+   right side of every card and panel (a warning keeps its red bar). Taken from the "tutoring center" flyer. ---------- */
+:root{--page:#f6f7fb;--warm:#f6a331;--card-shadow:0 1px 2px rgba(31,43,91,.06),0 8px 18px -10px rgba(31,43,91,.20)}
+#stage{background:var(--page)}
+.board{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='20'%3E%3Cpath d='M0,10 L17.32,0 L34.64,10 L17.32,20 Z' fill='none' stroke='%23E2E7EF'/%3E%3C/svg%3E"),var(--page)}
+.bl,.chk{border:0;border-right:4px solid var(--warm);border-radius:4px;box-shadow:var(--card-shadow)}
+.bl.law{border-right-color:var(--warm);box-shadow:var(--card-shadow)}
+.bl.law::before{color:#b4561e}
+.bl.warn{border-right-color:var(--error)}
+.bl.note{border-right-color:#f9d49a;box-shadow:0 1px 2px rgba(31,43,91,.05)}
+.sec{border:0;border-right:4px solid var(--warm);border-radius:4px;box-shadow:0 1px 2px rgba(31,43,91,.06)}
+.sec.key{border-right-color:var(--given)} .sec.up{border-right-color:var(--answer)} .sec.down{border-right-color:var(--error)} .sec.stop{border-right-color:var(--hint)}
+/* square-ish corners (4px) on the board ground, the check table cells area and the chips stay round */
+.board{border-radius:4px}
 </style>
 </head>
 <body>

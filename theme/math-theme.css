@@ -15,7 +15,7 @@
    - מצב כהה: לפי הגדרות המערכת, או data-theme="dark|light" על <html>.
    ================================================================ */
 
-@import url("https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap");
 
 /* ---------- 1. tokens ---------- */
 :root{
@@ -31,6 +31,11 @@
   --accent-soft: light-dark(#e3f0f5, #1b313b);
   --mark:        light-dark(#b4561e, #f0a46f);
   --grid:        light-dark(rgba(31,111,139,.06), rgba(108,188,214,.05));
+
+  /* רקע דף וכרטיסים בסגנון "עלון": רקע אפרפר־כחלחל, כרטיסים לבנים עם פס צד צהוב־כתום חם */
+  --page:        light-dark(#f6f7fb, #12171d);
+  --warm:        light-dark(#f6a331, #f2a531);
+  --card-shadow: 0 1px 2px rgba(31,43,91,.06), 0 8px 18px -10px rgba(31,43,91,.20);
 
   /* תפקידים מתמטיים: לכל תפקיד צבע ורקע רך */
   --given:       var(--accent);                          /* נתון */
@@ -71,7 +76,8 @@
   --dash-move:     1 6;        /* מסלול תנועה */
 
   /* גופנים וגדלים */
-  --f-display: "Frank Ruhl Libre", "David", Georgia, serif;
+  /* headings use the same family as the text (Assistant), only heavier: a serif display face was too ornate */
+  --f-display: "Assistant", "Arial Hebrew", Arial, sans-serif;
   --f-body:    "Assistant", "Arial Hebrew", Arial, sans-serif;
   --f-math:    "JetBrains Mono", ui-monospace, Consolas, monospace;
   --fs-base: 17px;
@@ -232,6 +238,13 @@
 .t-box.warn{--t-c:var(--error);  --t-c-soft:var(--error-soft)}
 .t-box.ex  {--t-c:var(--sought); --t-c-soft:var(--sought-soft)}
 .t-box.why {--t-c:var(--hint);   --t-c-soft:var(--hint-soft);border-style:dashed;border-inline-start-style:solid}
+
+/* ---------- 9א. כרטיס בסגנון עלון ----------
+   <div class="t-card">…</div>: כרטיס לבן, פינות מעוגלות, פס אנכי צהוב־כתום בצד הימני (תחילת השורה).
+   t-card.c-<תפקיד> מחליף את צבע הפס לפי תפקיד (למשל c-error לזהירות). */
+.t-card{background:var(--paper);border-radius:4px;border-inline-start:4px solid var(--warm);box-shadow:var(--card-shadow);padding:var(--sp-3) var(--sp-4)}
+.t-card[class*=" c-"]{border-inline-start-color:var(--t-c)}
+.t-page.t-flyer{background:var(--page);background-image:none}
 
 /* ---------- 10. טבלאות ---------- */
 .t-table{border-collapse:collapse;background:var(--paper);font-variant-numeric:tabular-nums}

@@ -120,7 +120,7 @@
   ol.items{list-style:none;margin:0;padding:0}
   ol.items > li{background:#fff;border-radius:12px;box-shadow:0 1px 0 var(--line);cursor:pointer}
   ol.items > li.cur{cursor:default;margin:30px 0;padding:18px 20px;font-size:18px;line-height:1.75;box-shadow:inset 4px 0 0 var(--acc),0 1px 0 var(--line)}
-  ol.items > li.cur h2{font-family:var(--f-display);font-size:25px;line-height:1.35;margin:6px 0 10px;color:var(--blue);text-shadow:2px 2px 0 rgba(180,86,30,.16)}
+  ol.items > li.cur h2{font-family:var(--f-display);font-weight:800;font-size:25px;line-height:1.35;margin:6px 0 10px;color:var(--blue);text-shadow:2px 2px 0 rgba(180,86,30,.16)}
   /* slide title: a thin underline in the theme's "sought" orange, drawn from the right when the slide opens (same as basics-01) */
   ol.items > li.cur h2 .ul{background-image:linear-gradient(90deg,#d9864f,var(--sought));background-repeat:no-repeat;
     background-position:100% 93%;background-size:100% .135em;padding-bottom:.1em;-webkit-box-decoration-break:clone;box-decoration-break:clone;
@@ -186,6 +186,19 @@
   .bar .anim input{width:17px;height:17px;margin:0;accent-color:var(--accent);cursor:pointer}
   body.no-anim :not([data-anim-solution]):not([data-anim-solution] *),body.no-anim :not([data-anim-solution]):not([data-anim-solution] *)::before,
   body.no-anim :not([data-anim-solution]):not([data-anim-solution] *)::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}
+
+  /* ---------- flyer cards (theme-02 rules, section 3א): page color #F6F7FB, flat white cards, a warm yellow-orange bar on the
+     right side of every card and panel. Taken from the "tutoring center" flyer. Overrides the earlier gradients. ---------- */
+  :root{--page:#f6f7fb;--warm:#f6a331;--card-shadow:0 1px 2px rgba(31,43,91,.06),0 8px 18px -10px rgba(31,43,91,.20)}
+  body{background:var(--page)}
+  .stage{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='20'%3E%3Cpath d='M0,10 L17.32,0 L34.64,10 L17.32,20 Z' fill='none' stroke='%23E2E7EF'/%3E%3C/svg%3E"),var(--page)}
+  .board,.card,.machine{border:0!important;border-right:4px solid var(--warm)!important;border-radius:4px!important;box-shadow:var(--card-shadow)}
+  /* square-ish corners (4px) on panels, cards, board rows and the text cards */
+  .bl,.law,.qq,.op,.floor,.qexp.t-box,.tip,.math,.ask,.le,.wfin,.expl,.viz figure{border-radius:4px!important}
+  ol.items > li{border-radius:4px}
+  ol.items > li.cur{border-right:4px solid var(--warm);box-shadow:var(--card-shadow)}
+  ol.items > li:not(.cur){box-shadow:0 1px 2px rgba(31,43,91,.05)}
+  .quiz.themed .law.t-box{border-inline-start-color:var(--warm)}
 </style>
 </head>
 <body>

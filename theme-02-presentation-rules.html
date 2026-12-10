@@ -40,7 +40,7 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
   <ol class="rules">
     <li>ב־<code>&lt;head&gt;</code>, לפני ה־<code>&lt;style&gt;</code> של המצגת: <code>&lt;link rel="stylesheet" href="theme/math-theme.css"&gt;</code>.</li>
     <li>על התג <code>&lt;html&gt;</code>: <code>data-theme="light"</code>. המצגות בהירות בלבד, כך שהן לא יעברו למצב כהה לפי הגדרות המחשב.</li>
-    <li>מוחקים קישור נפרד לגופנים (Rubik וכו'). הערכה טוענת בעצמה את Assistant לטקסט ואת Frank Ruhl Libre לכותרות: <code>var(--f-body)</code>, <code>var(--f-display)</code>.</li>
+    <li>מוחקים קישור נפרד לגופנים (Rubik וכו'). הערכה טוענת בעצמה את Assistant לטקסט ולכותרות (הכותרות באותו גופן, רק עבה יותר – בלי גופן עם עיטורים): <code>var(--f-body)</code>, <code>var(--f-display)</code>.</li>
     <li>שמות הצבעים של המצגת ממופים לתפקידים של הערכה ב־<code>:root</code>, במקום להחליף כל צבע בנפרד (טבלה בסעיף 2).</li>
     <li>המחלקה <code>.m</code> של המצגת (KaTeX) לא מושפעת מהערכה. בערכה <code>.m</code> פועלת רק בדפים עם <code>class="t-page"</code>.</li>
   </ol>
@@ -66,7 +66,7 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 <section>
   <h2><span class="ul">3. פריסה: שני צדדים</span></h2>
   <ol class="rules">
-    <li>גודל קבוע 1024×768. למעלה פס כהה עם שם המצגת (Frank Ruhl, 19–20px, לבן) וקישור "→ לחומר …" לנושא בדף הבית (<code>index.html#topic</code>).</li>
+    <li>גודל קבוע 1024×768. למעלה פס כהה עם שם המצגת (Assistant עבה, 19–20px, לבן) וקישור "→ לחומר …" לנושא בדף הבית (<code>index.html#topic</code>).</li>
     <li><b>צד ימין:</b> הטקסט, כמו שהוא היה. כל "הבא" פותח סעיף. תיבות: חוק = given, זהירות = error, רעיון = answer, תחום = hint, כל אחת עם פס צבעוני בצד הימני.</li>
     <li><b>צד שמאל: בלי דף.</b> אין דף לבן גדול ואין כותרת "הלוח". הרקע הוא דוגמת מעוינים עם אור מהפינה העליונה ופס תכלת עדין למטה.</li>
     <li>כל שורת לוח, כרטיס או "מכונה" היא <b>פאנל צף</b> נפרד: רקע לבן, מסגרת לבנה דקה, פינות 12px, וצל משולש <code>--float</code>. פאנל עולה למקומו כשהסעיף שלו נפתח.</li>
@@ -92,11 +92,31 @@ body{ background:linear-gradient(155deg,#f6f8fa 0%,#eaeff3 50%,#e2eef2 100%) fix
 </section>
 
 <section>
+  <h2><span class="ul">3א. רקע וכרטיסים בסגנון עלון</span></h2>
+  <p>נלקח מהעלון "Tutoring Center" (PosterMyWall): רקע אפרפר־כחלחל, כרטיסים לבנים שטוחים, ופס אנכי צהוב־כתום חם בצד של כל כרטיס.</p>
+  <ol class="rules">
+    <li><b>צבע רקע:</b> <code>#F6F7FB</code> (<code>--page</code>) לכל הדף ולצד הלוח. בלי גרדיאנטים. דוגמת המעוינים נשארת בצד הלוח, בקו בהיר יותר (<code>#E2E7EF</code>).</li>
+    <li><b>כרטיסים:</b> לבנים, פינות כמעט מרובעות (4px), בלי מסגרת, עם צל רך <code>--card-shadow</code>. זה חל על כל פאנל בלוח, כרטיס, "מכונה", בדיקה עם מספר, וגם על כרטיס הטקסט הנוכחי בצד ימין.</li>
+    <li><b>פס צד:</b> 4px בצבע <code>#F6A331</code> (<code>--warm</code>) בצד הימני של כל כרטיס. פאנל זהירות שומר על פס אדום. בצד הטקסט, תיבות עם משמעות (חוק, רעיון, זהירות, תחום) שומרות על הפס בצבע התפקיד שלהן. הערה: פס צהוב בהיר <code>#F9D49A</code>.</li>
+    <li>בערכה: הטוקנים <code>--page</code>, <code>--warm</code>, <code>--card-shadow</code> והמחלקה <code>t-card</code>.</li>
+    <li>במצגת: בלוק CSS נפרד בסוף ה־<code>&lt;style&gt;</code>, שמסומן בהערה "flyer cards", כך שקל לראות ולהחזיר אותו.</li>
+  </ol>
+<pre>:root{ --page:#f6f7fb; --warm:#f6a331;
+  --card-shadow:0 1px 2px rgba(31,43,91,.06),0 8px 18px -10px rgba(31,43,91,.20) }
+body{ background:var(--page) }
+.stage{ background:url("…diamonds, stroke %23E2E7EF…"), var(--page) }
+.board,.card,.machine,.panel{ border:0; border-right:4px solid var(--warm); border-radius:4px; box-shadow:var(--card-shadow) }
+.bl,.law,.op,.floor{ border-radius:4px }   /* rows and boxes inside the panels too */
+ol.items > li.cur{ border-right:4px solid var(--warm); box-shadow:var(--card-shadow) }
+.panel.warn{ border-right-color:var(--error) }</pre>
+</section>
+
+<section>
   <h2><span class="ul">4. כותרות השקפים</span></h2>
   <ol class="rules">
     <li>הכותרת של השקף עטופה ב־<code>&lt;span class="ul"&gt;</code>: קו תחתי כתום (מ־<code>#d9864f</code> ל־<code>--sought</code>) בעובי <code>.135em</code>.</li>
     <li>כשנכנסים לשקף, הקו נמתח מימין לשמאל במשך 0.6 שניות. כותרת בשתי שורות מקבלת קו מתחת לכל שורה.</li>
-    <li>צל כתום עדין מאחורי האותיות. גודל 25–27px, גובה שורה 1.35, Frank Ruhl, צבע accent.</li>
+    <li>צל כתום עדין מאחורי האותיות. גודל 25–27px, גובה שורה 1.35, Assistant עבה (700–800) – אותו גופן כמו הטקסט, צבע accent.</li>
   </ol>
 <pre>h2{ font-family:var(--f-display); font-size:26px; line-height:1.35; color:var(--accent); text-shadow:2px 2px 0 rgba(180,86,30,.16) }
 h2 .ul{ background-image:linear-gradient(90deg,#d9864f,var(--sought)); background-repeat:no-repeat;
