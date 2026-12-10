@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  /* Layout: 1024×768 class presentation, same engine as the polynomial lessons. Text sections on the right (each "next" adds a section at the bottom, the current one large), the drawing on the left: dice, Venn diagram, tree diagrams and binomial bars (SVG). The normal distribution has its own presentation (probability-02). */
+  /* Layout: 1024×768 class presentation, same engine as the polynomial lessons. The whole deck sits in #app (1024×768) scaled to the window by fit(). Slides 1 and 3 have a gated, animated solution (the engine takes each slide's steps: playCalc(stage, {steps, chk})) (question first; signs on the dice fly the counts into the formula; step bar and numbered log). Text sections on the right (each "next" adds a section at the bottom, the current one large), the drawing on the left: dice, Venn diagram, tree diagrams and binomial bars (SVG). The normal distribution has its own presentation (probability-02). */
   :root{--ink:#24345C;--muted:#5D6B86;--line:#DCE4EE;--bg:#EEF3F8;--blue:#24345C;--acc:#7C6CF2;--sand:#E4EAF3;--gold:#FFC845;--green:#1E9E78;--red:#E0533D;--sky:#4FA3F7;--coral:#FF7A59;--teal:#2BB3A3}
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -117,9 +117,59 @@
   table.ds td{padding:4px 8px;border-bottom:1px solid #EDF1F6}
   table.ds td.n{direction:ltr;text-align:left;font-weight:700;font-variant-numeric:tabular-nums}
   table.ds tr.p td{background:#EEF0FF;color:var(--acc)}
+  /* animated solution walkthrough (slide 1) – engine copied from the normal-distribution deck */
+  .sq{opacity:0;animation:sq 2.7s ease both;animation-delay:var(--d)}
+  @keyframes sq{0%{opacity:0;transform:translateY(6px)}13%{opacity:1;transform:none}87%{opacity:1;transform:none}100%{opacity:0}}
+  .csign{opacity:0;transition:opacity .35s ease} .csign.on{opacity:1}
+  .calc{background:#fff;border-radius:14px;box-shadow:5px 5px 0 rgba(36,52,92,.10);padding:8px 12px;margin-top:6px}
+  .crow{display:flex;align-items:center;gap:12px;padding:4px 8px;border-radius:8px}
+  .crow.gen{background:#EEF0FF}
+  .clab{flex:none;width:74px;font-size:13px;font-weight:500;color:#5D6B86}
+  .cf{flex:1;direction:ltr;text-align:left;font-family:"Cambria Math","Times New Roman",serif;font-size:23px;white-space:nowrap}
+  .slot{display:inline-block;min-width:46px;height:1.15em;border-bottom:3px solid #B8C4D6;text-align:center;vertical-align:-.15em;line-height:1.15em;transition:border-color .3s}
+  .slot.full{border-bottom-color:transparent;color:#7C6CF2;font-weight:700;min-width:0;padding:0 1px;transition:min-width .35s ease}
+  .res{opacity:0;transform:translateY(6px);transition:opacity .5s ease,transform .5s ease} .res.on{opacity:1;transform:none}
+  .res.ok.on{background:#E2F6EF}
+  .flyer{position:fixed;left:0;top:0;z-index:50;pointer-events:none;font-family:"Cambria Math","Times New Roman",serif;font-size:23px;font-weight:700;color:#7C6CF2;background:rgba(255,200,69,.45);border-radius:6px;padding:0 3px;transform-origin:0 0;filter:drop-shadow(0 6px 6px rgba(36,52,92,.25))}
+  .axl{opacity:0;transition:opacity .6s ease} .stage.reveal .axl{opacity:1}
+  .calc{display:none} .stage.reveal .calc{display:block}
+  .solpart{display:none} .solpart.on{display:block;animation:fadeUp .6s ease both}
+  .ask{background:#FFF4D6;border-radius:10px;padding:8px 12px;margin:10px 0;font-weight:500}
+  .gate{text-align:center;padding:18px 10px 6px}
+  .gate p{margin:0 0 12px;font-size:17px;color:#24345C;font-weight:500}
+  .gobtn{font:inherit;font-size:20px;font-weight:700;border:0;border-radius:12px;padding:12px 30px;cursor:pointer;background:#7C6CF2;color:#fff;box-shadow:0 6px 0 #5B4BD1;transition:transform .1s}
+  .gobtn:hover{transform:translateY(-1px)} .gobtn:active{transform:translateY(4px);box-shadow:0 2px 0 #5B4BD1}
+  .sp{display:none} .sp.on{display:block;animation:fadeUp .6s ease both}
+  .stage{position:relative}
+  .expl{position:absolute;z-index:40;max-width:440px;background:#fff;border:2px solid #7C6CF2;border-radius:12px;padding:8px 12px;font-size:16px;line-height:1.5;color:#24345C;box-shadow:0 8px 18px rgba(36,52,92,.18);opacity:0;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease;pointer-events:none}
+  .expl.on{opacity:1;transform:none}
+  .expl::after{content:"";position:absolute;left:calc(var(--ax) - 9px);bottom:-11px;border:9px solid transparent;border-top:10px solid #7C6CF2;border-bottom:0}
+  .expl.up::after{bottom:auto;top:-11px;border-top:0;border-bottom:10px solid #7C6CF2}
+  .log .lt{margin:10px 0 4px;animation:fadeUp .5s ease both}
+  .log .lt .ln{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#7C6CF2;color:#fff;font-size:13px;font-weight:700;margin-left:4px}
+  .log .lc{animation:fadeUp .5s ease both}
+  .fin{display:none} .fin.on{display:block;animation:fadeUp .6s ease both}
+  .expl .why,.log .why{display:block;font-size:14px;line-height:1.5;color:#5D6B86;margin-top:4px}
+  .expl .why b,.log .why b{color:#7C6CF2}
+  .stepbar{display:none;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:auto;padding:10px 4px 2px}
+  .stage.reveal{display:flex;flex-direction:column} .stage.reveal > *{flex:none}
+  .stage.reveal .stepbar{display:flex}
+  .stepbar button{font:inherit;font-size:15px;font-weight:500;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;background:#E4EAF3;color:#24345C}
+  .stepbar button[data-sb="next"]{background:#7C6CF2;color:#fff}
+  .stepbar button:disabled{opacity:.4;cursor:default}
+  .stepbar .sbc{color:#5D6B86;font-size:14px;min-width:92px;text-align:center}
+  .log .le{border-radius:10px;padding:2px 6px;transition:background .3s}
+  .log .le.now{background:#F1EEFF;box-shadow:inset -3px 0 0 #7C6CF2}
+  /* the board: the whole presentation is designed at 1024×768 and scaled to fit the window (fit() in the engine) */
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1c2633}
+  body{display:block!important}
+  #app{position:absolute;left:50%;top:50%;width:1024px;height:768px;transform-origin:center;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+  @media (max-width:700px){#app{position:static;transform:none!important;width:auto;height:auto}}
+  .fr .slot{min-width:30px;margin:2px 0}
 </style>
 </head>
 <body>
+<div id="app">
 <header>
   <h1>🎲 הסתברות: עץ, הסתברות מותנית ובינומית</h1>
   <a href="index.html#probability">→ לרשימת הסתברות והתפלגות נורמלית</a>
@@ -134,6 +184,7 @@
   <div class="dots" id="dots"></div>
   <span id="cnt"></span>
   <button id="next" class="main">הבא ←</button>
+</div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -183,7 +234,7 @@ function grid36(hiFn,label){
   for(let r=1;r<=6;r++)for(let k=1;k<=6;k++){const h=hiFn(r,k);
     s+=`<rect class="a" style="--d:${(r+k)*.04}s" x="${x0+(k-1)*c+2}" y="${y0+(r-1)*c+2}" width="${c-4}" height="${c-4}" rx="7" fill="${h?C.yellow:'#fff'}" stroke="${h?'#D9A300':'#DCE4EE'}"/><text class="a" style="--d:${(r+k)*.04}s" x="${x0+(k-.5)*c}" y="${y0+(r-.5)*c+5}" text-anchor="middle" font-size="12" fill="#5D6B86" direction="ltr">${k},${r}</text>`;}
   s+=`<text x="${x0+3*c}" y="${y0+6*c+34}" text-anchor="middle" direction="rtl" font-size="17" font-weight="700" fill="${C.navy}">${label}</text>`;
-  s+=`<text x="${x0+6*c+20}" y="${y0+20}" direction="rtl" font-size="14" fill="${C.sky}">← קובייה ראשונה</text><text x="${x0+6*c+20}" y="${y0+44}" direction="rtl" font-size="14" fill="${C.coral}">↓ קובייה שנייה</text>`;
+  s+=`<text x="${x0+6*c+20}" y="${y0+20}" direction="rtl" text-anchor="end" font-size="14" fill="${C.sky}">← קובייה ראשונה</text><text x="${x0+6*c+20}" y="${y0+44}" direction="rtl" text-anchor="end" font-size="14" fill="${C.coral}">↓ קובייה שנייה</text>`;
   return s+'</svg>';
 }
 /* ---------- tree diagram (top-down, two levels) ----------
@@ -377,6 +428,227 @@ function diceThrow3D(res,done){
   });
 }
 
+function sqArrow(x1,y1,x2,y2,c){
+  const ang=Math.atan2(y2-y1,x2-x1), L=10, W=6, bx=x2-L*Math.cos(ang), by=y2-L*Math.sin(ang);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="2.2"/>`+
+    `<path d="M${x2},${y2} L${bx+W*Math.sin(ang)},${by-W*Math.cos(ang)} L${bx-W*Math.sin(ang)},${by+W*Math.cos(ang)} Z" fill="${c}"/>`;
+}
+
+function calcSign(id,cx,cy,l1,pre,val,c,tx,ty){
+  const w=Math.max(l1.length*7+24,(pre+val).length*9+26), h=40, dx=tx-cx, dy=ty-cy;
+  const k=Math.min(dx?(w/2)/Math.abs(dx):1e9, dy?(h/2)/Math.abs(dy):1e9);
+  return `<g class="csign" id="${id}">${sqArrow(cx+dx*k,cy+dy*k,tx,ty,c)}
+    <rect x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" rx="9" fill="#fff" stroke="${c}" stroke-width="2"/>
+    <text x="${cx}" y="${cy-5}" text-anchor="middle" direction="rtl" font-size="12" font-weight="700" fill="${c}">${l1}</text>
+    <text x="${cx}" y="${cy+14}" text-anchor="middle" direction="ltr" font-size="16" font-weight="700" fill="${C.navy}">${pre}<tspan class="val">${val}</tspan></text></g>`;
+}
+
+/* ---------- slide 1: animated solution – a fair die, the probability of an even number ----------
+   Six dice, nothing marked. One sign at a time points at the dice: "all the outcomes = 6" flies into the denominator,
+   "even numbers = 3" flies into the numerator; then the fraction is reduced, and the check marks 2, 4, 6 on the dice. */
+const DX=n=>560-(n-1)*100+38;               /* centre x of die n (die 1 on the right) */
+function diceQ(){
+  let s=`<svg viewBox="0 0 640 290">`;
+  for(let n=1;n<=6;n++){const x=560-(n-1)*100;s+=`<g class="a" style="--d:${.1*n}s">${die(x,100,n,false,76)}<text x="${x+38}" y="206" text-anchor="middle" font-size="18" fill="#5D6B86">${n}</text></g>`;}
+  s+=calcSign('cs1',320,40,'כל התוצאות','|Ω| = ','6',C.sky,320,96);
+  s+=calcSign('cs2',470,256,'המספרים הזוגיים','|A| = ','3',C.coral,DX(2),212);
+  return s+'</svg>';
+}
+function CHK(){
+  let g='';
+  [2,4,6].forEach((n,i)=>{const x=560-(n-1)*100;g+=`<rect class="a" style="--d:${.15*i}s" x="${x-5}" y="95" width="86" height="86" rx="17" fill="none" stroke="#E5A800" stroke-width="5"/>`;});
+  g+=`<text class="a" style="--d:.6s" x="320" y="262" text-anchor="middle" direction="rtl" font-size="20" font-weight="700" fill="${C.navy}">3 תוצאות מתוך 6 – בדיוק חצי</text>`;
+  return g;
+}
+const CALC_HTML=`<div class="calc a" style="--d:1.6s">
+  <div class="crow gen"><span class="clab">הנוסחה</span><span class="cf">P(A) = ${FR('|A|','|Ω|')}</span></div>
+  <div class="crow" id="crs"><span class="clab">מציבים</span><span class="cf">P(A) = ${FR('<span class="slot" id="sA"></span>','<span class="slot" id="sO"></span>')}</span></div>
+  <div class="crow res ok" id="cr1"><span class="clab">מצמצמים</span><span class="cf">P(A) = ${FR(3,6)} = ${FR(1,2)}</span></div></div>
+<div class="stepbar"><button type="button" data-sb="prev">→ שלב קודם</button><button type="button" data-sb="again">↻ שוב</button>
+  <button type="button" data-sb="pause">⏸ עצירה</button><button type="button" data-sb="next">שלב הבא ←</button><span class="sbc"></span></div>`;
+const GATE_HTML=`<div class="gate a" style="--d:1.2s"><p>קראו את השאלה ודברו עליה: איך עונים?</p><button type="button" class="gobtn">▶ הצגת הפתרון</button></div>`;
+let CT=[];
+/* gated slides: the question first; the button reveals the axis labels, the calculation and the solution text, then plays */
+function openGate(stage,i){
+  const g=stage.querySelector('.gate'); if(g) g.remove();
+  stage.classList.add('reveal');
+  const sp=items.querySelector('li.cur .solpart'); if(sp) sp.classList.add('on');
+  const a=items.querySelector('li.cur .ask'); if(a) a.style.display='none';
+  STEPS[i].play(stage);
+}
+/* the steps of the calculation (tgt: an element to point the explanation at instead of the slot – used so the sign does not cover the fraction). Before each action an explanation sign appears with an arrow to where the action
+   happens (4.5 s: the action, why this action, and its goal; then it goes), and the same explanation is added to the log on the right; after the action,
+   its calculation line is added under it. */
+const W=(act,why,goal)=>`<b>${act}</b><span class="why"><b>המטרה:</b> ${goal}<br><b>למה:</b> ${why}</span>`;
+const CALC1_STEPS=[
+  {intro:true,
+   text:`<b>מה נתון?</b><span class="why">מטילים קובייה הוגנת אחת. יש 6 תוצאות, וכולן שוות סיכוי. המאורע A – יצא מספר זוגי. צריך למצוא את ${LT('P(A)')}.</span>
+   <b>הדרך לפתרון:</b><span class="why">1. סופרים את כל התוצאות של הניסוי – זה המכנה.<br>2. סופרים את התוצאות של המאורע, המספרים הזוגיים – זה המונה.<br>3. מחלקים ומצמצמים את השבר.</span>`},
+  {sign:'cs1',slot:'sO',tgt:'crs',calc:['|Ω| = 6'],
+   text:W(`סופרים את כל התוצאות: 1 עד 6, כלומר 6 תוצאות. מציבים במכנה.`,
+     `כל התוצאות יחד הן השלם – 1. מכל השלם הזה אנחנו לוקחים חלק.`,
+     `לדעת לכמה חלקים שווים מחולק השלם.`)},
+  {sign:'cs2',slot:'sA',tgt:'crs',calc:['A = {2, 4, 6}','|A| = 3'],
+   text:W(`סופרים את המספרים הזוגיים: 2, 4 ו־6. יש 3. מציבים במונה.`,
+     `התוצאות האלה הן בדיוק המצבים שבהם המאורע קורה.`,
+     `לדעת כמה חלקים מתוך השלם שייכים למאורע.`)},
+  {row:'cr1',calc:['P(A) = '+FR(3,6)+' = '+FR(1,2)],
+   text:W(`מצמצמים את השבר: מחלקים את המונה ואת המכנה ב־3.`,
+     `${LT('3/6')} ו־${LT('1/2')} הם אותו מספר, ובשבר מצומצם קל יותר לראות את הגודל.`,
+     `לכתוב את ההסתברות בצורה הפשוטה ביותר.`)},
+  {check:true,
+   text:W(`בודקים על הקוביות.`,
+     `המספרים הזוגיים הם בדיוק חצי מהתוצאות, וכל התוצאות שוות סיכוי.`,
+     `לוודא שהתשובה ${LT('1/2')} מתאימה למה שרואים.`)}
+];
+function explainSign(stage,target,html,up){
+  const e=document.createElement('div'); e.className='expl'; e.innerHTML='💬 '+html; stage.appendChild(e);
+  const sr=stage.getBoundingClientRect(), k=sr.width/stage.offsetWidth||1, r=target.getBoundingClientRect();
+  const w=e.offsetWidth, h=e.offsetHeight, H=stage.clientHeight, top0=stage.scrollTop;
+  const tx=(r.left+r.width/2-sr.left)/k+stage.scrollLeft, tTop=(r.top-sr.top)/k+top0, tBot=(r.bottom-sr.top)/k+top0;
+  const left=Math.max(6,Math.min(stage.clientWidth-w-6,tx-w/2));
+  /* below the target if it fits, otherwise above it, otherwise pulled inside the board */
+  let below=up, top=below?tBot+14:tTop-h-14;
+  if(below&&top+h>top0+H-6){ const t2=tTop-h-14; if(t2>=top0+6){ below=false; top=t2; } }
+  if(!below&&top<top0+6){ const t2=tBot+14; if(t2+h<=top0+H-6){ below=true; top=t2; } }
+  top=Math.max(top0+6,Math.min(top0+H-h-6,top));
+  e.classList.toggle('up',below);
+  e.style.left=left+'px'; e.style.top=top+'px'; e.style.setProperty('--ax',Math.max(14,Math.min(w-14,tx-left))+'px');
+  requestAnimationFrame(()=>e.classList.add('on'));
+  return ()=>{ e.classList.remove('on'); setTimeout(()=>e.remove(),400); };
+}
+function logAdd(html,cls){
+  const log=items.querySelector('li.cur .log'); if(!log) return;
+  const d=document.createElement('div'); d.className=cls; d.innerHTML=html; log.appendChild(d);
+  d.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+/* step player: every step can start from the exact state before it (applyState), so the students can go back
+   and see an action again, with its explanation. auto = the steps follow each other by themselves. */
+const CP={k:0,auto:true,stage:null,steps:[],chk:()=>''};
+const chkSvg=()=>CP.chk();
+function stopTimers(){ CT.forEach(t=>{clearTimeout(t);cancelAnimationFrame(t);}); CT=[]; document.querySelectorAll('.flyer,.expl').forEach(e=>e.remove()); }
+function logEntry(k,withCalc){
+  const st=CP.steps[k], log=items.querySelector('li.cur .log'); if(!log) return null;
+  const e=document.createElement('div'); e.className='le'; e.dataset.k=k;
+  e.innerHTML=`<div class="lt"><span class="ln">${k+1}</span> ${st.text}</div>`+(withCalc&&st.calc?`<div class="lc">${MB(...st.calc)}</div>`:'');
+  log.appendChild(e); return e;
+}
+function markLog(k){ items.querySelectorAll('li.cur .log .le').forEach(e=>e.classList.toggle('now',+e.dataset.k===k)); const e=items.querySelector(`li.cur .log .le[data-k="${k}"]`); if(e) e.scrollIntoView({block:'nearest',behavior:'smooth'}); }
+function applyState(stage,n){   /* the board and the log as they are after steps 0..n-1 */
+  const q=id=>stage.querySelector('#'+id);
+  stage.querySelectorAll('.csign').forEach(g=>{ g.classList.remove('on'); const v=g.querySelector('.val'); if(v) v.style.opacity=''; });
+  CP.steps.forEach((st,j)=>{
+    if(st.slot){ const sl=q(st.slot); sl.textContent=j<n?q(st.sign).querySelector('.val').textContent:''; sl.classList.toggle('full',j<n); }
+    if(st.row) q(st.row).classList.toggle('on',j<n);
+  });
+  stage.querySelectorAll('.chk').forEach(g=>g.remove());
+  if(n>=CP.steps.length){ const svg=stage.querySelector('svg'); if(svg) svg.insertAdjacentHTML('beforeend','<g class="chk">'+chkSvg()+'</g>'); }
+  const log=items.querySelector('li.cur .log'); if(log) log.innerHTML='';
+  for(let j=0;j<n;j++) logEntry(j,true);
+  const f=items.querySelector('li.cur .fin'); if(f) f.classList.toggle('on',n>=CP.steps.length);
+}
+function sbUpdate(){
+  const bar=CP.stage&&CP.stage.querySelector('.stepbar'); if(!bar) return;
+  bar.querySelector('.sbc').textContent=`שלב ${Math.min(CP.k+1,CP.steps.length)} מתוך ${CP.steps.length}`;
+  bar.querySelector('[data-sb="pause"]').textContent=CP.auto?'⏸ עצירה':'▶ המשך';
+  bar.querySelector('[data-sb="prev"]').disabled=CP.k===0;
+  bar.querySelector('[data-sb="next"]').disabled=CP.k>=CP.steps.length-1;
+}
+function playStep(stage,k){
+  stopTimers(); CP.k=k; CP.stage=stage; applyState(stage,k); sbUpdate();
+  const st=CP.steps[k], at=(ms,fn)=>CT.push(setTimeout(fn,ms)), q=id=>stage.querySelector('#'+id);
+  const target=st.tgt?q(st.tgt):st.slot?q(st.slot):st.row?q(st.row).querySelector('.cf'):stage.querySelector(st.intro?'.calc':'svg');
+  const hide=explainSign(stage,target,st.text,true);   /* below its target, so the graph above stays clear */
+  const entry=logEntry(k,false); markLog(k);
+  if(st.sign) q(st.sign).classList.add('on');
+  const addCalc=()=>{ if(entry&&st.calc&&!entry.querySelector('.lc')) entry.insertAdjacentHTML('beforeend',`<div class="lc">${MB(...st.calc)}</div>`); };
+  let end;
+  if(st.intro){ at(9500,()=>hide()); end=9600; }
+  else if(st.sign){ at(4600,()=>{ hide(); flyVal(q(st.sign),q(st.slot)); }); at(5600,addCalc); end=5800; }
+  else if(st.row){ at(4500,()=>{ hide(); q(st.row).classList.add('on'); addCalc(); }); end=4800; }
+  else { at(4600,()=>{ hide(); const svg=stage.querySelector('svg'); if(svg) svg.insertAdjacentHTML('beforeend','<g class="chk">'+chkSvg()+'</g>'); });
+         at(10200,()=>{ const f=items.querySelector('li.cur .fin'); if(f){ f.classList.add('on'); f.scrollIntoView({block:'nearest',behavior:'smooth'}); } }); end=10300; }
+  at(end+500,()=>{ if(CP.auto&&k<CP.steps.length-1) playStep(stage,k+1); });
+}
+function playCalc(stage,wt){
+  CP.auto=true; CP.stage=stage; CP.steps=wt.steps; CP.chk=wt.chk;
+  stage.querySelector('.stepbar').onclick=e=>{
+    const b=e.target.closest('button[data-sb]'); if(!b) return;
+    const act=b.dataset.sb;
+    if(act==='pause'){ CP.auto=!CP.auto; sbUpdate(); if(CP.auto) playStep(stage,CP.k); return; }   /* resume: play the current step again, then go on */
+    CP.auto=false;
+    if(act==='prev') playStep(stage,Math.max(0,CP.k-1));
+    if(act==='again') playStep(stage,CP.k);
+    if(act==='next') playStep(stage,Math.min(CP.steps.length-1,CP.k+1));
+  };
+  CT.push(setTimeout(()=>playStep(stage,0),500));
+}
+function flyVal(sign,slot){
+  if(!sign||!slot) return;
+  const v=sign.querySelector('.val'), a=v.getBoundingClientRect();
+  const f=document.createElement('span'); f.className='flyer'; f.textContent=v.textContent; document.body.appendChild(f);
+  const fr=f.getBoundingClientRect(), K=document.getElementById('app').getBoundingClientRect().width/1024||1;   /* the canvas scale */
+  const s0=a.height/fr.height, T=900, t0=performance.now();
+  v.style.opacity=.25; sign.classList.remove('on');
+  const ez=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+  const step=now=>{
+    const u=Math.min(1,(now-t0)/T), e=ez(u), b=slot.getBoundingClientRect();
+    const x0=a.left, y0=a.top, x1=b.left+(b.width-fr.width*K)/2, y1=b.bottom-fr.height*K;
+    const sc=s0+(K-s0)*e, x=x0+(x1-x0)*e, y=y0+(y1-y0)*e-Math.sin(Math.PI*u)*50*K;
+    f.style.transform=`translate(${x}px,${y}px) scale(${sc})`;
+    if(u<1) CT.push(requestAnimationFrame(step));
+    else { slot.textContent=f.textContent; slot.classList.add('full'); f.remove(); }
+  };
+  CT.push(requestAnimationFrame(step));
+}
+
+
+/* ---------- slide 3: animated solution – two dice, the probability of two sixes (independent events) ----------
+   The 36-outcome grid with nothing marked. A sign at the blue die's 6 gives P(A) = 1/6, a sign at the orange die's 6
+   gives P(B) = 1/6; both fly into the product rule, the product is 1/36, and the check shades column 6 and row 6:
+   they meet in exactly one cell out of 36. */
+const G3={x0:150,y0:40,c:48};
+const g3x=a=>G3.x0+(a-.5)*G3.c, g3y=b=>G3.y0+(b-.5)*G3.c;
+function grid3Q(){
+  const s=grid36(()=>false,'');
+  return s.replace('</svg>',calcSign('c3a',560,150,'6 בקובייה הכחולה','P(A) = ','1/6',C.sky,g3x(6),36)
+    +calcSign('c3b',72,250,'6 בקובייה הכתומה','P(B) = ','1/6',C.coral,G3.x0-24,g3y(6)-4)+'</svg>');
+}
+function CHK3(){
+  const {x0,y0,c}=G3;
+  return `<rect class="a" x="${x0+5*c}" y="${y0}" width="${c}" height="${6*c}" rx="8" fill="${C.sky}" fill-opacity=".22"/>
+    <rect class="a" style="--d:.4s" x="${x0}" y="${y0+5*c}" width="${6*c}" height="${c}" rx="8" fill="${C.coral}" fill-opacity=".22"/>
+    <rect class="a" style="--d:.9s" x="${x0+5*c+2}" y="${y0+5*c+2}" width="${c-4}" height="${c-4}" rx="7" fill="none" stroke="#E5A800" stroke-width="5"/>
+    <text class="a" style="--d:1.2s" x="${x0+3*c}" y="${y0+6*c+34}" text-anchor="middle" direction="rtl" font-size="18" font-weight="700" fill="${C.navy}">העמודה והשורה נפגשות בתא אחד מתוך 36</text>`;
+}
+const CALC3_HTML=`<div class="calc a" style="--d:1.6s">
+  <div class="crow gen"><span class="clab">כלל הכפל</span><span class="cf">P(A∩B) = P(A) · P(B)</span></div>
+  <div class="crow" id="c3s"><span class="clab">מציבים</span><span class="cf">P(A∩B) = <span class="slot" id="s3a"></span> · <span class="slot" id="s3b"></span></span></div>
+  <div class="crow res ok" id="c3r"><span class="clab">כופלים</span><span class="cf">P(A∩B) = ${FR('1 · 1','6 · 6')} = ${FR(1,36)}</span></div></div>
+<div class="stepbar"><button type="button" data-sb="prev">→ שלב קודם</button><button type="button" data-sb="again">↻ שוב</button>
+  <button type="button" data-sb="pause">⏸ עצירה</button><button type="button" data-sb="next">שלב הבא ←</button><span class="sbc"></span></div>`;
+const CALC3_STEPS=[
+  {intro:true,
+   text:`<b>מה נתון?</b><span class="why">מטילים שתי קוביות הוגנות, כחולה וכתומה. A – יצא 6 בכחולה. B – יצא 6 בכתומה. מה שיוצא בקובייה אחת לא משפיע על השנייה, ולכן A ו־B בלתי תלויים. צריך למצוא את ${LT('P(A∩B)')} – שתי שישיות.</span>
+   <b>הדרך לפתרון:</b><span class="why">1. מוצאים את ${LT('P(A)')} – קובייה אחת: 1 מתוך 6.<br>2. מוצאים את ${LT('P(B)')} באותה דרך.<br>3. המאורעות בלתי תלויים, ולכן כופלים.<br>4. בודקים בטבלת 36 התוצאות.</span>`},
+  {sign:'c3a',slot:'s3a',tgt:'c3s',calc:['P(A) = '+FR(1,6)],
+   text:W(`בקובייה הכחולה: 6 הוא תוצאה אחת מתוך 6. מציבים ${LT('P(A) = 1/6')}.`,
+     `מה שיוצא בקובייה הכתומה לא משנה את הסיכוי של הכחולה – אפשר לחשב כל קובייה לבד.`,
+     `להכניס לכלל הכפל את הגורם הראשון.`)},
+  {sign:'c3b',slot:'s3b',tgt:'c3s',calc:['P(B) = '+FR(1,6)],
+   text:W(`בקובייה הכתומה: גם כאן 6 הוא תוצאה אחת מתוך 6. מציבים ${LT('P(B) = 1/6')}.`,
+     `הקובייה הכתומה הוגנת בדיוק כמו הכחולה, וההטלה שלה לא תלויה בכחולה.`,
+     `להכניס את הגורם השני.`)},
+  {row:'c3r',calc:['P(A∩B) = '+FR(1,6)+' · '+FR(1,6)+' = '+FR(1,36)],
+   text:W(`כופלים את שני השברים: מונה במונה ומכנה במכנה.`,
+     `${LT('A')} ו־${LT('B')} בלתי תלויים, ובמאורעות בלתי תלויים הסתברות "וגם" היא המכפלה.`,
+     `למצוא את ההסתברות ששני המאורעות יקרו יחד.`)},
+  {check:true,
+   text:W(`בודקים בטבלה.`,
+     `ב־36 התוצאות, "6 בכחולה" היא עמודה ו"6 בכתומה" היא שורה – והן נפגשות בתא אחד.`,
+     `לוודא שהכפל נותן את אותה תשובה כמו הספירה: ${LT('1/36')}.`)}
+];
+
 /* ================= The slides ================= */
 const SCHOOL={root:'תלמיד',l1:[{n:'5 יח״ל',p:'0.4'},{n:'לא 5 יח״ל',p:'0.6'}],l2:[[{n:'מעל 80',p:'0.7'},{n:'80 ומטה',p:'0.3'}],[{n:'מעל 80',p:'0.5'},{n:'80 ומטה',p:'0.5'}]],leaf:['0.4·0.7 = 0.28','0.4·0.3 = 0.12','0.6·0.5 = 0.30','0.6·0.5 = 0.30']};
 const SACKS={root:'בחירת שק',l1:[{n:'שק א',p:'0.5'},{n:'שק ב',p:'0.5'}],l2:[[{n:'רך, רך',p:'0.4²'},{n:'לא',p:'…'}],[{n:'רך, רך',p:'(x/12)²'},{n:'לא',p:'…'}]],leaf:['0.5·0.16 = 0.08','','0.5·x²/144','']};
@@ -384,14 +656,15 @@ const SACKS={root:'בחירת שק',l1:[{n:'שק א',p:'0.5'},{n:'שק ב',p:'0.
 const STEPS=[
  {tag:'פתיחה',title:'מה זה הסתברות?',
   body:()=>`<b>ניסוי מקרי</b> – פעולה שהתוצאה שלה לא ידועה מראש: הטלת קובייה, בחירת תלמיד, הוצאת כדור.<br>
-   <b>מרחב המדגם</b> – כל התוצאות האפשריות. בקובייה: ${LT('1, 2, 3, 4, 5, 6')}.<br>
+   <b>מרחב המדגם</b> ${LT('Ω')} – כל התוצאות האפשריות. בקובייה: המספרים 1 עד 6.<br>
    <b>מאורע</b> – קבוצה של תוצאות, למשל "יצא מספר זוגי".
    ${ST('כשכל התוצאות שוות סיכוי, מחשבים כך:')}
    ${MB('P(A) = '+FR('מספר התוצאות המתאימות','מספר כל התוצאות'))}
-   ${ST('מציבים: מספר זוגי בהטלת קובייה')}
-   ${MB('P(זוגי) = '+FR('3','6')+' = '+FR('1','2'))}`,
-  scene:()=>dice([2,4,6],'3 תוצאות מתאימות מתוך 6')+MCARD('נוסחה',C.purple,'P(A) = '+FR('|A|','|Ω|'),.6)},
-
+   ${ST('שאלה: מטילים קובייה הוגנת. מה ההסתברות לקבל מספר זוגי?')}
+   <div class="ask">🤔 קראו את השאלה. מה סופרים במונה, ומה במכנה?</div>
+   <div class="solpart"><div class="log"></div><div class="ans fin">✓ ${LT('P(זוגי) = 3/6 = 1/2')}</div></div>`,
+  scene:()=>diceQ()+GATE_HTML+CALC_HTML,
+  play:s=>playCalc(s,{steps:CALC1_STEPS,chk:CHK}), gate:true},
  {tag:'כללי יסוד',title:'משלים ואיחוד',
   body:()=>`<ul class="why"><li>ההסתברות תמיד בין 0 ל־1.</li>
    <li><b>משלים</b> – "לא A": ${LT('P(Ā) = 1 − P(A)')}.</li>
@@ -405,12 +678,14 @@ const STEPS=[
 
  {tag:'כפל',title:'מאורעות בלתי תלויים',
   body:()=>`שני מאורעות <b>בלתי תלויים</b> אם תוצאת האחד לא משנה את הסיכוי של השני: שתי קוביות, שתי הוצאות <b>עם החזרה</b>.
-   ${ST('כותבים את כלל הכפל')}
+   ${ST('במאורעות בלתי תלויים, הסתברות "וגם" היא מכפלה:')}
    ${MB('P(A∩B) = P(A) · P(B)')}
-   ${ST('מציבים: שתי שישיות בהטלת שתי קוביות')}
-   ${MB('P(6 , 6) = '+FR(1,6)+' · '+FR(1,6)+' = '+FR(1,36))}
+   ${ST('שאלה: מטילים שתי קוביות הוגנות, כחולה וכתומה. מה ההסתברות לקבל שתי שישיות?')}
+   <div class="ask">🤔 קראו את השאלה. מה ההסתברות לשישייה בכל קובייה לבד? ומה עושים איתן?</div>
+   <div class="solpart"><div class="log"></div><div class="ans fin">✓ ${LT('P(6, 6) = 1/6 · 1/6 = 1/36')}</div></div>
    <div class="tip">💡 בבגרות: "בית אריזה גדול" או "מוציאים ומחזירים" = בלתי תלויים, וכל בחירה עם אותה הסתברות.</div>`,
-  scene:()=>grid36((r,k)=>r===6&&k===6,'תוצאה אחת מתוך 36 תוצאות שוות סיכוי')},
+  scene:()=>grid3Q()+GATE_HTML+CALC3_HTML,
+  play:s=>playCalc(s,{steps:CALC3_STEPS,chk:CHK3}), gate:true},
 
  {tag:'ניסוי',title:'מטילים שתי קוביות על השולחן',
   body:()=>`לחצו <b>הטלה</b>: שתי קוביות מתגלגלות על השולחן – כחולה וכתומה.
@@ -548,9 +823,16 @@ function render(isNew){
   document.getElementById('next').disabled=cur===STEPS.length-1;
   const el=items.querySelector('li.cur'); if(el) el.scrollIntoView({block:'center'});
 }
-function showScene(i){ if(DICE.R&&DICE.R.raf){cancelAnimationFrame(DICE.R.raf);try{DICE.R.renderer.dispose();}catch(e){}DICE.R=null;DICE.busy=false;}
+function fit(){ const k=Math.min(innerWidth/1024,innerHeight/768); document.getElementById('app').style.transform=`translate(-50%,-50%) scale(${k})`; }
+addEventListener('resize',fit); fit();
+function showScene(i){ CT.forEach(t=>{clearTimeout(t);cancelAnimationFrame(t);}); CT=[]; document.querySelectorAll('.flyer,.expl').forEach(e=>e.remove());
+  if(DICE.R&&DICE.R.raf){cancelAnimationFrame(DICE.R.raf);try{DICE.R.renderer.dispose();}catch(e){}DICE.R=null;DICE.busy=false;}
+  stage.classList.remove('reveal');
   stage.innerHTML=STEPS[i].scene(); stage.scrollTop=0;
-  if(document.getElementById('dice3d')){diceInit();diceUpdate();} }
+  if(document.getElementById('dice3d')){diceInit();diceUpdate();}
+  if(STEPS[i].gate){ const sp=items.querySelector('li.cur .solpart'); if(sp) sp.classList.remove('on'); const a=items.querySelector('li.cur .ask'); if(a) a.style.display='';
+    const b=stage.querySelector('.gobtn'); if(b) b.onclick=()=>openGate(stage,i); }
+  else if(STEPS[i].play) STEPS[i].play(stage); }
 function go(i,same){
   if(i<0||i>=STEPS.length) return;
   const isNew=i>shown&&!same; if(i>shown) shown=i;
