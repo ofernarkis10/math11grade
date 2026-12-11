@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>שיעור 17.12.2026: תרגול חקירת פונקציה</title>
+<title>שיעור 17.12.2026: גזירה של פונקציה מורכבת בכלל השרשרת</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
@@ -48,30 +48,35 @@ ul.docs b{color:var(--accent)}
 <div class="wrap">
 <header style="display:flex;flex-direction:column;gap:8px">
   <a class="back" href="index.html#lesson-contents">→ חזרה לנושא: תכולת שיעורים</a>
-  <h1>שיעור 17.12.2026: תרגול חקירת פונקציה</h1>
-  <div class="meta"><span>יום חמישי, 17.12.2026</span><span>חשבון דיפרנציאלי</span><span>חקירת פונקציה</span><span>תרגול</span></div>
-  <p class="lead">שיעור של תרגול חקירת פונקציה, אחרי החזרה על שיטת הנחש ביום רביעי.</p>
+  <h1>שיעור 17.12.2026: גזירה של פונקציה מורכבת בכלל השרשרת</h1>
+  <div class="meta"><span>יום חמישי, 17.12.2026</span><span>חשבון דיפרנציאלי</span><span>כלל השרשרת</span></div>
+  <p class="lead">שיעור על גזירה של פונקציה מורכבת, פונקציה בתוך פונקציה, בעזרת כלל השרשרת: מפרקים לפנימית ולחיצונית, גוזרים כל אחת מהן ומכפילים.</p>
 </header>
 
 <section class="part">
-  <h2><span class="tag">תרגול</span>חקירת פונקציה</h2>
+  <h2><span class="tag">שיעור</span>כלל השרשרת</h2>
   <ul class="pts">
-    <li>בכל תרגיל: גוזרים, מפרקים את הנגזרת לגורמים, מוצאים את הנקודות שבהן היא מתאפסת, וקובעים את סוגן בנחש או בטבלת סימנים.</li>
-    <li>בסוף: ערכי \(y\) של הנקודות, ערכי הקצוות, ושרטוט.</li>
-    <li>חקירה מלאה לוקחת זמן בהתחלה, ולכן בשיעור אחד מספיקים כמה תרגילים בודדים, והמהירות עולה עם התרגול.</li>
+    <li>פונקציה מורכבת היא פונקציה בתוך פונקציה. מפרקים אותה לפנימית ולחיצונית בשיטת האותיות.</li>
+    <li>כלל השרשרת: הנגזרת של החיצונית, בנקודה שבה נמצאת הפנימית, כפול הנגזרת של הפנימית.</li>
+    <li>בתרגול: מזהים את הפנימית, גוזרים כל חלק, מרכיבים את התשובה ומפשטים.</li>
   </ul>
+  <div class="ex">
+    <span class="t">דוגמה</span>
+    <div class="ml"><span class="m">\(f(x) = (x^{2}+1)^{3}\)</span></div>
+    <div class="ml"><span class="m">\(f'(x) = 3(x^{2}+1)^{2}\cdot 2x = 6x(x^{2}+1)^{2}\)</span></div>
+  </div>
   <h3>מסמכים לחלק הזה</h3>
   <ul class="docs">
-    <li><a href="calculus-05-derivative-extrema-worksheet-14.html"><span class="k">דף עבודה</span><span><b>נגזרת ונקודות קיצון, 14 פונקציות</b> <span class="d">· 7 פולינומים ו־7 פונקציות רציונליות: נגזרת, נקודות קיצון וסוגן.</span></span></a></li>
-    <li><a href="calculus-11-snake-worksheet.html"><span class="k">דף עבודה</span><span><b>שיטת הנחש, 30 שאלות אמריקאיות</b> <span class="d">· דף אינטראקטיבי עם פתרון מפורט לכל שאלה, כולל חקירה מלאה וקריאת גרפים.</span></span></a></li>
-    <li><a href="calculus-12-snake-worksheet-answers.html"><span class="k">תשובות</span><span><b>תשובות לדף העבודה בשיטת הנחש</b> <span class="d">· לבדיקה עצמית.</span></span></a></li>
-    <li><a href="calculus-06-snake-method.html"><span class="k">דף הסבר</span><span><b>שיטת הנחש לחקירת פולינום ושרטוט הגרף</b> <span class="d">· לחזרה על השלבים.</span></span></a></li>
+    <li><a href="composite-derivatives-01-rules.html"><span class="k">דף הסבר</span><span><b>כללי הגזירה של פונקציה מורכבת</b> <span class="d">· כלל השרשרת וההסבר שלו.</span></span></a></li>
+    <li><a href="composite-derivatives-02-exercises.html"><span class="k">תרגילים</span><span><b>נגזרות של פונקציות מורכבות</b> <span class="d">· 60 תרגילים.</span></span></a></li>
+    <li><a href="composite-derivatives-03-solutions.html"><span class="k">פתרונות</span><span><b>פתרונות מפורטים: נגזרות של פונקציות מורכבות</b> <span class="d">· לכל תרגיל דרך הפתרון.</span></span></a></li>
+    <li><a href="composite-derivatives-06-chain-rule-practice.html"><span class="k">דף תרגול</span><span><b>כלל השרשרת, 40 שאלות אמריקאיות</b> <span class="d">· לתרגול בשיעור, עם פתרון מפורט לכל שאלה.</span></span></a></li>
   </ul>
 </section>
 
 <section class="part">
   <h2>השיעור הקודם</h2>
-  <ul class="pts"><li><a href="lesson-contents-2026-12-16.html">שיעור 16.12.2026: חזרה על שיטת הנחש</a></li></ul>
+  <ul class="pts"><li><a href="lesson-contents-2026-12-16.html">שיעור 16.12.2026: חוקי חזקות לקראת פירוק וגזירה</a></li></ul>
 </section>
 </div>
 </body>

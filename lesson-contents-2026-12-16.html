@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>שיעור 16.12.2026: חזרה על שיטת הנחש</title>
+<title>שיעור 16.12.2026: חוקי חזקות לקראת פירוק וגזירה</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
@@ -48,32 +48,30 @@ ul.docs b{color:var(--accent)}
 <div class="wrap">
 <header style="display:flex;flex-direction:column;gap:8px">
   <a class="back" href="index.html#lesson-contents">→ חזרה לנושא: תכולת שיעורים</a>
-  <h1>שיעור 16.12.2026: חזרה על שיטת הנחש</h1>
-  <div class="meta"><span>יום רביעי, 16.12.2026</span><span>חשבון דיפרנציאלי</span><span>שיטת הנחש</span><span>חזרה</span></div>
-  <p class="lead">שעתיים של חזרה על שיטת הנחש, כדי להחזיר את התלמידים לנושא של חקירת פונקציה. בשיעור שאחריו מתרגלים חקירה.</p>
+  <h1>שיעור 16.12.2026: חוקי חזקות לקראת פירוק וגזירה</h1>
+  <div class="meta"><span>יום רביעי, 16.12.2026</span><span>חומר בסיסי</span><span>חוקי החזקות</span></div>
+  <p class="lead">שיעור על חזקות. פירוק פונקציה וגזירה משתמשים בחוקי החזקות כל הזמן, ולכן השיעור בונה את החוקים מתוך חוקי הכפל, ואחריו מתרגלים אותם.</p>
 </header>
 
 <section class="part">
-  <h2><span class="tag">שעתיים</span>חזרה על שיטת הנחש</h2>
+  <h2><span class="tag">שיעור</span>חוקי החזקות</h2>
   <ul class="pts">
-    <li>מטרת השיעור: להחזיר את התלמידים לנושא של חקירת פונקציה אחרי החופשה.</li>
-    <li>האיבר המוביל קובע איך הגרף מתנהג בשני הקצוות.</li>
-    <li>הנגזרת היא השיפוע, והיא פולינום ממעלה אחת פחות.</li>
-    <li>הנחש הוא ציור של סימן הנגזרת: שורש פשוט נותן מקסימום או מינימום, ושורש כפול נותן "עצירה והמשך".</li>
+    <li>חזקה היא כפל חוזר של אותו מספר, כמו שכפל הוא חיבור חוזר: כל חוק חזקה הוא חוק כפל שעלה קומה אחת.</li>
+    <li>כפל וחילוק חזקות, חזקה של חזקה, חזקה של מכפלה, מעריך אפס ומעריך שלילי.</li>
+    <li>שורש כחזקה עם שבר: סדר השורש הוא המכנה של המעריך.</li>
   </ul>
   <div class="ex">
-    <span class="t">דוגמה</span>
-    <div class="ml"><span class="m">\(f(x) = x^{3} - 3x\)</span></div>
-    <div class="ml"><span class="m">\(f'(x) = 3x^{2} - 3 = 3(x-1)(x+1)\)</span></div>
-    <div class="ml"><span class="m">\(x = -1:\ \text{max} \qquad x = 1:\ \text{min}\)</span></div>
+    <span class="t">דוגמאות</span>
+    <div class="ml"><span class="m">\(a^{3}\cdot a^{2} = a^{5} \qquad (a^{2})^{3} = a^{6}\)</span></div>
+    <div class="ml"><span class="m">\(a^{0} = 1 \qquad a^{-2} = \dfrac{1}{a^{2}}\)</span></div>
   </div>
   <h3>מסמכים לחלק הזה</h3>
   <ul class="docs">
-    <li><a href="snake-method-01-film-neon.html"><span class="k">סרט</span><span><b>שיטת הנחש בסגנון ניאון</b> <span class="d">· 1:28 דקות: תזכורת לרעיון כולו.</span></span></a></li>
-    <li><a href="calculus-13-snake-lesson-presentation.html"><span class="k">מצגת</span><span><b>מצגת שיעור: שיטת הנחש</b> <span class="d">· ארבעת השלבים וארבע דוגמאות שנבנות על הלוח.</span></span></a></li>
-    <li><a href="snake-method-04-derivative-presentation.html"><span class="k">מצגת</span><span><b>הפולינום ופונקציית הנגזרת: מקום מול כמות</b> <span class="d">· הנגזרת כשיפוע, והחלפת סימן כהחלפת כיוון.</span></span></a></li>
-    <li><a href="calculus-06-snake-method.html"><span class="k">דף הסבר</span><span><b>שיטת הנחש לחקירת פולינום ושרטוט הגרף</b> <span class="d">· ארבע דוגמאות פתורות ומעבדה לבניית נחש.</span></span></a></li>
-    <li><a href="calculus-11-snake-worksheet.html"><span class="k">דף עבודה</span><span><b>שיטת הנחש, 30 שאלות אמריקאיות</b> <span class="d">· דף אינטראקטיבי לתרגול בסוף השיעור, עם פתרון מפורט לכל שאלה.</span></span></a></li>
+    <li><a href="exponential-01-sim-lesson1.html"><span class="k">מצגת</span><span><b>מצגת: גדילה ודעיכה – מצגת דוגמאות</b> <span class="d">· 4 דוגמאות עם סימולציה.</span></span></a></li>
+    <li><a href="basics-08-exponents-as-repeated-multiplication-presentation.html"><span class="k">מצגת</span><span><b>חזקה היא כפל חוזר: חוקי החזקות מול חוקי הכפל</b> <span class="d">· בונים את החוקים מתוך חוקי הכפל.</span></span></a></li>
+    <li><a href="basics-01-exponent-laws-presentation.html"><span class="k">מצגת</span><span><b>מצגת: חוקי החזקות והשורשים</b> <span class="d">· כל חוק עם המשתנה x, ושורשים.</span></span></a></li>
+    <li><a href="basics-02-exponent-laws-worksheet.html"><span class="k">דף עבודה</span><span><b>חוקי החזקות והשורשים, 30 שאלות אמריקאיות</b> <span class="d">· לתרגול בשיעור, עם פתרון מפורט לכל שאלה.</span></span></a></li>
+    <li><a href="basics-05-exponent-laws-practice.html"><span class="k">דף עבודה</span><span><b>חוקי החזקות, 30 שאלות אמריקאיות ו־30 תרגילי פישוט</b> <span class="d">· תרגול נוסף לאחר השיעור.</span></span></a></li>
   </ul>
 </section>
 

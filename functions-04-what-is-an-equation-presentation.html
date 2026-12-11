@@ -1,17 +1,20 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>מצגת – משוואה ואי־שוויון</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme/math-theme.css">
 <style>
   /* Layout: 1024×768 class presentation, 4th in the functions series. Text sections on the right (the current one large, earlier ones shrink to their title), drawing on the left. */
-  :root{--ink:#2E3A45;--muted:#6B7785;--line:#EADFD0;--bg:#FAF6F0;--blue:#3F5D73;--acc:#E07A5F;--sand:#F3E9DC;--gold:#F2CC8F;--green:#2A7D6A;--red:#C0392B;--purple:#6B21A8}
+  /* colors come from the site theme (theme/math-theme.css); the deck's own names map onto its roles.
+     Drawings: train A / first line = sought (orange), train B / second line = given (blue-teal), ✓ = answer, ✗ = error. */
+  :root{--ink:#1c2633;--muted:#5b6878;--line:#d9dfe6;--bg:#f6f8fa;--blue:var(--accent);--acc:var(--accent);--sand:var(--accent-soft);--gold:#f0a46f;--green:var(--answer);--red:var(--error);--purple:var(--hint);--bar:#1c2633;
+  --page:#f6f7fb;--warm:#f6a331;--card-shadow:0 1px 2px rgba(31,43,91,.06),0 8px 18px -10px rgba(31,43,91,.20)}
   *{box-sizing:border-box}
   html,body{height:100%}
-  body{margin:0;font-family:"Rubik","Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
+  body{margin:0;font-family:var(--f-body);background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
   header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:var(--blue)}
   header h1{font-size:19px;margin:0;font-weight:500;color:#fff}
   header a{color:var(--gold);text-decoration:none;font-size:14px}
@@ -37,7 +40,7 @@
   .set{background:var(--bg);border-radius:8px;padding:6px 12px;margin:6px 0}
   .math{direction:ltr;text-align:left;font-family:"Cambria Math","Times New Roman",serif;font-size:18px;background:var(--bg);border-radius:8px;padding:6px 12px;margin:6px 0}
   .math div{padding:1px 0}
-  .math bdi{font-family:"Rubik","Segoe UI",Arial,sans-serif;font-size:16px}
+  .math bdi{font-family:var(--f-body);font-size:16px}
   ul.why{margin:4px 0;padding-right:20px}
   .ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
   .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
@@ -61,7 +64,7 @@
   @keyframes draw{to{stroke-dashoffset:0}}
   .st{font-size:15px;font-weight:700;color:var(--muted);text-align:center;margin:2px 0 6px}
   svg{display:block;width:100%;height:auto;direction:ltr}
-  svg text{font-family:"Rubik","Segoe UI",Arial,sans-serif}
+  svg text{font-family:var(--f-body)}
   table.tb{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
   table.tb th{background:var(--blue);color:#fff;font-weight:500;padding:5px 8px;text-align:right}
   table.tb td{padding:4px 8px;border-bottom:1px solid #F0E8DC}
@@ -74,7 +77,7 @@
   .flow span{color:var(--acc);font-size:22px}
   .nl{margin:6px 0 12px}
   .nl h4{margin:0 0 2px;font-size:15px;text-align:center;direction:ltr;font-family:"Cambria Math","Times New Roman",serif}
-  .nl h4 small{font-family:"Rubik",Arial,sans-serif;color:var(--green);font-weight:700;margin-left:8px}
+  .nl h4 small{font-family:var(--f-body);color:var(--green);font-weight:700;margin-left:8px}
   .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .mini{background:var(--bg);border-radius:12px;padding:6px;text-align:center;font-size:13px}
   .mini b{display:block;font-size:14px;color:var(--blue)}
@@ -83,11 +86,57 @@
   .mover{animation:trA 6s linear both;animation-delay:var(--d,0s)}
   .pulse{animation:pulse 1.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
   @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.5)}}
+
+  /* ================= site format (theme-02 rules) =================
+     Two sides: text on the right, and on the left no white sheet: a diamond-patterned ground (#F6F7FB) with every drawing,
+     card, number line and table floating above it as its own panel (flat white card, 4px corners, warm yellow-orange bar on
+     the right). Titles in the text font, heavy, with a thin orange underline drawn from the right. Slide dots and an
+     "אנימציה" switch in the bottom bar (off = everything just appears; the setting is shared by all presentations). */
+  body{background:var(--page);font-size:17px}
+  header{background:var(--bar)}
+  header h1{font-family:var(--f-display);font-size:20px;font-weight:700}
+  header a{color:var(--gold);font-weight:600}
+  .wrap{gap:16px;padding:12px 14px}
+  .stage{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='20'%3E%3Cpath d='M0,10 L17.32,0 L34.64,10 L17.32,20 Z' fill='none' stroke='%23E2E7EF'/%3E%3C/svg%3E"),var(--page);box-shadow:none;border-radius:4px;padding:14px;display:flex;flex-direction:column;gap:12px}
+  .stage > *{flex:none;margin:0;background:var(--paper);border-right:4px solid var(--warm);border-radius:4px;box-shadow:var(--card-shadow);padding:10px 12px}
+  .stage > :has(> .st:only-child){background:none;border:0;box-shadow:none;padding:0}
+  .stage .st{display:inline-block;background:var(--paper);color:var(--accent);border-radius:99px;padding:2px 14px;margin:0;font-size:15px;box-shadow:0 1px 2px rgba(31,43,91,.08)}
+  .stage > :has(> .st:only-child){text-align:center}
+  .stage > .grid3{background:none;border:0;box-shadow:none;padding:0}
+  .stage > .grid3 > *{background:var(--paper);border-right:4px solid var(--warm);border-radius:4px;box-shadow:var(--card-shadow);padding:6px}
+  .stage > .grid3 .mini{background:none;padding:0}
+  .stage .card{background:none;border-radius:0;padding:0;margin:0}
+  .stage > :has(> .card.big){background:var(--given-soft);border-right-color:var(--given)}
+  .stage .card.big{background:none}
+  .stage .flow div{background:#f6f8fa;border-radius:4px}
+  .stage .flow span{color:var(--warm)}
+  .stage > table.tb{padding:0;border-collapse:collapse}
+  table.tb th{background:var(--accent)}
+  table.tb td{border-bottom-color:var(--line)}
+  svg text{font-family:var(--f-body)}
+  ol.items > li{border-radius:4px}
+  ol.items > li.cur{border-right:4px solid var(--warm);box-shadow:var(--card-shadow)}
+  ol.items > li:not(.cur){box-shadow:0 1px 2px rgba(31,43,91,.05)}
+  .chip{border-radius:99px;font-weight:600;background:var(--accent-soft)}
+  .def{background:var(--given-soft);border-right:4px solid var(--given);border-radius:4px}
+  .set,.math{background:#f6f8fa;border-radius:4px}
+  ol.items > li.cur h2{font-family:var(--f-display);font-weight:800;font-size:25px;line-height:1.35;margin:6px 0 10px;color:var(--blue);text-shadow:2px 2px 0 rgba(180,86,30,.16)}
+  ol.items > li.cur h2 .ul{background-image:linear-gradient(90deg,#d9864f,var(--sought));background-repeat:no-repeat;
+    background-position:100% 93%;background-size:100% .135em;padding-bottom:.1em;-webkit-box-decoration-break:clone;box-decoration-break:clone;
+    animation:ul .6s cubic-bezier(.3,.7,.2,1) .15s both}
+  @keyframes ul{from{background-size:0 .135em}to{background-size:100% .135em}}
+  .bar{position:relative}
+  .bar button{border-radius:99px;padding:8px 20px;font-weight:600}
+  .dots i{background:var(--line)}
+  .bar .anim{position:absolute;left:16px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;user-select:none}
+  .bar .anim input{width:17px;height:17px;margin:0;accent-color:var(--accent);cursor:pointer}
+  body.no-anim :not([data-anim-solution]):not([data-anim-solution] *),body.no-anim :not([data-anim-solution]):not([data-anim-solution] *)::before,
+  body.no-anim :not([data-anim-solution]):not([data-anim-solution] *)::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}
 </style>
 </head>
 <body>
 <header>
-  <h1>⚖️ משוואה ואי־שוויון: תנאים שנותנים מידע אמיתי</h1>
+  <h1>משוואה ואי־שוויון: תנאים שנותנים מידע אמיתי</h1>
   <a href="index.html#functions">→ למהי פונקציה</a>
 </header>
 <div class="wrap">
@@ -100,12 +149,13 @@
   <div class="dots" id="dots"></div>
   <span id="cnt"></span>
   <button id="next" class="main">הבא ←</button>
+  <label class="anim" title="כשלא מסומן, הטקסט והציורים מופיעים בלי תנועה (פתרון מונפש תמיד מונפש)"><input type="checkbox" id="animToggle" checked> אנימציה</label>
 </div>
 <script>
 /* ================= helpers ================= */
 const B=x=>`<bdi>${x}</bdi>`;
 const A=(d,html,tag='div',cls='')=>`<${tag} class="a ${cls}" style="--d:${d}s">${html}</${tag}>`;
-const OK='#2A7D6A', BAD='#C0392B';
+const OK='#2C7A4B', BAD='#B02A41';
 const fmt=v=>String(Math.round(v*100)/100);
 
 /* Coordinate plane: o = {x0,x1,y0,y1,W,H,step,lab,xl,yl}. Returns {X,Y,open,close,sx,sy}. */
@@ -114,14 +164,14 @@ function plane(o){
   const X=x=>p+(x-o.x0)*sx, Y=y=>H-p-(y-o.y0)*sy;
   const st=o.step||1, lab=o.lab||1, stx=o.stepX||st, sty=o.stepY||st, lbx=o.labX||lab, lby=o.labY||lab, nf=v=>Number(v).toLocaleString('en-US');
   let g=`<svg viewBox="0 0 ${W} ${H}"><defs><clipPath id="clip${o.id||''}"><rect x="${p}" y="${p}" width="${W-2*p}" height="${H-2*p}"/></clipPath>
-    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2E3A45"/></marker></defs>`;
-  for(let x=Math.ceil(o.x0/stx)*stx;x<=o.x1;x+=stx) g+=`<line x1="${X(x)}" y1="${Y(o.y0)}" x2="${X(x)}" y2="${Y(o.y1)}" stroke="#EFE7DB"/>`;
-  for(let y=Math.ceil(o.y0/sty)*sty;y<=o.y1;y+=sty) g+=`<line x1="${X(o.x0)}" y1="${Y(y)}" x2="${X(o.x1)}" y2="${Y(y)}" stroke="#EFE7DB"/>`;
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1C2633"/></marker></defs>`;
+  for(let x=Math.ceil(o.x0/stx)*stx;x<=o.x1;x+=stx) g+=`<line x1="${X(x)}" y1="${Y(o.y0)}" x2="${X(x)}" y2="${Y(o.y1)}" stroke="#E6EAEF"/>`;
+  for(let y=Math.ceil(o.y0/sty)*sty;y<=o.y1;y+=sty) g+=`<line x1="${X(o.x0)}" y1="${Y(y)}" x2="${X(o.x1)}" y2="${Y(y)}" stroke="#E6EAEF"/>`;
   const ax=Math.max(o.y0,Math.min(0,o.y1)), ay=Math.max(o.x0,Math.min(0,o.x1));
-  g+=`<line x1="${X(o.x0)}" y1="${Y(ax)}" x2="${X(o.x1)+8}" y2="${Y(ax)}" stroke="#2E3A45" stroke-width="1.6" marker-end="url(#ar)"/>
-      <line x1="${X(ay)}" y1="${Y(o.y0)}" x2="${X(ay)}" y2="${Y(o.y1)-8}" stroke="#2E3A45" stroke-width="1.6" marker-end="url(#ar)"/>`;
-  for(let x=Math.ceil(o.x0/lbx)*lbx;x<=o.x1;x+=lbx) if(x!==ay) g+=`<text x="${X(x)}" y="${Y(ax)+15}" font-size="11" text-anchor="middle" fill="#6B7785">${nf(x)}</text>`;
-  for(let y=Math.ceil(o.y0/lby)*lby;y<=o.y1;y+=lby) if(y!==ax) g+=`<text x="${X(ay)-6}" y="${Y(y)+4}" font-size="11" text-anchor="end" fill="#6B7785">${nf(y)}</text>`;
+  g+=`<line x1="${X(o.x0)}" y1="${Y(ax)}" x2="${X(o.x1)+8}" y2="${Y(ax)}" stroke="#1C2633" stroke-width="1.6" marker-end="url(#ar)"/>
+      <line x1="${X(ay)}" y1="${Y(o.y0)}" x2="${X(ay)}" y2="${Y(o.y1)-8}" stroke="#1C2633" stroke-width="1.6" marker-end="url(#ar)"/>`;
+  for(let x=Math.ceil(o.x0/lbx)*lbx;x<=o.x1;x+=lbx) if(x!==ay) g+=`<text x="${X(x)}" y="${Y(ax)+15}" font-size="11" text-anchor="middle" fill="#5B6878">${nf(x)}</text>`;
+  for(let y=Math.ceil(o.y0/lby)*lby;y<=o.y1;y+=lby) if(y!==ax) g+=`<text x="${X(ay)-6}" y="${Y(y)+4}" font-size="11" text-anchor="end" fill="#5B6878">${nf(y)}</text>`;
   g+=`<text x="${X(o.x1)+2}" y="${Y(ax)-8}" font-size="14" font-weight="700" text-anchor="end">${o.xl||'x'}</text><text x="${X(ay)+8}" y="${Y(o.y1)+4}" font-size="14" font-weight="700">${o.yl||'y'}</text>`;
   return {X,Y,sx,sy,open:g,close:'</svg>',clip:`clip-path="url(#clip${o.id||''})"`};
 }
@@ -135,8 +185,8 @@ const label=(P,x,y,t,col,d,anchor='start',size=14)=>`<text class="a" style="--d:
 /* number line from a to b with solution points */
 function numLine(title,a,b,sols,note,d,step=1){
   const W=470,H=58,p=24, X=v=>p+(v-a)/(b-a)*(W-2*p);
-  let s=`<svg viewBox="0 0 ${W} ${H}"><line x1="${p-10}" y1="28" x2="${W-p+10}" y2="28" stroke="#2E3A45" stroke-width="1.6"/>`;
-  for(let v=a;v<=b;v+=step) s+=`<line x1="${X(v)}" y1="23" x2="${X(v)}" y2="33" stroke="#2E3A45"/><text x="${X(v)}" y="50" font-size="11" text-anchor="middle" fill="#6B7785">${v}</text>`;
+  let s=`<svg viewBox="0 0 ${W} ${H}"><line x1="${p-10}" y1="28" x2="${W-p+10}" y2="28" stroke="#1C2633" stroke-width="1.6"/>`;
+  for(let v=a;v<=b;v+=step) s+=`<line x1="${X(v)}" y1="23" x2="${X(v)}" y2="33" stroke="#1C2633"/><text x="${X(v)}" y="50" font-size="11" text-anchor="middle" fill="#5B6878">${v}</text>`;
   sols.forEach((v,i)=>{ s+=`<circle class="a" style="--d:${d+.3+i*.12}s" cx="${X(v)}" cy="28" r="7" fill="${OK}"/>`; });
   return A(d,`<h4>${title}<small>${note}</small></h4>`+s+'</svg>','div','nl');
 }
@@ -145,7 +195,7 @@ function numLine(title,a,b,sols,note,d,step=1){
 const TR={x0:0,x1:40,y0:0,y1:35,step:5,lab:5,xl:'x (דק׳)',yl:'y (ק״מ)'};
 const fA=x=>x, fB=x=>32-0.6*x;
 function trainPlane(id){ const P=plane({...TR,id,H:400}); let g=P.open;
-  [['נתניה',0],['הרצליה',19],['תל אביב',32]].forEach(([n,y])=>{ g+=`<line x1="${P.X(0)}" y1="${P.Y(y)}" x2="${P.X(40)}" y2="${P.Y(y)}" stroke="#D8CFC2" stroke-dasharray="4 4"/><text x="${P.X(40)-2}" y="${P.Y(y)-4}" font-size="11" text-anchor="end" fill="#8A5A2B">${n}</text>`; });
+  [['נתניה',0],['הרצליה',19],['תל אביב',32]].forEach(([n,y])=>{ g+=`<line x1="${P.X(0)}" y1="${P.Y(y)}" x2="${P.X(40)}" y2="${P.Y(y)}" stroke="#D9DFE6" stroke-dasharray="4 4"/><text x="${P.X(40)-2}" y="${P.Y(y)-4}" font-size="11" text-anchor="end" fill="#8A5A2B">${n}</text>`; });
   return {P,g}; }
 const mover=(P,f,col,d,emoji='🚆')=>`<g class="mover" style="--d:${d}s;--x0:${P.X(0)}px;--y0:${P.Y(f(0))}px;--x1:${P.X(40)}px;--y1:${P.Y(f(40))}px"><circle r="9" fill="${col}"/><text y="4" font-size="11" text-anchor="middle">${emoji}</text></g>`;
 const hm=x=>{const m=450+x;return `${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;};
@@ -160,10 +210,10 @@ const STEPS=[
   scene:()=>A(.1,`<div class="card big">⚖️ משוואה = תנאי</div>`)
    +A(.6,`<div class="flow"><div><b>📝</b>תנאי</div><span>←</span><div><b>🔢</b>מציבים ערך</div><span>←</span><div><b><span style="color:${OK}">✓</span> / <span style="color:${BAD}">✗</span></b>מקיים?</div><span>←</span><div><b>💡</b>מידע אמיתי</div></div>`)
    +A(1.4,`<div class="card">שני הצדדים של סימן השוויון הם כמו שתי כפות של מאזניים.<br>ערך מקיים את המשוואה כשהמאזניים <b>מאוזנים</b>.</div>`)
-   +A(2,`<svg viewBox="0 0 470 150"><line x1="235" y1="30" x2="235" y2="135" stroke="#3F5D73" stroke-width="6"/><rect x="185" y="132" width="100" height="10" rx="4" fill="#3F5D73"/>
-      <line x1="95" y1="45" x2="375" y2="45" stroke="#3F5D73" stroke-width="6" stroke-linecap="round"/>
-      <path d="M95 45 L65 95 H125 Z" fill="none" stroke="#6B7785"/><path d="M375 45 L345 95 H405 Z" fill="none" stroke="#6B7785"/>
-      <rect x="60" y="95" width="70" height="10" rx="3" fill="#E07A5F"/><rect x="340" y="95" width="70" height="10" rx="3" fill="#E07A5F"/>
+   +A(2,`<svg viewBox="0 0 470 150"><line x1="235" y1="30" x2="235" y2="135" stroke="#1F6F8B" stroke-width="6"/><rect x="185" y="132" width="100" height="10" rx="4" fill="#1F6F8B"/>
+      <line x1="95" y1="45" x2="375" y2="45" stroke="#1F6F8B" stroke-width="6" stroke-linecap="round"/>
+      <path d="M95 45 L65 95 H125 Z" fill="none" stroke="#5B6878"/><path d="M375 45 L345 95 H405 Z" fill="none" stroke="#5B6878"/>
+      <rect x="60" y="95" width="70" height="10" rx="3" fill="#B4561E"/><rect x="340" y="95" width="70" height="10" rx="3" fill="#B4561E"/>
       <text x="95" y="128" font-size="16" text-anchor="middle">צד שמאל</text><text x="375" y="128" font-size="16" text-anchor="middle">צד ימין</text>
       <text x="235" y="22" font-size="22" text-anchor="middle" font-weight="700">=</text></svg>`)},
 
@@ -220,7 +270,7 @@ const STEPS=[
    <div class="math"><div>10 = 10 ✓</div></div>
    כלומר ב־<span class="ltr">7:40</span> רכבת א נמצאת 10 ק״מ מנתניה.`,
   scene:()=>{const {P,g}=trainPlane('c');
-   return A(0,`<div class="st">רכבת א: y = x</div>`)+g+lineY(P,TR,1,0,'#E07A5F',.3)+label(P,30,33.5,'רכבת א',' #E07A5F',1.2,'end')+mover(P,fA,'#E07A5F',.6)+tpt(P,10,10,1,1.6,8,-8)+P.close;}},
+   return A(0,`<div class="st">רכבת א: y = x</div>`)+g+lineY(P,TR,1,0,'#B4561E',.3)+label(P,30,33.5,'רכבת א',' #B4561E',1.2,'end')+mover(P,fA,'#B4561E',.6)+tpt(P,10,10,1,1.6,8,-8)+P.close;}},
 
  {tag:'רכבות',title:'רכבת ב על הגרף',
   body:()=>`רכבת ב יוצאת מתל אביב (32 ק״מ מנתניה) גם היא ב־<span class="ltr">7:30</span>, ונוסעת צפונה – 0.6 ק״מ בדקה.<br>
@@ -230,7 +280,7 @@ const STEPS=[
    <div class="math"><div>32 − 0.6·30 = 32 − 18 = 14 ✓</div></div>
    כלומר ב־<span class="ltr">8:00</span> רכבת ב נמצאת 14 ק״מ מנתניה.`,
   scene:()=>{const {P,g}=trainPlane('d');
-   return A(0,`<div class="st">רכבת ב: y = 32 − 0.6x</div>`)+g+lineY(P,TR,-0.6,32,'#3F5D73',.3)+label(P,3,30,'רכבת ב','#3F5D73',1.2,'start')+mover(P,fB,'#3F5D73',.6)+tpt(P,30,14,1,1.6,-8,-10,'end')+P.close;}},
+   return A(0,`<div class="st">רכבת ב: y = 32 − 0.6x</div>`)+g+lineY(P,TR,-0.6,32,'#1F6F8B',.3)+label(P,3,30,'רכבת ב','#1F6F8B',1.2,'start')+mover(P,fB,'#1F6F8B',.6)+tpt(P,30,14,1,1.6,-8,-10,'end')+P.close;}},
 
  {tag:'מערכת',title:'מערכת משוואות: מתי ואיפה הרכבות חולפות זו מול זו?',
   body:()=>`כל רכבת נוסעת במסילה משלה. מתי ואיפה הן חולפות זו מול זו?<br>
@@ -240,9 +290,9 @@ const STEPS=[
    <div class="math"><div>(10, 10): ✓ ${B('רכבת א')} · ✗ ${B('רכבת ב')}</div><div>(30, 14): ✗ ${B('רכבת א')} · ✓ ${B('רכבת ב')}</div><div>(20, 20): ✓ ${B('רכבת א')} · ✓ ${B('רכבת ב')}</div></div>
    רק נקודת החיתוך מקיימת את <b>שתי</b> המשוואות. היא ה״אמת״ שחיפשנו: המקום והזמן שבהם הרכבות חולפות זו מול זו.`,
   scene:()=>{const {P,g}=trainPlane('e');
-   return A(0,`<div class="st">שתי הרכבות על אותו גרף</div>`)+g+lineY(P,TR,1,0,'#E07A5F',.2)+lineY(P,TR,-0.6,32,'#3F5D73',.5)
-    +label(P,30,33.5,'רכבת א','#E07A5F',1,'end')+label(P,3,30,'רכבת ב','#3F5D73',1,'start')
-    +mover(P,fA,'#E07A5F',.8)+mover(P,fB,'#3F5D73',.8)
+   return A(0,`<div class="st">שתי הרכבות על אותו גרף</div>`)+g+lineY(P,TR,1,0,'#B4561E',.2)+lineY(P,TR,-0.6,32,'#1F6F8B',.5)
+    +label(P,30,33.5,'רכבת א','#B4561E',1,'end')+label(P,3,30,'רכבת ב','#1F6F8B',1,'start')
+    +mover(P,fA,'#B4561E',.8)+mover(P,fB,'#1F6F8B',.8)
     +tpt(P,10,10,0,4,8,14)+tpt(P,30,14,0,4.4,-8,16,'end')
     +`<g class="a" style="--d:5.2s"><circle class="pulse" cx="${P.X(20)}" cy="${P.Y(20)}" r="9" fill="${OK}" stroke="#fff" stroke-width="2"/></g>`
     +label(P,20,23.5,'(20, 20) ✓ ✓',OK,5.4,'middle',15)+P.close;}},
@@ -256,7 +306,7 @@ const STEPS=[
    <div class="math"><div>32 − 0.6·20 = 32 − 12 = 20 ✓</div></div>
    💡 <b>המידע האמיתי:</b> הרכבות חולפות זו מול זו ב־<span class="ltr">7:50</span>, 20 ק״מ מנתניה – קצת אחרי הרצליה.`,
   scene:()=>{const {P,g}=trainPlane('f');
-   return A(0,`<div class="st">נקודת החיתוך = הפתרון של המערכת</div>`)+g+lineY(P,TR,1,0,'#E07A5F',.1)+lineY(P,TR,-0.6,32,'#3F5D73',.1)
+   return A(0,`<div class="st">נקודת החיתוך = הפתרון של המערכת</div>`)+g+lineY(P,TR,1,0,'#B4561E',.1)+lineY(P,TR,-0.6,32,'#1F6F8B',.1)
     +`<line class="draw" pathLength="1" style="--d:.8s" x1="${P.X(20)}" y1="${P.Y(20)}" x2="${P.X(20)}" y2="${P.Y(0)}" stroke="${OK}" stroke-width="2" stroke-dasharray="1"/>`
     +`<line class="draw" pathLength="1" style="--d:1.2s" x1="${P.X(20)}" y1="${P.Y(20)}" x2="${P.X(0)}" y2="${P.Y(20)}" stroke="${OK}" stroke-width="2"/>`
     +label(P,20,-2.6,'x = 20 → 7:50',OK,1.6,'middle',13)+label(P,1,21.2,'y = 20',OK,1.8,'start',13)
@@ -270,9 +320,9 @@ const STEPS=[
    גם כאן: קבוצת הפתרונות היא המידע האמיתי.`,
   scene:()=>{const mk=(id,lines,pt,title,sub,d)=>{const o={x0:0,x1:40,y0:0,y1:35,id,W:200,H:200,step:10,lab:10,xl:'',yl:''}, P=plane(o);
      return A(d,`<b>${title}</b>`+P.open+lines.map(([m,c,col,w],i)=>lineY(P,o,m,c,col,d+.2+i*.4,w||3)).join('')+(pt?`<circle class="a" style="--d:${d+1}s" cx="${P.X(pt[0])}" cy="${P.Y(pt[1])}" r="6" fill="${OK}"/>`:'')+P.close+sub,'div','mini');};
-   return `<div class="grid3">`+mk('g1',[[1,0,'#E07A5F'],[-0.6,32,'#3F5D73']],[20,20],'נקודה אחת','{ (20, 20) }',.1)
-     +mk('g2',[[1,0,'#E07A5F'],[1,-10,'#6B21A8']],null,'אף נקודה','∅ – מקבילים',.8)
-     +mk('g3',[[1,0,'#E07A5F',7],[1,0,'#2A7D6A',2.5]],null,'אינסוף נקודות','כל הקו',1.5)+`</div>`
+   return `<div class="grid3">`+mk('g1',[[1,0,'#B4561E'],[-0.6,32,'#1F6F8B']],[20,20],'נקודה אחת','{ (20, 20) }',.1)
+     +mk('g2',[[1,0,'#B4561E'],[1,-10,'#6B4FA0']],null,'אף נקודה','∅ – מקבילים',.8)
+     +mk('g3',[[1,0,'#B4561E',7],[1,0,'#2C7A4B',2.5]],null,'אינסוף נקודות','כל הקו',1.5)+`</div>`
      +A(2.4,`<div class="card" style="margin-top:12px">${B('')}כמה נקודות משותפות יש לשני הקווים = כמה פתרונות יש למערכת.</div>`);}},
 
  {tag:'לא רק קווים',title:'שני מאגרי מים: מתי תהיה בהם אותה כמות?',
@@ -287,9 +337,9 @@ const STEPS=[
   scene:()=>{const o={x0:0,x1:5.5,y0:0,y1:17000,id:'w',stepX:1,stepY:2000,labX:1,labY:4000,xl:'t (חודשים)',yl:'מ״ק',pad:50}, P=plane({...o,H:420});
    const curve=(f,col,d)=>{let pts=[];for(let t=0;t<=5.5001;t+=0.05)pts.push(`${P.X(t)},${P.Y(f(t))}`);return `<polyline ${P.clip} class="draw" pathLength="1" style="--d:${d}s" points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="3.5"/>`;};
    const fA=t=>2000*1.5**t, fB=t=>16000*0.75**t;
-   let g=P.open+curve(fA,'#E07A5F',.3)+curve(fB,'#3F5D73',.8)
-     +label(P,4.6,15500,'A(t) – מאגר א׳','#E07A5F',1.6,'end',14)+label(P,0.15,15200,'B(t) – מאגר ב׳','#3F5D73',1.8,'start',14);
-   [0,1,2,4,5].forEach((t,i)=>{ g+=dot(P,t,fA(t),2.2+i*.15,'#E07A5F',4)+dot(P,t,fB(t),2.2+i*.15,'#3F5D73',4); });
+   let g=P.open+curve(fA,'#B4561E',.3)+curve(fB,'#1F6F8B',.8)
+     +label(P,4.6,15500,'A(t) – מאגר א׳','#B4561E',1.6,'end',14)+label(P,0.15,15200,'B(t) – מאגר ב׳','#1F6F8B',1.8,'start',14);
+   [0,1,2,4,5].forEach((t,i)=>{ g+=dot(P,t,fA(t),2.2+i*.15,'#B4561E',4)+dot(P,t,fB(t),2.2+i*.15,'#1F6F8B',4); });
    g+=`<line class="draw" pathLength="1" style="--d:3.2s" x1="${P.X(3)}" y1="${P.Y(6750)}" x2="${P.X(3)}" y2="${P.Y(0)}" stroke="${OK}" stroke-width="2"/>`
      +`<g class="a" style="--d:3.6s"><circle class="pulse" cx="${P.X(3)}" cy="${P.Y(6750)}" r="9" fill="${OK}" stroke="#fff" stroke-width="2"/></g>`
      +label(P,3.15,7700,'(3, 6,750) ✓',OK,3.8,'start',15);
@@ -320,7 +370,7 @@ const STEPS=[
    <div class="math"><div>(3, 4): 9 + 16 = 25 ✓</div><div>(−5, 0): 25 + 0 = 25 ✓</div><div>(0, −5): 0 + 25 = 25 ✓</div><div>(4, 4): 16 + 16 = 32 ≠ 25 ✗</div><div>(2, 1): 4 + 1 = 5 ≠ 25 ✗</div></div>`,
   scene:()=>{const o={x0:-7,x1:7,y0:-6.5,y1:6.5,id:'h',lab:1}, P=plane({...o,H:440});
    return A(0,`<div class="st" style="direction:ltr">x² + y² = 25</div>`)+P.open
-    +`<circle cx="${P.X(0)}" cy="${P.Y(0)}" r="5" fill="#3F5D73"/>`+label(P,0.2,-0.7,'C','#3F5D73',0,'start',14)
+    +`<circle cx="${P.X(0)}" cy="${P.Y(0)}" r="5" fill="#1F6F8B"/>`+label(P,0.2,-0.7,'C','#1F6F8B',0,'start',14)
     +[[3,4,1,-10,-8,'end'],[-5,0,1,-10,-8,'end'],[0,-5,1,10,4,'start'],[4,4,0,10,-8,'start'],[2,1,0,10,4,'start']].map(([x,y,ok,dx,dy,an],i)=>tpt(P,x,y,ok,.4+i*.55,dx,dy,an)).join('')+P.close;}},
 
  {tag:'מעגל',title:'כל הפתרונות יחד: מעגל',
@@ -329,11 +379,11 @@ const STEPS=[
    💡 <b>המידע האמיתי:</b> זה גבול הקליטה של האנטנה.<br>
    הנקודות האדומות לא על המעגל: <span class="ltr">(2, 1)</span> בתוך המעגל (שם יש קליטה), ו־<span class="ltr">(4, 4)</span> מחוץ למעגל (שם אין קליטה).`,
   scene:()=>{const o={x0:-7,x1:7,y0:-6.5,y1:6.5,id:'i',lab:1}, P=plane({...o,H:440}); let g=P.open;
-   g+=`<circle cx="${P.X(0)}" cy="${P.Y(0)}" r="${5*P.sx}" fill="#E3F0EA" class="a" style="--d:2.6s"/>`;
+   g+=`<circle cx="${P.X(0)}" cy="${P.Y(0)}" r="${5*P.sx}" fill="#E3F0F5" class="a" style="--d:2.6s"/>`;
    for(let k=0;k<36;k++){const a=k*Math.PI/18; g+=dot(P,5*Math.cos(a),5*Math.sin(a),.2+k*.05);}
    g+=`<circle class="draw" pathLength="1" style="--d:2s" cx="${P.X(0)}" cy="${P.Y(0)}" r="${5*P.sx}" fill="none" stroke="${OK}" stroke-width="4"/>`;
-   g+=`<circle cx="${P.X(0)}" cy="${P.Y(0)}" r="5" fill="#3F5D73"/>`+label(P,0.2,-0.7,'C 📡','#3F5D73',0,'start',14);
-   g+=`<line class="a" style="--d:2.8s" x1="${P.X(0)}" y1="${P.Y(0)}" x2="${P.X(3)}" y2="${P.Y(4)}" stroke="#3F5D73" stroke-width="2" stroke-dasharray="5 4"/>`+label(P,1.1,2.4,'R = 5','#3F5D73',2.8,'end',13);
+   g+=`<circle cx="${P.X(0)}" cy="${P.Y(0)}" r="5" fill="#1F6F8B"/>`+label(P,0.2,-0.7,'C 📡','#1F6F8B',0,'start',14);
+   g+=`<line class="a" style="--d:2.8s" x1="${P.X(0)}" y1="${P.Y(0)}" x2="${P.X(3)}" y2="${P.Y(4)}" stroke="#1F6F8B" stroke-width="2" stroke-dasharray="5 4"/>`+label(P,1.1,2.4,'R = 5','#1F6F8B',2.8,'end',13);
    g+=tpt(P,2,1,0,3.2,8,14)+tpt(P,4,4,0,3.4,8,-8);
    return A(0,`<div class="st">כל הנקודות הירוקות יחד יוצרות מעגל</div>`)+g+P.close;}},
 
@@ -348,9 +398,9 @@ const STEPS=[
    for(let k=0;k<36;k++){const a=k*Math.PI/18; g+=dot(P,5*Math.cos(a),3*Math.sin(a),.2+k*.05);}
    g+=`<ellipse class="draw" pathLength="1" style="--d:2s" cx="${P.X(0)}" cy="${P.Y(0)}" rx="${5*P.sx}" ry="${3*P.sy}" fill="none" stroke="${OK}" stroke-width="4"/>`;
    [[-4,'F₁'],[4,'F₂']].forEach(([x,n])=>{ g+=`<rect x="${P.X(x)-6}" y="${P.Y(0)-6}" width="12" height="12" fill="#8A5A2B"/>`+label(P,x,-0.8,n,'#8A5A2B',0,'middle',13); });
-   g+=`<g class="a" style="--d:2.8s"><line x1="${P.X(-4)}" y1="${P.Y(0)}" x2="${P.X(4)}" y2="${P.Y(1.8)}" stroke="#E07A5F" stroke-width="2"/><line x1="${P.X(4)}" y1="${P.Y(0)}" x2="${P.X(4)}" y2="${P.Y(1.8)}" stroke="#E07A5F" stroke-width="2"/></g>`
-     +label(P,-1,1.4,'8.2','#E07A5F',2.9,'middle',13)+label(P,4.2,0.7,'1.8','#E07A5F',2.9,'start',13)
-     +label(P,0,-3.9,'8.2 + 1.8 = 10','#E07A5F',3.1,'middle',14);
+   g+=`<g class="a" style="--d:2.8s"><line x1="${P.X(-4)}" y1="${P.Y(0)}" x2="${P.X(4)}" y2="${P.Y(1.8)}" stroke="#B4561E" stroke-width="2"/><line x1="${P.X(4)}" y1="${P.Y(0)}" x2="${P.X(4)}" y2="${P.Y(1.8)}" stroke="#B4561E" stroke-width="2"/></g>`
+     +label(P,-1,1.4,'8.2','#B4561E',2.9,'middle',13)+label(P,4.2,0.7,'1.8','#B4561E',2.9,'start',13)
+     +label(P,0,-3.9,'8.2 + 1.8 = 10','#B4561E',3.1,'middle',14);
    g+=tpt(P,4,1.8,1,3.4,8,-8)+tpt(P,3,3,0,3.7,8,-8)+tpt(P,0,3,1,3.9,-8,-8,'end');
    return A(0,`<div class="st" style="direction:ltr">x²/25 + y²/9 = 1</div>`)+g+P.close
      +A(4.2,`<div class="card" style="font-size:15px">💡 <b>המידע האמיתי:</b> אלה כל המקומות שהכבל יכול להגיע אליהם כשהוא מתוח.</div>`);}},
@@ -364,15 +414,15 @@ const STEPS=[
    ההבדל: למשוואה יש בדרך כלל מעט פתרונות. לאי־שוויון יש <b>תחום שלם</b> של פתרונות – כל מספר נוסעים מ־0 עד 40.<br>
    מגבלה כזאת נקראת <b>אילוץ</b> (Constraint): היא קובעת מה מותר בתכנון.`,
   scene:()=>{const W=470,H=120,p=26,X=v=>p+v/50*(W-2*p);
-   let g=`<svg viewBox="0 0 ${W} ${H}"><line x1="${p-10}" y1="55" x2="${W-p+10}" y2="55" stroke="#2E3A45" stroke-width="1.6"/>`;
-   for(let v=0;v<=50;v+=5) g+=`<line x1="${X(v)}" y1="50" x2="${X(v)}" y2="60" stroke="#2E3A45"/><text x="${X(v)}" y="78" font-size="12" text-anchor="middle" fill="#6B7785">${v}</text>`;
+   let g=`<svg viewBox="0 0 ${W} ${H}"><line x1="${p-10}" y1="55" x2="${W-p+10}" y2="55" stroke="#1C2633" stroke-width="1.6"/>`;
+   for(let v=0;v<=50;v+=5) g+=`<line x1="${X(v)}" y1="50" x2="${X(v)}" y2="60" stroke="#1C2633"/><text x="${X(v)}" y="78" font-size="12" text-anchor="middle" fill="#5B6878">${v}</text>`;
    g+=`<line class="draw" pathLength="1" style="--d:.4s" x1="${X(0)}" y1="55" x2="${X(40)}" y2="55" stroke="${OK}" stroke-width="9" stroke-linecap="round"/>`
      +`<circle class="a" style="--d:1.8s" cx="${X(40)}" cy="55" r="8" fill="${OK}"/><circle class="a" style="--d:1.8s" cx="${X(0)}" cy="55" r="8" fill="${OK}"/>`
      +[[35,1],[40,1],[45,0]].map(([v,ok],i)=>`<g class="a" style="--d:${2.2+i*.5}s"><text x="${X(v)}" y="${v===40?18:32}" font-size="15" font-weight="700" text-anchor="middle" fill="${ok?OK:BAD}">${v} ${ok?'✓':'✗'}</text><line x1="${X(v)}" y1="37" x2="${X(v)}" y2="48" stroke="${ok?OK:BAD}" stroke-width="2"/></g>`).join('')
      +`<text class="a" style="--d:3.8s" x="${X(20)}" y="104" font-size="14" text-anchor="middle" font-weight="700" fill="${OK}">{ 0, 1, 2, …, 40 }</text></svg>`;
-   const car='<span style="display:inline-block;width:46px;height:24px;background:#E07A5F;border-radius:5px;margin:2px"></span>';
+   const car='<span style="display:inline-block;width:46px;height:24px;background:#B4561E;border-radius:5px;margin:2px"></span>';
    return A(.1,`<div class="st" style="direction:ltr">n ≤ 40</div>`)+g
-    +A(4.2,`<div class="card" style="text-align:center">🚆${car.repeat(5)}<span style="display:inline-block;width:46px;height:24px;border:2px dashed #C0392B;border-radius:5px;margin:2px"></span><br><small>5 קרונות מותרים · הקרון השישי לא נכנס לרציף</small></div>`);}},
+    +A(4.2,`<div class="card" style="text-align:center">🚆${car.repeat(5)}<span style="display:inline-block;width:46px;height:24px;border:2px dashed #B02A41;border-radius:5px;margin:2px"></span><br><small>5 קרונות מותרים · הקרון השישי לא נכנס לרציף</small></div>`);}},
 
  {tag:'אי־שוויון',title:'אילוצים בשני נעלמים: איך מחלקים את משתתפי הכנס?',
   body:()=>`במצגת הקודמת 63 נוסעים היו צריכים לנסוע ברכבת 2 וברכבת התגבור 2א.<br>
@@ -383,11 +433,11 @@ const STEPS=[
    <div class="math"><div>(31, 32): ✓ ✓ ✓</div><div>(50, 13): 50 ≤ 40 ✗</div><div>(20, 43): 43 ≤ 40 ✗</div></div>
    💡 כל חלוקה על הקטע הירוק מתאימה – והחלוקה שבחרנו (31 ו־32) היא אחת מהן.`,
   scene:()=>{const o={x0:0,x1:65,y0:0,y1:65,id:'k',step:5,lab:10,xl:'x (2א)',yl:'y (2)'}, P=plane({...o,H:440}); let g=P.open;
-   g+=`<rect class="a" style="--d:.2s" x="${P.X(0)}" y="${P.Y(40)}" width="${40*P.sx}" height="${40*P.sy}" fill="#E3F0EA"/>`;
+   g+=`<rect class="a" style="--d:.2s" x="${P.X(0)}" y="${P.Y(40)}" width="${40*P.sx}" height="${40*P.sy}" fill="#E3F0F5"/>`;
    g+=`<line class="draw" pathLength="1" style="--d:.4s" x1="${P.X(40)}" y1="${P.Y(0)}" x2="${P.X(40)}" y2="${P.Y(65)}" stroke="${BAD}" stroke-width="2.5" stroke-dasharray="1"/>`
      +`<line class="draw" pathLength="1" style="--d:.6s" x1="${P.X(0)}" y1="${P.Y(40)}" x2="${P.X(65)}" y2="${P.Y(40)}" stroke="${BAD}" stroke-width="2.5"/>`
      +label(P,41,62,'x ≤ 40',BAD,1,'start',14)+label(P,60,41.5,'y ≤ 40',BAD,1,'end',14);
-   g+=lineY(P,o,-1,63,'#3F5D73',1.4,2.5)+label(P,6,61,'x + y = 63','#3F5D73',2,'start',14);
+   g+=lineY(P,o,-1,63,'#1F6F8B',1.4,2.5)+label(P,6,61,'x + y = 63','#1F6F8B',2,'start',14);
    g+=`<line class="draw" pathLength="1" style="--d:2.4s" x1="${P.X(23)}" y1="${P.Y(40)}" x2="${P.X(40)}" y2="${P.Y(23)}" stroke="${OK}" stroke-width="9" stroke-linecap="round"/>`;
    g+=tpt(P,31,32,1,3.2,8,-8)+tpt(P,50,13,0,3.6,8,-8)+tpt(P,20,43,0,4,-8,-8,'end');
    return A(0,`<div class="st">האזור המותר והקו של ״כולם נוסעים״</div>`)+g+P.close;}},
@@ -400,9 +450,9 @@ const STEPS=[
    קבוצת הפתרונות של אי־השוויון היא <b>כל העיגול</b> – הגבול והפנים שלו.<br>
    💡 המשוואה נותנת קו, ואי־השוויון נותן אזור.`,
   scene:()=>{const o={x0:-7,x1:7,y0:-6.5,y1:6.5,id:'l',lab:1}, P=plane({...o,H:440}); let g=P.open;
-   g+=`<circle class="a" style="--d:.3s" cx="${P.X(0)}" cy="${P.Y(0)}" r="${5*P.sx}" fill="#BFE0D2"/>`;
+   g+=`<circle class="a" style="--d:.3s" cx="${P.X(0)}" cy="${P.Y(0)}" r="${5*P.sx}" fill="#C9E2EC"/>`;
    g+=`<circle class="draw" pathLength="1" style="--d:.6s" cx="${P.X(0)}" cy="${P.Y(0)}" r="${5*P.sx}" fill="none" stroke="${OK}" stroke-width="4"/>`;
-   g+=`<circle cx="${P.X(0)}" cy="${P.Y(0)}" r="5" fill="#3F5D73"/>`+label(P,0.2,-0.7,'C 📡','#3F5D73',0,'start',14);
+   g+=`<circle cx="${P.X(0)}" cy="${P.Y(0)}" r="5" fill="#1F6F8B"/>`+label(P,0.2,-0.7,'C 📡','#1F6F8B',0,'start',14);
    g+=label(P,0,5.6,'x² + y² ≤ 25',OK,1.6,'middle',15);
    g+=tpt(P,2,1,1,2,8,-8)+tpt(P,-3,-2,1,2.4,-8,-8,'end')+tpt(P,4,4,0,2.8,8,-8)+tpt(P,5,-4,0,3.2,8,14);
    return A(0,`<div class="st">כל העיגול: יש קליטה</div>`)+g+P.close;}},
@@ -425,7 +475,7 @@ let cur=0, shown=-1;
 function render(isNew){
   items.innerHTML=STEPS.slice(0,shown+1).map((s,i)=>
     `<li data-i="${i}" class="${i===cur?'cur':''} ${i>cur?'ahead':''} ${isNew&&i===shown?'new':''}">
-      <span class="chip">${s.tag}</span><h2>${s.title}</h2><div class="body">${i===cur?s.body():''}</div></li>`).join('');
+      <span class="chip">${s.tag}</span><h2>${i===cur?'<span class="ul">'+s.title+'</span>':s.title}</h2><div class="body">${i===cur?s.body():''}</div></li>`).join('');
   dots.innerHTML=STEPS.map((_,i)=>`<i data-i="${i}" class="${i===cur?'on':''}" title="${i+1}"></i>`).join('');
   document.getElementById('cnt').textContent=`${cur+1} / ${STEPS.length}`;
   document.getElementById('prev').disabled=cur===0;
@@ -451,6 +501,12 @@ document.addEventListener('keydown',e=>{
 /* URL navigation: file.html#12 opens slide 12 */
 const fromHash=()=>{const n=parseInt((location.hash.match(/\d+/)||[])[0]);return n>=1&&n<=STEPS.length?n-1:0;};
 window.addEventListener('hashchange',()=>{const i=fromHash(); if(i!==cur) go(i);});
+/* animation switch: remembered across pages and visits (same key as the other presentations) */
+const ANIM_KEY='math11grade-anim', animBox=document.getElementById('animToggle');
+let ANIM=true; try{ ANIM=localStorage.getItem(ANIM_KEY)!=='off'; }catch(e){}
+const setAnim=on=>{ ANIM=on; animBox.checked=on; document.body.classList.toggle('no-anim',!on); };
+setAnim(ANIM);
+animBox.onchange=()=>{ setAnim(animBox.checked); try{localStorage.setItem(ANIM_KEY,animBox.checked?'on':'off');}catch(e){} showScene(cur); };
 go(fromHash());
 </script>
 </body>
