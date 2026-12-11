@@ -5,42 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>תרגול מהיר: זוויות במעגל היחידה · פונקציות טריגונומטריות</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 /* Quick drill: a random angle on the unit circle, answer sin / cos / tan or degrees <-> radians.
    Personal mode (click/keys, score, timer, adaptive repeats of mistakes) and class mode (projector: big question, countdown, reveal). */
 :root{
-  --bg:#f3f5f7; --paper:#ffffff; --ink:#1c2633; --muted:#5b6878; --line:#d9dfe6;
-  --accent:#1f6f8b; --accent-soft:#e3f0f5; --mark:#b4561e; --mark-soft:#fbeee5; --grid:rgba(31,111,139,.06);
-  --green:#2f7d4a; --green-soft:#e4f3e9; --violet:#7a4fb3; --red:#b3261e; --red-soft:#fbe7e5;
-  --f-display:"Frank Ruhl Libre", "David", Georgia, serif;
-  --f-body:"Assistant", "Arial Hebrew", Arial, sans-serif;
-  --f-math:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light dark;
+  /* ערכת העיצוב של האתר (כמו theme/math-theme.css) */
+  --bg:light-dark(#f3f5f7,#12171d); --page:light-dark(#f6f7fb,#12171d); --paper:light-dark(#ffffff,#1a2129);
+  --ink:light-dark(#1c2633,#e4e9ef); --muted:light-dark(#5b6878,#9aa7b6); --line:light-dark(#d9dfe6,#2c3642);
+  --accent:light-dark(#1f6f8b,#6cbcd6); --accent-soft:light-dark(#e3f0f5,#1b313b);
+  --mark:light-dark(#b4561e,#f0a46f); --mark-soft:light-dark(#fbeee5,#3a2a1f);
+  --grid:light-dark(rgba(31,111,139,.06),rgba(108,188,214,.05));
+  --warm:light-dark(#f6a331,#f2a531); --card-shadow:0 1px 2px rgba(31,43,91,.06),0 8px 18px -10px rgba(31,43,91,.20);
+  --answer:light-dark(#2c7a4b,#7cc79a); --answer-soft:light-dark(#e2f2e8,#1d3327);
+  --error:light-dark(#b02a41,#f08a9a); --error-soft:light-dark(#f8e1e5,#3b2228);
+  --hint:light-dark(#6b4fa0,#b8a2e6); --hint-soft:light-dark(#eee8f7,#2a2440);
+  /* שמות קצרים שהתרגול משתמש בהם */
+  --green:var(--answer); --green-soft:var(--answer-soft); --violet:var(--hint); --red:var(--error); --red-soft:var(--error-soft);
+  --r-lg:14px; --r:10px;
+  --f-display:"Assistant","Arial Hebrew",Arial,sans-serif;
+  --f-body:"Assistant","Arial Hebrew",Arial,sans-serif;
+  --f-math:"JetBrains Mono",ui-monospace,Consolas,monospace;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#12171d; --paper:#1a2129; --ink:#e4e9ef; --muted:#9aa7b6; --line:#2c3642;
-  --accent:#6cbcd6; --accent-soft:#1b313b; --mark:#f0a46f; --mark-soft:#3a2a1f; --grid:rgba(108,188,214,.05);
-  --green:#6fcf8f; --green-soft:#1c3326; --violet:#b796e8; --red:#f08a80; --red-soft:#3a2120; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#12171d; --paper:#1a2129; --ink:#e4e9ef; --muted:#9aa7b6; --line:#2c3642;
-  --accent:#6cbcd6; --accent-soft:#1b313b; --mark:#f0a46f; --mark-soft:#3a2a1f; --grid:rgba(108,188,214,.05);
-  --green:#6fcf8f; --green-soft:#1c3326; --violet:#b796e8; --red:#f08a80; --red-soft:#3a2120; color-scheme:dark}
+:root[data-theme=light]{color-scheme:light} :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.7;
-  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-  background-size:24px 24px}
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='20'%3E%3Cpath d='M0,10 L17.32,0 L34.64,10 L17.32,20 Z' fill='none' stroke='%23D6DEE6'/%3E%3C/svg%3E")}
 .wrap{max-width:900px;margin:0 auto;padding-inline:16px;padding-block:32px 72px;display:flex;flex-direction:column;gap:24px}
-h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.25;margin:0}
-h1{font-size:2.4rem}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;text-wrap:balance;line-height:1.25;margin:0}
+h1{font-size:2.5rem}
+h1{color:var(--accent);text-shadow:2px 2px 0 rgba(180,86,30,.16)}
+h1 .ul{background-image:linear-gradient(90deg,#d9864f,var(--mark));background-repeat:no-repeat;background-position:100% 93%;background-size:100% .135em;padding-bottom:.1em;-webkit-box-decoration-break:clone;box-decoration-break:clone;animation:ul .6s cubic-bezier(.3,.7,.2,1) .15s both}
+@keyframes ul{from{background-size:0 .135em}to{background-size:100% .135em}}
+@media (prefers-reduced-motion:reduce){h1 .ul{animation:none}}
 h2{font-size:1.6rem;color:var(--accent)}
 p{margin:0}
 a{color:var(--accent)}
-.lead{color:var(--muted);max-width:70ch}
+.lead{color:var(--ink);max-width:none;background:var(--paper);border-radius:4px;border-inline-start:4px solid var(--warm);box-shadow:var(--card-shadow);padding:14px 18px}
 header{display:flex;flex-direction:column;gap:10px}
 .eyebrow{font-size:.8rem;letter-spacing:.08em;color:var(--muted);font-weight:700}
 .back{color:var(--accent);font-weight:600;text-decoration:none;font-size:.95rem;width:fit-content}
 .back:hover,.back:focus-visible{text-decoration:underline}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:22px 24px 24px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-inline-start:4px solid var(--warm);border-radius:4px;box-shadow:var(--card-shadow);padding:22px 24px 24px;display:flex;flex-direction:column;gap:16px}
 footer{color:var(--muted);font-size:.9rem;text-align:center}
 
 /* math bits */
@@ -52,7 +59,7 @@ footer{color:var(--muted);font-size:.9rem;text-align:center}
 .grn{color:var(--green)} .vio{color:var(--violet)} .acc{color:var(--accent)} .mk{color:var(--mark)}
 
 /* reminder */
-details.remind{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 20px}
+details.remind{background:var(--paper);border-radius:4px;border-inline-start:4px solid var(--warm);box-shadow:var(--card-shadow);padding:14px 20px}
 details.remind summary{cursor:pointer;font-weight:700;color:var(--accent)}
 details.remind[open] summary{margin-bottom:12px}
 .remind-body{display:flex;flex-direction:column;gap:12px}
@@ -74,8 +81,8 @@ legend{font-weight:700;padding:0;margin-bottom:6px}
 .pills input:focus-visible+span{outline:2px solid var(--mark);outline-offset:2px}
 .hint-line{font-size:.88rem;color:var(--muted)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-button.big{font:inherit;font-weight:700;font-size:1.1rem;border:none;border-radius:10px;padding:10px 26px;background:var(--accent);color:var(--paper);cursor:pointer}
-button.sec{font:inherit;font-weight:600;border:1px solid var(--line);border-radius:10px;padding:8px 18px;background:var(--paper);color:var(--ink);cursor:pointer}
+button.big{font:inherit;font-weight:700;font-size:1.1rem;border:1.5px solid var(--accent);border-radius:99px;padding:10px 26px;background:var(--accent);color:var(--paper);cursor:pointer}
+button.sec{font:inherit;font-weight:600;border:1.5px solid var(--line);border-radius:99px;padding:8px 18px;background:var(--paper);color:var(--ink);cursor:pointer}
 button.big:hover,button.sec:hover{filter:brightness(1.08)}
 button:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
 .record{font-size:.92rem;color:var(--muted)}
@@ -104,7 +111,7 @@ body.classroom .hinttxt{font-size:1.25rem;max-width:46ch}
 .markcv{position:relative;width:min(72vw,360px);height:min(72vw,360px);display:none}
 .markfb{position:relative;display:none;font-family:var(--f-display);font-size:min(60vw,300px);font-weight:700;line-height:1}
 .markfb.show{display:block}
-.markfb.ok{color:#2f9e5b}.markfb.bad{color:#d23b2f}
+.markfb.ok{color:#2c7a4b}.markfb.bad{color:#b02a41}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px;direction:ltr}
 .opts.four{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .opts.nine{grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
@@ -159,7 +166,7 @@ body.classroom .prompt{font-size:5.2rem;min-height:200px}
 <a class="back" href="index.html#trigonometry">→ חזרה לנושא: פונקציות טריגונומטריות</a>
 <header>
   <span class="eyebrow">מתמטיקה · 5 יחידות · פונקציות טריגונומטריות · תרגול מהיר</span>
-  <h1>תרגול מהיר: זוויות במעגל היחידה</h1>
+  <h1><span class="ul">תרגול מהיר: זוויות במעגל היחידה</span></h1>
   <p class="lead">מופיעה זווית, ועונים מהר: כמה זה <span class="m">sin</span>, <span class="m">cos</span> או <span class="m">tan</span> שלה, או איך כותבים אותה ברדיאנים. המטרה היא לענות בלי לחשב: את הרביע הראשון זוכרים בעל פה, ואת כל השאר מוצאים בעזרת זווית הייחוס והסימן לפי הרביע. זוויות שטעיתם בהן יחזרו שוב בהמשך הסבב. אם נתקעים, הכפתור "רמז לחישוב" מפרק את הזווית לחלק גדול עד הציר הקרוב ולתוספת קטנה, ומראה על המעגל מה זה אומר על הערך. ההסבר המלא נמצא ב<a href="trigonometry-06-radians.html">מעלות ורדיאנים, וערכי sin ו־cos של הזוויות החשובות</a>.</p>
 </header>
 
@@ -571,7 +578,7 @@ function start(only){
   state={items:buildItems(S,only),recent:[],n:0,correct:0,mistakes:[],pending:[],
     phase:'main',queue:[],ri:0,replayStart:0,totalWrong:0,
     acc:0,running:false,t0:0,
-    total:S.len==='sprint'?Infinity:+S.len,sprint:S.len==='sprint',cls:S.mode==='class',
+    total:S.len==='sprint'?Infinity:(only?only.length:+S.len),sprint:S.len==='sprint',cls:S.mode==='class',
     locked:false,onlyMist:!!only,done:false,hints:0};
   document.body.classList.toggle('classroom',state.cls);
   document.body.classList.add('playing');
@@ -653,9 +660,8 @@ function answer(v,btn){
   if(state.locked||state.done)return;
   state.locked=true;
   var q=state.q,ok=v===String(q.answer),it=q.item,replay=state.phase==='replay';
-  [].slice.call($('opts').children).forEach(function(b){
-    b.disabled=true;if(b.dataset.v===String(q.answer))b.classList.add('ok');});
-  if(!ok)btn.classList.add('bad');
+  [].slice.call($('opts').children).forEach(function(b){b.disabled=true;});
+  if(ok)btn.classList.add('ok');else btn.classList.add('bad');
   $('hint-btn').disabled=true;
   if(!replay){
     if(ok){state.correct++;it.w=Math.max(1,it.w-1);$('h-score').textContent='✓ '+state.correct;}
@@ -716,7 +722,7 @@ function buildMark(kind){
   M.grp.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});
   while(M.grp.children.length)M.grp.remove(M.grp.children[0]);
   M.parts=[];
-  var col=kind==='ok'?0x1d7642:0xb92d24;
+  var col=kind==='ok'?0x2c7a4b:0xb02a41;
   var mat=new T.MeshPhysicalMaterial({color:col,roughness:.5,metalness:0,clearcoat:.25,clearcoatRoughness:.4,emissive:col,emissiveIntensity:.08});
   var R=.13;
   var strokes=kind==='ok'
@@ -809,6 +815,22 @@ $('cls-full').addEventListener('click',function(){
   try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}catch(e){}
 });
 
+function retryItems(){
+  var seen={},out=[];
+  function add(it,unanswered){
+    if(!it||seen[it.id])return;
+    seen[it.id]=1;out.push({type:it.type,base:it.base,unanswered:!!unanswered});
+  }
+  state.mistakes.forEach(function(q){add(q.item,false);});
+  if(!state.cls&&state.phase==='main'){
+    if(state.q&&!state.locked&&state.q.item)add(state.q.item,true);
+    if(isFinite(state.total)){
+      var left=state.total-state.n,pool=state.items.filter(function(it){return !seen[it.id];});
+      while(left>0&&pool.length){var k=Math.floor(Math.random()*pool.length);add(pool[k],true);pool.splice(k,1);left--;}
+    }
+  }
+  return out;
+}
 function finish(){
   if(state.done)return;
   state.done=true;cancelMark();pauseClock();clearInterval(timerId);clearInterval(clsTimer);
@@ -844,7 +866,9 @@ function finish(){
     else html+='<h3>טעויות בניסיון הראשון:</h3><ul class="mist">'+list.map(function(q){
       return '<li><span class="q">'+answerHTML(q)+'</span><span class="why">'+explain(q).join(' ')+'</span></li>';}).join('')+'</ul>';
     $('r-mist').innerHTML=html;
-    $('r-mistakes').style.display=list.length?'':'none';
+    var retry=retryItems();
+    $('r-mistakes').style.display=retry.length?'':'none';
+    $('r-mistakes').textContent=retry.some(function(it){return it.unanswered;})?'תרגול הטעויות והשאלות שלא נענו':'תרגול הטעויות בלבד';
   }
   showRecord();
   window.scrollTo({top:$('result').offsetTop-12,behavior:'smooth'});
@@ -854,9 +878,7 @@ $('start').addEventListener('click',function(){start();});
 $('r-again').addEventListener('click',function(){start();});
 $('r-setup').addEventListener('click',function(){$('result').style.display='none';$('setup').style.display='flex';showRecord();});
 $('r-mistakes').addEventListener('click',function(){
-  var seen={},only=[];
-  state.mistakes.forEach(function(q){var k=q.item.id;if(!seen[k]){seen[k]=1;only.push({type:q.type,base:q.item.base});}});
-  start(only);
+  start(retryItems());
 });
 $('quit').addEventListener('click',function(){if(state&&!state.done)finish();});
 

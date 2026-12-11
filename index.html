@@ -46,6 +46,9 @@ ul.docs li a:focus-visible{box-shadow:0 0 0 3px var(--accent-soft)}
 .t{font-family:var(--f-display);font-weight:700;font-size:1.18rem;min-width:0}
 .d{grid-column:2 / 4;color:var(--muted);font-size:.96rem;min-width:0}
 .q{font-size:.82rem;font-weight:700;color:var(--mark);background:var(--accent-soft);border-radius:99px;padding:2px 10px;white-space:nowrap;align-self:center}
+.randrow{margin:0 0 12px}
+.randrow button{font:inherit;font-weight:700;font-size:1rem;border:0;background:var(--accent);color:#fff;border-radius:99px;padding:8px 20px;cursor:pointer}
+.randrow button:hover,.randrow button:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
 .datefilter{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px}
 .datefilter input[type=date],.datefilter button{font:inherit;font-size:.95rem;border:1px solid var(--line);background:var(--paper);color:inherit;border-radius:8px;padding:4px 10px}
 .datefilter .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -351,7 +354,15 @@ const TOPICS = [
     { no:"12", href:"geometry-06-formula-questions.html", t:"שאלות על דף הנוסחאות: גאומטריה אוקלידית", q:"65 שאלות",
       d:"שאלה אחת לכל נוסחה ויחס בדף הנוסחאות, באותו סדר: זוויות, משולש ישר זווית, משולש שווה צלעות, קטעים ונקודות מיוחדות, מרובעים, שטחים והיקפים, יחסי שטחים, פרופורציה ודמיון, המעגל וקטעים במעגל. לכל שאלה פתרון מפורט שנפתח בלחיצה: התשובה, דרך הפתרון והמשפט שעליו הוא מבוסס. אפשר להדפיס עם פתרונות או בלעדיהם. מותאם למיקוד תשפ״ז." },
   ]},
-{ id:"trigonometry", title:"פונקציות טריגונומטריות", count:"3 דפים · מצגת · תרגול מהיר · 37 שאלות",
+{ id:"daily-practice", title:"תרגול יומי", count:"1 תרגול · תרגול אינטראקטיבי",
+  desc:"תרגולים קצרים לחימום בתחילת שיעור, שכדאי לחזור אליהם כמה דקות בכל יום.",
+  lead:"תרגולים קצרים לחזרה יומית. בראש הרשימה כפתור \"בחירה אקראית\" שפותח אחד מהתרגולים באופן אקראי.",
+  random:true,
+  items:[
+    { no:"01", href:"trigonometry-10-unit-circle-drill.html", t:"תרגול מהיר: זוויות במעגל היחידה", q:"תרגול אינטראקטיבי",
+      d:"תרגול לשינון הזוויות הידועות. מופיעה זווית, ובוחרים את הערך של sin, ‏cos או tan שלה, או את הכתיבה שלה ברדיאנים או במעלות. אפשר לבחור את סוגי השאלות, את טווח הזוויות (רביע ראשון, סיבוב שלם, או גם זוויות שליליות ומעל 360°), את התצוגה (מעלות, רדיאנים או מעורב) ואת האורך (10 או 20 שאלות, או ספרינט של 60 שניות). אחרי טעות מוצגים מעגל היחידה עם זווית הייחוס והסבר: רביע, זווית ייחוס, סימן וערך. זוויות שטעו בהן חוזרות בהמשך הסבב. בסוף יש סיכום, שיא אישי וכפתור לתרגול הטעויות בלבד. במצב כיתה (מקרן) השאלה מוצגת בגדול עם ספירה לאחור, ואחריה התשובה והשרטוט. מתאים לחימום של כמה דקות בתחילת שיעור. אפשר לענות גם במקלדת." },
+  ]},
+{ id:"trigonometry", title:"פונקציות טריגונומטריות", count:"3 דפים · מצגת · 37 שאלות",
   desc:"סינוס וקוסינוס במעגל היחידה, הפונקציות sin, cos ו־tan והגרפים שלהן, מעלות ורדיאנים וערכי הזוויות החשובות.",
   lead:"מתחילים במעגל היחידה, ממשיכים להסבר על הפונקציות sin, cos ו־tan (הגדרה, גרפים ותכונות), ומסיימים בערכים של הזוויות הידועות: מעלות, רדיאנים וטבלת הזוויות החשובות.",
   items:[
@@ -363,8 +374,6 @@ const TOPICS = [
       d:"מה זה רדיאן (קשת באורך הרדיוס), 180° = π והמעבר בין מעלות לרדיאנים, וחלקי מעגל: רבע, חצי, שמינית, שישית ושתים־עשרה. העיקר: טבלה של כל הכפולות של 30° ו־45° בסיבוב אחד, עם רדיאנים, רביע והערכים המדויקים של cos ו־sin, ושרטוט של כל הזוויות על מעגל אחד. כולל מעבדה, דרך לזכור את הטבלה, ומצב DEG/RAD במחשבון." },
     { no:"03", href:"trigonometry-09-unit-circle-presentation.html", t:"מצגת: הזוויות הידועות על מעגל היחידה, ומהמעגל לגרפים של sin, cos ו־tan", q:"מצגת · 7 שקפים",
       d:"קרן יוצאת מהמרכז ב־0° ומסתובבת סיבוב שלם, ועוצרת בכל זווית ידועה: כפולות של 30°, 45°, 60° ו־90° (17 עצירות). בכל עצירה רואים על המעגל את הנקודה P, את הקוסינוס (קטע ירוק על ציר x) ואת הסינוס (קטע סגול), ואת הערכים המדויקים והמקורבים של cos, sin ו־tan. ליד הסימולציה טבלה של כל הזוויות עם רדיאנים, cos, sin ו־tan, והשורה של הזווית המוצגת צבועה. סיבוב אוטומטי או מעבר ידני (הבא, הקודם, לחיצה על שורה בטבלה או על זווית בשרטוט, חיצים במקלדת), עם בחירת מהירות וזמן עצירה. שקף 2: הקרן מסתובבת 7 סיבובים, 2 בערכי x שליליים ו־5 בחיוביים, ולצידה נבנה הגרף של y = sin x בזמן התנועה, עם קו שמחבר את גובה הנקודה על המעגל לנקודה על הגרף. ציר x ברדיאנים (−4π עד 10π) או במעלות (−720° עד 1800°) לבחירה, סימון של כל סיבוב, מחוון לגרירת הזווית ובחירת מהירות. שקף 3: סינוס מקרוב, סיבוב שלילי אחד וסיבוב חיובי אחד, עם מעגל גדול, סימון כל π/2 (או 90°) וקווי עזר ב־±0.5 כדי לקרוא את הערכים. בשקף מוצג ש־sin אי־זוגית: נקודה חלולה ב־−x בגובה −sin x, קו דרך הראשית ובדיקה מספרית sin(−x) = −sin x. שקף 4: אותו דבר לקוסינוס. הקטע הירוק על ציר x מסתובב לציר y, וגובהו עובר לגרף של y = cos x. שקף 5: קוסינוס מקרוב, כמו שקף 3, ומוצג ש־cos זוגית: הנקודה ב־−x באותו גובה, שיקוף בציר y ובדיקה cos(−x) = cos x. שקף 6: טנגנס. הרדיוס נמשך עד הישר x = 1, הגובה של נקודת הפגישה עובר לגרף של y = tan x, ובגרף מסומנות האסימפטוטות. שקף 7: טנגנס מקרוב, סיבוב שלילי אחד וסיבוב חיובי אחד עם סימון כל π/2 וציר y מ־−8 עד 8, ומוצג ש־tan אי־זוגית: tan(−x) = −tan x והגרף סימטרי לראשית." },
-    { no:"04", href:"trigonometry-10-unit-circle-drill.html", t:"תרגול מהיר: זוויות במעגל היחידה", q:"תרגול אינטראקטיבי",
-      d:"תרגול לשינון הזוויות הידועות. מופיעה זווית, ובוחרים את הערך של sin, ‏cos או tan שלה, או את הכתיבה שלה ברדיאנים או במעלות. אפשר לבחור את סוגי השאלות, את טווח הזוויות (רביע ראשון, סיבוב שלם, או גם זוויות שליליות ומעל 360°), את התצוגה (מעלות, רדיאנים או מעורב) ואת האורך (10 או 20 שאלות, או ספרינט של 60 שניות). אחרי טעות מוצגים מעגל היחידה עם זווית הייחוס והסבר: רביע, זווית ייחוס, סימן וערך. זוויות שטעו בהן חוזרות בהמשך הסבב. בסוף יש סיכום, שיא אישי וכפתור לתרגול הטעויות בלבד. במצב כיתה (מקרן) השאלה מוצגת בגדול עם ספירה לאחור, ואחריה התשובה והשרטוט. מתאים לחימום של כמה דקות בתחילת שיעור. אפשר לענות גם במקלדת." },
   ]},
 { id:"circle-motion-basics", title:"תנועה על מעגל - בסיס", count:"6 דפים · 61 שאלות",
   desc:"מערכת צירים קוטבית, sin ו־cos והגלגל המסתובב, תנועה לינארית מול תנועה על גלגל, נקודה על גלגל מסתובב ועל גלגל שזז, תרגול ועבודת בית.",
@@ -763,6 +772,9 @@ const TOPICS = [
    - A main topic with one list opens that list directly.
    ================================================================ */
 const GROUPS = [
+{ id:"daily-main", title:"תרגול יומי",
+  desc:"תרגולים קצרים לחימום בכל יום, עם כפתור בחירה אקראית שפותח אחד מהם.",
+  topics:["daily-practice"] },
 { id:"lessons", title:"תכולת שיעורים",
   desc:"דף קצר לכל שיעור: מה לומדים בו, וקישורים למסמכים המתאימים באתר.",
   topics:["lesson-contents"] },
@@ -935,6 +947,12 @@ function applyDateFilter(){
   view.querySelector('.datefilter-empty').hidden = shown > 0;
 }
 view.addEventListener('click', e => {
+  const rb = e.target.closest('[data-random]');
+  if (rb){
+    const pool = byId[rb.dataset.random].items;
+    location.href = pool[Math.floor(Math.random() * pool.length)].href;
+    return;
+  }
   const x = e.target.closest('.datefilter button'); if (!x) return;
   if (x.dataset.mode) DF.mode = x.dataset.mode;
   else if (x.dataset.step){ const d = parseIso(DF.date), k = +x.dataset.step; DF.mode === 'week' ? d.setDate(d.getDate() + 7 * k) : d.setMonth(d.getMonth() + k, 1); DF.date = isoDate(d); }
@@ -951,7 +969,7 @@ function renderTopic(t){
   const g = groupOf[t.id];
   return `${crumbs(t)}
 ${header(t.title, t.lead, t.count)}
-<section class="topic" id="list-${t.id}">${t.dated ? dateFilterHTML() : ''}<ul class="docs">
+<section class="topic" id="list-${t.id}">${t.random ? `<p class="randrow"><button type="button" data-random="${t.id}">בחירה אקראית</button></p>` : ''}${t.dated ? dateFilterHTML() : ''}<ul class="docs">
 ${t.items.map(i => t.dated ? itemHTML(i).replace('<li>', `<li data-date="${itemDate(i)}">`) : itemHTML(i)).join('\n')}
 </ul>${t.dated ? '<p class="datefilter-empty" hidden>אין שיעורים בטווח הזה.</p>' : ''}</section>
 ${g ? chainNav(g.topics, t.id, titleOf, id => `#${id}`) : ''}`;
