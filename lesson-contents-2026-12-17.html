@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>שיעור 17.12.2026: גזירה של פונקציה מורכבת בכלל השרשרת</title>
+<title>שיעור 17.12.2026: חזקות, גזירת שורש, ופולינום במכירת כרטיסים</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
@@ -48,30 +48,70 @@ ul.docs b{color:var(--accent)}
 <div class="wrap">
 <header style="display:flex;flex-direction:column;gap:8px">
   <a class="back" href="index.html#lesson-contents">→ חזרה לנושא: תכולת שיעורים</a>
-  <h1>שיעור 17.12.2026: גזירה של פונקציה מורכבת בכלל השרשרת</h1>
-  <div class="meta"><span>יום חמישי, 17.12.2026</span><span>חשבון דיפרנציאלי</span><span>כלל השרשרת</span></div>
-  <p class="lead">שיעור על גזירה של פונקציה מורכבת, פונקציה בתוך פונקציה, בעזרת כלל השרשרת: מפרקים לפנימית ולחיצונית, גוזרים כל אחת מהן ומכפילים.</p>
+  <h1>שיעור 17.12.2026: חזקות, גזירת שורש, ופולינום במכירת כרטיסים</h1>
+  <div class="meta"><span>יום חמישי, 17.12.2026</span><span>חשבון דיפרנציאלי</span><span>חזקות</span><span>כלל השרשרת</span></div>
+  <p class="lead">ממשיכים בחזקות, שהן נושא מורכב. גוזרים פונקציה עם שורש, שהוא חומר לבגרות, ומראים שפונקציה היא תיאור של מצב אמיתי, עם פולינום של מכירת כרטיסים להצגה.</p>
 </header>
 
 <section class="part">
-  <h2><span class="tag">שיעור</span>כלל השרשרת</h2>
+  <h2><span class="tag">שיעור</span>חזקות וגזירת שורש</h2>
   <ul class="pts">
-    <li>פונקציה מורכבת היא פונקציה בתוך פונקציה. מפרקים אותה לפנימית ולחיצונית בשיטת האותיות.</li>
-    <li>כלל השרשרת: הנגזרת של החיצונית, בנקודה שבה נמצאת הפנימית, כפול הנגזרת של הפנימית.</li>
-    <li>בתרגול: מזהים את הפנימית, גוזרים כל חלק, מרכיבים את התשובה ומפשטים.</li>
+    <li>חוקי החזקות חלים על כפל וחילוק של חזקות, ולא על חיבור: <span class="m">\(a^{2}+a^{3}\)</span> אינו <span class="m">\(a^{5}\)</span>.</li>
+    <li>שורש הוא חזקה עם שבר: <span class="m">\(\sqrt{x} = x^{\frac12}\)</span>. לכן גוזרים שורש בעזרת כלל השרשרת, כמו כל פונקציה מורכבת.</li>
   </ul>
   <div class="ex">
     <span class="t">דוגמה</span>
-    <div class="ml"><span class="m">\(f(x) = (x^{2}+1)^{3}\)</span></div>
-    <div class="ml"><span class="m">\(f'(x) = 3(x^{2}+1)^{2}\cdot 2x = 6x(x^{2}+1)^{2}\)</span></div>
+    <div class="ml"><span class="m">\(f(x) = \sqrt{x^{2}+1} = (x^{2}+1)^{\frac12}\)</span></div>
+    <div class="ml"><span class="m">\(f'(x) = \tfrac12\,(x^{2}+1)^{-\frac12}\cdot 2x = \dfrac{x}{\sqrt{x^{2}+1}}\)</span></div>
   </div>
   <h3>מסמכים לחלק הזה</h3>
   <ul class="docs">
-    <li><a href="composite-derivatives-01-rules.html"><span class="k">דף הסבר</span><span><b>כללי הגזירה של פונקציה מורכבת</b> <span class="d">· כלל השרשרת וההסבר שלו.</span></span></a></li>
-    <li><a href="composite-derivatives-02-exercises.html"><span class="k">תרגילים</span><span><b>נגזרות של פונקציות מורכבות</b> <span class="d">· 60 תרגילים.</span></span></a></li>
-    <li><a href="composite-derivatives-03-solutions.html"><span class="k">פתרונות</span><span><b>פתרונות מפורטים: נגזרות של פונקציות מורכבות</b> <span class="d">· לכל תרגיל דרך הפתרון.</span></span></a></li>
-    <li><a href="composite-derivatives-06-chain-rule-practice.html"><span class="k">דף תרגול</span><span><b>כלל השרשרת, 40 שאלות אמריקאיות</b> <span class="d">· לתרגול בשיעור, עם פתרון מפורט לכל שאלה.</span></span></a></li>
+    <li><a href="basics-08-exponents-as-repeated-multiplication-presentation.html"><span class="k">מצגת</span><span><b>חזקה היא כפל חוזר: חוקי החזקות מול חוקי הכפל</b> <span class="d">· לחזרה על החוקים.</span></span></a></li>
+    <li><a href="basics-05-exponent-laws-practice.html"><span class="k">דף עבודה</span><span><b>חוקי החזקות, 30 שאלות אמריקאיות ו־30 תרגילי פישוט</b> <span class="d">· תרגול החזקות.</span></span></a></li>
+    <li><a href="composite-derivatives-01-rules.html"><span class="k">דף הסבר</span><span><b>כללי הגזירה של פונקציה מורכבת</b> <span class="d">· כלל השרשרת, כולל שורש.</span></span></a></li>
+    <li><a href="composite-derivatives-06-chain-rule-practice.html"><span class="k">דף תרגול</span><span><b>כלל השרשרת, 40 שאלות אמריקאיות</b> <span class="d">· לתרגול בשיעור.</span></span></a></li>
+    <li><a href="bagrut-571-06-calc.html"><span class="k">שאלות בגרות</span><span><b>חשבון דיפרנציאלי ואינטגרלי – פולינומים, שורש ורציונליות</b> <span class="d">· 44 שאלות מהבגרות.</span></span></a></li>
   </ul>
+</section>
+
+<section class="part">
+  <h2><span class="tag">שיעור</span>פונקציה כתיאור של מצב: מכירת כרטיסים</h2>
+  <ul class="pts">
+    <li>פונקציה היא הוראות לחישוב: נותנים לה ערך, והיא מחזירה ערך. פולינום יכול לתאר פעילות אמיתית.</li>
+    <li>מכירת כרטיסים להצגה: ההכנסה תלויה במחיר הכרטיס. הנגזרת עונה על השאלה בכמה משתנה ההכנסה כשמעלים את המחיר.</li>
+  </ul>
+  <h3>מסמכים לחלק הזה</h3>
+  <ul class="docs">
+    <li><a href="polynomial-functions-00-what-is-a-polynomial.html"><span class="k">דף הסבר</span><span><b>מהו פולינום וסוגי השאלות על מודל</b> <span class="d">· הרקע לפולינום כמודל.</span></span></a></li>
+    <li><a href="functions-02-what-is-a-function-presentation.html"><span class="k">מצגת</span><span><b>מצגת: מהי פונקציה ולמה צריך אותה</b> <span class="d">· לחזרה על הרעיון.</span></span></a></li>
+    <li><a href="polynomial-lessons-14-tickets-presentation.html"><span class="k">מצגת</span><span><b>כרטיסים להצגה – הכנסה לפי מחיר, והנגזרת</b> <span class="d">· 18 סעיפים.</span></span></a></li>
+    <li><a href="polynomial-lessons-15-tickets-worksheet.html"><span class="k">דף עבודה</span><span><b>כרטיסים להצגה, 8 שאלות אמריקאיות</b> <span class="d">· לתרגול בשיעור.</span></span></a></li>
+    <li><a href="polynomial-lessons-16-tickets-worksheet-solutions.html"><span class="k">פתרונות</span><span><b>פתרונות מלאים: דף העבודה כרטיסים להצגה</b> <span class="d">· לבדיקה עצמית.</span></span></a></li>
+  </ul>
+</section>
+
+<section class="part">
+  <h2><span class="tag">שיעור</span>פונקציה כמודל: מלבן עם שטח מקסימלי</h2>
+  <ul class="pts">
+    <li>כאן הפונקציה מקבלת את רוחב המלבן x, ומחזירה את השטח שלו. כלומר x הוא הקלט, והשטח הוא הפלט.</li>
+    <li>הנגזרת מראה איפה השטח גדל ואיפה הוא קטן. השטח המקסימלי נמצא במקום שבו הנגזרת מתאפסת.</li>
+  </ul>
+  <div class="ex">
+    <span class="t">דוגמה מסוג שאלות הבגרות</span>
+    <p>מלבן יושב מתחת לפרבולה \(y=12-x^{2}\), צלעו התחתונה על ציר x, ושני קודקודיו העליונים נמצאים על הפרבולה. מהו השטח המקסימלי של המלבן?</p>
+    <p>x הוא חצי רוחב המלבן, והגובה הוא ערך הפרבולה באותה נקודה. לכן השטח הוא פונקציה של x:</p>
+    <div class="ml"><span class="m">\(S(x)=2x\,(12-x^{2})=24x-2x^{3}\)</span></div>
+    <p>נגזור ונשווה לאפס:</p>
+    <div class="ml"><span class="m">\(S'(x)=24-6x^{2}=0 \;\Rightarrow\; x^{2}=4 \;\Rightarrow\; x=2\)</span></div>
+    <p>השורש השלילי נפסל, כי אורך לא יכול להיות שלילי. בדיקת סימן: \(S'(1)=18>0\) ולכן השטח גדל, ו־\(S'(3)=-30<0\) ולכן השטח קטן. לכן x=2 הוא מקסימום.</p>
+    <div class="ml"><span class="m">\(S(2)=2\cdot 2\cdot (12-4)=32\)</span></div>
+    <p>המלבן עם השטח המקסימלי הוא ברוחב 4 ובגובה 8, והשטח המקסימלי הוא 32 יחידות שטח.</p>
+  </div>
+  <p><b>שאלה מהבגרות מאותו סוג:</b> <a href="bagrut-571-06-calc.html#2024_summer-A-q8">קיץ תשפ״ד, מועד א׳ (2024), שאלה 8</a> – מבקשים את x שבעבורו שטח המלבן מקסימלי. הפתרון מבטא את הגובה באמצעות x, בעזרת משוואת המעגל, וכותב את השטח כפונקציה של x.</p>
+  <p><b>הדגמה אינטראקטיבית:</b> <a href="bagrut-571-2024-summer-a-q8-simulation.html">הדגמה של השאלה: גוררים את D על המעגל ורואים את השטח משתנה</a>.</p>
+  <figure class="qq" style="margin:10px 0"><img src="img/bagrut-571/2024_summer-A_q8.png" width="685" height="273" loading="lazy" alt="קיץ תשפ״ד, מועד א׳ (2024), שאלה 8" style="max-width:100%;height:auto"></figure>
+  <iframe src="bagrut-571-2024-summer-a-q8-simulation.html" title="הדגמה: שאלה 8 מקיץ תשפ״ד מועד א׳" loading="lazy" style="width:100%;height:760px;border:1px solid #d9dee8;border-radius:10px"></iframe>
+  <p><b>המשמעות של הפונקציה:</b> S(x) נותנת שטח לכל רוחב אפשרי. התשובה לשאלה היא הערך של הפונקציה במקום המקסימום, כלומר 32, ולא רק הנקודה x=2.</p>
 </section>
 
 <section class="part">
