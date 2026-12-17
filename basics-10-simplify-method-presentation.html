@@ -46,6 +46,10 @@
   button:hover:not(:disabled) { background: #ebf4ff; }
   button:disabled { opacity: .4; cursor: default; }
   #pos { color: var(--muted); font-size: 14px; }
+  .dots { display: flex; gap: 6px; flex-wrap: wrap; max-width: 60%; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); cursor: pointer; }
+  .dots i.done { background: #9bb8d8; }
+  .dots i.on { background: var(--accent); }
   @media (max-width: 860px) { #stage { grid-template-columns: 1fr; grid-template-rows: auto; } #side, #board { height: auto; } body { overflow: auto; } #deck { position: static; min-height: 100%; } }
 </style>
 </head>
@@ -64,6 +68,7 @@
       <button id="prev" type="button">→ הקודם</button>
       <button id="next" type="button">הבא ←</button>
     </div>
+    <div class="dots" id="dots"></div>
     <span id="pos"></span>
   </footer>
 </div>
@@ -139,6 +144,9 @@ const board = document.getElementById('board');
 const side = document.getElementById('side');
 const posEl = document.getElementById('pos');
 const prevBtn = document.getElementById('prev');
+const dotsEl = document.getElementById('dots');
+dotsEl.innerHTML = ITEMS.map((_, i) => '<i data-i="' + i + '" title="' + (i + 1) + '"></i>').join('');
+dotsEl.addEventListener('click', e => { const d = e.target.closest('i[data-i]'); if (d) { pos = +d.dataset.i; render(); } });
 const nextBtn = document.getElementById('next');
 
 function tex(el, s, display) {
@@ -254,6 +262,7 @@ function render() {
   if (list) requestAnimationFrame(() => { list.scrollTop = 0; });
   requestAnimationFrame(() => { board.scrollTop = 0; });
   posEl.textContent = (pos + 1) + ' / ' + ITEMS.length;
+  dotsEl.querySelectorAll('i').forEach((el, i) => { el.className = i === pos ? 'on' : (i < pos ? 'done' : ''); });
   prevBtn.disabled = pos === 0;
   nextBtn.disabled = pos === ITEMS.length - 1;
 }
