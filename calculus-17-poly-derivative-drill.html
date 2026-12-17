@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>תרגול מהיר: נגזרת של פולינום · תרגול יומי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Quick drill: derivatives of polynomials with the basic rules only (power, constant, constant multiple, sum).
+   No product rule and no root of a polynomial (no chain rule).
+   Personal mode (click/keys, score, timer, repeats of mistakes) and class mode (projector: big question + 4 options, countdown, reveal). */
+:root{
+  color-scheme: light dark;
+  --bg:light-dark(#f3f5f7,#12171d); --page:light-dark(#f6f7fb,#12171d); --paper:light-dark(#ffffff,#1a2129);
+  --ink:light-dark(#1c2633,#e4e9ef); --muted:light-dark(#5b6878,#9aa7b6); --line:light-dark(#d9dfe6,#2c3642);
+  --accent:light-dark(#1f6f8b,#6cbcd6); --accent-soft:light-dark(#e3f0f5,#1b313b);
+  --mark:light-dark(#b4561e,#f0a46f); --mark-soft:light-dark(#fbeee5,#3a2a1f);
+  --warm:light-dark(#f6a331,#f2a531); --card-shadow:0 1px 2px rgba(31,43,91,.06),0 8px 18px -10px rgba(31,43,91,.20);
+  --answer:light-dark(#2c7a4b,#7cc79a); --answer-soft:light-dark(#e2f2e8,#1d3327);
+  --error:light-dark(#b02a41,#f08a9a); --error-soft:light-dark(#f8e1e5,#3b2228);
+  --hint:light-dark(#6b4fa0,#b8a2e6); --hint-soft:light-dark(#eee8f7,#2a2440);
+  --green:var(--answer); --green-soft:var(--answer-soft); --violet:var(--hint); --red:var(--error); --red-soft:var(--error-soft);
+  --f-display:"Assistant","Arial Hebrew",Arial,sans-serif;
+  --f-body:"Assistant","Arial Hebrew",Arial,sans-serif;
+  --f-math:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+:root[data-theme=light]{color-scheme:light} :root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.7;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='20'%3E%3Cpath d='M0,10 L17.32,0 L34.64,10 L17.32,20 Z' fill='none' stroke='%23D6DEE6'/%3E%3C/svg%3E")}
+.wrap{max-width:900px;margin:0 auto;padding-inline:16px;padding-block:32px 72px;display:flex;flex-direction:column;gap:24px}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;text-wrap:balance;line-height:1.25;margin:0}
+h1{font-size:2.5rem;color:var(--accent);text-shadow:2px 2px 0 rgba(180,86,30,.16)}
+h1 .ul{background-image:linear-gradient(90deg,#d9864f,var(--mark));background-repeat:no-repeat;background-position:100% 93%;background-size:100% .135em;padding-bottom:.1em;-webkit-box-decoration-break:clone;box-decoration-break:clone;animation:ul .6s cubic-bezier(.3,.7,.2,1) .15s both}
+@keyframes ul{from{background-size:0 .135em}to{background-size:100% .135em}}
+@media (prefers-reduced-motion:reduce){h1 .ul{animation:none}}
+h2{font-size:1.6rem;color:var(--accent)}
+h3{font-size:1.2rem;color:var(--accent)}
+p{margin:0}
+a{color:var(--accent)}
+.lead{background:var(--paper);border-radius:4px;border-inline-start:4px solid var(--warm);box-shadow:var(--card-shadow);padding:14px 18px}
+header{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:.8rem;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.back{color:var(--accent);font-weight:600;text-decoration:none;font-size:.95rem;width:fit-content}
+.back:hover,.back:focus-visible{text-decoration:underline}
+.card{background:var(--paper);border:1px solid var(--line);border-inline-start:4px solid var(--warm);border-radius:4px;box-shadow:var(--card-shadow);padding:22px 24px 24px;display:flex;flex-direction:column;gap:16px}
+footer{color:var(--muted);font-size:.9rem;text-align:center}
+
+/* math bits */
+.m{font-family:var(--f-math);direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .08em;font-size:.85em}
+.fr>span:first-child{border-bottom:.07em solid currentColor;padding:0 .18em .04em}
+.fr>span:last-child{padding-top:.04em}
+sup{font-size:.62em;line-height:0}
+.acc{color:var(--accent)} .mk{color:var(--mark)}
+
+/* reminder */
+details.remind{background:var(--paper);border-radius:4px;border-inline-start:4px solid var(--warm);box-shadow:var(--card-shadow);padding:14px 20px}
+details.remind summary{cursor:pointer;font-weight:700;color:var(--accent)}
+details.remind[open] summary{margin-bottom:12px}
+.remind-body{display:flex;flex-direction:column;gap:12px}
+table.rules-t{border-collapse:collapse;margin-inline:auto;font-size:1.02rem}
+table.rules-t th,table.rules-t td{border:1px solid var(--line);padding:6px 12px;text-align:center}
+table.rules-t th{background:var(--accent-soft);font-weight:700}
+table.rules-t td.m{direction:ltr}
+.rules{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:4px}
+
+/* settings */
+.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 24px}
+@media (max-width:640px){.set-grid{grid-template-columns:1fr}}
+fieldset{border:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+legend{font-weight:700;padding:0;margin-bottom:6px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills label{position:relative}
+.pills input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.pills span{display:inline-block;border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:4px 14px;font-weight:600;font-size:.95rem;cursor:pointer;user-select:none}
+.pills input:checked+span{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+.pills input:focus-visible+span{outline:2px solid var(--mark);outline-offset:2px}
+.hint-line{font-size:.88rem;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.big{font:inherit;font-weight:700;font-size:1.1rem;border:1.5px solid var(--accent);border-radius:99px;padding:10px 26px;background:var(--accent);color:var(--paper);cursor:pointer}
+button.sec{font:inherit;font-weight:600;border:1.5px solid var(--line);border-radius:99px;padding:8px 18px;background:var(--paper);color:var(--ink);cursor:pointer}
+button.big:hover,button.sec:hover{filter:brightness(1.08)}
+button:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+.record{font-size:.92rem;color:var(--muted)}
+
+/* game */
+#game{display:none}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-weight:700}
+.hud .stat{background:var(--accent-soft);border-radius:8px;padding:3px 12px}
+.hud .stat.time{font-family:var(--f-math)}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s linear}
+.prompt{text-align:center;font-size:2.1rem;font-weight:700;padding:14px 0 4px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.prompt .m{white-space:normal}
+.prompt .ask{color:var(--accent)}
+.prompt small{font-size:1rem;color:var(--muted);font-weight:600;font-family:var(--f-body)}
+.hinttxt{display:none;margin-inline:auto;max-width:60ch;flex-direction:column;gap:6px;background:var(--accent-soft);border-radius:10px;padding:12px 14px;font-size:1rem}
+.hinttxt.show{display:flex}
+.hinttxt .ml{font-size:1.05rem}
+.hintrow{justify-content:center}
+body.classroom .hintrow{display:none}
+body.classroom .hinttxt{font-size:1.25rem;max-width:56ch}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;direction:ltr}
+@media (max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{position:relative;font:inherit;font-family:var(--f-math);font-size:1.25rem;font-weight:600;min-height:70px;border:2px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:8px 10px 8px 34px}
+.opt:hover{border-color:var(--accent)}
+.opt .k{position:absolute;top:6px;left:10px;font-size:1.05rem;color:var(--accent);font-weight:700;font-family:var(--f-body);line-height:1}
+.opt.ok{border-color:var(--green);background:var(--green-soft)}
+.opt.bad{border-color:var(--red);background:var(--red-soft)}
+.opt[disabled]{cursor:default}
+.opt[disabled]:hover{border-color:var(--line)}
+.opt.ok[disabled]:hover{border-color:var(--green)}
+
+/* solution steps: heading on the right, every math expression on its own line, left-aligned */
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{display:flex;flex-direction:column;gap:2px}
+.step .sh{font-weight:700;text-align:right}
+.ml{font-family:var(--f-math);direction:ltr;text-align:left;unicode-bidi:isolate}
+.ml .note{font-family:var(--f-body);color:var(--muted);font-size:.9em;margin-left:.6em}
+
+/* class mode */
+body.classroom .wrap{max-width:1200px}
+body.playing header,body.playing details.remind,body.playing footer,body.playing .back{display:none!important}
+body.classroom #setup{display:none}
+.cls{display:none;flex-direction:column;align-items:center;gap:18px}
+body.classroom #game .cls{display:flex}
+body.classroom .prompt{font-size:3.6rem;min-height:200px}
+body.classroom .prompt small{font-size:1.4rem}
+body.classroom .opt{font-size:2rem;min-height:100px}
+body.classroom .opt .k{font-size:1.4rem}
+.cls .reveal{display:none;flex-direction:column;gap:12px;width:100%;max-width:900px}
+.cls .reveal.show{display:flex}
+.cls .reveal .ans{font-size:2.6rem;font-weight:700;text-align:center;font-family:var(--f-math);direction:ltr}
+.cls .reveal .steps{font-size:1.3rem}
+.cls .count{font-family:var(--f-math);font-size:2rem;font-weight:700;color:var(--mark)}
+.mark{position:fixed;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:60}
+.mark.show{display:flex}
+.markglow{position:absolute;width:min(92vw,480px);height:min(92vw,480px);border-radius:50%;background:radial-gradient(circle,var(--paper) 0%,transparent 70%);opacity:.85}
+.markfb{position:relative;font-family:var(--f-display);font-size:min(60vw,300px);font-weight:700;line-height:1;animation:pop .9s ease-out both}
+.markfb.ok{color:#2c7a4b}.markfb.bad{color:#b02a41}
+@keyframes pop{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.08);opacity:1}80%{opacity:1}100%{transform:scale(1);opacity:0}}
+
+/* results */
+#result{display:none}
+.score{direction:ltr;font-family:var(--f-display);font-size:3rem;font-weight:700;color:var(--accent);text-align:center}
+.sumline{text-align:center;color:var(--muted);font-weight:600}
+.mist{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
+.mist li{border:1px solid var(--line);border-radius:10px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.mist .q{font-weight:700;font-size:1.1rem}
+.perfect{text-align:center;font-weight:700;color:var(--green);font-size:1.2rem}
+
+@media (max-width:480px){h1{font-size:1.9rem} .card{padding:18px 16px 20px} .prompt{font-size:1.6rem}}
+@media print{#game,#setup .row{display:none}}
+</style>
+<script src="font-size.js"></script>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html#daily-practice">→ חזרה לרשימה: תרגול יומי</a>
+<header>
+  <span class="eyebrow">מתמטיקה · 5 יחידות · חשבון דיפרנציאלי · תרגול מהיר</span>
+  <h1><span class="ul">תרגול מהיר: נגזרת של פולינום</span></h1>
+  <p class="lead">מופיע פולינום, ובוחרים מבין ארבע תשובות: מה הנגזרת שלו, כמה היא שווה בנקודה מסוימת, מה הנגזרת השנייה, או איפה הנגזרת שווה ל־0. כל השאלות נפתרות בחוקי הגזירה הבסיסיים בלבד: גוזרים כל איבר בנפרד. אין כאן מכפלה של שתי פונקציות ואין שורש. התשובות הלא נכונות הן הטעויות הנפוצות, למשל שכחו להקטין את החזקה או השאירו את המספר הקבוע, ולכן כדאי לעבוד בזהירות ולא לנחש. שאלות שטעיתם בהן יחזרו בסוף הסבב. אם נתקעים, הכפתור "רמז" מזכיר את הכלל ומראה איך גוזרים את האיבר הראשון.</p>
+</header>
+
+<details class="remind">
+  <summary>תזכורת לפני שמתחילים: חוקי הגזירה של פולינום</summary>
+  <div class="remind-body">
+    <table class="rules-t">
+      <tr><th>הכלל</th><th>הנוסחה</th><th>דוגמה</th></tr>
+      <tr><td>חזקה</td><td class="m">(x<sup>n</sup>)′ = n·x<sup>n−1</sup></td><td class="m">(x<sup>5</sup>)′ = 5x<sup>4</sup></td></tr>
+      <tr><td>מקדם נשאר</td><td class="m">(a·x<sup>n</sup>)′ = n·a·x<sup>n−1</sup></td><td class="m">(3x<sup>4</sup>)′ = 12x<sup>3</sup></td></tr>
+      <tr><td>איבר עם x</td><td class="m">(a·x)′ = a</td><td class="m">(−7x)′ = −7</td></tr>
+      <tr><td>מספר קבוע</td><td class="m">(c)′ = 0</td><td class="m">(9)′ = 0</td></tr>
+      <tr><td>סכום והפרש</td><td class="m">(f ± g)′ = f′ ± g′</td><td class="m">(x<sup>2</sup> − 4x)′ = 2x − 4</td></tr>
+    </table>
+    <ul class="rules">
+      <li>גוזרים כל איבר בנפרד: מורידים את החזקה ומכפילים בה את המקדם, ואחר כך מקטינים את החזקה ב־1.</li>
+      <li>מקדם שהוא שבר: <span class="m">(<span class="fr"><span>1</span><span>3</span></span>x<sup>3</sup>)′ = 3 · <span class="fr"><span>1</span><span>3</span></span>x<sup>2</sup> = x<sup>2</sup></span>.</li>
+      <li>ערך הנגזרת בנקודה: קודם מוצאים את <span class="m">f′(x)</span>, ורק אחר כך מציבים. לא מציבים בפונקציה עצמה.</li>
+      <li>נגזרת שנייה <span class="m">f″(x)</span>: גוזרים את <span class="m">f′(x)</span> פעם נוספת.</li>
+      <li>איפה <span class="m">f′(x) = 0</span>: מוצאים את הנגזרת, משווים ל־0 ופותרים. אלה ה־<span class="m">x</span> של נקודות הקיצון האפשריות.</li>
+    </ul>
+  </div>
+</details>
+
+<section class="card" id="setup" aria-labelledby="setup-h">
+  <h2 id="setup-h">הגדרות הסבב</h2>
+  <div class="set-grid">
+    <fieldset>
+      <legend>מה שואלים</legend>
+      <div class="pills" id="types">
+        <label><input type="checkbox" name="type" value="term" checked><span>נגזרת של איבר אחד</span></label>
+        <label><input type="checkbox" name="type" value="poly" checked><span>נגזרת של פולינום</span></label>
+        <label><input type="checkbox" name="type" value="val" checked><span>ערך הנגזרת בנקודה</span></label>
+        <label><input type="checkbox" name="type" value="second"><span>נגזרת שנייה</span></label>
+        <label><input type="checkbox" name="type" value="zero"><span>איפה f′(x) = 0</span></label>
+      </div>
+      <p class="hint-line">אפשר לבחור כמה סוגים יחד.</p>
+    </fieldset>
+    <fieldset>
+      <legend>רמה</legend>
+      <div class="pills">
+        <label><input type="radio" name="level" value="basic" checked><span>בסיסית</span></label>
+        <label><input type="radio" name="level" value="adv"><span>מתקדמת</span></label>
+        <label><input type="radio" name="level" value="frac"><span>עם שברים</span></label>
+      </div>
+      <p class="hint-line">בסיסית: עד חזקה 3, מקדמים שלמים וקטנים. מתקדמת: עד חזקה 6, יותר איברים, ולפעמים האיברים לא מסודרים לפי החזקה. עם שברים: מקדמים כמו <span class="m"><span class="fr"><span>1</span><span>3</span></span>x<sup>3</sup></span> או <span class="m"><span class="fr"><span>3</span><span>2</span></span>x<sup>2</sup></span>.</p>
+    </fieldset>
+    <fieldset>
+      <legend>הגבלת זמן לחזרה על הטעויות</legend>
+      <div class="pills">
+        <label><input type="radio" name="replay" value="0"><span>ללא הגבלה</span></label>
+        <label><input type="radio" name="replay" value="60"><span>דקה</span></label>
+        <label><input type="radio" name="replay" value="120" checked><span>שתי דקות</span></label>
+        <label><input type="radio" name="replay" value="180"><span>שלוש דקות</span></label>
+      </div>
+      <p class="hint-line">אחרי השאלות חוזרים על השאלות שנכשלתם בהן, לפי הסדר, עד שכולן נפתרות נכון או עד שנגמר הזמן. בספרינט ובמצב כיתה אין חזרה.</p>
+    </fieldset>
+    <fieldset>
+      <legend>אורך הסבב</legend>
+      <div class="pills">
+        <label><input type="radio" name="len" value="5"><span>5 שאלות</span></label>
+        <label><input type="radio" name="len" value="10" checked><span>10 שאלות</span></label>
+        <label><input type="radio" name="len" value="20"><span>20 שאלות</span></label>
+        <label><input type="radio" name="len" value="sprint"><span>ספרינט: 90 שניות</span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>מצב</legend>
+      <div class="pills">
+        <label><input type="radio" name="mode" value="solo" checked><span>אישי</span></label>
+        <label><input type="radio" name="mode" value="class"><span>כיתה (מקרן)</span></label>
+      </div>
+      <p class="hint-line">במצב כיתה השאלה וארבע התשובות מוצגות בגדול. אחרי ספירה לאחור מסומנת התשובה הנכונה ומופיע הפתרון המלא. מתאים לפתיחת שיעור.</p>
+    </fieldset>
+    <fieldset>
+      <legend>זמן לכל שאלה (מצב כיתה)</legend>
+      <div class="pills">
+        <label><input type="radio" name="ctime" value="10"><span>10 שנ׳</span></label>
+        <label><input type="radio" name="ctime" value="20" checked><span>20 שנ׳</span></label>
+        <label><input type="radio" name="ctime" value="30"><span>30 שנ׳</span></label>
+        <label><input type="radio" name="ctime" value="0"><span>ידני</span></label>
+      </div>
+    </fieldset>
+  </div>
+  <div class="row">
+    <button class="big" id="start">התחלה ▶</button>
+    <span class="record" id="record"></span>
+  </div>
+  <p class="hint-line">מקלדת: המספרים 1–4 בוחרים תשובה, H מציג רמז, ו־Enter או רווח ממשיכים במצב כיתה.</p>
+</section>
+
+<section class="card" id="game" aria-live="polite">
+  <div class="hud">
+    <span class="stat" id="h-prog">שאלה 1/10</span>
+    <span class="stat" id="h-score">✓ 0</span>
+    <span class="stat time" id="h-time">0:00</span>
+    <button class="sec" id="quit">סיום</button>
+  </div>
+  <div class="bar"><i id="h-bar"></i></div>
+  <div class="prompt" id="prompt"></div>
+  <div class="hinttxt" id="hint-txt"></div>
+  <div class="row hintrow" id="hint-row"><button class="sec" id="hint-btn" type="button">רמז (H)</button></div>
+  <div class="opts" id="opts"></div>
+  <div class="cls" id="cls">
+    <div class="count" id="cls-count"></div>
+    <div class="reveal" id="cls-reveal">
+      <div class="ans" id="cls-ans"></div>
+      <div class="steps" id="cls-why"></div>
+    </div>
+    <div class="row">
+      <button class="sec" id="cls-hint" type="button">רמז (H)</button>
+      <button class="big" id="cls-next">הצגת התשובה (רווח)</button>
+      <button class="sec" id="cls-full">מסך מלא</button>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="result" aria-live="polite">
+  <h2>סיכום הסבב</h2>
+  <div class="score" id="r-score"></div>
+  <div class="sumline" id="r-line"></div>
+  <div id="r-mist"></div>
+  <div class="row">
+    <button class="big" id="r-again">סבב נוסף</button>
+    <button class="sec" id="r-mistakes">תרגול הטעויות בלבד</button>
+    <button class="sec" id="r-setup">שינוי הגדרות</button>
+  </div>
+</section>
+
+<footer>תרגול יומי · חשבון דיפרנציאלי · <a href="trigonometry-10-unit-circle-drill.html">לתרגול המהיר על מעגל היחידה</a> · <a href="index.html#calculus">לרשימה: חשבון דיפרנציאלי</a></footer>
+</div>
+
+<div id="mark" class="mark" aria-hidden="true"><div class="markglow"></div><div id="mark-fb" class="markfb"></div></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var MINUS='−', P1='′', P2='″';
+
+/* ---------- rationals ---------- */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a;}
+function R(p,q){if(q===undefined)q=1;if(q<0){p=-p;q=-q;}var g=gcd(p,q)||1;return {p:p/g,q:q/g};}
+function radd(a,b){return R(a.p*b.q+b.p*a.q,a.q*b.q);}
+function rmul(a,b){return R(a.p*b.p,a.q*b.q);}
+function ri(k){return R(k,1);}
+function rneg(a){return R(-a.p,a.q);}
+function rabs(a){return R(Math.abs(a.p),a.q);}
+function rkey(a){return a.p+'/'+a.q;}
+function isOne(a){return a.p===1&&a.q===1;}
+function fr(a,b){return '<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>';}
+function rHTML(r){var a=Math.abs(r.p);return (r.p<0?MINUS:'')+(r.q===1?a:fr(a,r.q));}
+function num(n){return n<0?MINUS+Math.abs(n):String(n);}
+
+/* ---------- polynomials: arrays of terms {c: rational, n: power} ---------- */
+function T(c,n){return {c:c,n:n};}
+function combine(ts){
+  var m={};ts.forEach(function(t){m[t.n]=m[t.n]?radd(m[t.n],t.c):t.c;});
+  var out=[];Object.keys(m).forEach(function(k){if(m[k].p!==0)out.push(T(m[k],+k));});
+  out.sort(function(a,b){return b.n-a.n;});return out;
+}
+function pkey(ts){var c=combine(ts);return c.length?c.map(function(t){return rkey(t.c)+'@'+t.n;}).join(';'):'0';}
+function xp(n){return n===0?'':n===1?'x':'x<sup>'+n+'</sup>';}
+function termBody(t){var a=rabs(t.c);if(t.n>0&&isOne(a))return xp(t.n);return rHTML(a)+xp(t.n);}
+function polyHTML(ts,keep){
+  var c=keep?ts.filter(function(t){return t.c.p!==0;}):combine(ts);
+  if(!c.length)return '0';
+  return c.map(function(t,i){var neg=t.c.p<0;return (i===0?(neg?MINUS:''):(neg?' '+MINUS+' ':' + '))+termBody(t);}).join('');
+}
+function termHTML(t){return polyHTML([t],true);}
+function evalP(ts,x){return ts.reduce(function(s,t){return radd(s,rmul(t.c,ri(Math.pow(x,t.n))));},ri(0));}
+/* derivative and the typical mistakes */
+function D(ts){return combine(ts.filter(function(t){return t.n>0;}).map(function(t){return T(rmul(t.c,ri(t.n)),t.n-1);}));}
+function noReduce(ts){return combine(ts.filter(function(t){return t.n>0;}).map(function(t){return T(rmul(t.c,ri(t.n)),t.n);}));}
+function noMult(ts){return combine(ts.filter(function(t){return t.n>0;}).map(function(t){return T(t.c,t.n-1);}));}
+function keepConst(ts){var k=ts.filter(function(t){return t.n===0;});return k.length?combine(D(ts).concat(k)):null;}
+function linStays(ts){var l=ts.filter(function(t){return t.n===1;});return l.length?combine(D(ts).filter(function(t){return t.n!==0;}).concat(l)):null;}
+function nm1(ts){return combine(ts.filter(function(t){return t.n>1;}).map(function(t){return T(rmul(t.c,ri(t.n-1)),t.n-1);}));}
+function raise(ts){return combine(ts.filter(function(t){return t.n>0;}).map(function(t){return T(rmul(t.c,ri(t.n)),t.n+1);}));}
+function signErr(ts){var d=D(ts);if(d.length<2)return null;var i=1+Math.floor(Math.random()*(d.length-1));return d.map(function(t,j){return j===i?T(rneg(t.c),t.n):t;});}
+
+/* ---------- random helpers ---------- */
+function rint(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function nz(a,b){var v;do{v=rint(a,b);}while(v===0);return v;}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+/* ---------- levels ---------- */
+var LV={
+  basic:{maxDeg:3,cmax:6,terms:[2,3],frac:false,mix:false},
+  adv:{maxDeg:6,cmax:9,terms:[3,4],frac:false,mix:true},
+  frac:{maxDeg:5,cmax:6,terms:[2,4],frac:true,mix:true}
+};
+function coef(L,n){
+  if(L.frac&&n>=2&&Math.random()<.5){
+    if(Math.random()<.7)return R(nz(-3,3),n);          /* like x³/3 or 3x²/2: the derivative becomes whole */
+    return R(nz(-5,5),pick([2,3,4]));
+  }
+  return ri(nz(-L.cmax,L.cmax));
+}
+function genPoly(L,minDeg,maxDeg){
+  maxDeg=Math.min(maxDeg||L.maxDeg,L.maxDeg);
+  for(var tries=0;tries<60;tries++){
+    var d=rint(Math.max(minDeg||2,2),maxDeg);
+    var cnt=Math.min(d+1,rint(L.terms[0],L.terms[1]));
+    var pool=[];for(var i=0;i<d;i++)pool.push(i);shuffle(pool);
+    var exps=[d];while(exps.length<cnt)exps.push(pool.pop());
+    exps.sort(function(a,b){return b-a;});
+    var ts=exps.map(function(n){return T(coef(L,n),n);});
+    if(L.frac&&!ts.some(function(t){return t.c.q>1;}))continue;
+    if(!D(ts).length)continue;
+    return ts;
+  }
+  return [T(ri(2),3),T(ri(-4),1),T(ri(5),0)];
+}
+function display(ts,L){return (L.mix&&Math.random()<.3)?shuffle(ts.slice()):ts;}
+
+/* ---------- options ---------- */
+function polyOpts(correct,cands){
+  var seen={},opts=[{k:pkey(correct),h:polyHTML(correct)}];seen[opts[0].k]=1;
+  cands.forEach(function(c){if(!c||opts.length>=4)return;var k=pkey(c);if(seen[k])return;seen[k]=1;opts.push({k:k,h:polyHTML(c)});});
+  for(var g=0;opts.length<4&&g<80;g++){
+    var base=correct.length?correct.map(function(t){return T(t.c,t.n);}):[T(ri(nz(-5,5)),0)];
+    var i=Math.floor(Math.random()*base.length),r=Math.random();
+    if(r<.4)base[i]=T(radd(base[i].c,ri(pick([-2,-1,1,2]))),base[i].n);
+    else if(r<.7)base[i]=T(base[i].c,base[i].n+1);
+    else base[i]=T(rneg(base[i].c),base[i].n);
+    var k=pkey(base);if(seen[k])continue;seen[k]=1;opts.push({k:k,h:polyHTML(base)});
+  }
+  return opts;
+}
+function numOpts(correct,cands){
+  var seen={},opts=[{k:rkey(correct),h:rHTML(correct)}];seen[opts[0].k]=1;
+  cands.forEach(function(c){if(!c||opts.length>=4)return;var k=rkey(c);if(seen[k])return;seen[k]=1;opts.push({k:k,h:rHTML(c)});});
+  for(var g=0;opts.length<4&&g<80;g++){
+    var c=radd(correct,ri(nz(-6,6)));var k=rkey(c);if(seen[k])continue;seen[k]=1;opts.push({k:k,h:rHTML(c)});
+  }
+  return opts;
+}
+function setKey(s){return s.slice().sort(function(a,b){return a-b;}).join(',');}
+function setHTML(s){return s.slice().sort(function(a,b){return a-b;}).map(function(r){return 'x = '+num(r);}).join(' , ');}
+function setOpts(correct,cands){
+  var seen={},opts=[{k:setKey(correct),h:setHTML(correct)}];seen[opts[0].k]=1;
+  cands.forEach(function(c){if(!c||opts.length>=4)return;
+    c=c.filter(function(v,i,a){return a.indexOf(v)===i;});var k=setKey(c);if(seen[k])return;seen[k]=1;opts.push({k:k,h:setHTML(c)});});
+  for(var g=0;opts.length<4&&g<80;g++){
+    var c=correct.map(function(v){return v+nz(-3,3);});c=c.filter(function(v,i,a){return a.indexOf(v)===i;});
+    var k=setKey(c);if(seen[k])continue;seen[k]=1;opts.push({k:k,h:setHTML(c)});
+  }
+  return opts;
+}
+
+/* ---------- question makers ---------- */
+function mkTerm(L){
+  var n=rint(0,L===LV.basic?4:7),c;
+  if(L.frac&&n>=2&&Math.random()<.65)c=Math.random()<.7?R(nz(-3,3),n):R(nz(-5,5),pick([2,3,4]));
+  else c=ri(nz(-L.cmax,L.cmax));
+  if(Math.random()<.15&&n>0)c=ri(pick([1,-1]));
+  var f=[T(c,n)],d=D(f),cands=[noReduce(f),noMult(f),raise(f),nm1(f)];
+  if(n===0)cands=[[T(c,0)],[T(c,1)],[T(ri(1),0)],[T(rneg(c),0)]];
+  if(n===1)cands=[[T(c,1)],[T(ri(1),0)],[T(c,2)],[T(rneg(c),0)]];
+  return {type:'term',f:f,disp:f,opts:polyOpts(d,shuffle(cands.slice(0,2)).concat(shuffle(cands.slice(2)))),ans:pkey(d)};
+}
+function mkPoly(L){
+  var f=genPoly(L,2),d=D(f);
+  var cands=shuffle([noReduce(f),noMult(f),keepConst(f),linStays(f),signErr(f)]).concat(shuffle([nm1(f),raise(f)]));
+  return {type:'poly',f:f,disp:display(f,L),opts:polyOpts(d,cands),ans:pkey(d)};
+}
+function mkVal(L){
+  var f=genPoly(L,2,L===LV.basic?3:4),deg=f[0].n;
+  var a=pick(deg<=3&&L!==LV.basic?[-3,-2,-1,1,2,3]:[-2,-1,1,2]);
+  if(Math.random()<.1)a=0;
+  var d=D(f),v=evalP(d,a);
+  var cands=shuffle([evalP(f,a),evalP(noReduce(f),a),evalP(noMult(f),a)]).concat(shuffle([evalP(d,-a),rneg(v)]));
+  return {type:'val',f:f,disp:display(f,L),a:a,opts:numOpts(v,cands),ans:rkey(v),v:v};
+}
+function mkSecond(L){
+  var f=genPoly(L,3),d=D(f),dd=D(d);
+  var cands=shuffle([d,noReduce(d),noMult(d),keepConst(d)]).concat(shuffle([signErr(d),raise(d)]));
+  return {type:'second',f:f,disp:display(f,L),opts:polyOpts(dd,cands),ans:pkey(dd)};
+}
+function mkZero(L){
+  var c0=ri(nz(-9,9)),f,roots,info;
+  var cubic=L!==LV.basic&&Math.random()<.6;
+  if(!cubic){
+    var a=pick([1,-1,2,-2,3]),r=nz(-4,4);
+    if(L===LV.basic)a=pick([1,1,-1,2,3]);
+    f=[T(ri(a),2),T(ri(-2*a*r),1),T(c0,0)];
+    if(Math.random()<.25)f=[T(ri(a),2),T(ri(-2*a*r),1)];
+    roots=[r];info={kind:'lin'};
+    var cands=[[-r],[2*r],[-2*r],[r+1],[0]];
+    return {type:'zero',f:f,disp:display(f,L),roots:roots,info:info,opts:setOpts(roots,cands),ans:setKey(roots)};
+  }
+  var r1,r2,k,s,p;
+  for(var t=0;t<60;t++){
+    r1=rint(-3,4);r2=rint(-3,5);if(r1===r2)continue;
+    s=r1+r2;p=r1*r2;
+    k=L.frac?pick([1,1,3,6,-3]):pick([3,6,-3]);
+    if((k===3||k===-3)&&s%2!==0)continue;
+    if(k===1&&s%2!==0&&!L.frac)continue;
+    break;
+  }
+  /* f'(x) = k(x − r1)(x − r2) = kx² − ksx + kp  ⇒  f(x) = (k/3)x³ − (ks/2)x² + kp·x + c */
+  f=combine([T(R(k,3),3),T(R(-k*s,2),2),T(ri(k*p),1),T(c0,0)]);
+  roots=[r1,r2];info={kind:'quad',k:k,s:s,p:p};
+  var cands2=[[-r1,-r2],[r1],[r2],[r1+1,r2+1],[r1-1,r2-1]];
+  return {type:'zero',f:f,disp:display(f,L),roots:roots,info:info,opts:setOpts(roots,cands2),ans:setKey(roots)};
+}
+var MAKERS={term:mkTerm,poly:mkPoly,val:mkVal,second:mkSecond,zero:mkZero};
+
+/* ---------- text ---------- */
+function m(s){return '<span class="m">'+s+'</span>';}
+function fx(q){return 'f(x) = '+polyHTML(q.disp,true);}
+function promptHTML(q){
+  var top='<span class="m">'+fx(q)+'</span>';
+  if(q.type==='term'||q.type==='poly')return top+'<span class="m ask">f'+P1+'(x) = ?</span>';
+  if(q.type==='val')return top+'<span class="m ask">f'+P1+'('+num(q.a)+') = ?</span><small>ערך הנגזרת בנקודה</small>';
+  if(q.type==='second')return top+'<span class="m ask">f'+P2+'(x) = ?</span><small>הנגזרת השנייה</small>';
+  return top+'<span class="m ask">f'+P1+'(x) = 0 ⇐ x = ?</span><small>לאילו ערכי x הנגזרת שווה ל־0?</small>';
+}
+function answerHTML(q){
+  if(q.type==='term'||q.type==='poly')return 'f'+P1+'(x) = '+polyHTML(D(q.f));
+  if(q.type==='val')return 'f'+P1+'('+num(q.a)+') = '+rHTML(q.v);
+  if(q.type==='second')return 'f'+P2+'(x) = '+polyHTML(D(D(q.f)));
+  return setHTML(q.roots);
+}
+/* one line per term: a·xⁿ → n · a · xⁿ⁻¹ = … */
+function termLine(t){
+  if(t.n===0)return termHTML(t)+' → 0<span class="note">מספר קבוע</span>';
+  if(t.n===1)return termHTML(t)+' → '+rHTML(t.c);
+  var c=t.c,cp=isOne(c)?'':(c.p<0||c.q>1)?'('+rHTML(c)+')':rHTML(c);
+  return termHTML(t)+' → '+t.n+' · '+cp+xp(t.n-1)+' = '+termHTML(D([t])[0]);
+}
+function derivStep(ts,from,to,first){
+  var lines=['('+'a·x<sup>n</sup>)'+P1+' = n·a·x<sup>n−1</sup>'];
+  ts.forEach(function(t){if(t.c.p!==0)lines.push(termLine(t));});
+  lines.push(to+'(x) = '+polyHTML(D(ts)));
+  return {h:first?'גוזרים כל איבר בנפרד, לפי כלל החזקה':'גוזרים את '+m(from+'(x)')+' פעם נוספת, איבר אחר איבר',lines:lines};
+}
+function numsHTML(vals){
+  return vals.map(function(v,i){var neg=v.p<0;return (i===0?(neg?MINUS:''):(neg?' '+MINUS+' ':' + '))+rHTML(rabs(v));}).join('');
+}
+function substHTML(ts,a){
+  var as='('+num(a)+')';
+  return ts.map(function(t,i){
+    var neg=t.c.p<0,ab=rabs(t.c),body;
+    if(t.n===0)body=rHTML(ab);
+    else body=(isOne(ab)?'':rHTML(ab)+' · ')+as+(t.n>1?'<sup>'+t.n+'</sup>':'');
+    return (i===0?(neg?MINUS:''):(neg?' '+MINUS+' ':' + '))+body;
+  }).join('');
+}
+function factor(r){return r===0?'x':r>0?'(x '+MINUS+' '+r+')':'(x + '+Math.abs(r)+')';}
+function explain(q){
+  var steps=[],f=q.f,d=D(f);
+  if(q.type==='term'||q.type==='poly'){
+    steps.push(derivStep(f,'f','f'+P1,true));
+    if(q.type==='poly')steps[0].h='גוזרים כל איבר בנפרד, לפי כלל החזקה, ומחברים את התוצאות';
+    return steps;
+  }
+  if(q.type==='val'){
+    steps.push(derivStep(f,'f','f'+P1,true));
+    var lines=['f'+P1+'(x) = '+polyHTML(d),'f'+P1+'('+num(q.a)+') = '+substHTML(d,q.a)];
+    if(d.length>1&&d.some(function(t){return t.n>0;}))lines.push('f'+P1+'('+num(q.a)+') = '+numsHTML(d.map(function(t){return rmul(t.c,ri(Math.pow(q.a,t.n)));})));
+    lines.push('f'+P1+'('+num(q.a)+') = '+rHTML(q.v));
+    steps.push({h:'מציבים '+m('x = '+num(q.a))+' בנגזרת (לא בפונקציה) ומחשבים',lines:lines});
+    return steps;
+  }
+  if(q.type==='second'){
+    steps.push(derivStep(f,'f','f'+P1,true));
+    steps.push(derivStep(d,'f'+P1,'f'+P2,false));
+    return steps;
+  }
+  steps.push(derivStep(f,'f','f'+P1,true));
+  steps.push({h:'משווים את הנגזרת ל־0, כי שם השיפוע של הגרף הוא 0',lines:[polyHTML(d)+' = 0']});
+  if(q.info.kind==='lin'){
+    var b=d.filter(function(t){return t.n===1;})[0].c,cc=d.filter(function(t){return t.n===0;});
+    var c=cc.length?cc[0].c:ri(0);
+    var L2=[termHTML(T(b,1))+' = '+rHTML(rneg(c)),'x = '+(isOne(b)?rHTML(rneg(c)):fr(rHTML(rneg(c)),rHTML(b))),'x = '+num(q.roots[0])];
+    if(!cc.length)L2=[termHTML(T(b,1))+' = 0','x = 0'];
+    steps.push({h:'מעבירים את המספר לאגף השני ומחלקים במקדם של x',lines:L2});
+  }else{
+    var I=q.info,mon=[T(ri(1),2),T(ri(-I.s),1),T(ri(I.p),0)];
+    if(I.k!==1)steps.push({h:'מחלקים את שני האגפים ב־'+m(num(I.k)),lines:[polyHTML(mon)+' = 0']});
+    var r1=Math.min(q.roots[0],q.roots[1]),r2=Math.max(q.roots[0],q.roots[1]);
+    steps.push({h:'מפרקים לגורמים: מחפשים שני מספרים שסכומם '+m(num(I.s))+' ומכפלתם '+m(num(I.p))+' (אפשר גם בנוסחת השורשים)',
+      lines:[factor(r1)+factor(r2)+' = 0','x = '+num(r1),'x = '+num(r2)]});
+  }
+  return steps;
+}
+function stepsHTML(steps){
+  return steps.map(function(s){return '<div class="step"><p class="sh">'+s.h+'</p>'+s.lines.map(function(l){return '<div class="ml">'+l+'</div>';}).join('')+'</div>';}).join('');
+}
+function calcHint(q){
+  var out=[],first=q.f.filter(function(t){return t.n>=2;})[0]||q.f[0];
+  out.push('גוזרים כל איבר בנפרד: מורידים את החזקה ומכפילים בה את המקדם, ואז מקטינים את החזקה ב־1.');
+  out.push('<div class="ml">'+termLine(first)+'</div>');
+  out.push('מספר קבוע נגזר ל־0, ו־'+m('a·x')+' נגזר ל־'+m('a')+'.');
+  if(q.type==='val')out.push('אחרי שמצאתם את '+m('f'+P1+'(x)')+', מציבים בה '+m('x = '+num(q.a))+'. לא מציבים בפונקציה עצמה.');
+  if(q.type==='second')out.push('את '+m('f'+P1+'(x)')+' גוזרים שוב, באותו כלל, ומקבלים '+m('f'+P2+'(x)')+'.');
+  if(q.type==='zero')out.push('מוצאים את '+m('f'+P1+'(x)')+', משווים ל־0 ופותרים את המשוואה.');
+  return out;
+}
+
+/* ---------- settings ---------- */
+var SKEY='math11grade-poly-drill';
+function store(k,v){try{localStorage.setItem(SKEY+'-'+k,JSON.stringify(v));}catch(e){}}
+function load(k){try{var v=localStorage.getItem(SKEY+'-'+k);return v?JSON.parse(v):null;}catch(e){return null;}}
+function readSettings(){
+  var f=function(n){var el=document.querySelector('input[name="'+n+'"]:checked');return el?el.value:null;};
+  var types=[].map.call(document.querySelectorAll('input[name="type"]:checked'),function(i){return i.value;});
+  return {types:types,level:f('level'),len:f('len'),mode:f('mode'),ctime:+f('ctime'),replay:+f('replay')};
+}
+function applySettings(s){
+  if(!s)return;
+  document.querySelectorAll('input[name="type"]').forEach(function(i){i.checked=s.types.indexOf(i.value)>=0;});
+  ['level','len','mode','ctime','replay'].forEach(function(n){
+    var el=document.querySelector('input[name="'+n+'"][value="'+s[n]+'"]');if(el)el.checked=true;});
+}
+function sig(s){return s.types.slice().sort().join('+')+'|'+s.level+'|'+s.len;}
+var SPRINT=90000;
+function fmtTime(ms){var t=Math.max(0,Math.round(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
+function showRecord(){
+  var s=readSettings(),r=load('rec-'+sig(s));
+  $('record').textContent=r?('השיא שלך בהגדרות האלה: '+r.c+'/'+r.n+(s.len==='sprint'?' ב־90 שניות':' ב־'+fmtTime(r.t))):'';
+}
+document.querySelectorAll('#setup input').forEach(function(i){i.addEventListener('change',function(){
+  if(!document.querySelector('input[name="type"]:checked'))i.checked=true;
+  store('settings',readSettings());showRecord();});});
+applySettings(load('settings'));showRecord();
+
+/* ---------- game flow ---------- */
+var S,state,timerId=null,clsTimer=null,markTimer=0,markDone=null;
+function now(){return performance.now();}
+function elapsed(){return state.acc+(state.running?now()-state.t0:0);}
+function pauseClock(){if(state.running){state.acc+=now()-state.t0;state.running=false;}}
+function resumeClock(){if(!state.running){state.t0=now();state.running=true;}}
+
+function start(only){
+  S=readSettings();
+  if(!S.types.length){alert('בחרו לפחות סוג שאלה אחד.');return;}
+  cancelMark();
+  state={n:0,correct:0,mistakes:[],pending:[],recentTypes:[],
+    phase:'main',queue:[],ri:0,replayStart:0,totalWrong:0,acc:0,running:false,t0:0,
+    fixed:only||null,total:only?only.length:(S.len==='sprint'?Infinity:+S.len),sprint:!only&&S.len==='sprint',
+    cls:S.mode==='class',locked:false,done:false,hints:0,revealed:false};
+  document.body.classList.toggle('classroom',state.cls);
+  document.body.classList.add('playing');
+  $('setup').style.display='none';$('result').style.display='none';$('game').style.display='flex';
+  window.scrollTo({top:0,behavior:'smooth'});
+  resumeClock();
+  clearInterval(timerId);timerId=setInterval(tick,200);
+  next();
+}
+function tick(){
+  if(!state||state.done)return;
+  if(state.phase==='replay'){
+    var since=now()-state.replayStart,lim=(S.replay||0)*1000;
+    if(lim>0){var left=lim-since;$('h-time').textContent=fmtTime(left);if(left<=0){finish();return;}}
+    else $('h-time').textContent=fmtTime(since);
+    $('h-bar').style.width=((state.totalWrong-state.queue.length)/state.totalWrong*100)+'%';
+    return;
+  }
+  if(state.sprint){
+    var l=SPRINT-elapsed();$('h-time').textContent=fmtTime(l);
+    $('h-bar').style.width=Math.min(100,elapsed()/SPRINT*100)+'%';
+    if(l<=0)finish();
+  }else $('h-time').textContent=fmtTime(elapsed());
+}
+function pickType(){
+  var ts=S.types;if(ts.length===1)return ts[0];
+  var c=ts.filter(function(t){return state.recentTypes.indexOf(t)<0;});
+  var t=pick(c.length?c:ts);
+  state.recentTypes.push(t);if(state.recentTypes.length>Math.min(2,ts.length-1))state.recentTypes.shift();
+  return t;
+}
+function next(){
+  if(state.done)return;
+  if(state.n>=state.total){if(!state.cls&&state.pending.length)startReplay();else finish();return;}
+  state.n++;
+  $('h-prog').textContent=state.sprint?('שאלה '+state.n):('שאלה '+state.n+'/'+state.total);
+  if(!state.sprint)$('h-bar').style.width=((state.n-1)/state.total*100)+'%';
+  var q=state.fixed?state.fixed[state.n-1]:MAKERS[pickType()](LV[S.level]);
+  present(q);
+}
+function startReplay(){
+  state.phase='replay';state.queue=state.pending.slice();state.ri=0;
+  state.totalWrong=state.queue.length;state.replayStart=now();presentReplay();
+}
+function presentReplay(){
+  if(state.done)return;
+  if(!state.queue.length){finish();return;}
+  if(state.ri>=state.queue.length)state.ri=0;
+  $('h-prog').textContent='חזרה · נותרו '+state.queue.length;
+  present(state.queue[state.ri]);
+}
+function present(q){
+  state.q=q;state.locked=false;q.hinted=q.hinted||false;
+  $('h-score').textContent='✓ '+state.correct;
+  $('prompt').innerHTML=promptHTML(q);
+  $('hint-txt').classList.remove('show');$('hint-txt').innerHTML='';
+  $('hint-btn').disabled=false;$('cls-hint').style.display='';
+  var box=$('opts');box.innerHTML='';
+  shuffle(q.opts.slice()).forEach(function(o,i){
+    var b=document.createElement('button');b.className='opt';b.type='button';
+    b.innerHTML='<span class="k">'+(i+1)+'</span><span class="m">'+o.h+'</span>';
+    b.dataset.k=o.k;
+    if(state.cls)b.disabled=true;
+    else b.addEventListener('click',function(){answer(o.k,b);});
+    box.appendChild(b);
+  });
+  if(state.cls)clsShowQuestion();
+}
+function answer(k,btn){
+  if(state.locked||state.done)return;
+  state.locked=true;
+  var q=state.q,ok=k===q.ans,replay=state.phase==='replay';
+  [].slice.call($('opts').children).forEach(function(b){b.disabled=true;if(b.dataset.k===q.ans)b.classList.add('ok');});
+  if(!ok)btn.classList.add('bad');
+  $('hint-btn').disabled=true;
+  if(!replay){
+    if(ok){state.correct++;$('h-score').textContent='✓ '+state.correct;}
+    else{state.mistakes.push(q);if(state.pending.indexOf(q)<0)state.pending.push(q);}
+  }else{if(ok)state.queue.splice(state.ri,1);else state.ri++;}
+  showMark(ok?'ok':'bad',function(){if(state.done)return;if(state.phase==='replay')presentReplay();else next();},ok?900:1500);
+}
+function showHint(){
+  var q=state&&state.q;
+  if(!q||state.done)return;
+  if(state.cls?state.revealed:state.locked)return;
+  if(!q.hinted){q.hinted=true;state.hints++;}
+  $('hint-txt').innerHTML=calcHint(q).map(function(t){return t.indexOf('<div')===0?t:'<p>'+t+'</p>';}).join('');
+  $('hint-txt').classList.add('show');$('hint-btn').disabled=true;
+}
+$('hint-btn').addEventListener('click',showHint);
+$('cls-hint').addEventListener('click',showHint);
+
+/* ✓ / ✗ */
+function showMark(kind,done,ms){
+  markDone=done;var fb=$('mark-fb');
+  fb.className='markfb';void fb.offsetWidth;
+  fb.textContent=kind==='ok'?'✓':'✗';fb.className='markfb '+kind;
+  $('mark').classList.add('show');
+  clearTimeout(markTimer);markTimer=setTimeout(hideMark,ms||1000);
+}
+function hideMark(){clearTimeout(markTimer);$('mark').classList.remove('show');var d=markDone;markDone=null;if(d)d();}
+function cancelMark(){clearTimeout(markTimer);markDone=null;$('mark').classList.remove('show');}
+
+/* class mode */
+function clsShowQuestion(){
+  clearInterval(clsTimer);
+  $('cls-reveal').classList.remove('show');
+  $('cls-next').textContent='הצגת התשובה (רווח)';
+  state.revealed=false;
+  var t=S.ctime;
+  if(t>0){
+    var end=now()+t*1000;
+    var step=function(){var left=Math.ceil((end-now())/1000);$('cls-count').textContent=left>0?left:'';if(left<=0){clearInterval(clsTimer);clsReveal();}};
+    step();clsTimer=setInterval(step,200);
+  }else $('cls-count').textContent='';
+}
+function clsReveal(){
+  clearInterval(clsTimer);$('cls-count').textContent='';
+  var q=state.q;state.revealed=true;
+  [].slice.call($('opts').children).forEach(function(b){if(b.dataset.k===q.ans)b.classList.add('ok');});
+  $('cls-ans').innerHTML=answerHTML(q);
+  $('cls-why').innerHTML=stepsHTML(explain(q));
+  $('hint-txt').classList.remove('show');$('cls-hint').style.display='none';
+  $('cls-reveal').classList.add('show');
+  try{$('cls-ans').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}
+  $('cls-next').textContent=state.n>=state.total?'סיום (רווח)':'השאלה הבאה (רווח)';
+}
+$('cls-next').addEventListener('click',function(){if(state.revealed)next();else clsReveal();});
+$('cls-full').addEventListener('click',function(){
+  try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}catch(e){}
+});
+
+function finish(){
+  if(state.done)return;
+  state.done=true;cancelMark();pauseClock();clearInterval(timerId);clearInterval(clsTimer);
+  try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}
+  document.body.classList.remove('classroom');document.body.classList.remove('playing');
+  var answered=state.cls?state.n:(state.sprint?(state.locked?state.n:state.n-1):(state.phase==='replay'?state.total:(state.locked?state.n:state.n-1)));
+  $('game').style.display='none';$('result').style.display='flex';
+  if(state.cls){
+    $('r-score').textContent=answered+' שאלות';
+    $('r-line').textContent='הסבב בכיתה הסתיים · '+fmtTime(elapsed());
+    $('r-mist').innerHTML='';$('r-mistakes').style.display='none';
+  }else{
+    var t=elapsed();
+    $('r-score').textContent=state.correct+' / '+answered;
+    var line=answered?Math.round(state.correct/answered*100)+'% נכון בניסיון הראשון':'';
+    if(!state.sprint)line+=' · זמן: '+fmtTime(t);
+    if(answered)line+=' · '+(t/1000/answered).toFixed(1)+' שניות בממוצע לשאלה';
+    if(state.hints)line+=' · רמזים: '+state.hints;
+    if(!state.fixed&&answered&&(state.sprint||answered===state.total)){
+      var key='rec-'+sig(S),r=load(key),better=!r||state.correct>r.c||(state.correct===r.c&&!state.sprint&&t<r.t);
+      if(better){store(key,{c:state.correct,n:answered,t:t});if(r)line+=' · 🏆 שיא חדש!';}
+    }
+    $('r-line').textContent=line;
+    var rep='';
+    if(state.totalWrong){var left=state.queue.length;
+      rep=left?('בחזרה נפתרו '+(state.totalWrong-left)+' מתוך '+state.totalWrong+' טעויות, ונשארו '+left+' שלא נפתרו.'):'בחזרה נפתרו כל הטעויות.';}
+    var html=rep?'<p class="sumline">'+rep+'</p>':'';
+    if(!state.mistakes.length)html+=answered?'<p class="perfect">בלי טעויות בניסיון הראשון. אפשר לנסות רמה קשה יותר.</p>':'';
+    else html+='<h3>טעויות בניסיון הראשון, עם הפתרון המלא:</h3><ul class="mist">'+state.mistakes.map(function(q){
+      return '<li><div class="q"><div class="ml">'+fx(q)+'</div><div class="ml">'+answerHTML(q)+'</div></div><div class="steps">'+stepsHTML(explain(q))+'</div></li>';}).join('')+'</ul>';
+    $('r-mist').innerHTML=html;
+    $('r-mistakes').style.display=state.mistakes.length?'':'none';
+  }
+  showRecord();
+  window.scrollTo({top:$('result').offsetTop-12,behavior:'smooth'});
+}
+
+$('start').addEventListener('click',function(){start();});
+$('r-again').addEventListener('click',function(){start();});
+$('r-setup').addEventListener('click',function(){$('result').style.display='none';$('setup').style.display='flex';showRecord();});
+$('r-mistakes').addEventListener('click',function(){start(state.mistakes.slice());});
+$('quit').addEventListener('click',function(){if(state&&!state.done)finish();});
+
+document.addEventListener('keydown',function(e){
+  if(!state||state.done||$('game').style.display==='none')return;
+  if(e.target&&e.target.tagName==='INPUT')return;
+  if(e.key==='h'||e.key==='H'||e.key==='י'){e.preventDefault();showHint();return;}
+  if(state.cls){
+    if(e.key===' '||e.key==='Enter'||e.key==='ArrowLeft'){e.preventDefault();$('cls-next').click();}
+    else if(e.key==='Escape')finish();
+    return;
+  }
+  if(state.locked)return;
+  var k=parseInt(e.key,10);
+  if(k>=1&&k<=4){var b=$('opts').children[k-1];if(b&&!b.disabled){e.preventDefault();b.click();}}
+});
+
+/* exposed for testing */
+window.__drill={MAKERS:MAKERS,LV:LV,explain:explain,stepsHTML:stepsHTML,D:D,pkey:pkey,promptHTML:promptHTML,answerHTML:answerHTML};
+})();
+</script>
+</body>
+</html>
