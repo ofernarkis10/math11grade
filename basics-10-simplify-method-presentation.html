@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מצגת: סדר העבודה בפישוט ביטויים עם חזקות ושורשים</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<style>
+  .katex, .katex-display { direction: ltr; unicode-bidi: isolate; }
+  .katex { display: inline-block; }
+  :root { --ink:#1d2433; --muted:#5b6474; --line:#d9dee8; --bg:#f7f8fb; --accent:#2b6cb0; --hot:#fff4c2; --ok:#2f855a; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--ink); background: #fff; overflow: hidden; }
+  #deck { position: fixed; inset: 0; display: flex; flex-direction: column; }
+  header { padding: 10px 22px 4px; display: flex; align-items: baseline; gap: 14px; }
+  header a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  header h1 { font-size: 20px; margin: 0; }
+  #stage { flex: 1; display: grid; grid-template-columns: 1.15fr 0.85fr; grid-template-rows: minmax(0, 1fr); gap: 18px; padding: 8px 22px; min-height: 0; }
+  #board { border: 1px solid var(--line); border-radius: 12px; background: var(--bg); padding: 22px 26px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; min-height: 0; height: 100%; }
+  #side { border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; min-height: 0; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+  #side .sideList { flex: 1; min-height: 0; overflow-y: auto; padding-left: 4px; }
+  #side .sec { border-bottom: 1px dashed var(--line); padding-bottom: 8px; margin-bottom: 10px; }
+  .row { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; flex: none; animation: rowIn .55s ease both; }
+  .row.cur { border-color: var(--accent); background: var(--hot); box-shadow: 0 0 0 3px rgba(43,108,176,.12); }
+  .badge { min-width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; flex: none; }
+  .row.cur .badge { background: var(--ok); }
+  .tex { direction: ltr; font-size: 22px; flex: 1; overflow-x: auto; }
+  .expr-row { justify-content: center; }
+  .expr-row .tex { font-size: 26px; text-align: center; }
+  @keyframes rowIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+  #side h2 { font-size: 20px; margin: 0 0 8px; }
+  #side .step-name { font-size: 18px; color: var(--accent); font-weight: 700; margin: 6px 0; }
+  #side p { font-size: 16px; line-height: 1.65; margin: 8px 0; animation: pop .45s ease both; }
+  #side .why { color: var(--muted); }
+  #side ul { padding-right: 18px; margin: 8px 0; }
+  #side li { margin-bottom: 6px; }
+  .note { font-size: 14px; color: var(--muted); border-top: 1px dashed var(--line); margin-top: 12px; padding-top: 10px; }
+  .intro-list { display: flex; flex-direction: column; gap: 10px; }
+  .intro-list .row { animation-delay: var(--d, 0s); }
+  footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 22px 14px; }
+  .btns { display: flex; gap: 10px; }
+  button { font: inherit; padding: 8px 16px; border-radius: 9px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; }
+  button:hover:not(:disabled) { background: #ebf4ff; }
+  button:disabled { opacity: .4; cursor: default; }
+  #pos { color: var(--muted); font-size: 14px; }
+  @media (max-width: 860px) { #stage { grid-template-columns: 1fr; grid-template-rows: auto; } #side, #board { height: auto; } body { overflow: auto; } #deck { position: static; min-height: 100%; } }
+</style>
+</head>
+<body>
+<div id="deck">
+  <header>
+    <a href="index.html#exponent-laws">→ חזרה לחוקי החזקות והשורשים</a>
+    <h1>סדר העבודה בפישוט ביטויים עם חזקות ושורשים</h1>
+  </header>
+  <div id="stage">
+    <div id="board"></div>
+    <div id="side"></div>
+  </div>
+  <footer>
+    <div class="btns">
+      <button id="prev" type="button">→ הקודם</button>
+      <button id="next" type="button">הבא ←</button>
+    </div>
+    <span id="pos"></span>
+  </footer>
+</div>
+<script>
+const STEPS_LIST = [
+  { letter:'א', name:'משנים את השורש לסוגריים עם חזקה', why:'שורש ריבועי הוא חזקה של \\(\\tfrac12\\), שורש שלישי הוא חזקה של \\(\\tfrac13\\). אחרי כתיבה כחזקה אפשר לפתוח סוגריים ולעבוד עם חוקי החזקות.' },
+  { letter:'ב', name:'פותחים סוגריים ומפרידים מקדמים מהמשתנים', why:'כל מקדם נשאר לחוד, וכל משתנה נשאר לחוד. בחזקה של מכפלה כופלים את המעריך בכל גורם, ובחזקה של חזקה כופלים את המעריכים.' },
+  { letter:'ג', name:'מעלים את המשתנים מהמכנה למונה, עם חזקה שלילית', why:'מכנה עם \\(a^{n}\\) שווה למונה עם \\(a^{-n}\\). אחרי ההעברה כל הגורמים נמצאים במונה, וקל יותר לקבץ אותם.' },
+  { letter:'ד', name:'מקבצים את המקדמים לחישוב נפרד, ואת המשתנים לחישוב נפרד', why:'מקדמים מתחברים רק בכפל, ומשתנים עם אותו בסיס מתחברים רק במעריכים. לכן כל קבוצה מחושבת בנפרד ואין בלבול בין השניים.' },
+  { letter:'ה', name:'מחשבים את המכפלה של המקדמים', why:'עכשיו יש מכפלה פשוטה של מספרים. חושבים אותה לפני החזקות, כדי לקבל מקדם סופי אחד.' },
+  { letter:'ו', name:'מחשבים את החזקות', why:'מחברים את המעריכים של כל בסיס (בכפל) ומחשבים את התוצאה. בסוף כותבים את הביטוי ללא מעריכים שליליים, אם צריך.' }
+];
+
+const EXAMPLES = [
+  {
+    title: 'דוגמה 1: שורש וחזקה עם מכנה',
+    expr: '\\dfrac{\\left(\\sqrt{4a^{3}b^{-2}}\\right)^{3}\\cdot 2a^{-5}b}{\\left(2a^{2}b^{-1}\\right)^{2}}',
+    lines: [
+      '\\dfrac{\\left(\\left(4a^{3}b^{-2}\\right)^{\\frac12}\\right)^{3}\\cdot 2a^{-5}b}{\\left(2a^{2}b^{-1}\\right)^{2}}',
+      '\\dfrac{4^{\\frac32}\\,a^{\\frac92}\\,b^{-3}\\cdot 2a^{-5}b}{2^{2}\\,a^{4}\\,b^{-2}}',
+      '4^{\\frac32}\\,a^{\\frac92}\\,b^{-3}\\cdot 2a^{-5}b\\cdot 2^{-2}\\,a^{-4}\\,b^{2}',
+      '\\left(4^{\\frac32}\\cdot 2\\cdot 2^{-2}\\right)\\cdot\\left(a^{\\frac92}\\cdot a^{-5}\\cdot a^{-4}\\right)\\cdot\\left(b^{-3}\\cdot b\\cdot b^{2}\\right)',
+      '4\\cdot\\left(a^{\\frac92}\\cdot a^{-5}\\cdot a^{-4}\\right)\\cdot\\left(b^{-3}\\cdot b\\cdot b^{2}\\right)',
+      '4\\,a^{-\\frac92}\\,b^{0}=\\dfrac{4}{a^{\\frac92}}'
+    ],
+    result: '\\dfrac{4}{a^{\\frac92}}',
+    notesStep: [5, 6, 1],
+    notes: [
+      'מקדם הכפל: \\(4^{\\frac32}=8\\), ואז \\(8\\cdot 2\\cdot 2^{-2}=4\\).',
+      'מעריכי a: \\(\\tfrac92-5-4=-\\tfrac92\\). מעריכי b: \\(-3+1+2=0\\).',
+      'תנאי הגדרה: \\(a>0\\) ו־\\(b\\neq 0\\).'
+    ]
+  },
+  {
+    title: 'דוגמה 2: שורש שלישי ומכפלה עם מכנה',
+    expr: '\\dfrac{\\sqrt[3]{27x^{4}y^{-3}}}{\\left(3x^{-1}y^{2}\\right)^{2}}\\cdot\\dfrac{1}{x^{2}y}',
+    lines: [
+      '\\dfrac{\\left(27x^{4}y^{-3}\\right)^{\\frac13}}{\\left(3x^{-1}y^{2}\\right)^{2}}\\cdot\\dfrac{1}{x^{2}y}',
+      '\\dfrac{27^{\\frac13}\\,x^{\\frac43}\\,y^{-1}}{3^{2}\\,x^{-2}\\,y^{4}}\\cdot\\dfrac{1}{x^{2}y}',
+      '27^{\\frac13}\\,x^{\\frac43}\\,y^{-1}\\cdot 3^{-2}\\,x^{2}\\,y^{-4}\\cdot x^{-2}\\,y^{-1}',
+      '\\left(27^{\\frac13}\\cdot 3^{-2}\\right)\\cdot\\left(x^{\\frac43}\\cdot x^{2}\\cdot x^{-2}\\right)\\cdot\\left(y^{-1}\\cdot y^{-4}\\cdot y^{-1}\\right)',
+      '\\dfrac13\\cdot\\left(x^{\\frac43}\\cdot x^{2}\\cdot x^{-2}\\right)\\cdot\\left(y^{-1}\\cdot y^{-4}\\cdot y^{-1}\\right)',
+      '\\dfrac13\\,x^{\\frac43}\\,y^{-6}=\\dfrac{x^{\\frac43}}{3y^{6}}'
+    ],
+    result: '\\dfrac{x^{\\frac43}}{3y^{6}}',
+    notesStep: [5, 6, 1],
+    notes: [
+      'השורש השלישי: \\(27^{\\frac13}=3\\), ולכן המקדם \\(3\\cdot 3^{-2}=\\tfrac13\\).',
+      'מעריכי x: \\(\\tfrac43+2-2=\\tfrac43\\). מעריכי y: \\(-1-4-1=-6\\).',
+      'תנאי הגדרה: \\(x\\neq 0\\) ו־\\(y\\neq 0\\).'
+    ]
+  }
+];
+
+const ITEMS = [{ kind:'intro' }];
+EXAMPLES.forEach((ex, i) => {
+  ITEMS.push({ kind:'example', idx:i, step:0 });
+  for (let s = 1; s <= 6; s++) ITEMS.push({ kind:'example', idx:i, step:s });
+});
+ITEMS.push({ kind:'end' });
+
+let pos = 0;
+const board = document.getElementById('board');
+const side = document.getElementById('side');
+const posEl = document.getElementById('pos');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+
+function tex(el, s, display) {
+  try { katex.render(s, el, { displayMode: !!display, throwOnError: false }); }
+  catch (e) { el.textContent = s; }
+}
+
+function row(letter, s, cur, delay) {
+  const r = document.createElement('div');
+  r.className = 'row' + (cur ? ' cur' : '');
+  r.style.animationDelay = delay || '0s';
+  if (letter) {
+    const b = document.createElement('div'); b.className = 'badge'; b.textContent = letter; r.appendChild(b);
+  }
+  const t = document.createElement('div'); t.className = 'tex';
+  if (/[\u0590-\u05FF]/.test(s)) { t.style.direction = 'rtl'; t.style.fontSize = '20px'; t.textContent = s; }
+  else tex(t, s, true);
+  r.appendChild(t);
+  return r;
+}
+
+function sectionHTML(st, notesHere) {
+  let h = '<div class="sec"><div class="step-name">' + st.letter + '. ' + st.name + '</div>'
+        + '<p class="why"><b>למה:</b> ' + st.why + '</p>';
+  if (notesHere && notesHere.length) h += '<ul>' + notesHere.map(n => '<li>' + n + '</li>').join('') + '</ul>';
+  return h + '</div>';
+}
+
+function render() {
+  const it = ITEMS[pos];
+  board.innerHTML = '';
+  side.innerHTML = '';
+  if (it.kind === 'intro') {
+    const h = document.createElement('div');
+    h.innerHTML = '<p style="font-size:18px;margin:0 0 6px"><b>סדר העבודה: שישה שלבים</b></p><p style="color:#5b6474;margin:0">כל שלב מקבל אות, והשלבים מופיעים בסדר שבו עובדים בתרגיל.</p>';
+    board.appendChild(h);
+    const list = document.createElement('div'); list.className = 'intro-list';
+    STEPS_LIST.forEach((s, i) => {
+      const r = document.createElement('div'); r.className = 'row'; r.style.animationDelay = (i * 0.18) + 's';
+      r.innerHTML = '<div class="badge">' + s.letter + '</div><div style="font-size:18px"></div>';
+      r.querySelector('div:last-child').textContent = s.name;
+      list.appendChild(r);
+    });
+    board.appendChild(list);
+    side.innerHTML = '<h2>לפני שמתחילים</h2><p>השלבים האלה חוזרים בכל התרגילים. בכל שלב כותבים את הביטוי מחדש, כך שאפשר לראות איך הוא משתנה. אחר כך מופיעות שתי דוגמאות שעוברות את כל השלבים.</p><p class="note">ההצגה נשלטת בכפתורי הניווט, ובחיצים שבמקלדת.</p>';
+  } else if (it.kind === 'example') {
+    const ex = EXAMPLES[it.idx];
+    if (it.step === 0) {
+      const h = document.createElement('div');
+      h.innerHTML = '<p style="font-size:18px;margin:0"><b></b></p>';
+      h.querySelector('b').textContent = ex.title;
+      board.appendChild(h);
+      board.appendChild(row('', ex.expr, false, '0s'));
+      side.innerHTML = '<h2>' + ex.title + '</h2><div class="sideList"><p>מתחילים מהביטוי הנתון. לפני השלב הראשון, מסתכלים על השורשים ועל המכנה.</p><p class="note">לחצו "הבא" כדי להתחיל את השלבים.</p></div>';
+    } else {
+      const h = document.createElement('div');
+      h.innerHTML = '<p style="font-size:16px;margin:0;color:#5b6474"></p>';
+      h.querySelector('p').textContent = ex.title + ' – שלב ' + STEPS_LIST[it.step - 1].letter + ' מתוך 6';
+      board.appendChild(h);
+      // newest step right under the title, earlier steps below it in reverse order, the starting expression last
+      for (let s = it.step; s >= 1; s--) {
+        board.appendChild(row(STEPS_LIST[s - 1].letter, ex.lines[s - 1], s === it.step, '0s'));
+      }
+      board.appendChild(row('', ex.expr, false, '0s'));
+      // the newest step first, then the earlier steps in reverse order
+      let body = '';
+      for (let s = it.step; s >= 1; s--) {
+        const notesHere = ex.notes.filter((n, i) => ex.notesStep[i] === s).map(n => n);
+        body += sectionHTML(STEPS_LIST[s - 1], notesHere);
+      }
+      side.innerHTML = '<h2>' + ex.title + '</h2><div class="sideList">' + body + (it.step === 6 ? '<p class="note">תשובה סופית: \\(' + ex.result + '\\)</p>' : '') + '</div>';
+    }
+  } else {
+    const h = document.createElement('div');
+    h.innerHTML = '<p style="font-size:18px;margin:0"><b>סיכום</b></p>';
+    board.appendChild(h);
+    STEPS_LIST.forEach(s => board.appendChild(row(s.letter, s.name, false)));
+    side.innerHTML = '<h2>סיכום</h2><div class="sideList"><p>שישה שלבים בסדר קבוע: שורש לסוגריים, פתיחה והפרדה, העברת המכנה למונה, קיבוץ, כפל המקדמים, וחישוב החזקות.</p><p class="note">בתרגיל הבא, עוברים על השלבים לפי הסדר, גם אם נראה שאפשר לדלג.</p></div>';
+  }
+  if (window.renderMathInElement) {
+    renderMathInElement(side, { delimiters: [{ left:'\\(', right:'\\)', display:false }], throwOnError:false });
+  }
+  const list = side.querySelector('.sideList');
+  if (list) requestAnimationFrame(() => { list.scrollTop = 0; });
+  requestAnimationFrame(() => { board.scrollTop = 0; });
+  posEl.textContent = (pos + 1) + ' / ' + ITEMS.length;
+  prevBtn.disabled = pos === 0;
+  nextBtn.disabled = pos === ITEMS.length - 1;
+}
+
+function go(d) { pos = Math.max(0, Math.min(ITEMS.length - 1, pos + d)); render(); }
+prevBtn.addEventListener('click', () => go(-1));
+nextBtn.addEventListener('click', () => go(1));
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') go(1);
+  if (e.key === 'ArrowRight') go(-1);
+});
+
+window.addEventListener('load', () => render());
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</body>
+</html>
