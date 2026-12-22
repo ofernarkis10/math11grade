@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מצגת: חקירת פונקציה עם פרמטר – בגרות קיץ תשפ״ו, מועד ב׳, שאלה 6</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="theme/math-theme.css">
+<style>
+  /* Layout: fixed 1024×768 canvas scaled to the window. One slide per question part. Right: the part's wording (always visible)
+     and the explanation of each step. Left: the working, one floating panel per step; older panels fold to their result when space runs out. */
+  :root{--page:#f6f7fb;--warm:#f6a331;--bar:#1c2633;--gold:#f0a46f;--card-shadow:0 1px 2px rgba(31,43,91,.06),0 8px 18px -10px rgba(31,43,91,.20)}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:var(--page);font-family:var(--f-body);color:var(--ink);overflow:hidden}
+  .katex,.katex-display{direction:ltr;unicode-bidi:isolate}
+  .m{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  #app{position:absolute;left:50%;top:50%;width:1024px;height:768px;display:flex;flex-direction:column;background:var(--page);transform-origin:center}
+  header{flex:none;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--bar)}
+  header h1{margin:0;font-size:19px;font-weight:700;color:#fff}
+  header a{color:var(--gold);font-weight:600;font-size:15px;text-decoration:none}
+  main{flex:1;min-height:0;display:flex;gap:14px;padding:12px 14px}
+  #text{flex:0 0 448px;min-height:0;display:flex;flex-direction:column;gap:9px;overflow:hidden}
+  #board{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:9px;padding:12px;overflow:hidden;border-radius:4px;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='20'%3E%3Cpath d='M0,10 L17.32,0 L34.64,10 L17.32,20 Z' fill='none' stroke='%23E2E7EF'/%3E%3C/svg%3E"),var(--page)}
+
+  h2{margin:0;font-weight:800;font-size:25px;line-height:1.35;color:var(--accent);text-shadow:2px 2px 0 rgba(180,86,30,.16)}
+  h2 .ul{background-image:linear-gradient(90deg,#d9864f,var(--sought));background-repeat:no-repeat;background-position:100% 93%;background-size:100% .135em;padding-bottom:.1em;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .enter h2 .ul{animation:ul .6s cubic-bezier(.3,.7,.2,1) .15s both}
+  @keyframes ul{from{background-size:0 .135em}to{background-size:100% .135em}}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .new{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+
+  /* the wording of the part: stays on the slide in every step */
+  .ask{flex:none;background:var(--given-soft);border-right:4px solid var(--given);border-radius:4px;padding:9px 14px;font-size:18px;line-height:1.55}
+  .ask .given{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;border-bottom:1px solid rgba(31,111,139,.25);padding-bottom:6px;margin-bottom:6px;font-size:16px}
+  .ask .given b,.ask .lbl{color:var(--given)}
+  .ask .lbl{font-weight:800}
+
+  .nb{white-space:nowrap}
+  .stepx{flex:none;border-radius:4px;background:var(--paper)}
+  .stepx.old{padding:5px 12px;font-size:15px;line-height:1.5;color:var(--muted);cursor:pointer;box-shadow:0 1px 2px rgba(31,43,91,.05)}
+  .stepx.old:hover{color:var(--accent)}
+  .stepx.cur{padding:12px 16px;font-size:18px;line-height:1.65;border-right:4px solid var(--warm);box-shadow:var(--card-shadow)}
+  .stepx.cur .hd{font-weight:700;font-size:19px;color:var(--accent);line-height:1.45}
+  .stepx.cur p{margin:6px 0 0}
+  .stepx.cur.think{background:var(--hint-soft);border-right-color:var(--hint)}
+  .stepx.cur.think .hd{color:var(--hint)}
+  .stepx.cur.fin{background:var(--answer-soft);border-right-color:var(--answer)}
+  .stepx.cur.fin .hd{color:var(--answer)}
+  .n{display:inline-block;min-width:23px;height:23px;line-height:23px;border-radius:50%;text-align:center;font-size:14px;font-weight:700;background:var(--accent);color:#fff;margin-inline-end:7px;padding:0 3px}
+  .old .n{background:var(--accent-soft);color:var(--accent)}
+  .note{font-size:16px;background:var(--error-soft);border-right:4px solid var(--error);border-radius:4px;padding:5px 12px;margin-top:9px}
+
+  .pn{flex:none;position:relative;background:var(--paper);border-right:4px solid var(--line);border-radius:4px;box-shadow:var(--card-shadow);padding:8px 44px 8px 16px}
+  .pn > .n{position:absolute;right:9px;top:9px;margin:0;background:var(--accent-soft);color:var(--accent)}
+  .pn.cur{border-right-color:var(--warm)}
+  .pn.cur > .n{background:var(--accent);color:#fff}
+  .pn.fin{border-right-color:var(--answer);background:var(--answer-soft)}
+  .pn.plain{padding:8px 16px}
+  .ex{direction:ltr;text-align:left;font-size:19px;padding:6px 0;white-space:nowrap}
+  .tx{font-size:17px;line-height:1.5;padding:2px 0}
+  .rw{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:3px 0;font-size:17px}
+  .rw .ex{padding:0}
+  .pn .full{display:block}.pn .key{display:none}
+  .pn.fold{cursor:pointer;padding-block:4px;box-shadow:0 1px 2px rgba(31,43,91,.08)}
+  .pn.fold .full{display:none}.pn.fold .key{display:block}
+  .pn.fold > .n{top:50%;transform:translateY(-50%)}
+  .pn.fold .ex{font-size:16px;padding:1px 0}
+  .pn.fold .rw,.pn.fold .tx{font-size:16px}
+
+  /* short parts use larger type */
+  .big .ask,.big .stepx.cur{font-size:20px}.big .stepx.cur .hd{font-size:21px}.big .stepx.old{font-size:16px}
+  .big .pn:not(.fold) .ex{font-size:23px}.big .pn:not(.fold) .tx,.big .pn:not(.fold) .rw{font-size:20px}table.sg td{white-space:nowrap}
+
+  table.sg{border-collapse:collapse;width:100%;direction:ltr;font-size:17px;text-align:center}
+  table.sg th,table.sg td{border:1px solid var(--line);padding:6px 4px}
+  table.sg th{background:var(--accent-soft);color:var(--accent);width:44px}
+  .up{color:var(--answer);font-weight:700}.down{color:var(--error);font-weight:700}
+  svg{display:block;width:100%;direction:ltr}
+  svg text{font-family:var(--f-body)}
+
+  .qfull{flex:1;display:flex;flex-direction:column;gap:12px;align-items:center}
+  .qfull .pn{padding:16px 22px}
+  .qfull img{display:block;width:900px;height:auto}
+  .sumt{width:100%;border-collapse:collapse;background:var(--paper);box-shadow:var(--card-shadow);font-size:17px}
+  .sumt th{background:var(--accent);color:#fff;padding:6px 12px;text-align:right}
+  .sumt td{padding:7px 12px;border-bottom:1px solid var(--line)}
+  .sumt td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)}
+  .sumt td:last-child{text-align:left}
+
+  footer{flex:none;height:52px;background:#fff;border-top:1px solid var(--line);position:relative;display:flex;align-items:center;justify-content:center;gap:12px}
+  footer button{font:inherit;font-size:16px;font-weight:600;border:0;border-radius:99px;padding:7px 20px;cursor:pointer;background:var(--accent-soft);color:var(--accent)}
+  footer button.main{background:var(--accent);color:#fff}
+  footer button:disabled{opacity:.4;cursor:default}
+  .dots{display:flex;gap:6px}
+  .dots i{min-width:26px;height:22px;line-height:22px;border-radius:99px;background:var(--line);color:var(--muted);cursor:pointer;font-style:normal;font-size:12px;font-weight:700;text-align:center;padding:0 5px}
+  .dots i.done{background:#bcd7e1;color:var(--accent)}
+  .dots i.on{background:var(--accent);color:#fff;transform:scale(1.12)}
+  #cnt{font-size:14px;color:var(--muted);min-width:84px;text-align:center}
+  .src{position:absolute;right:16px;font-size:14px;font-weight:600;color:var(--accent);text-decoration:none}
+  .anim{position:absolute;left:16px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
+  .anim input{width:17px;height:17px;margin:0;accent-color:var(--accent)}
+  body.no-anim *,body.no-anim *::before,body.no-anim *::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <h1>חקירת פונקציה עם פרמטר · בגרות קיץ תשפ״ו, מועד ב׳ (2026), שאלה 6</h1>
+  <a href="index.html#function-investigation">→ לחקירת פונקציות</a>
+</header>
+<main id="main"></main>
+<footer>
+  <a class="src" href="bagrut-571-06-calc.html#2026_summer-B-q6">השאלה בדף הבגרויות</a>
+  <button id="prev">→ הקודם</button>
+  <div class="dots" id="dots"></div>
+  <span id="cnt"></span>
+  <button id="next" class="main">הבא ←</button>
+  <label class="anim"><input type="checkbox" id="animToggle" checked> אנימציה</label>
+</footer>
+</div>
+<script>
+/* ================= content =================
+   part: {dot, title, given, ask, think, steps:[{h, why, note?, m:[…], key:[…]}], ans:[…], chk?, chart?(level)}
+   A line in m / key / ans:  "…" = an expression (own line, left) · "T:…" = Hebrew text · "R:label|expression" = label on the right, expression on the left · "H:…" = raw HTML
+   Math inside Hebrew text is written \( … \). */
+const r=String.raw;
+const F=r`f(x)=\dfrac{6(x-1)^{2}}{x^{2}+a}`, F4=r`f(x)=\dfrac{6(x-1)^{2}}{x^{2}+4}`;
+const G1=`<b>נתון:</b> <span>\\(${F}\\)</span> <span>\\(a>0\\)</span>`, G4=`<b>נתון:</b> <span>\\(${F4}\\)</span> <span>(הצבנו \\(a=4\\))</span>`;
+const GG=`<b>נתון:</b> <span>\\(g(x)=\\dfrac{-f'(x)}{(f(x))^{2}}\\)</span> <span>\\(${F4}\\)</span>`;
+const signs=(xs,rows)=>`H:<table class="sg"><tr><th>\\(x\\)</th>${xs.map(x=>`<td>\\(${x}\\)</td>`).join('')}</tr>${rows.map(w=>`<tr><th>\\(${w[0]}\\)</th>${w[1].map(c=>`<td class="${c==='↗'||c==='+'?'up':c==='↘'||c==='−'?'down':''}">${c}</td>`).join('')}</tr>`).join('')}</table>`;
+
+const PARTS=[
+ {dot:'השאלה',kind:'q'},
+
+ {dot:'א1',title:'סעיף א (1) – תחום ההגדרה',given:G1,
+  ask:r`<span class="lbl">א. (1)</span> מצאו את תחום ההגדרה של הפונקצייה \(f(x)\).`,
+  think:r`פונקציה רציונלית לא מוגדרת רק כשהמכנה מתאפס. לכן בודקים אם יש ערך של \(x\) שמאפס את המכנה.`,
+  steps:[
+   {h:'משווים את המכנה לאפס כדי למצוא ערכים אסורים',
+    why:r`מחפשים את הערכים שאסור להציב.`,
+    m:[r`x^{2}+a=0`,r`x^{2}=-a`],key:[r`x^{2}=-a`]},
+   {h:r`בודקים אם למשוואה יש פתרון, לפי הנתון \(a>0\)`,
+    why:r`\(a\) חיובי, ולכן \(-a\) שלילי. ריבוע של מספר לא יכול להיות שלילי, ולכן אין פתרון. המכנה תמיד חיובי.`,
+    m:[r`x^{2}\ge 0,\quad a>0`,r`x^{2}+a>0`,'T:המכנה לא מתאפס אף פעם.'],key:[r`x^{2}+a>0`]}],
+  ans:[r`T:הפונקציה מוגדרת לכל \(x\).`]},
+
+ {dot:'א2',title:'סעיף א (2) – אסימפטוטות',given:G1,
+  ask:r`<span class="lbl">א. (2)</span> מצאו את משוואות האסימפטוטות המאונכות לצירים של הפונקצייה \(f(x)\) (אם יש כאלה).`,
+  think:r`אסימפטוטה אנכית יכולה להיות רק היכן שהמכנה מתאפס. אסימפטוטה אופקית מוצאים לפי החזקות הגבוהות במונה ובמכנה.`,
+  steps:[
+   {h:'בודקים אם יש אסימפטוטה אנכית לפי תחום ההגדרה',
+    why:r`בסעיף א (1) ראינו שהמכנה אף פעם לא מתאפס. לכן אין ערך של \(x\) שבו הפונקציה ״בורחת״ לאין־סוף.`,
+    m:[r`x^{2}+a>0`,'T:אין אסימפטוטה אנכית.'],key:['T:אין אסימפטוטה אנכית.']},
+   {h:'פותחים את הסוגריים במונה כדי לראות את החזקה הגבוהה',
+    why:'משתמשים בנוסחת הכפל המקוצר לריבוע של הפרש.',
+    m:[r`(p-q)^{2}=p^{2}-2pq+q^{2}`,r`6(x-1)^{2}=6(x^{2}-2x+1)`,r`6(x-1)^{2}=6x^{2}-12x+6`],key:[r`6(x-1)^{2}=6x^{2}-12x+6`]},
+   {h:'משווים את החזקות הגבוהות ומחלקים את המקדמים שלהן',
+    why:r`במונה ובמכנה החזקה הגבוהה היא \(x^{2}\). כשהחזקות שוות, האסימפטוטה האופקית היא היחס בין המקדמים. הפרמטר \(a\) לא משפיע עליה.`,
+    m:[r`f(x)=\dfrac{6x^{2}-12x+6}{1\cdot x^{2}+a}`,r`y=\dfrac{6}{1}`,r`y=6`],key:[r`y=6`]}],
+  ans:['T:אין אסימפטוטה אנכית.',r`R:אסימפטוטה אופקית:|y=6`]},
+
+ {dot:'ב',title:'סעיף ב – נקודות הקיצון וסוגן',given:G1,
+  ask:r`<span class="lbl">ב.</span> מצאו את שיעורי נקודות הקיצון של הפונקצייה \(f(x)\), וקבעו את סוגן. הביעו את תשובותיכם באמצעות \(a\) אם יש צורך.`,
+  think:r`גוזרים בנוסחת הנגזרת של מנה, משווים את הנגזרת לאפס, ובונים טבלת סימנים כדי לדעת אם כל נקודה היא מקסימום או מינימום. בכל הדרך \(a\) הוא מספר קבוע.`,
+  steps:[
+   {h:r`מסמנים את המונה ב־\(g(x)\) ואת המכנה ב־\(h(x)\), וגוזרים כל אחד`,
+    why:r`את המונה גוזרים בכלל השרשרת: הנגזרת של \((x-1)^{2}\) היא \(2(x-1)\cdot 1\). הנגזרת של \(a\) היא 0, כי \(a\) קבוע.`,
+    note:r`כאן \(g(x)\) הוא רק שם למונה. בסעיף ה \(g(x)\) היא פונקציה אחרת.`,
+    m:[r`g(x)=6(x-1)^{2}`,r`g'(x)=6\cdot 2(x-1)=12(x-1)`,r`h(x)=x^{2}+a`,r`h'(x)=2x`],
+    key:[r`g'(x)=12(x-1),\quad h'(x)=2x`]},
+   {h:'מציבים בנוסחת הנגזרת של מנה',
+    why:'כותבים קודם את הנוסחה הכללית, ואחר כך מציבים בה.',
+    m:[r`f'(x)=\dfrac{g'(x)\cdot h(x)-g(x)\cdot h'(x)}{(h(x))^{2}}`,r`f'(x)=\dfrac{12(x-1)(x^{2}+a)-6(x-1)^{2}\cdot 2x}{(x^{2}+a)^{2}}`],
+    key:[r`f'(x)=\tfrac{12(x-1)(x^{2}+a)-6(x-1)^{2}\cdot 2x}{(x^{2}+a)^{2}}`]},
+   {h:'מוציאים מהמונה גורם משותף ומפשטים את הסוגריים',
+    why:r`בשני המחוברים יש \(12(x-1)\). מוציאים אותו, ובסוגריים \(x^{2}\) מצטמצם ונשאר ביטוי פשוט.`,
+    m:[r`12(x-1)(x^{2}+a)-12x(x-1)^{2}`,r`=12(x-1)\big[(x^{2}+a)-x(x-1)\big]`,r`=12(x-1)(x^{2}+a-x^{2}+x)`,r`=12(x-1)(x+a)`,r`f'(x)=\dfrac{12(x-1)(x+a)}{(x^{2}+a)^{2}}`],
+    key:[r`f'(x)=\tfrac{12(x-1)(x+a)}{(x^{2}+a)^{2}}`]},
+   {h:'משווים את הנגזרת לאפס',
+    why:r`שבר שווה לאפס רק כשהמונה שלו שווה לאפס. המכנה תמיד חיובי, ולכן מספיק לפתור את המונה. \(a\) חיובי, ולכן \(-a\) נמצא משמאל ל־1.`,
+    m:[r`12(x-1)(x+a)=0`,r`x-1=0\ \Rightarrow\ x=1`,r`x+a=0\ \Rightarrow\ x=-a`,r`-a<0<1`],
+    key:[r`x=-a,\quad x=1`]},
+   {h:'בונים טבלת סימנים לנגזרת כדי לקבוע את סוג כל נקודה',
+    why:r`המכנה חיובי, ולכן הסימן של \(f'(x)\) הוא הסימן של \((x-1)(x+a)\). משמאל ל־\(-a\) שני הגורמים שליליים והמכפלה חיובית. בין הנקודות גורם אחד שלילי. מימין ל־1 שניהם חיוביים.`,
+    m:[signs(['x<-a','-a','-a<x<1','1','x>1'],[["f'(x)",['+','0','−','0','+']],['f(x)',['↗','מקס׳','↘','מינ׳','↗']]])],
+    key:[r`T:מקסימום ב־\(x=-a\), מינימום ב־\(x=1\)`]},
+   {h:r`מציבים בפונקציה כדי למצוא את שיעורי ה־\(y\)`,
+    why:r`\((-a-1)^{2}=(a+1)^{2}\), ובמכנה \(a^{2}+a=a(a+1)\). לכן מצמצמים את הגורם \((a+1)\).`,
+    m:[r`f(-a)=\dfrac{6(-a-1)^{2}}{(-a)^{2}+a}=\dfrac{6(a+1)^{2}}{a(a+1)}`,r`f(-a)=\dfrac{6(a+1)}{a}`,r`f(1)=\dfrac{6\cdot 0^{2}}{1+a}=0`],
+    key:[r`f(-a)=\tfrac{6(a+1)}{a},\quad f(1)=0`]}],
+  ans:[r`R:מקסימום:|\left(-a,\ \dfrac{6(a+1)}{a}\right)`,r`R:מינימום:|(1,\ 0)`]},
+
+ {dot:'ג',title:r`סעיף ג – מציאת הפרמטר \(a\)`,given:G1,
+  ask:r`נתון כי שיעור ה־\(y\) של נקודת המקסימום של הפונקצייה \(f(x)\) הוא 7.5.<br><span class="lbl">ג.</span> מצאו את הערך של \(a\).`,
+  think:r`שיעור ה־\(y\) של המקסימום מסעיף ב הוא ביטוי עם \(a\). הנתון החדש נותן לו ערך, ולכן מתקבלת משוואה עם נעלם אחד.`,
+  steps:[
+   {h:r`משווים את שיעור ה־\(y\) של המקסימום ל־7.5`,
+    why:r`לוקחים את הביטוי שמצאנו בסעיף ב.`,
+    m:[r`y_{\max}=\dfrac{6(a+1)}{a}`,r`\dfrac{6(a+1)}{a}=7.5`],key:[r`\tfrac{6(a+1)}{a}=7.5`]},
+   {h:r`כופלים את שני האגפים ב־\(a\) ומבודדים את \(a\)`,
+    why:r`מותר לכפול ב־\(a\), כי הוא חיובי ולכן שונה מאפס.`,
+    m:[r`6(a+1)=7.5a`,r`6a+6=7.5a`,r`6=1.5a`,r`a=\dfrac{6}{1.5}`,r`a=4`],key:[r`a=4`]},
+   {h:r`בודקים: מציבים \(a=4\) ו־\(x=-4\) בפונקציה`,
+    why:r`נקודת המקסימום היא ב־\(x=-a\), כלומר ב־\(x=-4\). צריך להתקבל 7.5.`,
+    m:[r`f(-4)=\dfrac{6(-4-1)^{2}}{(-4)^{2}+4}`,r`f(-4)=\dfrac{150}{20}=7.5\ \checkmark`],key:[r`f(-4)=7.5\ \checkmark`]}],
+  ans:[r`a=4`,r`T:מתאים לנתון ש־\(a\) חיובי.`]},
+
+ {dot:'ד',title:'סעיף ד – סקיצה של הגרף',given:G4,
+  ask:r`בעבור הערך של \(a\) שמצאתם:<br><span class="lbl">ד.</span> סרטטו סקיצה של גרף הפונקצייה \(f(x)\).`,
+  think:r`אוספים את כל מה שמצאנו, מציבים \(a=4\), מוסיפים את נקודות החיתוך עם הצירים ומשרטטים.`,
+  chart:l=>chartF(l),
+  steps:[
+   {h:r`מציבים \(a=4\) בתוצאות של הסעיפים הקודמים`,
+    why:'מסמנים במערכת הצירים את האסימפטוטה ואת נקודות הקיצון.',
+    m:[r`R:תחום:|x\ \text{כל}`,r`R:אסימפטוטה אופקית:|y=6`,r`R:מקסימום:|\left(-4,\ \tfrac{6\cdot 5}{4}\right)=(-4,\ 7.5)`,r`R:מינימום:|(1,\ 0)`],
+    key:[r`y=6,\quad \max(-4,\ 7.5),\quad \min(1,\ 0)`]},
+   {h:'מוצאים את נקודות החיתוך עם הצירים',
+    why:r`עם ציר ה־\(y\) מציבים \(x=0\). עם ציר ה־\(x\) משווים את המונה לאפס, ומתקבלת נקודת המינימום.`,
+    m:[r`f(0)=\dfrac{6\cdot(-1)^{2}}{0+4}=1.5`,r`6(x-1)^{2}=0\ \Rightarrow\ x=1`],
+    key:[r`(0,\ 1.5),\quad (1,\ 0)`]},
+   {h:r`בודקים מאיזה צד הגרף מתקרב לאסימפטוטה \(y=6\)`,
+    why:r`מחשבים את ההפרש \(f(x)-6\). כשהוא חיובי הגרף מעל האסימפטוטה, וכשהוא שלילי הגרף מתחתיה. המכנה חיובי, ולכן הסימן נקבע לפי \(-2x-3\).`,
+    m:[r`f(x)-6=\dfrac{6(x-1)^{2}-6(x^{2}+4)}{x^{2}+4}`,r`f(x)-6=\dfrac{6(-2x-3)}{x^{2}+4}`,r`R:הגרף מעל האסימפטוטה:|x<-1.5`,r`R:הגרף חוצה אותה:|x=-1.5`,r`R:הגרף מתחת לאסימפטוטה:|x>-1.5`],
+    key:[r`f(x)-6=\tfrac{6(-2x-3)}{x^{2}+4}`]},
+   {h:'משרטטים את הסקיצה לפי כל הנתונים',
+    why:r`משמאל הגרף קרוב לאסימפטוטה ומעט מעליה, ועולה עד המקסימום. משם הוא יורד, חוצה את האסימפטוטה, עובר דרך \((0,\ 1.5)\) ומגיע למינימום על ציר ה־\(x\). אחר כך הוא עולה ומתקרב ל־\(y=6\) מלמטה.`,
+    m:[signs(['x<-4','-4','-4<x<1','1','x>1'],[['f(x)',['↗','7.5','↘','0','↗']]])],
+    key:['T:הסקיצה שלמעלה.']}],
+  ans:['T:הסקיצה שלמעלה.']},
+
+ {dot:'ה1',title:r`סעיף ה (1) – תחום ההגדרה של \(g(x)\)`,given:GG,
+  ask:r`\(f'(x)\) היא פונקציית הנגזרת של \(f(x)\).<br><span class="lbl">ה. (1)</span> מצאו את תחום ההגדרה של הפונקצייה \(g(x)\).`,
+  think:r`\(g(x)\) היא שבר. הנגזרת \(f'(x)\) מוגדרת לכל \(x\), ולכן צריך לבדוק רק מתי המכנה \((f(x))^{2}\) מתאפס.`,
+  steps:[
+   {h:r`משווים את המכנה \((f(x))^{2}\) לאפס`,
+    why:r`ריבוע שווה לאפס רק כשהבסיס שלו שווה לאפס, כלומר כש־\(f(x)=0\).`,
+    m:[r`(f(x))^{2}=0`,r`f(x)=0`],key:[r`f(x)=0`]},
+   {h:r`פותרים \(f(x)=0\)`,
+    why:r`\(f(x)\) שווה לאפס כשהמונה שלה שווה לאפס. זו נקודת החיתוך עם ציר ה־\(x\) שמצאנו בסעיף ד.`,
+    m:[r`\dfrac{6(x-1)^{2}}{x^{2}+4}=0`,r`6(x-1)^{2}=0`,r`x=1`],key:[r`x=1`]}],
+  ans:[r`x\neq 1`]},
+
+ {dot:'ה2',title:r`סעיף ה (2) – חיוביות ושליליות של \(g(x)\)`,given:GG,
+  ask:r`<span class="lbl">ה. (2)</span> מצאו את תחומי החיוביות והשליליות של הפונקצייה \(g(x)\).`,
+  think:r`המכנה \((f(x))^{2}\) חיובי בכל התחום. במונה יש מינוס לפני \(f'(x)\), ולכן הסימן של \(g(x)\) הפוך לסימן של \(f'(x)\).`,
+  steps:[
+   {h:r`כותבים את הנגזרת עם \(a=4\)`,
+    why:'משתמשים בנגזרת ובטבלת הסימנים מסעיף ב. אין צורך לגזור שוב.',
+    m:[r`f'(x)=\dfrac{12(x-1)(x+4)}{(x^{2}+4)^{2}}`,r`g(x)=\dfrac{-f'(x)}{(f(x))^{2}}`],key:[r`f'(x)=\tfrac{12(x-1)(x+4)}{(x^{2}+4)^{2}}`]},
+   {h:r`הופכים את הסימנים של \(f'(x)\) ומקבלים את הסימנים של \(g(x)\)`,
+    why:r`פלוס הופך למינוס, ומינוס הופך לפלוס. ב־\(x=1\) הפונקציה \(g(x)\) לא מוגדרת, ולכן הוא לא שייך לאף תחום.`,
+    m:[signs(['x<-4','-4','-4<x<1','1','x>1'],[["f'(x)",['+','0','−','0','+']],['g(x)',['−','0','+','לא מוגדרת','−']]])],
+    key:[r`T:הסימנים של \(g(x)\) הפוכים לסימנים של \(f'(x)\)`]}],
+  ans:[r`R:חיוביות:|-4<x<1`,r`R:שליליות:|x<-4\ \ ,\ \ x>1`]},
+
+ {dot:'ה3',title:r`סעיף ה (3) – חישוב השטח`,given:GG,
+  ask:r`<span class="lbl">ה. (3)</span> חשבו את השטח המוגבל על ידי גרף הפונקצייה \(g(x)\) ועל ידי ציר ה־\(x\) בתחום \(-a\le x\le 0\).`,
+  think:r`\(a=4\), ולכן התחום הוא \(-4\le x\le 0\). השטח הוא אינטגרל של \(g(x)\), וצריך פונקציה קדומה. הצורה \(\dfrac{-f'(x)}{(f(x))^{2}}\) מזכירה נגזרת של \(\dfrac{1}{f(x)}\).`,
+  chart:l=>l>=2?chartG():'',
+  steps:[
+   {h:r`גוזרים את \(\dfrac{1}{f(x)}\) ומגלים שמתקבלת \(g(x)\)`,
+    why:r`גוזרים בנוסחת הנגזרת של מנה. במונה יש קבוע (1), והנגזרת שלו היא 0. לכן \(\dfrac{1}{f(x)}\) היא פונקציה קדומה של \(g(x)\), ומסמנים אותה \(G(x)\).`,
+    m:[r`\left(\dfrac{1}{f(x)}\right)'=\dfrac{0\cdot f(x)-1\cdot f'(x)}{(f(x))^{2}}`,r`\left(\dfrac{1}{f(x)}\right)'=\dfrac{-f'(x)}{(f(x))^{2}}=g(x)`,r`G(x)=\dfrac{1}{f(x)}`],
+    key:[r`G(x)=\tfrac{1}{f(x)}`]},
+   {h:r`בודקים שבכל התחום \(g(x)\) מוגדרת ולא שלילית`,
+    why:r`התחום לא כולל את \(x=1\). לפי סעיף ה (2) הגרף לא יורד בו מתחת לציר ה־\(x\), ולכן השטח שווה לאינטגרל עצמו.`,
+    m:[r`-4\le x\le 0`,r`g(x)\ge 0`],key:[r`-4\le x\le 0\ \Rightarrow\ g(x)\ge 0`]},
+   {h:'מציבים את גבולות האינטגרל בפונקציה הקדומה',
+    why:r`מציבים את הגבול העליון, מציבים את הגבול התחתון ומחסירים.`,
+    m:[r`S=\displaystyle\int_{-4}^{0} g(x)\,dx=G(0)-G(-4)`,r`S=\dfrac{1}{f(0)}-\dfrac{1}{f(-4)}`],
+    key:[r`S=\tfrac{1}{f(0)}-\tfrac{1}{f(-4)}`]},
+   {h:r`מציבים את \(f(0)\) ואת \(f(-4)\) ומחשבים`,
+    why:r`את שני הערכים כבר מצאנו בסעיף ד: \(f(0)=1.5\) ו־\(f(-4)=7.5\). עוברים לשברים פשוטים עם מכנה משותף 15.`,
+    m:[r`S=\dfrac{1}{1.5}-\dfrac{1}{7.5}`,r`S=\dfrac{2}{3}-\dfrac{2}{15}=\dfrac{10}{15}-\dfrac{2}{15}`,r`S=\dfrac{8}{15}`],key:[r`S=\tfrac{8}{15}`]}],
+  ans:[r`R:יחידות שטח|S=\dfrac{8}{15}`]},
+
+ {dot:'סיכום',kind:'sum'},
+];
+
+/* ================= rendering ================= */
+const K=(t,d)=>{try{return katex.renderToString(t,{displayMode:false,throwOnError:false});}catch(e){return t.replace(/</g,'&lt;');}};
+const T=s=>s.replace(/(^|[\s(>])([א-ת]{1,3}־)(\\\(.+?\\\)[.,:]?)/g,'$1<span class="nb">$2$3</span>').replace(/\\\((.+?)\\\)/g,(_,t)=>`<span class="m">${K(t)}</span>`);
+const line=s=>{
+  if(s.startsWith('T:')) return `<div class="tx">${T(s.slice(2))}</div>`;
+  if(s.startsWith('H:')) return T(s.slice(2));
+  if(s.startsWith('R:')){const i=s.indexOf('|');const e=s.slice(i+1);return `<div class="rw"><span>${s.slice(2,i)}</span><span class="ex">${K(e)}</span></div>`;}
+  return `<div class="ex">${K(s)}</div>`;
+};
+const lines=a=>a.map(line).join('');
+
+/* sketch of f (a = 4), built up with the steps: 1 asymptote and extrema · 2 y-intercept · 3 the two ends and the crossing · 4 the whole curve */
+function chartF(l,H=232){
+  if(l<1) return '';
+  const W=490,x0=-14,x1=11,y0=-1.1,y1=9,X=x=>(x-x0)/(x1-x0)*W,Y=y=>H-(y-y0)/(y1-y0)*H,f=x=>6*(x-1)**2/(x*x+4);
+  const path=(a,b)=>{let d='';for(let i=0;i<=240;i++){const x=a+(b-a)*i/240;d+=(i?'L':'M')+X(x).toFixed(1)+','+Y(f(x)).toFixed(1);}return `<path d="${d}" fill="none" stroke="var(--sought)" stroke-width="2.6" stroke-linecap="round"/>`;};
+  const pt=(x,y,t,dx,dy,an='start')=>`<circle cx="${X(x)}" cy="${Y(y)}" r="4.5" fill="var(--ink)"/><text x="${X(x)+dx}" y="${Y(y)+dy}" font-size="14" font-weight="700" text-anchor="${an}">${t}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="סקיצה של גרף הפונקציה f">
+   <path d="M0,${Y(0)}H${W-4}M${X(0)},${H}V6" stroke="var(--ink)" stroke-width="1.4" fill="none"/>
+   <path d="M${W},${Y(0)}l-9,-4v8zM${X(0)},0l-4,9h8z" fill="var(--ink)"/>
+   <text x="${W-12}" y="${Y(0)+17}" font-size="15" font-style="italic">x</text><text x="${X(0)+9}" y="13" font-size="15" font-style="italic">y</text>
+   <path d="M0,${Y(6)}H${W}" stroke="var(--given)" stroke-width="1.6" stroke-dasharray="7 5"/><text x="${W-4}" y="${Y(6)-7}" font-size="14" font-weight="700" fill="var(--given)" text-anchor="end">y = 6</text>
+   ${l>=4?path(x0,x1):l>=3?path(x0,-9)+path(7,x1):''}
+   ${pt(-4,7.5,'(−4, 7.5)',0,-10,'middle')}${pt(1,0,'(1, 0)',4,18)}
+   ${l>=2?pt(0,1.5,'(0, 1.5)',-9,4,'end'):''}
+   ${l>=3?`<circle cx="${X(-1.5)}" cy="${Y(6)}" r="4" fill="var(--given)"/><text x="${X(-1.5)-10}" y="${Y(6)+19}" font-size="13" fill="var(--given)" text-anchor="end">x = −1.5</text>`:''}
+  </svg>`;
+}
+/* the area under g on [−4, 0];  with a = 4, g simplifies to −(x+4) / (3(x−1)³) */
+function chartG(){
+  const W=490,H=170,x0=-7,x1=1.6,y0=-.32,y1=1.75,X=x=>(x-x0)/(x1-x0)*W,Y=y=>H-(y-y0)/(y1-y0)*H,g=x=>-(x+4)/(3*(x-1)**3);
+  const P=(a,b)=>{let d='';for(let i=0;i<=120;i++){const x=a+(b-a)*i/120;d+=(i?'L':'M')+X(x).toFixed(1)+','+Y(g(x)).toFixed(1);}return d;};
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="השטח בין גרף g לציר x">
+   <path d="${P(-4,0)}L${X(0)},${Y(0)}Z" fill="var(--answer)" opacity=".25"/>
+   <path d="M0,${Y(0)}H${W-4}M${X(0)},${H}V6" stroke="var(--ink)" stroke-width="1.4" fill="none"/><path d="M${W},${Y(0)}l-9,-4v8zM${X(0)},0l-4,9h8z" fill="var(--ink)"/>
+   <path d="M${X(1)},0V${H}" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="6 5"/><text x="${X(1)+5}" y="15" font-size="13" fill="var(--muted)">x = 1</text>
+   <path d="${P(-7,.075)}" fill="none" stroke="var(--sought)" stroke-width="2.6"/>
+   <text x="${X(-4)}" y="${Y(0)+18}" font-size="14" font-weight="700" text-anchor="middle">−4</text><text x="${X(0)+6}" y="${Y(0)+18}" font-size="14" font-weight="700">0</text>
+   <text x="${X(-.3)}" y="${Y(.12)}" font-size="17" font-weight="700" fill="var(--answer)" text-anchor="middle">S</text>
+   <text x="${X(-1.05)}" y="${Y(1.15)}" font-size="15" font-weight="700" fill="var(--sought)" text-anchor="end">g(x)</text></svg>`;
+}
+
+const main=document.getElementById('main'),dots=document.getElementById('dots'),cnt=document.getElementById('cnt');
+const last=p=>p.kind?0:p.steps.length+1;              /* stages: 0 = what to do, 1…n = steps, n+1 = answer */
+let cur=0,st=0;
+function draw(dir){
+  const p=PARTS[cur];
+  main.className=['א1','א2','ג','ה1','ה2'].includes(p.dot)?'big':'';
+  if(p.kind==='q'){
+    main.innerHTML=`<div class="qfull enter"><h2><span class="ul">השאלה המלאה</span></h2><div class="pn plain new"><img src="img/bagrut-571/2026_summer-B_q6.png" alt="${QALT}"></div></div>`;
+  }else if(p.kind==='sum'){
+    main.innerHTML=`<div id="text" class="enter"><h2><span class="ul">סיכום: איך חוקרים פונקציה עם פרמטר</span></h2>
+      <div class="stepx cur new"><p style="margin:0">${T(r`<b>1.</b> מתייחסים לפרמטר \(a\) כמו למספר קבוע, גם בגזירה.`)}</p>
+      <p>${T(r`<b>2.</b> משתמשים בנתון על הפרמטר (\(a>0\)) כדי לקבוע סימנים ואת סדר הנקודות על הציר.`)}</p>
+      <p>${T(r`<b>3.</b> מביעים את התוצאות באמצעות \(a\).`)}</p>
+      <p>${T(r`<b>4.</b> נתון נוסף (כאן: \(y_{\max}=7.5\)) נותן משוואה, וממנה מוצאים את \(a\).`)}</p>
+      <p>${T(r`<b>5.</b> מציבים את הערך בכל התוצאות הקודמות. לא מתחילים את החקירה מחדש.`)}</p>
+      <p>${T(r`<b>6.</b> בפונקציה חדשה שבנויה מ־\(f\) ומ־\(f'\) משתמשים במה שכבר ידוע עליהן.`)}</p></div></div>
+      <div id="board"><table class="sumt new"><tr><th>סעיף</th><th></th><th style="text-align:left">תשובה</th></tr>${[
+       ['א (1)','תחום הגדרה',r`x\ \text{כל}`],['א (2)','אסימפטוטה אופקית',r`y=6`],['ב','מקסימום',r`\left(-a,\ \tfrac{6(a+1)}{a}\right)`],['','מינימום',r`(1,\ 0)`],['ג','הפרמטר',r`a=4`],
+       ['ה (1)','תחום ההגדרה של g',r`x\neq 1`],['ה (2)','חיוביות',r`-4<x<1`],['','שליליות',r`x<-4\ ,\ x>1`],['ה (3)','שטח',r`S=\tfrac{8}{15}`]].map(w=>`<tr><td>${w[0]}</td><td>${w[1]}</td><td>${K(w[2])}</td></tr>`).join('')}</table>
+      <div class="pn plain new">${chartF(4,170)}</div></div>`;
+  }else{
+    const n=p.steps.length, fwd=dir>0, enter=st===0&&fwd;
+    let t=`<h2><span class="ul">${T(p.title)}</span></h2><div class="ask"><div class="given">${T(p.given)}</div>${T(p.ask)}</div>`;
+    t+=st===0?`<div class="stepx cur think ${fwd?'new':''}"><div class="hd">מה צריך לעשות?</div><p>${T(p.think)}</p></div>`:`<div class="stepx old" data-s="0"><b>מה צריך לעשות?</b></div>`;
+    p.steps.forEach((s,i)=>{ const k=i+1; if(k>st) return;
+      t+=k===st?`<div class="stepx cur ${fwd?'new':''}"><div class="hd"><span class="n">${k}</span>${T(s.h)}</div><p>${T(s.why)}</p>${s.note?`<div class="note">${T(s.note)}</div>`:''}</div>`
+               :`<div class="stepx old" data-s="${k}"><span class="n">${k}</span>${T(s.h)}</div>`; });
+    if(st>n) t+=`<div class="stepx cur fin ${fwd?'new':''}"><div class="hd">תשובה לסעיף</div>${lines(p.ans)}</div>`;
+    let b=''; const ch=p.chart?p.chart(Math.min(st,n)):'';
+    if(ch) b+=`<div class="pn plain">${ch}</div>`;
+    p.steps.forEach((s,i)=>{ const k=i+1; if(k>st) return;
+      b+=`<div class="pn st ${k===st?'cur':''} ${k===st&&fwd?'new':''}" data-s="${k}"><span class="n">${k}</span><div class="full">${lines(s.m)}</div><div class="key">${lines(s.key)}</div></div>`; });
+    if(st>n&&!p.chart||st>n&&p.dot==='ה3') b+=`<div class="pn plain fin ${fwd?'new':''}">${lines(p.ans)}</div>`;
+    if(st===0) b=`<div class="pn plain ${fwd?'new':''}">${line(p.given===G1?F:p.given===G4?F4:r`g(x)=\dfrac{-f'(x)}{(f(x))^{2}}`)}</div>`;
+    main.innerHTML=`<div id="text" class="${enter?'enter':''}">${t}</div><div id="board">${b}</div>`;
+    /* fold the oldest panels to their result until everything fits */
+    const bd=document.getElementById('board'), ps=[...bd.querySelectorAll('.pn.st:not(.cur)')];
+    while(bd.scrollHeight>bd.clientHeight&&ps.length) ps.shift().classList.add('fold');
+    const tx=document.getElementById('text'), os=[...tx.querySelectorAll('.stepx.old')];
+    while(tx.scrollHeight>tx.clientHeight&&os.length) os.shift().remove();
+  }
+  /* an expression that is too wide gets a smaller font, never cut */
+  main.querySelectorAll('.ex').forEach(e=>{let z=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth+1&&e.clientWidth&&z>12){z-=.5;e.style.fontSize=z+'px';}});
+  dots.innerHTML=PARTS.map((q,i)=>`<i data-i="${i}" class="${i===cur?'on':i<cur?'done':''}">${q.dot}</i>`).join('');
+  cnt.textContent=p.kind?`${cur+1} / ${PARTS.length}`:st===0?'פתיחה':st>p.steps.length?'תשובה':`שלב ${st} מתוך ${p.steps.length}`;
+  document.getElementById('prev').disabled=!cur&&!st;
+  document.getElementById('next').disabled=cur===PARTS.length-1;
+  try{history.replaceState(null,'','#'+(cur+1)+(st?'.'+st:''));}catch(e){}
+}
+const QALT='נוסח השאלה מהבחינה: הפונקציה f(x) = 6(x−1)² / (x² + a), a פרמטר חיובי, סעיפים א–ה';
+const next=()=>{ if(st<last(PARTS[cur])) st++; else if(cur<PARTS.length-1){cur++;st=0;} else return; draw(1); };
+const prev=()=>{ if(st>0) st--; else if(cur>0){cur--;st=last(PARTS[cur]);} else return; draw(-1); };
+document.getElementById('next').onclick=next;
+document.getElementById('prev').onclick=prev;
+dots.onclick=e=>{const d=e.target.closest('i[data-i]');if(d){cur=+d.dataset.i;st=0;draw(1);}};
+main.onclick=e=>{const d=e.target.closest('.stepx.old,.pn.fold');if(d){st=+d.dataset.s;draw(-1);}};
+document.addEventListener('keydown',e=>{
+  if(['ArrowLeft',' ','PageDown'].includes(e.key)){e.preventDefault();next();}
+  if(['ArrowRight','PageUp'].includes(e.key)){e.preventDefault();prev();}
+});
+/* file.html#4 opens slide 4; file.html#4.3 opens its third step */
+function fromHash(){const m=location.hash.match(/^#(\d+)(?:\.(\d+))?/);cur=m?Math.min(Math.max(+m[1],1),PARTS.length)-1:0;st=m&&m[2]?Math.min(+m[2],last(PARTS[cur])):0;}
+window.addEventListener('hashchange',()=>{fromHash();draw(1);});
+const fit=()=>{const k=Math.min(innerWidth/1024,innerHeight/768);document.getElementById('app').style.transform=`translate(-50%,-50%) scale(${k})`;};
+addEventListener('resize',fit);fit();
+const ANIM_KEY='math11grade-anim',box=document.getElementById('animToggle');
+const setAnim=on=>{box.checked=on;document.body.classList.toggle('no-anim',!on);};
+let on=true;try{on=localStorage.getItem(ANIM_KEY)!=='off';}catch(e){} setAnim(on);
+box.onchange=()=>{setAnim(box.checked);try{localStorage.setItem(ANIM_KEY,box.checked?'on':'off');}catch(e){}box.blur();};
+fromHash();draw(1);
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>draw(0));   /* measure again with the real fonts */
+</script>
+</body>
+</html>
