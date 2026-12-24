@@ -256,8 +256,8 @@ body.classroom .opt .k{font-size:1.4rem}
       <legend>אורך הסבב</legend>
       <div class="pills">
         <label><input type="radio" name="len" value="5"><span>5 שאלות</span></label>
-        <label><input type="radio" name="len" value="10"><span>10 שאלות</span></label>
-        <label><input type="radio" name="len" value="20" checked><span>20 שאלות</span></label>
+        <label><input type="radio" name="len" value="10" checked><span>10 שאלות</span></label>
+        <label><input type="radio" name="len" value="20"><span>20 שאלות</span></label>
         <label><input type="radio" name="len" value="sprint"><span>ספרינט: 90 שניות</span></label>
       </div>
     </fieldset>
@@ -704,7 +704,7 @@ function calcHint(q){
 }
 
 /* ---------- settings ---------- */
-var SKEY='math11grade-snake-drill-v3';
+var SKEY='math11grade-snake-drill-v4';
 function store(k,v){try{localStorage.setItem(SKEY+'-'+k,JSON.stringify(v));}catch(e){}}
 function load(k){try{var v=localStorage.getItem(SKEY+'-'+k);return v?JSON.parse(v):null;}catch(e){return null;}}
 function readSettings(){
