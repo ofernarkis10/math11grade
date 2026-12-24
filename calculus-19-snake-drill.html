@@ -217,28 +217,28 @@ body.classroom .opt .k{font-size:1.4rem}
       <legend>מה שואלים</legend>
       <div class="pills" id="types">
         <label><input type="checkbox" name="type" value="shape" checked><span>א׳ · צורת הגרף לפי המעלה</span></label>
-        <label><input type="checkbox" name="type" value="limit"><span>א׳ · לאן שואפת f באינסוף</span></label>
+        <label><input type="checkbox" name="type" value="limit" checked><span>א׳ · לאן שואפת f באינסוף</span></label>
                 <label><input type="checkbox" name="type" value="deriv" checked><span>ב׳ · גזירה מהירה</span></label>
-        <label><input type="checkbox" name="type" value="factor"><span>ב׳ · הנגזרת מפורקת לגורמים</span></label>
-        <label><input type="checkbox" name="type" value="countf"><span>ג׳ · כמה נקודות קיצון (נתונה f ממעלה 3)</span></label>
+        <label><input type="checkbox" name="type" value="factor" checked><span>ב׳ · הנגזרת מפורקת לגורמים</span></label>
+        <label><input type="checkbox" name="type" value="countf" checked><span>ג׳ · כמה נקודות קיצון (נתונה f ממעלה 3)</span></label>
         <label><input type="checkbox" name="type" value="countfp" checked><span>ג׳ · כמה נקודות קיצון (נתונה f′)</span></label>
-        <label><input type="checkbox" name="type" value="parity"><span>ג׳ · כמה קיצון אפשרי לפי המעלה</span></label>
+        <label><input type="checkbox" name="type" value="parity" checked><span>ג׳ · כמה קיצון אפשרי לפי המעלה</span></label>
       </div>
       <p class="hint-line">האותיות הן השלבים: א׳ צורת הגרף, ב׳ גזירה, ג׳ נקודות קיצון. אפשר לבחור כמה סוגים יחד.</p>
     </fieldset>
     <fieldset>
       <legend>סדר השאלות</legend>
       <div class="pills">
-        <label><input type="radio" name="order" value="stages" checked><span>לפי השלבים: צורה ← גזירה ← קיצון</span></label>
-        <label><input type="radio" name="order" value="mixed"><span>מעורב</span></label>
+        <label><input type="radio" name="order" value="stages"><span>לפי השלבים: צורה ← גזירה ← קיצון</span></label>
+        <label><input type="radio" name="order" value="mixed" checked><span>מעורב</span></label>
       </div>
-      <p class="hint-line">לפי השלבים: הסבב מתחלק לשלבים לפי הסוגים שנבחרו, ומתחיל בצורת הגרף. בספרינט השאלות תמיד מעורבות.</p>
+      <p class="hint-line">מעורב: כל סוגי השאלות שנבחרו בסדר אקראי. לפי השלבים: הסבב מתחלק לשלבים ומתחיל בצורת הגרף. בספרינט השאלות תמיד מעורבות.</p>
     </fieldset>
     <fieldset>
       <legend>רמה</legend>
       <div class="pills">
-        <label><input type="radio" name="level" value="basic" checked><span>בסיסית</span></label>
-        <label><input type="radio" name="level" value="adv"><span>מתקדמת</span></label>
+        <label><input type="radio" name="level" value="basic"><span>בסיסית</span></label>
+        <label><input type="radio" name="level" value="adv" checked><span>מתקדמת</span></label>
       </div>
       <p class="hint-line">בסיסית: פולינום עד מעלה 4, שורשים בין −3 ל־3, ריבוי 1 או 2. מתקדמת: עד מעלה 6, יותר שורשים, ריבוי עד 3, גורם כמו <span class="m">x<sup>2</sup> + 4</span>, והאיברים לא תמיד מסודרים לפי החזקה.</p>
     </fieldset>
@@ -256,8 +256,8 @@ body.classroom .opt .k{font-size:1.4rem}
       <legend>אורך הסבב</legend>
       <div class="pills">
         <label><input type="radio" name="len" value="5"><span>5 שאלות</span></label>
-        <label><input type="radio" name="len" value="10" checked><span>10 שאלות</span></label>
-        <label><input type="radio" name="len" value="20"><span>20 שאלות</span></label>
+        <label><input type="radio" name="len" value="10"><span>10 שאלות</span></label>
+        <label><input type="radio" name="len" value="20" checked><span>20 שאלות</span></label>
         <label><input type="radio" name="len" value="sprint"><span>ספרינט: 90 שניות</span></label>
       </div>
     </fieldset>
@@ -704,13 +704,13 @@ function calcHint(q){
 }
 
 /* ---------- settings ---------- */
-var SKEY='math11grade-snake-drill-v2';
+var SKEY='math11grade-snake-drill-v3';
 function store(k,v){try{localStorage.setItem(SKEY+'-'+k,JSON.stringify(v));}catch(e){}}
 function load(k){try{var v=localStorage.getItem(SKEY+'-'+k);return v?JSON.parse(v):null;}catch(e){return null;}}
 function readSettings(){
   var f=function(n){var el=document.querySelector('input[name="'+n+'"]:checked');return el?el.value:null;};
   var types=[].map.call(document.querySelectorAll('input[name="type"]:checked'),function(i){return i.value;});
-  return {types:types,level:f('level'),order:f('order')||'stages',len:f('len'),mode:f('mode'),ctime:+f('ctime'),replay:+f('replay')};
+  return {types:types,level:f('level'),order:f('order')||'mixed',len:f('len'),mode:f('mode'),ctime:+f('ctime'),replay:+f('replay')};
 }
 function applySettings(s){
   if(!s)return;
