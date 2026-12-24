@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-/* Daily drill on the snake method, in three stages: (1) the shape of the graph from the degree (even/odd) and the leading coefficient,
-   (2) quick differentiation (and the derivative factored), (3) the number of extrema (from f, from a factored f', or from the degree alone).
+/* Daily drill on the snake method, in stages: (1) the shape of the graph from the degree (even/odd) and the leading coefficient,
+   (2) quick differentiation (optional: the derivative factored), (3) the number of extrema (from a factored f', from a cubic f, or from the degree alone).
    Personal mode (click/keys, score, timer, repeats of mistakes) and class mode (projector: big question + 4 options, countdown, reveal with the snake drawn). */
 :root{
   color-scheme: light dark;
@@ -184,7 +184,7 @@ body.classroom .opt .k{font-size:1.4rem}
 <header>
   <span class="eyebrow">מתמטיקה · 5 יחידות · חשבון דיפרנציאלי · תרגול מהיר</span>
   <h1><span class="ul">תרגול מהיר: שיטת הנחש</span></h1>
-  <p class="lead">תרגול יומי בשיטת הנחש, בשלושה שלבים. קודם <strong>צורת הגרף</strong>: לפי המעלה (זוגית או אי־זוגית) והסימן של המקדם המוביל. אחר כך <strong>גזירה מהירה</strong> של הפולינום. ובסוף <strong>כמה נקודות קיצון</strong> יש לפונקציה: גוזרים, מפרקים, ומציירים נחש. בכל שאלה בוחרים מבין ארבע תשובות, ואחרי טעות מופיע פתרון מלא עם ציור הנחש. ההסבר המלא נמצא בדף <a href="calculus-06-snake-method.html">שיטת הנחש</a>.</p>
+  <p class="lead">תרגול יומי בשיטת הנחש, לפי הסדר. קודם <strong>צורת הגרף</strong>: לפי המעלה (זוגית או אי־זוגית) והסימן של המקדם המוביל. אחר כך <strong>גזירה מהירה</strong> של הפולינום. ובסוף <strong>כמה נקודות קיצון</strong> יש לפונקציה: נתונה הנגזרת מפורקת לגורמים, ומציירים נחש לפי הריבוי של כל שורש. בהגדרות אפשר להוסיף גם פירוק של הנגזרת לגורמים, ושאלות קיצון על פונקציה ממעלה 3. בכל שאלה בוחרים מבין ארבע תשובות, ואחרי טעות מופיע פתרון מלא עם ציור הנחש. ההסבר המלא נמצא בדף <a href="calculus-06-snake-method.html">שיטת הנחש</a>.</p>
 </header>
 
 <details class="remind">
@@ -218,9 +218,9 @@ body.classroom .opt .k{font-size:1.4rem}
       <div class="pills" id="types">
         <label><input type="checkbox" name="type" value="shape" checked><span>א׳ · צורת הגרף לפי המעלה</span></label>
         <label><input type="checkbox" name="type" value="limit"><span>א׳ · לאן שואפת f באינסוף</span></label>
-        <label><input type="checkbox" name="type" value="deriv" checked><span>ב׳ · גזירה מהירה</span></label>
+                <label><input type="checkbox" name="type" value="deriv" checked><span>ב׳ · גזירה מהירה</span></label>
         <label><input type="checkbox" name="type" value="factor"><span>ב׳ · הנגזרת מפורקת לגורמים</span></label>
-        <label><input type="checkbox" name="type" value="countf" checked><span>ג׳ · כמה נקודות קיצון (נתונה f)</span></label>
+        <label><input type="checkbox" name="type" value="countf"><span>ג׳ · כמה נקודות קיצון (נתונה f ממעלה 3)</span></label>
         <label><input type="checkbox" name="type" value="countfp" checked><span>ג׳ · כמה נקודות קיצון (נתונה f′)</span></label>
         <label><input type="checkbox" name="type" value="parity"><span>ג׳ · כמה קיצון אפשרי לפי המעלה</span></label>
       </div>
@@ -384,7 +384,7 @@ function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()
 
 /* ---------- levels ---------- */
 var LV={
-  basic:{maxFp:3,rmax:3,cap:48,shuf:.25,mults:[1,1,2],dmin:1,dmax:3,fpmax:4,pmax:5},
+  basic:{maxFp:3,rmax:3,cap:48,shuf:.25,mults:[1,1,2],dmin:2,dmax:3,fpmax:4,pmax:5},
   adv:{maxFp:5,rmax:4,cap:160,shuf:.45,mults:[1,1,2,3],dmin:2,dmax:4,fpmax:5,pmax:6}
 };
 function range(a,b){var o=[];for(var i=a;i<=b;i++)o.push(i);return o;}
@@ -443,7 +443,7 @@ function facHTML(S){
 }
 
 /* f with a derivative that factors in one step: k · x^m0 · R(x), R one of: 1, (x − r), (x − r1)(x − r2), (x − r)², (x² + c) */
-function genF(L){
+function genF(L,want){
   for(var t=0;t<400;t++){
     var m0=pick(L===LV.basic?[0,0,1,1,2]:[0,1,1,2,2,3]);
     var kind=pick(['lin','two','two','two','sq','irr','none']),fac=[],irr=0,rm=L.rmax;
@@ -454,9 +454,10 @@ function genF(L){
     else{if(m0===0||Math.random()<.6)continue;}
     var S=normalize({k:1,m0:m0,fac:fac,irr:irr}),deg=fpDeg(S);
     if(deg<1||deg>L.maxFp)continue;
+    if(want&&deg!==want)continue;
     S.k=kFor(facPoly(S))*pick([1,1,1,2])*(Math.random()<.45?-1:1);
     var c0=Math.random()<.35?0:nz(-9,9),f=integrate(S,c0);
-    if(f.some(function(tt){return tt.c.q!==1||Math.abs(tt.c.p)>L.cap;}))continue;
+    if(f.some(function(tt){return tt.c.q!==1||Math.abs(tt.c.p)>(want?30:L.cap);}))continue;
     return {f:f,S:S};
   }
   return {f:[T(ri(1),3),T(ri(-3),1)],S:{k:3,m0:0,fac:[{r:-1,m:1},{r:1,m:1}],irr:0}};
@@ -468,7 +469,7 @@ function genFp(L){
     var fac=rs.map(function(r){return {r:r,m:pick(L.mults)};});
     var irr=(L===LV.adv&&Math.random()<.2)?rint(1,5):0;
     var S=normalize({k:nz(-3,3),m0:0,fac:fac,irr:irr}),deg=fpDeg(S);
-    if(deg<1||deg>L.fpmax)continue;
+    if(deg<2||deg>L.fpmax)continue;
     if(L===LV.basic&&!S.fac.concat(S.m0?[{m:S.m0}]:[]).some(function(f){return f.m===2;})&&Math.random()<.5)continue;
     return S;
   }
@@ -522,7 +523,7 @@ var INF='+∞',NINF=MINUS+'∞';
 function ends(t){var k=shapeKey(t);return {left:k[0]==='u'?INF:NINF,right:k[1]==='u'?INF:NINF};}
 
 /* ---------- question makers ---------- */
-function base(type,L){var g=genF(L);var q={type:type,f:g.f,S:g.S,disp:display(g.f,L)};q.top='f(x) = '+polyHTML(q.disp,true);return q;}
+function base(type,L,want){var g=genF(L,want);var q={type:type,f:g.f,S:g.S,disp:display(g.f,L)};q.top='f(x) = '+polyHTML(q.disp,true);return q;}
 function mkShape(L){
   var q=base('shape',L),k=shapeKey(leadOf(q.f));
   q.opts=['uu','dd','du','ud'].map(function(s){return {k:s,h:shapeHTML(s),raw:true};});
@@ -554,7 +555,7 @@ function mkFactor(L){
 }
 function cntCands(S,c){var A=analyze(S);return shuffle([A.length,fpDeg(S),c+1,c-1,c+2]);}
 function mkCountF(L){
-  var q=base('countf',L),c=countExt(q.S);
+  var q=base('countf',L,2),c=countExt(q.S);
   q.opts=intOpts(c,cntCands(q.S,c));q.ans=String(c);q.c=c;return q;
 }
 function mkCountFp(L){
@@ -703,7 +704,7 @@ function calcHint(q){
 }
 
 /* ---------- settings ---------- */
-var SKEY='math11grade-snake-drill';
+var SKEY='math11grade-snake-drill-v2';
 function store(k,v){try{localStorage.setItem(SKEY+'-'+k,JSON.stringify(v));}catch(e){}}
 function load(k){try{var v=localStorage.getItem(SKEY+'-'+k);return v?JSON.parse(v):null;}catch(e){return null;}}
 function readSettings(){
