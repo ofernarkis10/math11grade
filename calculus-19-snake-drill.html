@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>תרגול מהיר: שיטת הנחש · תרגול יומי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Daily drill on the snake method, in three stages: (1) the shape of the graph from the degree (even/odd) and the leading coefficient,
+   (2) quick differentiation (and the derivative factored), (3) the number of extrema (from f, from a factored f', or from the degree alone).
+   Personal mode (click/keys, score, timer, repeats of mistakes) and class mode (projector: big question + 4 options, countdown, reveal with the snake drawn). */
+:root{
+  color-scheme: light dark;
+  --bg:light-dark(#f3f5f7,#12171d); --page:light-dark(#f6f7fb,#12171d); --paper:light-dark(#ffffff,#1a2129);
+  --ink:light-dark(#1c2633,#e4e9ef); --muted:light-dark(#5b6878,#9aa7b6); --line:light-dark(#d9dfe6,#2c3642);
+  --accent:light-dark(#1f6f8b,#6cbcd6); --accent-soft:light-dark(#e3f0f5,#1b313b);
+  --mark:light-dark(#b4561e,#f0a46f); --mark-soft:light-dark(#fbeee5,#3a2a1f);
+  --warm:light-dark(#f6a331,#f2a531); --card-shadow:0 1px 2px rgba(31,43,91,.06),0 8px 18px -10px rgba(31,43,91,.20);
+  --answer:light-dark(#2c7a4b,#7cc79a); --answer-soft:light-dark(#e2f2e8,#1d3327);
+  --error:light-dark(#b02a41,#f08a9a); --error-soft:light-dark(#f8e1e5,#3b2228);
+  --hint:light-dark(#6b4fa0,#b8a2e6); --hint-soft:light-dark(#eee8f7,#2a2440);
+  --green:var(--answer); --green-soft:var(--answer-soft); --violet:var(--hint); --red:var(--error); --red-soft:var(--error-soft);
+  --f-display:"Assistant","Arial Hebrew",Arial,sans-serif;
+  --f-body:"Assistant","Arial Hebrew",Arial,sans-serif;
+  --f-math:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+:root[data-theme=light]{color-scheme:light} :root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.7;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='20'%3E%3Cpath d='M0,10 L17.32,0 L34.64,10 L17.32,20 Z' fill='none' stroke='%23D6DEE6'/%3E%3C/svg%3E")}
+.wrap{max-width:900px;margin:0 auto;padding-inline:16px;padding-block:32px 72px;display:flex;flex-direction:column;gap:24px}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;text-wrap:balance;line-height:1.25;margin:0}
+h1{font-size:2.5rem;color:var(--accent);text-shadow:2px 2px 0 rgba(180,86,30,.16)}
+h1 .ul{background-image:linear-gradient(90deg,#d9864f,var(--mark));background-repeat:no-repeat;background-position:100% 93%;background-size:100% .135em;padding-bottom:.1em;-webkit-box-decoration-break:clone;box-decoration-break:clone;animation:ul .6s cubic-bezier(.3,.7,.2,1) .15s both}
+@keyframes ul{from{background-size:0 .135em}to{background-size:100% .135em}}
+@media (prefers-reduced-motion:reduce){h1 .ul{animation:none}}
+h2{font-size:1.6rem;color:var(--accent)}
+h3{font-size:1.2rem;color:var(--accent)}
+p{margin:0}
+a{color:var(--accent)}
+.lead{background:var(--paper);border-radius:4px;border-inline-start:4px solid var(--warm);box-shadow:var(--card-shadow);padding:14px 18px}
+header{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:.8rem;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.back{color:var(--accent);font-weight:600;text-decoration:none;font-size:.95rem;width:fit-content}
+.back:hover,.back:focus-visible{text-decoration:underline}
+.card{background:var(--paper);border:1px solid var(--line);border-inline-start:4px solid var(--warm);border-radius:4px;box-shadow:var(--card-shadow);padding:22px 24px 24px;display:flex;flex-direction:column;gap:16px}
+footer{color:var(--muted);font-size:.9rem;text-align:center}
+
+/* math bits */
+.m{font-family:var(--f-math);direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .08em;font-size:.85em}
+.fr>span:first-child{border-bottom:.07em solid currentColor;padding:0 .18em .04em}
+.fr>span:last-child{padding-top:.04em}
+sup{font-size:.62em;line-height:0}
+.acc{color:var(--accent)} .mk{color:var(--mark)}
+
+/* reminder */
+details.remind{background:var(--paper);border-radius:4px;border-inline-start:4px solid var(--warm);box-shadow:var(--card-shadow);padding:14px 20px}
+details.remind summary{cursor:pointer;font-weight:700;color:var(--accent)}
+details.remind[open] summary{margin-bottom:12px}
+.remind-body{display:flex;flex-direction:column;gap:12px}
+table.rules-t{border-collapse:collapse;margin-inline:auto;font-size:1.02rem}
+table.rules-t th,table.rules-t td{border:1px solid var(--line);padding:6px 12px;text-align:center}
+table.rules-t th{background:var(--accent-soft);font-weight:700}
+table.rules-t td.m{direction:ltr}
+.rules{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:4px}
+
+/* settings */
+.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 24px}
+@media (max-width:640px){.set-grid{grid-template-columns:1fr}}
+fieldset{border:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+legend{font-weight:700;padding:0;margin-bottom:6px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills label{position:relative}
+.pills input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.pills span{display:inline-block;border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:4px 14px;font-weight:600;font-size:.95rem;cursor:pointer;user-select:none}
+.pills input:checked+span{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+.pills input:focus-visible+span{outline:2px solid var(--mark);outline-offset:2px}
+.hint-line{font-size:.88rem;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.big{font:inherit;font-weight:700;font-size:1.1rem;border:1.5px solid var(--accent);border-radius:99px;padding:10px 26px;background:var(--accent);color:var(--paper);cursor:pointer}
+button.sec{font:inherit;font-weight:600;border:1.5px solid var(--line);border-radius:99px;padding:8px 18px;background:var(--paper);color:var(--ink);cursor:pointer}
+button.big:hover,button.sec:hover{filter:brightness(1.08)}
+button:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+.record{font-size:.92rem;color:var(--muted)}
+
+/* game */
+#game{display:none}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-weight:700}
+.hud .stat{background:var(--accent-soft);border-radius:8px;padding:3px 12px}
+.hud .stat.time{font-family:var(--f-math)}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s linear}
+.prompt{text-align:center;font-size:2.1rem;font-weight:700;padding:14px 0 4px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.prompt .m{white-space:normal}
+.prompt .ask{color:var(--accent)}
+.prompt small{font-size:1rem;color:var(--muted);font-weight:600;font-family:var(--f-body)}
+.hinttxt{display:none;margin-inline:auto;max-width:60ch;flex-direction:column;gap:6px;background:var(--accent-soft);border-radius:10px;padding:12px 14px;font-size:1rem}
+.hinttxt.show{display:flex}
+.hinttxt .ml{font-size:1.05rem}
+.hintrow{justify-content:center}
+body.classroom .hintrow{display:none}
+body.classroom .hinttxt{font-size:1.25rem;max-width:56ch}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;direction:ltr}
+@media (max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{position:relative;font:inherit;font-family:var(--f-math);font-size:1.25rem;font-weight:600;min-height:70px;border:2px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:8px 10px 8px 34px}
+.opt:hover{border-color:var(--accent)}
+.opt .k{position:absolute;top:6px;left:10px;font-size:1.05rem;color:var(--accent);font-weight:700;font-family:var(--f-body);line-height:1}
+.opt.ok{border-color:var(--green);background:var(--green-soft)}
+.opt.bad{border-color:var(--red);background:var(--red-soft)}
+.opt[disabled]{cursor:default}
+.opt[disabled]:hover{border-color:var(--line)}
+.opt.ok[disabled]:hover{border-color:var(--green)}
+
+/* solution steps: heading on the right, every math expression on its own line, left-aligned */
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{display:flex;flex-direction:column;gap:2px}
+.step .sh{font-weight:700;text-align:right}
+.ml{font-family:var(--f-math);direction:ltr;text-align:left;unicode-bidi:isolate}
+.ml .note{font-family:var(--f-body);color:var(--muted);font-size:.9em;margin-left:.6em}
+
+
+/* end-behaviour sketches and the snake */
+.shp{display:inline-flex;align-items:center;gap:12px;direction:rtl;font-family:var(--f-body);font-size:1.05rem;font-weight:700;white-space:normal;text-align:right}
+.shp svg{flex:none;width:60px;height:40px;overflow:visible}
+.shp path{fill:none;stroke:var(--mark);stroke-width:3.5;stroke-linecap:round}
+.shp.big svg{width:84px;height:56px}
+.lab{font-family:var(--f-body);direction:rtl;unicode-bidi:isolate}
+.snk{direction:ltr;overflow-x:auto;padding:4px 0}
+.snk svg{max-width:100%;height:122px;width:auto;display:block}
+body.classroom .snk svg{height:190px}
+.snk .ax{stroke:var(--muted);stroke-width:1.5}
+.snk .sn{fill:none;stroke:var(--mark);stroke-width:3;stroke-linecap:round}
+.snk .pt{fill:var(--ink)}
+.snk text{fill:var(--ink);font-family:var(--f-math);font-size:14px}
+.snk .arr{font-size:18px;fill:var(--accent);font-weight:700}
+.snk .sg{font-size:13px;fill:var(--muted)}
+.snk .ty{font-family:var(--f-body);font-size:13px;fill:var(--accent);font-weight:700}
+.opt .shp{font-size:1.1rem}
+body.classroom .opt .shp{font-size:1.5rem}
+body.classroom .opt .shp svg{width:90px;height:60px}
+table.rules-t td .shp{font-size:.95rem}
+
+/* class mode */
+body.classroom .wrap{max-width:1200px}
+body.playing header,body.playing details.remind,body.playing footer,body.playing .back{display:none!important}
+body.classroom #setup{display:none}
+.cls{display:none;flex-direction:column;align-items:center;gap:18px}
+body.classroom #game .cls{display:flex}
+body.classroom .prompt{font-size:3.6rem;min-height:200px}
+body.classroom .prompt small{font-size:1.4rem}
+body.classroom .opt{font-size:2rem;min-height:100px}
+body.classroom .opt .k{font-size:1.4rem}
+.cls .reveal{display:none;flex-direction:column;gap:12px;width:100%;max-width:900px}
+.cls .reveal.show{display:flex}
+.cls .reveal .ans{font-size:2.6rem;font-weight:700;text-align:center;font-family:var(--f-math);direction:ltr}
+.cls .reveal .steps{font-size:1.3rem}
+.cls .count{font-family:var(--f-math);font-size:2rem;font-weight:700;color:var(--mark)}
+.mark{position:fixed;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:60}
+.mark.show{display:flex}
+.markglow{position:absolute;width:min(92vw,480px);height:min(92vw,480px);border-radius:50%;background:radial-gradient(circle,var(--paper) 0%,transparent 70%);opacity:.85}
+.markfb{position:relative;font-family:var(--f-display);font-size:min(60vw,300px);font-weight:700;line-height:1;animation:pop .9s ease-out both}
+.markfb.ok{color:#2c7a4b}.markfb.bad{color:#b02a41}
+@keyframes pop{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.08);opacity:1}80%{opacity:1}100%{transform:scale(1);opacity:0}}
+
+/* results */
+#result{display:none}
+.score{direction:ltr;font-family:var(--f-display);font-size:3rem;font-weight:700;color:var(--accent);text-align:center}
+.sumline{text-align:center;color:var(--muted);font-weight:600}
+.mist{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
+.mist li{border:1px solid var(--line);border-radius:10px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.mist .q{font-weight:700;font-size:1.1rem}
+.perfect{text-align:center;font-weight:700;color:var(--green);font-size:1.2rem}
+
+@media (max-width:480px){h1{font-size:1.9rem} .card{padding:18px 16px 20px} .prompt{font-size:1.6rem}}
+@media print{#game,#setup .row{display:none}}
+</style>
+<script src="font-size.js"></script>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html#daily-practice">→ חזרה לרשימה: תרגול יומי</a>
+<header>
+  <span class="eyebrow">מתמטיקה · 5 יחידות · חשבון דיפרנציאלי · תרגול מהיר</span>
+  <h1><span class="ul">תרגול מהיר: שיטת הנחש</span></h1>
+  <p class="lead">תרגול יומי בשיטת הנחש, בשלושה שלבים. קודם <strong>צורת הגרף</strong>: לפי המעלה (זוגית או אי־זוגית) והסימן של המקדם המוביל. אחר כך <strong>גזירה מהירה</strong> של הפולינום. ובסוף <strong>כמה נקודות קיצון</strong> יש לפונקציה: גוזרים, מפרקים, ומציירים נחש. בכל שאלה בוחרים מבין ארבע תשובות, ואחרי טעות מופיע פתרון מלא עם ציור הנחש. ההסבר המלא נמצא בדף <a href="calculus-06-snake-method.html">שיטת הנחש</a>.</p>
+</header>
+
+<details class="remind">
+  <summary>תזכורת לפני שמתחילים: שיטת הנחש</summary>
+  <div class="remind-body">
+    <p><strong>שלב א׳: הקצוות של הגרף</strong> נקבעים רק לפי האיבר המוביל <span class="m">a·x<sup>n</sup></span>, האיבר עם החזקה הגבוהה ביותר.</p>
+    <table class="rules-t">
+      <tr><th>המעלה n</th><th>המקדם a</th><th>צורת הקצוות</th></tr>
+      <tr><td>זוגית</td><td class="m">a &gt; 0</td><td><span class="shp"><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M5,5 C18,48 42,48 55,5"/></svg><span class="lab">שני הקצוות למעלה</span></span></td></tr>
+      <tr><td>זוגית</td><td class="m">a &lt; 0</td><td><span class="shp"><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M5,35 C18,-8 42,-8 55,35"/></svg><span class="lab">שני הקצוות למטה</span></span></td></tr>
+      <tr><td>אי־זוגית</td><td class="m">a &gt; 0</td><td><span class="shp"><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M5,35 C30,35 30,5 55,5"/></svg><span class="lab">מתחיל למטה ונגמר למעלה</span></span></td></tr>
+      <tr><td>אי־זוגית</td><td class="m">a &lt; 0</td><td><span class="shp"><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M5,5 C30,5 30,35 55,35"/></svg><span class="lab">מתחיל למעלה ונגמר למטה</span></span></td></tr>
+    </table>
+    <p><strong>שלב ב׳: גזירה מהירה</strong>: <span class="m">(a·x<sup>n</sup>)′ = n·a·x<sup>n−1</sup></span>, ומספר קבוע נגזר ל־0. אחר כך מפרקים את הנגזרת לגורמים: קודם גורם משותף, ואז סכום ומכפלה או נוסחת הכפל המקוצר.</p>
+    <p><strong>שלב ג׳: נקודות הקיצון</strong> לפי הנחש של <span class="m">f′(x)</span>:</p>
+    <ul class="rules">
+      <li>מתחילים מימין: מעל הציר אם המקדם המוביל של <span class="m">f′</span> חיובי, מתחת לציר אם הוא שלילי.</li>
+      <li>שורש עם ריבוי אי־זוגי (<span class="m">(x − c)</span>, <span class="m">(x − c)<sup>3</sup></span>): הנחש חוצה את הציר, ויש <strong>קיצון</strong>.</li>
+      <li>שורש עם ריבוי זוגי (<span class="m">(x − c)<sup>2</sup></span>): הנחש נוגע וחוזר, ויש <strong>עצירה והמשך</strong>, לא קיצון.</li>
+      <li>גורם כמו <span class="m">(x<sup>2</sup> + 4)</span> לא מתאפס אף פעם, ולא משנה את הסימן.</li>
+      <li>לפולינום ממעלה <span class="m">n</span> יש לכל היותר <span class="m">n − 1</span> נקודות קיצון. מעלה זוגית: מספר אי־זוגי של נקודות קיצון (לפחות 1). מעלה אי־זוגית: מספר זוגי (אפשר 0).</li>
+    </ul>
+  </div>
+</details>
+
+<section class="card" id="setup" aria-labelledby="setup-h">
+  <h2 id="setup-h">הגדרות הסבב</h2>
+  <div class="set-grid">
+    <fieldset>
+      <legend>מה שואלים</legend>
+      <div class="pills" id="types">
+        <label><input type="checkbox" name="type" value="shape" checked><span>א׳ · צורת הגרף לפי המעלה</span></label>
+        <label><input type="checkbox" name="type" value="limit"><span>א׳ · לאן שואפת f באינסוף</span></label>
+        <label><input type="checkbox" name="type" value="deriv" checked><span>ב׳ · גזירה מהירה</span></label>
+        <label><input type="checkbox" name="type" value="factor"><span>ב׳ · הנגזרת מפורקת לגורמים</span></label>
+        <label><input type="checkbox" name="type" value="countf" checked><span>ג׳ · כמה נקודות קיצון (נתונה f)</span></label>
+        <label><input type="checkbox" name="type" value="countfp" checked><span>ג׳ · כמה נקודות קיצון (נתונה f′)</span></label>
+        <label><input type="checkbox" name="type" value="parity"><span>ג׳ · כמה קיצון אפשרי לפי המעלה</span></label>
+      </div>
+      <p class="hint-line">האותיות הן השלבים: א׳ צורת הגרף, ב׳ גזירה, ג׳ נקודות קיצון. אפשר לבחור כמה סוגים יחד.</p>
+    </fieldset>
+    <fieldset>
+      <legend>סדר השאלות</legend>
+      <div class="pills">
+        <label><input type="radio" name="order" value="stages" checked><span>לפי השלבים: צורה ← גזירה ← קיצון</span></label>
+        <label><input type="radio" name="order" value="mixed"><span>מעורב</span></label>
+      </div>
+      <p class="hint-line">לפי השלבים: הסבב מתחלק לשלבים לפי הסוגים שנבחרו, ומתחיל בצורת הגרף. בספרינט השאלות תמיד מעורבות.</p>
+    </fieldset>
+    <fieldset>
+      <legend>רמה</legend>
+      <div class="pills">
+        <label><input type="radio" name="level" value="basic" checked><span>בסיסית</span></label>
+        <label><input type="radio" name="level" value="adv"><span>מתקדמת</span></label>
+      </div>
+      <p class="hint-line">בסיסית: פולינום עד מעלה 4, שורשים בין −3 ל־3, ריבוי 1 או 2. מתקדמת: עד מעלה 6, יותר שורשים, ריבוי עד 3, גורם כמו <span class="m">x<sup>2</sup> + 4</span>, והאיברים לא תמיד מסודרים לפי החזקה.</p>
+    </fieldset>
+    <fieldset>
+      <legend>הגבלת זמן לחזרה על הטעויות</legend>
+      <div class="pills">
+        <label><input type="radio" name="replay" value="0"><span>ללא הגבלה</span></label>
+        <label><input type="radio" name="replay" value="60"><span>דקה</span></label>
+        <label><input type="radio" name="replay" value="120" checked><span>שתי דקות</span></label>
+        <label><input type="radio" name="replay" value="180"><span>שלוש דקות</span></label>
+      </div>
+      <p class="hint-line">אחרי השאלות חוזרים על השאלות שנכשלתם בהן, לפי הסדר, עד שכולן נפתרות נכון או עד שנגמר הזמן. בספרינט ובמצב כיתה אין חזרה.</p>
+    </fieldset>
+    <fieldset>
+      <legend>אורך הסבב</legend>
+      <div class="pills">
+        <label><input type="radio" name="len" value="5"><span>5 שאלות</span></label>
+        <label><input type="radio" name="len" value="10" checked><span>10 שאלות</span></label>
+        <label><input type="radio" name="len" value="20"><span>20 שאלות</span></label>
+        <label><input type="radio" name="len" value="sprint"><span>ספרינט: 90 שניות</span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>מצב</legend>
+      <div class="pills">
+        <label><input type="radio" name="mode" value="solo" checked><span>אישי</span></label>
+        <label><input type="radio" name="mode" value="class"><span>כיתה (מקרן)</span></label>
+      </div>
+      <p class="hint-line">במצב כיתה השאלה וארבע התשובות מוצגות בגדול. אחרי ספירה לאחור מסומנת התשובה הנכונה ומופיע הפתרון המלא. מתאים לפתיחת שיעור.</p>
+    </fieldset>
+    <fieldset>
+      <legend>זמן לכל שאלה (מצב כיתה)</legend>
+      <div class="pills">
+        <label><input type="radio" name="ctime" value="10"><span>10 שנ׳</span></label>
+        <label><input type="radio" name="ctime" value="20" checked><span>20 שנ׳</span></label>
+        <label><input type="radio" name="ctime" value="30"><span>30 שנ׳</span></label>
+        <label><input type="radio" name="ctime" value="0"><span>ידני</span></label>
+      </div>
+    </fieldset>
+  </div>
+  <div class="row">
+    <button class="big" id="start">התחלה ▶</button>
+    <span class="record" id="record"></span>
+  </div>
+  <p class="hint-line">מקלדת: המספרים 1–4 בוחרים תשובה, H מציג רמז, ו־Enter או רווח ממשיכים במצב כיתה.</p>
+</section>
+
+<section class="card" id="game" aria-live="polite">
+  <div class="hud">
+    <span class="stat" id="h-prog">שאלה 1/10</span>
+    <span class="stat" id="h-score">✓ 0</span>
+    <span class="stat time" id="h-time">0:00</span>
+    <button class="sec" id="quit">סיום</button>
+  </div>
+  <div class="bar"><i id="h-bar"></i></div>
+  <div class="prompt" id="prompt"></div>
+  <div class="hinttxt" id="hint-txt"></div>
+  <div class="row hintrow" id="hint-row"><button class="sec" id="hint-btn" type="button">רמז (H)</button></div>
+  <div class="opts" id="opts"></div>
+  <div class="cls" id="cls">
+    <div class="count" id="cls-count"></div>
+    <div class="reveal" id="cls-reveal">
+      <div class="ans" id="cls-ans"></div>
+      <div class="steps" id="cls-why"></div>
+    </div>
+    <div class="row">
+      <button class="sec" id="cls-hint" type="button">רמז (H)</button>
+      <button class="big" id="cls-next">הצגת התשובה (רווח)</button>
+      <button class="sec" id="cls-full">מסך מלא</button>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="result" aria-live="polite">
+  <h2>סיכום הסבב</h2>
+  <div class="score" id="r-score"></div>
+  <div class="sumline" id="r-line"></div>
+  <div id="r-mist"></div>
+  <div class="row">
+    <button class="big" id="r-again">סבב נוסף</button>
+    <button class="sec" id="r-mistakes">תרגול הטעויות בלבד</button>
+    <button class="sec" id="r-setup">שינוי הגדרות</button>
+  </div>
+</section>
+
+<footer>תרגול יומי · חשבון דיפרנציאלי · <a href="calculus-06-snake-method.html">דף ההסבר: שיטת הנחש</a> · <a href="calculus-17-poly-derivative-drill.html">לתרגול המהיר על נגזרת של פולינום</a> · <a href="index.html#calculus">לרשימה: חשבון דיפרנציאלי</a></footer>
+</div>
+
+<div id="mark" class="mark" aria-hidden="true"><div class="markglow"></div><div id="mark-fb" class="markfb"></div></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var MINUS='−', P1='′', P2='″';
+
+/* ---------- rationals ---------- */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a;}
+function R(p,q){if(q===undefined)q=1;if(q<0){p=-p;q=-q;}var g=gcd(p,q)||1;return {p:p/g,q:q/g};}
+function radd(a,b){return R(a.p*b.q+b.p*a.q,a.q*b.q);}
+function rmul(a,b){return R(a.p*b.p,a.q*b.q);}
+function ri(k){return R(k,1);}
+function rneg(a){return R(-a.p,a.q);}
+function rabs(a){return R(Math.abs(a.p),a.q);}
+function rkey(a){return a.p+'/'+a.q;}
+function isOne(a){return a.p===1&&a.q===1;}
+function fr(a,b){return '<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>';}
+function rHTML(r){var a=Math.abs(r.p);return (r.p<0?MINUS:'')+(r.q===1?a:fr(a,r.q));}
+function num(n){return n<0?MINUS+Math.abs(n):String(n);}
+
+/* ---------- polynomials: arrays of terms {c: rational, n: power} ---------- */
+function T(c,n){return {c:c,n:n};}
+function combine(ts){
+  var m={};ts.forEach(function(t){m[t.n]=m[t.n]?radd(m[t.n],t.c):t.c;});
+  var out=[];Object.keys(m).forEach(function(k){if(m[k].p!==0)out.push(T(m[k],+k));});
+  out.sort(function(a,b){return b.n-a.n;});return out;
+}
+function pkey(ts){var c=combine(ts);return c.length?c.map(function(t){return rkey(t.c)+'@'+t.n;}).join(';'):'0';}
+function xp(n){return n===0?'':n===1?'x':'x<sup>'+n+'</sup>';}
+function termBody(t){var a=rabs(t.c);if(t.n>0&&isOne(a))return xp(t.n);return rHTML(a)+xp(t.n);}
+function polyHTML(ts,keep){
+  var c=keep?ts.filter(function(t){return t.c.p!==0;}):combine(ts);
+  if(!c.length)return '0';
+  return c.map(function(t,i){var neg=t.c.p<0;return (i===0?(neg?MINUS:''):(neg?' '+MINUS+' ':' + '))+termBody(t);}).join('');
+}
+function termHTML(t){return polyHTML([t],true);}
+function evalP(ts,x){return ts.reduce(function(s,t){return radd(s,rmul(t.c,ri(Math.pow(x,t.n))));},ri(0));}
+/* derivative and the typical mistakes */
+function D(ts){return combine(ts.filter(function(t){return t.n>0;}).map(function(t){return T(rmul(t.c,ri(t.n)),t.n-1);}));}
+function noReduce(ts){return combine(ts.filter(function(t){return t.n>0;}).map(function(t){return T(rmul(t.c,ri(t.n)),t.n);}));}
+function noMult(ts){return combine(ts.filter(function(t){return t.n>0;}).map(function(t){return T(t.c,t.n-1);}));}
+function keepConst(ts){var k=ts.filter(function(t){return t.n===0;});return k.length?combine(D(ts).concat(k)):null;}
+function linStays(ts){var l=ts.filter(function(t){return t.n===1;});return l.length?combine(D(ts).filter(function(t){return t.n!==0;}).concat(l)):null;}
+function nm1(ts){return combine(ts.filter(function(t){return t.n>1;}).map(function(t){return T(rmul(t.c,ri(t.n-1)),t.n-1);}));}
+function raise(ts){return combine(ts.filter(function(t){return t.n>0;}).map(function(t){return T(rmul(t.c,ri(t.n)),t.n+1);}));}
+function signErr(ts){var d=D(ts);if(d.length<2)return null;var i=1+Math.floor(Math.random()*(d.length-1));return d.map(function(t,j){return j===i?T(rneg(t.c),t.n):t;});}
+
+/* ---------- random helpers ---------- */
+function rint(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function nz(a,b){var v;do{v=rint(a,b);}while(v===0);return v;}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+/* ---------- levels ---------- */
+var LV={
+  basic:{maxFp:3,rmax:3,cap:48,shuf:.25,mults:[1,1,2],dmin:1,dmax:3,fpmax:4,pmax:5},
+  adv:{maxFp:5,rmax:4,cap:160,shuf:.45,mults:[1,1,2,3],dmin:2,dmax:4,fpmax:5,pmax:6}
+};
+function range(a,b){var o=[];for(var i=a;i<=b;i++)o.push(i);return o;}
+function display(ts,L){return Math.random()<L.shuf?shuffle(ts.slice()):ts;}
+
+/* ---------- f'(x) as a structure: k · x^m0 · ∏(x − r)^m · (x² + irr) ---------- */
+function pmul(a,b){var o=[];for(var i=0;i<a.length+b.length-1;i++)o.push(0);a.forEach(function(x,i){b.forEach(function(y,j){o[i+j]+=x*y;});});return o;}
+function lcm(a,b){return a/gcd(a,b)*b;}
+function normalize(S){
+  var fac=[],m0=S.m0||0;
+  S.fac.forEach(function(f){if(f.r===0)m0+=f.m;else fac.push({r:f.r,m:f.m});});
+  fac.sort(function(a,b){return a.r-b.r;});
+  return {k:S.k,m0:m0,fac:fac,irr:S.irr||0};
+}
+function facPoly(S){
+  var p=[1],i;
+  for(i=0;i<S.m0;i++)p=pmul(p,[0,1]);
+  S.fac.forEach(function(f){for(var j=0;j<f.m;j++)p=pmul(p,[-f.r,1]);});
+  if(S.irr)p=pmul(p,[S.irr,0,1]);
+  return p;
+}
+function fpTerms(S){return combine(facPoly(S).map(function(c,j){return T(ri(S.k*c),j);}));}
+function fpDeg(S){return facPoly(S).length-1;}
+function kFor(p){var k=1;p.forEach(function(c,j){if(c)k=lcm(k,(j+1)/gcd(c,j+1));});return k;}
+function integrate(S,c0){
+  var ts=facPoly(S).map(function(c,j){return T(R(S.k*c,j+1),j+1);});
+  if(c0)ts.push(T(ri(c0),0));
+  return combine(ts);
+}
+function roots(S){
+  var o=S.fac.map(function(f){return {r:f.r,m:f.m};});
+  if(S.m0)o.push({r:0,m:S.m0});
+  return o.sort(function(a,b){return a.r-b.r;});
+}
+/* sign of f' right of the last root is the sign of k; going left it flips at every odd multiplicity */
+function analyze(S){
+  var rs=roots(S),s=S.k>0?1:-1,out=[];
+  for(var i=rs.length-1;i>=0;i--){
+    var sR=s,sL=rs[i].m%2?-s:s;
+    out.unshift({r:rs[i].r,m:rs[i].m,sL:sL,sR:sR,type:(sL>0&&sR<0)?'max':(sL<0&&sR>0)?'min':'stop'});
+    s=sL;
+  }
+  return out;
+}
+function countExt(S){return analyze(S).filter(function(a){return a.type!=='stop';}).length;}
+var TYPE_HE={max:'מקסימום',min:'מינימום',stop:'עצירה והמשך'};
+function facKey(S){return S.k+'|'+S.m0+'|'+S.fac.map(function(f){return f.r+':'+f.m;}).join(',')+'|'+S.irr;}
+function factorHTML(r,m){return (r>0?'(x '+MINUS+' '+r+')':'(x + '+(-r)+')')+(m>1?'<sup>'+m+'</sup>':'');}
+function facHTML(S){
+  var parts=[];
+  if(S.m0)parts.push('x'+(S.m0>1?'<sup>'+S.m0+'</sup>':''));
+  S.fac.forEach(function(f){parts.push(factorHTML(f.r,f.m));});
+  if(S.irr)parts.push('(x<sup>2</sup> + '+S.irr+')');
+  if(!parts.length)return num(S.k);
+  return (S.k===1?'':S.k===-1?MINUS:num(S.k))+parts.join('');
+}
+
+/* f with a derivative that factors in one step: k · x^m0 · R(x), R one of: 1, (x − r), (x − r1)(x − r2), (x − r)², (x² + c) */
+function genF(L){
+  for(var t=0;t<400;t++){
+    var m0=pick(L===LV.basic?[0,0,1,1,2]:[0,1,1,2,2,3]);
+    var kind=pick(['lin','two','two','two','sq','irr','none']),fac=[],irr=0,rm=L.rmax;
+    if(kind==='lin')fac=[{r:nz(-rm,rm),m:1}];
+    else if(kind==='two'){var a=rint(-rm,rm),b=rint(-rm,rm);if(a===b||(m0&&(a===0||b===0)))continue;fac=[{r:a,m:1},{r:b,m:1}];}
+    else if(kind==='sq')fac=[{r:nz(-rm,rm),m:2}];
+    else if(kind==='irr'){if(Math.random()<.5)continue;irr=rint(1,L===LV.basic?4:9);}
+    else{if(m0===0||Math.random()<.6)continue;}
+    var S=normalize({k:1,m0:m0,fac:fac,irr:irr}),deg=fpDeg(S);
+    if(deg<1||deg>L.maxFp)continue;
+    S.k=kFor(facPoly(S))*pick([1,1,1,2])*(Math.random()<.45?-1:1);
+    var c0=Math.random()<.35?0:nz(-9,9),f=integrate(S,c0);
+    if(f.some(function(tt){return tt.c.q!==1||Math.abs(tt.c.p)>L.cap;}))continue;
+    return {f:f,S:S};
+  }
+  return {f:[T(ri(1),3),T(ri(-3),1)],S:{k:3,m0:0,fac:[{r:-1,m:1},{r:1,m:1}],irr:0}};
+}
+/* a given f'(x), already factored, for counting extrema straight from the snake */
+function genFp(L){
+  for(var t=0;t<400;t++){
+    var d=rint(L.dmin,L.dmax),rs=shuffle(range(-L.rmax,L.rmax)).slice(0,d);
+    var fac=rs.map(function(r){return {r:r,m:pick(L.mults)};});
+    var irr=(L===LV.adv&&Math.random()<.2)?rint(1,5):0;
+    var S=normalize({k:nz(-3,3),m0:0,fac:fac,irr:irr}),deg=fpDeg(S);
+    if(deg<1||deg>L.fpmax)continue;
+    if(L===LV.basic&&!S.fac.concat(S.m0?[{m:S.m0}]:[]).some(function(f){return f.m===2;})&&Math.random()<.5)continue;
+    return S;
+  }
+  return {k:1,m0:0,fac:[{r:-1,m:1},{r:2,m:2}],irr:0};
+}
+
+/* ---------- options ---------- */
+function polyOpts(correct,cands){
+  var seen={},opts=[{k:pkey(correct),h:polyHTML(correct)}];seen[opts[0].k]=1;
+  cands.forEach(function(c){if(!c||opts.length>=4)return;var k=pkey(c);if(seen[k])return;seen[k]=1;opts.push({k:k,h:polyHTML(c)});});
+  for(var g=0;opts.length<4&&g<80;g++){
+    var base=correct.length?correct.map(function(t){return T(t.c,t.n);}):[T(ri(nz(-5,5)),0)];
+    var i=Math.floor(Math.random()*base.length),r=Math.random();
+    if(r<.4)base[i]=T(radd(base[i].c,ri(pick([-2,-1,1,2]))),base[i].n);
+    else if(r<.7)base[i]=T(base[i].c,base[i].n+1);
+    else base[i]=T(rneg(base[i].c),base[i].n);
+    var k=pkey(base);if(seen[k])continue;seen[k]=1;opts.push({k:k,h:polyHTML(base)});
+  }
+  return opts;
+}
+function facOpts(S,cands){
+  var seen={},opts=[{k:facKey(S),h:facHTML(S)}];seen[opts[0].k]=1;
+  function add(c){if(!c||opts.length>=4)return;c=normalize(c);var k=facKey(c);if(seen[k])return;seen[k]=1;opts.push({k:k,h:facHTML(c)});}
+  cands.forEach(add);
+  for(var g=0;opts.length<4&&g<80;g++){
+    var c={k:S.k,m0:S.m0,fac:S.fac.map(function(f){return {r:f.r,m:f.m};}),irr:S.irr},r=Math.random();
+    if(c.fac.length&&r<.5){var i=Math.floor(Math.random()*c.fac.length);c.fac[i].r+=pick([-1,1]);if(c.fac[i].r===0)continue;}
+    else if(r<.75)c.k=c.k*pick([2,-1]);
+    else c.m0=Math.max(0,c.m0+pick([-1,1]));
+    add(c);
+  }
+  return opts;
+}
+function intOpts(c,cands){
+  var seen={},opts=[{k:String(c),h:String(c)}];seen[c]=1;
+  cands.forEach(function(v){if(v===undefined||v<0||opts.length>=4||seen[v])return;seen[v]=1;opts.push({k:String(v),h:String(v)});});
+  for(var v=0;opts.length<4&&v<9;v++)if(!seen[v]){seen[v]=1;opts.push({k:String(v),h:String(v)});}
+  return opts;
+}
+function listHTML(s){s=s.slice().sort(function(a,b){return a-b;});return s.length<2?s.join(''):s.slice(0,-1).join(', ')+' או '+s[s.length-1];}
+function listKey(s){return s.slice().sort(function(a,b){return a-b;}).join(',');}
+
+/* ---------- end behaviour ---------- */
+var SHAPES={uu:'שני הקצוות למעלה',dd:'שני הקצוות למטה',du:'מתחיל למטה ונגמר למעלה',ud:'מתחיל למעלה ונגמר למטה'};
+var SHAPE_PATH={uu:'M5,5 C18,48 42,48 55,5',dd:'M5,35 C18,-8 42,-8 55,35',du:'M5,35 C30,35 30,5 55,5',ud:'M5,5 C30,5 30,35 55,35'};
+function shapeSVG(k){return '<svg viewBox="0 0 60 40" aria-hidden="true"><path d="'+SHAPE_PATH[k]+'"/></svg>';}
+function shapeHTML(k,big){return '<span class="shp'+(big?' big':'')+'">'+shapeSVG(k)+'<span class="lab">'+SHAPES[k]+'</span></span>';}
+function leadOf(f){return combine(f)[0];}
+function shapeKey(t){var pos=t.c.p>0;return t.n%2===0?(pos?'uu':'dd'):(pos?'du':'ud');}
+var INF='+∞',NINF=MINUS+'∞';
+function ends(t){var k=shapeKey(t);return {left:k[0]==='u'?INF:NINF,right:k[1]==='u'?INF:NINF};}
+
+/* ---------- question makers ---------- */
+function base(type,L){var g=genF(L);var q={type:type,f:g.f,S:g.S,disp:display(g.f,L)};q.top='f(x) = '+polyHTML(q.disp,true);return q;}
+function mkShape(L){
+  var q=base('shape',L),k=shapeKey(leadOf(q.f));
+  q.opts=['uu','dd','du','ud'].map(function(s){return {k:s,h:shapeHTML(s),raw:true};});
+  q.ans=k;return q;
+}
+function mkLimit(L){
+  var q=base('limit',L),t=leadOf(q.f),e=ends(t);
+  q.side=pick(['+','-']);var v=q.side==='+'?e.right:e.left;
+  var c0=q.f.filter(function(tt){return tt.n===0;}),fourth=c0.length?rHTML(c0[0].c):rHTML(t.c);
+  var o=[{k:INF,h:INF},{k:NINF,h:NINF},{k:'0',h:'0'}];
+  if(fourth!=='0'&&fourth!==INF)o.push({k:'c'+fourth,h:fourth});else o.push({k:'n',h:String(t.n)});
+  q.opts=o;q.ans=v;q.val=v;return q;
+}
+function mkDeriv(L){
+  var q=base('deriv',L),f=q.f,d=D(f);
+  var cands=shuffle([noReduce(f),noMult(f),keepConst(f),linStays(f),signErr(f)]).concat(shuffle([nm1(f),raise(f)]));
+  q.opts=polyOpts(d,cands);q.ans=pkey(d);return q;
+}
+function mkFactor(L){
+  var q;
+  for(var t=0;t<60;t++){q=base('factor',L);var S=q.S;if((S.fac.length||S.irr)&&(S.k!==1||S.m0||S.fac.length===2||(S.fac[0]&&S.fac[0].m===2)))break;}
+  var S=q.S,c=[];
+  if(S.fac.length)c.push({k:S.k,m0:S.m0,fac:S.fac.map(function(f){return {r:-f.r,m:f.m};}),irr:S.irr});
+  if(S.fac.length===1&&S.fac[0].m===2)c.push({k:S.k,m0:S.m0,fac:[{r:S.fac[0].r,m:1}],irr:S.irr});
+  if(S.fac.length===2)c.push({k:S.k,m0:S.m0,fac:[{r:-S.fac[0].r,m:1},{r:S.fac[1].r,m:1}],irr:S.irr});
+  if(S.m0)c.push({k:S.k,m0:S.m0-1,fac:S.fac,irr:S.irr});else c.push({k:S.k,m0:1,fac:S.fac,irr:S.irr});
+  var a=leadOf(q.f).c.p;if(a!==S.k)c.push({k:a,m0:S.m0,fac:S.fac,irr:S.irr});
+  q.opts=facOpts(S,shuffle(c));q.ans=facKey(S);return q;
+}
+function cntCands(S,c){var A=analyze(S);return shuffle([A.length,fpDeg(S),c+1,c-1,c+2]);}
+function mkCountF(L){
+  var q=base('countf',L),c=countExt(q.S);
+  q.opts=intOpts(c,cntCands(q.S,c));q.ans=String(c);q.c=c;return q;
+}
+function mkCountFp(L){
+  var S=genFp(L),c=countExt(S);
+  var q={type:'countfp',S:S,top:'f'+P1+'(x) = '+facHTML(S)};
+  q.opts=intOpts(c,cntCands(S,c));q.ans=String(c);q.c=c;return q;
+}
+function mkParity(L){
+  var n=rint(3,L.pmax),a=nz(-5,5),poss=[],v;
+  for(v=n%2?0:1;v<=n-1;v+=2)poss.push(v);
+  var all=range(0,n-1),wrong=all.filter(function(x){return poss.indexOf(x)<0;});
+  var cands=shuffle([wrong,all,poss.concat([n+1]),poss.length>1?poss.slice(1):null,n%2?null:[0].concat(poss),n%2?poss.concat([n]):null]);
+  var seen={},opts=[{k:listKey(poss),h:listHTML(poss)}];seen[opts[0].k]=1;
+  cands.forEach(function(s){if(!s||!s.length||opts.length>=4)return;var k=listKey(s);if(seen[k])return;seen[k]=1;opts.push({k:k,h:listHTML(s)});});
+  var q={type:'parity',n:n,a:a,poss:poss,top:'f(x) = '+termHTML(T(ri(a),n))+' + …'};
+  q.opts=opts;q.ans=listKey(poss);return q;
+}
+var MAKERS={shape:mkShape,limit:mkLimit,deriv:mkDeriv,factor:mkFactor,countf:mkCountF,countfp:mkCountFp,parity:mkParity};
+var STAGE={shape:1,limit:1,deriv:2,factor:2,countf:3,countfp:3,parity:3};
+var STAGE_NAME={1:'שלב א׳: צורת הגרף',2:'שלב ב׳: גזירה',3:'שלב ג׳: נקודות קיצון'};
+
+/* ---------- the snake ---------- */
+function snakeSVG(S){
+  var A=analyze(S),n=A.length,gap=96,W=gap*(n+1),H=122,y0=58,h=26,i;
+  var xs=A.map(function(a,j){return gap*(j+1);});
+  var signs=n?[A[0].sL].concat(A.map(function(a){return a.sR;})):[S.k>0?1:-1];
+  var bnd=[6].concat(xs).concat([W-6]),d='';
+  for(i=0;i<signs.length;i++){
+    var xa=bnd[i],xb=bnd[i+1],s=signs[i],ya=i===0?y0-s*h:y0,yb=i===signs.length-1?y0-s*h:y0;
+    if(n===0){d='M'+xa+','+(y0-s*h)+' L'+xb+','+(y0-s*h);break;}
+    var cx=(xa+xb)/2,cy=y0-s*h*(i===0||i===signs.length-1?1.25:2);
+    d+=(i===0?'M'+xa+','+ya:'')+' Q'+cx+','+cy+' '+xb+','+yb;
+  }
+  var g='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="הנחש של הנגזרת">';
+  g+='<line class="ax" x1="2" y1="'+y0+'" x2="'+(W-2)+'" y2="'+y0+'"/>';
+  g+='<path class="sn" d="'+d+'"/>';
+  for(i=0;i<signs.length;i++){var mx=(bnd[i]+bnd[i+1])/2;g+='<text class="arr" x="'+mx+'" y="16" text-anchor="middle">'+(signs[i]>0?'↗':'↘')+'</text><text class="sg" x="'+mx+'" y="'+(y0-signs[i]*8+5)+'" text-anchor="middle">'+(signs[i]>0?'+':MINUS)+'</text>';}
+  A.forEach(function(a,j){
+    g+='<circle cx="'+xs[j]+'" cy="'+y0+'" r="3.5" class="pt"/>';
+    g+='<text x="'+xs[j]+'" y="'+(y0+(signs[j]>0||signs[j+1]>0?22:-12))+'" text-anchor="middle">'+num(a.r)+(a.m>1?' ('+a.m+')':'')+'</text>';
+    g+='<text class="ty" x="'+xs[j]+'" y="'+(H-4)+'" text-anchor="middle">'+TYPE_HE[a.type]+'</text>';
+  });
+  return '<div class="snk">'+g+'</svg></div>';
+}
+
+/* ---------- text ---------- */
+function m(s){return '<span class="m">'+s+'</span>';}
+function fx(q){return q.top;}
+function promptHTML(q){
+  var top='<span class="m">'+q.top+'</span>';
+  if(q.type==='shape')return top+'<small>איך נראים הקצוות של הגרף?</small>';
+  if(q.type==='limit')return top+'<span class="m ask">x → '+(q.side==='+'?INF:NINF)+' ⇒ f(x) → ?</span>';
+  if(q.type==='deriv')return top+'<span class="m ask">f'+P1+'(x) = ?</span><small>גזירה מהירה</small>';
+  if(q.type==='factor')return top+'<span class="m ask">f'+P1+'(x) = ?</span><small>הנגזרת, מפורקת לגורמים</small>';
+  if(q.type==='parity')return top+'<small>'+m('f')+' פולינום ממעלה '+q.n+'. כמה נקודות קיצון יכולות להיות לו?</small>';
+  return top+'<small>כמה נקודות קיצון יש לפונקציה '+m('f')+'?</small>';
+}
+function answerHTML(q){
+  if(q.type==='shape')return shapeHTML(q.ans,true);
+  if(q.type==='limit')return 'x → '+(q.side==='+'?INF:NINF)+' ⇒ f(x) → '+q.val;
+  if(q.type==='deriv')return 'f'+P1+'(x) = '+polyHTML(D(q.f));
+  if(q.type==='factor')return 'f'+P1+'(x) = '+facHTML(q.S);
+  if(q.type==='parity')return listHTML(q.poss)+' <span class="lab">נקודות קיצון</span>';
+  return '<span class="lab">'+q.c+' '+(q.c===1?'נקודת קיצון':'נקודות קיצון')+'</span>';
+}
+function note(t){return '<span class="note">'+t+'</span>';}
+/* one line per term: a·xⁿ → n · a · xⁿ⁻¹ = … */
+function termLine(t){
+  if(t.n===0)return termHTML(t)+' → 0'+note('מספר קבוע');
+  if(t.n===1)return termHTML(t)+' → '+rHTML(t.c);
+  var c=t.c,cp=isOne(c)?'':(c.p<0||c.q>1)?'('+rHTML(c)+')':rHTML(c);
+  return termHTML(t)+' → '+t.n+' · '+cp+xp(t.n-1)+' = '+termHTML(D([t])[0]);
+}
+function derivStep(ts){
+  var lines=['(a·x<sup>n</sup>)'+P1+' = n·a·x<sup>n−1</sup>'];
+  combine(ts).forEach(function(t){lines.push(termLine(t));});
+  lines.push('f'+P1+'(x) = '+polyHTML(D(ts)));
+  return {h:'גוזרים כל איבר בנפרד לפי כלל החזקה, ומחברים',lines:lines};
+}
+function leadSteps(q){
+  var t=leadOf(q.f),e=ends(t),even=t.n%2===0,pos=t.c.p>0,st=[];
+  st.push({h:'מוצאים את האיבר המוביל: האיבר עם החזקה הגבוהה ביותר',lines:[q.top,termHTML(t)+note('האיבר המוביל')]});
+  st.push({h:'בודקים אם המעלה זוגית ומה הסימן של המקדם המוביל',lines:['n = '+t.n+note(even?'מעלה זוגית':'מעלה אי־זוגית'),'a = '+rHTML(t.c)+(pos?' > 0':' < 0')]});
+  st.push({h:even?'במעלה זוגית שני הקצוות באותו כיוון, והסימן של '+m('a')+' קובע אם למעלה או למטה'
+                 :'במעלה אי־זוגית הקצוות בכיוונים הפוכים, והסימן של '+m('a')+' קובע את הקצה הימני',
+    lines:['x → '+NINF+' ⇒ f(x) → '+e.left,'x → '+INF+' ⇒ f(x) → '+e.right,shapeHTML(shapeKey(t),true)]});
+  return st;
+}
+function factorStep(S){
+  var lines=['f'+P1+'(x) = '+polyHTML(fpTerms(S))],hasRest=S.fac.length||S.irr,gcfS={k:S.k,m0:S.m0,fac:[],irr:0},gcf=facHTML(gcfS);
+  var common=hasRest&&(S.k!==1||S.m0>0);
+  var rest={k:1,m0:0,fac:S.fac,irr:S.irr},restSimple=!S.irr&&S.fac.length===1&&S.fac[0].m===1;
+  if(common&&!restSimple)lines.push('f'+P1+'(x) = '+(S.k===1?'':S.k===-1?MINUS:num(S.k))+(S.m0?'x'+(S.m0>1?'<sup>'+S.m0+'</sup>':''):'')+'('+polyHTML(fpTerms(rest))+')');
+  var fin='f'+P1+'(x) = '+facHTML(S);if(lines.indexOf(fin)<0)lines.push(fin);
+  var h;
+  if(!hasRest)h='הנגזרת היא איבר אחד, והוא כבר מפורק';
+  else if(common)h='מוציאים גורם משותף '+m(gcf)+(restSimple?'':' ומפרקים את מה שנשאר');
+  else h='מפרקים את הנגזרת לגורמים';
+  if(S.fac.length===2)h+=' (סכום ומכפלה, או נוסחת השורשים)';
+  else if(S.fac.length===1&&S.fac[0].m===2)h+=' (נוסחת הכפל המקוצר: ריבוע של הפרש או של סכום)';
+  if(S.irr)h+='. את '+m('x<sup>2</sup> + '+S.irr)+' אי אפשר לפרק';
+  return {h:h,lines:lines};
+}
+function rootsStep(S){
+  var A=analyze(S),lines=A.map(function(a){return 'x = '+num(a.r)+note('ריבוי '+a.m+' · '+(a.m%2?'הסימן מתחלף':'הסימן לא מתחלף'));});
+  if(S.irr)lines.push('x<sup>2</sup> + '+S.irr+' > 0'+note('תמיד חיובי: אין שורש, והסימן לא משתנה'));
+  if(!A.length)lines.push('f'+P1+'(x) ≠ 0'+note('הנגזרת לא מתאפסת'));
+  return {h:'משווים את הנגזרת ל־0, ולכל שורש רושמים את הריבוי שלו: החזקה של הגורם',lines:lines};
+}
+function snakeStep(S){
+  return {h:'מציירים את הנחש מימין לשמאל. מתחילים '+(S.k>0?'מעל הציר':'מתחת לציר')+', כי המקדם המוביל של '+m('f'+P1)+(S.k>0?' חיובי':' שלילי'),lines:[snakeSVG(S)]};
+}
+function countStep(S){
+  var A=analyze(S),c=countExt(S),lines=A.map(function(a){return 'x = '+num(a.r)+' → '+note(TYPE_HE[a.type]);});
+  lines.push('<span class="lab"><strong>'+(c===1?'נקודת קיצון אחת':c+' נקודות קיצון')+'</strong></span>');
+  return {h:'סופרים רק את הנקודות שבהן הנחש חוצה את הציר: רק שם יש קיצון',lines:lines};
+}
+function explain(q){
+  if(q.type==='shape'||q.type==='limit')return leadSteps(q);
+  if(q.type==='deriv')return [derivStep(q.f)];
+  if(q.type==='factor')return [derivStep(q.f),factorStep(q.S)];
+  if(q.type==='countf')return [derivStep(q.f),factorStep(q.S),rootsStep(q.S),snakeStep(q.S),countStep(q.S)];
+  if(q.type==='countfp')return [rootsStep(q.S),snakeStep(q.S),countStep(q.S)];
+  var n=q.n,dl=termHTML(D([T(ri(q.a),n)])[0]);
+  return [
+    {h:'הנגזרת ממעלה '+(n-1)+', ולכן יש לה לכל היותר '+(n-1)+' שורשים',lines:['f'+P1+'(x) = '+dl+' + …',(n-1)+note('לכל היותר, ולכן לכל היותר '+(n-1)+' נקודות קיצון')]},
+    {h:n%2?'במעלה אי־זוגית הקצוות בכיוונים הפוכים, ולכן מספר נקודות הקיצון זוגי (אפשר גם 0)'
+          :'במעלה זוגית שני הקצוות באותו כיוון, ולכן מספר נקודות הקיצון אי־זוגי (לפחות 1)',
+     lines:[shapeHTML(shapeKey(T(ri(q.a),n)),true),'<span class="lab"><strong>אפשר: '+listHTML(q.poss)+' נקודות קיצון</strong></span>']}
+  ];
+}
+function stepsHTML(steps){
+  return steps.map(function(s){return '<div class="step"><p class="sh">'+s.h+'</p>'+s.lines.map(function(l){return '<div class="ml">'+l+'</div>';}).join('')+'</div>';}).join('');
+}
+function calcHint(q){
+  if(q.type==='shape'||q.type==='limit')return ['מוצאים את האיבר עם החזקה הגבוהה ביותר. רק הוא קובע את הקצוות, גם אם הוא לא כתוב ראשון.',
+    'מעלה זוגית: שני הקצוות באותו כיוון. מעלה אי־זוגית: בכיוונים הפוכים.',
+    'מקדם מוביל חיובי: הקצה הימני למעלה. שלילי: הקצה הימני למטה.'];
+  if(q.type==='deriv'){var first=combine(q.f)[0];return ['גוזרים כל איבר בנפרד: מורידים את החזקה ומכפילים בה את המקדם, ואז מקטינים את החזקה ב־1.','<div class="ml">'+termLine(first)+'</div>','מספר קבוע נגזר ל־0.'];}
+  if(q.type==='factor')return ['קודם גוזרים, ואחר כך מוציאים גורם משותף: מספר וחזקה של '+m('x')+'.','את מה שנשאר מפרקים: סכום ומכפלה, או נוסחת הכפל המקוצר.'];
+  if(q.type==='parity')return ['לנגזרת יש מעלה אחת פחות, ולכן לכל היותר '+(q.n-1)+' שורשים.','מעלה זוגית: הקצוות באותו כיוון, ומספר הקיצון אי־זוגי. מעלה אי־זוגית: הקצוות הפוכים, ומספר הקיצון זוגי.'];
+  var h=['ריבוי אי־זוגי: הנחש חוצה את הציר, ויש קיצון. ריבוי זוגי: נוגע וחוזר, עצירה והמשך.'];
+  if(q.type==='countf')h.unshift('גוזרים, מפרקים את הנגזרת לגורמים, ורושמים לכל שורש את הריבוי שלו.');
+  else h.push('גורם כמו '+m('x<sup>2</sup> + 4')+' לא מתאפס אף פעם.');
+  return h;
+}
+
+/* ---------- settings ---------- */
+var SKEY='math11grade-snake-drill';
+function store(k,v){try{localStorage.setItem(SKEY+'-'+k,JSON.stringify(v));}catch(e){}}
+function load(k){try{var v=localStorage.getItem(SKEY+'-'+k);return v?JSON.parse(v):null;}catch(e){return null;}}
+function readSettings(){
+  var f=function(n){var el=document.querySelector('input[name="'+n+'"]:checked');return el?el.value:null;};
+  var types=[].map.call(document.querySelectorAll('input[name="type"]:checked'),function(i){return i.value;});
+  return {types:types,level:f('level'),order:f('order')||'stages',len:f('len'),mode:f('mode'),ctime:+f('ctime'),replay:+f('replay')};
+}
+function applySettings(s){
+  if(!s)return;
+  document.querySelectorAll('input[name="type"]').forEach(function(i){i.checked=s.types.indexOf(i.value)>=0;});
+  ['level','order','len','mode','ctime','replay'].forEach(function(n){
+    var el=document.querySelector('input[name="'+n+'"][value="'+s[n]+'"]');if(el)el.checked=true;});
+}
+function sig(s){return s.types.slice().sort().join('+')+'|'+s.level+'|'+s.order+'|'+s.len;}
+var SPRINT=90000;
+function fmtTime(ms){var t=Math.max(0,Math.round(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
+function showRecord(){
+  var s=readSettings(),r=load('rec-'+sig(s));
+  $('record').textContent=r?('השיא שלך בהגדרות האלה: '+r.c+'/'+r.n+(s.len==='sprint'?' ב־90 שניות':' ב־'+fmtTime(r.t))):'';
+}
+document.querySelectorAll('#setup input').forEach(function(i){i.addEventListener('change',function(){
+  if(!document.querySelector('input[name="type"]:checked'))i.checked=true;
+  store('settings',readSettings());showRecord();});});
+applySettings(load('settings'));showRecord();
+
+/* ---------- game flow ---------- */
+var S,state,timerId=null,clsTimer=null,markTimer=0,markDone=null;
+function now(){return performance.now();}
+function elapsed(){return state.acc+(state.running?now()-state.t0:0);}
+function pauseClock(){if(state.running){state.acc+=now()-state.t0;state.running=false;}}
+function resumeClock(){if(!state.running){state.t0=now();state.running=true;}}
+
+function start(only){
+  S=readSettings();
+  if(!S.types.length){alert('בחרו לפחות סוג שאלה אחד.');return;}
+  cancelMark();
+  state={n:0,correct:0,mistakes:[],pending:[],recentTypes:[],
+    phase:'main',queue:[],ri:0,replayStart:0,totalWrong:0,acc:0,running:false,t0:0,
+    fixed:only||null,total:only?only.length:(S.len==='sprint'?Infinity:+S.len),sprint:!only&&S.len==='sprint',
+    cls:S.mode==='class',locked:false,done:false,hints:0,revealed:false};
+  document.body.classList.toggle('classroom',state.cls);
+  document.body.classList.add('playing');
+  $('setup').style.display='none';$('result').style.display='none';$('game').style.display='flex';
+  window.scrollTo({top:0,behavior:'smooth'});
+  resumeClock();
+  clearInterval(timerId);timerId=setInterval(tick,200);
+  next();
+}
+function tick(){
+  if(!state||state.done)return;
+  if(state.phase==='replay'){
+    var since=now()-state.replayStart,lim=(S.replay||0)*1000;
+    if(lim>0){var left=lim-since;$('h-time').textContent=fmtTime(left);if(left<=0){finish();return;}}
+    else $('h-time').textContent=fmtTime(since);
+    $('h-bar').style.width=((state.totalWrong-state.queue.length)/state.totalWrong*100)+'%';
+    return;
+  }
+  if(state.sprint){
+    var l=SPRINT-elapsed();$('h-time').textContent=fmtTime(l);
+    $('h-bar').style.width=Math.min(100,elapsed()/SPRINT*100)+'%';
+    if(l<=0)finish();
+  }else $('h-time').textContent=fmtTime(elapsed());
+}
+function pickType(){
+  var ts=S.types;
+  if(S.order==='stages'&&isFinite(state.total)){
+    var st=ts.map(function(t){return STAGE[t];}).filter(function(v,i,a){return a.indexOf(v)===i;}).sort();
+    var si=st[Math.min(st.length-1,Math.floor((state.n-1)*st.length/state.total))];
+    ts=ts.filter(function(t){return STAGE[t]===si;});
+  }
+  if(ts.length===1)return ts[0];
+  var c=ts.filter(function(t){return state.recentTypes.indexOf(t)<0;});
+  var t=pick(c.length?c:ts);
+  state.recentTypes.push(t);if(state.recentTypes.length>Math.min(2,ts.length-1))state.recentTypes.shift();
+  return t;
+}
+function next(){
+  if(state.done)return;
+  if(state.n>=state.total){if(!state.cls&&state.pending.length)startReplay();else finish();return;}
+  state.n++;
+  var q=state.fixed?state.fixed[state.n-1]:MAKERS[pickType()](LV[S.level]);
+  $('h-prog').textContent=(state.sprint?('שאלה '+state.n):('שאלה '+state.n+'/'+state.total))+' · '+STAGE_NAME[STAGE[q.type]];
+  if(!state.sprint)$('h-bar').style.width=((state.n-1)/state.total*100)+'%';
+  present(q);
+}
+function startReplay(){
+  state.phase='replay';state.queue=state.pending.slice();state.ri=0;
+  state.totalWrong=state.queue.length;state.replayStart=now();presentReplay();
+}
+function presentReplay(){
+  if(state.done)return;
+  if(!state.queue.length){finish();return;}
+  if(state.ri>=state.queue.length)state.ri=0;
+  $('h-prog').textContent='חזרה · נותרו '+state.queue.length;
+  present(state.queue[state.ri]);
+}
+function present(q){
+  state.q=q;state.locked=false;q.hinted=q.hinted||false;
+  $('h-score').textContent='✓ '+state.correct;
+  $('prompt').innerHTML=promptHTML(q);
+  $('hint-txt').classList.remove('show');$('hint-txt').innerHTML='';
+  $('hint-btn').disabled=false;$('cls-hint').style.display='';
+  var box=$('opts');box.innerHTML='';
+  shuffle(q.opts.slice()).forEach(function(o,i){
+    var b=document.createElement('button');b.className='opt';b.type='button';
+    b.innerHTML='<span class="k">'+(i+1)+'</span>'+(o.raw?o.h:'<span class="m">'+o.h+'</span>');
+    b.dataset.k=o.k;
+    if(state.cls)b.disabled=true;
+    else b.addEventListener('click',function(){answer(o.k,b);});
+    box.appendChild(b);
+  });
+  if(state.cls)clsShowQuestion();
+}
+function answer(k,btn){
+  if(state.locked||state.done)return;
+  state.locked=true;
+  var q=state.q,ok=k===q.ans,replay=state.phase==='replay';
+  [].slice.call($('opts').children).forEach(function(b){b.disabled=true;if(b.dataset.k===q.ans)b.classList.add('ok');});
+  if(!ok)btn.classList.add('bad');
+  $('hint-btn').disabled=true;
+  if(!replay){
+    if(ok){state.correct++;$('h-score').textContent='✓ '+state.correct;}
+    else{state.mistakes.push(q);if(state.pending.indexOf(q)<0)state.pending.push(q);}
+  }else{if(ok)state.queue.splice(state.ri,1);else state.ri++;}
+  showMark(ok?'ok':'bad',function(){if(state.done)return;if(state.phase==='replay')presentReplay();else next();},ok?900:1500);
+}
+function showHint(){
+  var q=state&&state.q;
+  if(!q||state.done)return;
+  if(state.cls?state.revealed:state.locked)return;
+  if(!q.hinted){q.hinted=true;state.hints++;}
+  $('hint-txt').innerHTML=calcHint(q).map(function(t){return t.indexOf('<div')===0?t:'<p>'+t+'</p>';}).join('');
+  $('hint-txt').classList.add('show');$('hint-btn').disabled=true;
+}
+$('hint-btn').addEventListener('click',showHint);
+$('cls-hint').addEventListener('click',showHint);
+
+/* ✓ / ✗ */
+function showMark(kind,done,ms){
+  markDone=done;var fb=$('mark-fb');
+  fb.className='markfb';void fb.offsetWidth;
+  fb.textContent=kind==='ok'?'✓':'✗';fb.className='markfb '+kind;
+  $('mark').classList.add('show');
+  clearTimeout(markTimer);markTimer=setTimeout(hideMark,ms||1000);
+}
+function hideMark(){clearTimeout(markTimer);$('mark').classList.remove('show');var d=markDone;markDone=null;if(d)d();}
+function cancelMark(){clearTimeout(markTimer);markDone=null;$('mark').classList.remove('show');}
+
+/* class mode */
+function clsShowQuestion(){
+  clearInterval(clsTimer);
+  $('cls-reveal').classList.remove('show');
+  $('cls-next').textContent='הצגת התשובה (רווח)';
+  state.revealed=false;
+  var t=S.ctime;
+  if(t>0){
+    var end=now()+t*1000;
+    var step=function(){var left=Math.ceil((end-now())/1000);$('cls-count').textContent=left>0?left:'';if(left<=0){clearInterval(clsTimer);clsReveal();}};
+    step();clsTimer=setInterval(step,200);
+  }else $('cls-count').textContent='';
+}
+function clsReveal(){
+  clearInterval(clsTimer);$('cls-count').textContent='';
+  var q=state.q;state.revealed=true;
+  [].slice.call($('opts').children).forEach(function(b){if(b.dataset.k===q.ans)b.classList.add('ok');});
+  $('cls-ans').innerHTML=answerHTML(q);
+  $('cls-why').innerHTML=stepsHTML(explain(q));
+  $('hint-txt').classList.remove('show');$('cls-hint').style.display='none';
+  $('cls-reveal').classList.add('show');
+  try{$('cls-ans').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}
+  $('cls-next').textContent=state.n>=state.total?'סיום (רווח)':'השאלה הבאה (רווח)';
+}
+$('cls-next').addEventListener('click',function(){if(state.revealed)next();else clsReveal();});
+$('cls-full').addEventListener('click',function(){
+  try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}catch(e){}
+});
+
+function finish(){
+  if(state.done)return;
+  state.done=true;cancelMark();pauseClock();clearInterval(timerId);clearInterval(clsTimer);
+  try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}
+  document.body.classList.remove('classroom');document.body.classList.remove('playing');
+  var answered=state.cls?state.n:(state.sprint?(state.locked?state.n:state.n-1):(state.phase==='replay'?state.total:(state.locked?state.n:state.n-1)));
+  $('game').style.display='none';$('result').style.display='flex';
+  if(state.cls){
+    $('r-score').textContent=answered+' שאלות';
+    $('r-line').textContent='הסבב בכיתה הסתיים · '+fmtTime(elapsed());
+    $('r-mist').innerHTML='';$('r-mistakes').style.display='none';
+  }else{
+    var t=elapsed();
+    $('r-score').textContent=state.correct+' / '+answered;
+    var line=answered?Math.round(state.correct/answered*100)+'% נכון בניסיון הראשון':'';
+    if(!state.sprint)line+=' · זמן: '+fmtTime(t);
+    if(answered)line+=' · '+(t/1000/answered).toFixed(1)+' שניות בממוצע לשאלה';
+    if(state.hints)line+=' · רמזים: '+state.hints;
+    if(!state.fixed&&answered&&(state.sprint||answered===state.total)){
+      var key='rec-'+sig(S),r=load(key),better=!r||state.correct>r.c||(state.correct===r.c&&!state.sprint&&t<r.t);
+      if(better){store(key,{c:state.correct,n:answered,t:t});if(r)line+=' · 🏆 שיא חדש!';}
+    }
+    $('r-line').textContent=line;
+    var rep='';
+    if(state.totalWrong){var left=state.queue.length;
+      rep=left?('בחזרה נפתרו '+(state.totalWrong-left)+' מתוך '+state.totalWrong+' טעויות, ונשארו '+left+' שלא נפתרו.'):'בחזרה נפתרו כל הטעויות.';}
+    var html=rep?'<p class="sumline">'+rep+'</p>':'';
+    if(!state.mistakes.length)html+=answered?'<p class="perfect">בלי טעויות בניסיון הראשון. אפשר לנסות רמה קשה יותר.</p>':'';
+    else html+='<h3>טעויות בניסיון הראשון, עם הפתרון המלא:</h3><ul class="mist">'+state.mistakes.map(function(q){
+      return '<li><div class="q"><div class="ml">'+fx(q)+'</div><div class="ml">'+answerHTML(q)+'</div></div><div class="steps">'+stepsHTML(explain(q))+'</div></li>';}).join('')+'</ul>';
+    $('r-mist').innerHTML=html;
+    $('r-mistakes').style.display=state.mistakes.length?'':'none';
+  }
+  showRecord();
+  window.scrollTo({top:$('result').offsetTop-12,behavior:'smooth'});
+}
+
+$('start').addEventListener('click',function(){start();});
+$('r-again').addEventListener('click',function(){start();});
+$('r-setup').addEventListener('click',function(){$('result').style.display='none';$('setup').style.display='flex';showRecord();});
+$('r-mistakes').addEventListener('click',function(){start(state.mistakes.slice());});
+$('quit').addEventListener('click',function(){if(state&&!state.done)finish();});
+
+document.addEventListener('keydown',function(e){
+  if(!state||state.done||$('game').style.display==='none')return;
+  if(e.target&&e.target.tagName==='INPUT')return;
+  if(e.key==='h'||e.key==='H'||e.key==='י'){e.preventDefault();showHint();return;}
+  if(state.cls){
+    if(e.key===' '||e.key==='Enter'||e.key==='ArrowLeft'){e.preventDefault();$('cls-next').click();}
+    else if(e.key==='Escape')finish();
+    return;
+  }
+  if(state.locked)return;
+  var k=parseInt(e.key,10);
+  if(k>=1&&k<=4){var b=$('opts').children[k-1];if(b&&!b.disabled){e.preventDefault();b.click();}}
+});
+
+/* exposed for testing */
+window.__drill={MAKERS:MAKERS,LV:LV,explain:explain,stepsHTML:stepsHTML,D:D,pkey:pkey,promptHTML:promptHTML,answerHTML:answerHTML,fpTerms:fpTerms,countExt:countExt,analyze:analyze,facKey:facKey,genF:genF,genFp:genFp,polyHTML:polyHTML};
+})();
+</script>
+</body>
+</html>
