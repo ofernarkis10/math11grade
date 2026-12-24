@@ -904,8 +904,9 @@ function answer(k,btn){
   if(state.locked||state.done)return;
   state.locked=true;
   var q=state.q,ok=k===q.ans,replay=state.phase==='replay';
-  [].slice.call($('opts').children).forEach(function(b){b.disabled=true;if(b.dataset.k===q.ans)b.classList.add('ok');});
-  if(!ok)btn.classList.add('bad');
+  /* a wrong pick shows only the red mark; the correct option is not revealed, so the question can be tried again later */
+  [].slice.call($('opts').children).forEach(function(b){b.disabled=true;});
+  btn.classList.add(ok?'ok':'bad');
   $('hint-btn').disabled=true;
   if(!replay){
     state.res[state.n-1]=ok?'ok':'bad';drawTrack('track',state.total,state.res,state.n-1);
