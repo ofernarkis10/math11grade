@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>פתרונות: מבחן חקירת פונקציות, חזקות ושורשים</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+  body { margin:0; font-family:"Segoe UI",Arial,sans-serif; color:#1d2433; background:#fff; line-height:1.7; }
+  .wrap { max-width:900px; margin:0 auto; padding:18px 22px 50px; }
+  a.back { color:#2b6cb0; text-decoration:none; font-size:14px; }
+  h1 { font-size:24px; margin:8px 0 6px; }
+  .intro { background:#f7f8fb; border:1px solid #d9dee8; border-radius:10px; padding:12px 16px; margin:12px 0 18px; }
+  .q { border:1px solid #d9dee8; border-radius:10px; padding:12px 16px; margin-bottom:14px; }
+  .q h3 { margin:0 0 6px; font-size:17px; }
+  .qn { color:#2b6cb0; }
+  .expr { font-size:20px; direction:ltr; text-align:center; padding:6px 0; overflow-x:auto; }
+  .part { margin:10px 0 4px; font-weight:600; }
+  .blank { border-bottom:1px dashed #9aa5b8; height:28px; margin:4px 0 8px; }
+  .blank.tall { height:70px; }
+  table.tb { border-collapse:collapse; width:100%; margin:8px 0; font-size:15px; }
+  table.tb th, table.tb td { border:1px solid #d9dee8; padding:6px 8px; text-align:center; }
+  table.tb th { background:#f7f8fb; }
+  .hint { color:#5b6474; font-size:14px; margin:4px 0 0; }
+  details.sol { border:1px solid #d9dee8; border-radius:10px; padding:8px 14px; margin-bottom:10px; background:#fcfcfd; }
+  details.sol summary { cursor:pointer; font-weight:600; color:#2b6cb0; }
+  .ans { margin:8px 0; font-weight:600; }
+  ol.st li { margin-bottom:6px; }
+  .katex, .katex-display { direction:ltr; unicode-bidi:isolate; }
+  h2 { font-size:20px; margin:26px 0 10px; border-bottom:2px solid #d9dee8; padding-bottom:4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="tests.html">→ חזרה לרשימת המבחנים</a>
+    <h1>פתרונות: מבחן חקירת פונקציות, חזקות ושורשים</h1>
+  </header>
+  <div class="intro"><p><b>פתרונות למבחן: חקירת פונקציות, חזקות ושורשים</b> (100 נקודות)</p></div>
+
+  <article class="q" id="s1">
+    <h3><span class="qn">שאלה 1 – חזקות ושורשים (20 נקודות)</span></h3>
+    <details class="sol" open><summary>פתרון</summary>
+    <ol class="st" style="list-style:none;padding-right:0">
+    <li><b>א.</b> מכפילים חזקות בחזקה: \((x^{3}y^{-2})^{2}=x^{6}y^{-4}\). במונה נשאר \(x^{6}y^{-4}x^{-5}=x^{1}y^{-4}\). מחלקים בחזקות של המכנה: \(\dfrac{x\,y^{-4}}{x^{-1}y^{3}}=x^{1-(-1)}\,y^{-4-3}=x^{2}y^{-7}\). <b>תשובה:</b> \(\dfrac{x^{2}}{y^{7}}\).</li>
+    <li><b>ב.</b> \(\sqrt[3]{8x^{6}}=\sqrt[3]{8}\cdot\sqrt[3]{x^{6}}=2x^{2}\). \(\sqrt{x^{-4}}=x^{-2}\). מכפילים: \(2x^{2}\cdot x^{-2}\cdot x^{\frac12}=2x^{\frac12}\). <b>תשובה:</b> \(2\sqrt{x}\).</li>
+    <li><b>ג.</b> המכנה \(\sqrt[3]{a^{2}b}=a^{\frac23}b^{\frac13}\), והשבר בתוך הסוגריים הוא \(a^{\frac12-\frac23}\,b^{-1-\frac13}=a^{-\frac16}\,b^{-\frac43}\). מעלים בחזקה 6: \(a^{-1}b^{-8}\). מכפילים ב־\(a^{-1}\): \(a^{-2}b^{-8}\). <b>תשובה:</b> \(\dfrac{1}{a^{2}b^{8}}\).</li>
+    </ol></details>
+  </article>
+
+  <article class="q" id="s2">
+    <h3><span class="qn">שאלה 2 – חקירת פולינום (20 נקודות)</span></h3>
+    <details class="sol" open><summary>פתרון</summary>
+    <ol class="st" style="list-style:none;padding-right:0">
+    <li><b>א.</b> פולינום מוגדר לכל \(x\), לכן תחום ההגדרה \(\mathbb{R}\). חיתוך עם ציר \(y\): \(f(0)=0\), הנקודה \((0,0)\). חיתוך עם ציר \(x\): \(x(x^{2}-6x+9)=x(x-3)^{2}=0\), לכן \(x=0\) ו־\(x=3\), הנקודות \((0,0)\) ו־\((3,0)\).</li>
+    <li><b>ב.</b> \(f'(x)=3x^{2}-12x+9=3(x^{2}-4x+3)=3(x-1)(x-3)\). הנגזרת מתאפסת ב־\(x=1\) וב־\(x=3\), ושתיהן נקודות חשודות לקיצון.</li>
+    <li><b>ג.</b> טבלת סימנים לנגזרת: ל־\(x<1\) הנגזרת חיובית (למשל \(f'(0)=9\)), בין 1 ל־3 היא שלילית (\(f'(2)=-3\)), ומ־3 ומעלה חיובית (\(f'(4)=9\)). לכן הפונקציה עולה בתחום \(x<1\), יורדת בתחום \(1<x<3\), ועולה בתחום \(x>3\). ב־\(x=1\) הנגזרת עוברת מ־+ ל־−, ולכן יש <b>מקסימום</b> \((1,4)\). ב־\(x=3\) הנגזרת עוברת מ־− ל־+, ולכן יש <b>מינימום</b> \((3,0)\).</li>
+    <li><b>ד.</b> פולינום ממעלה שלישית עם מקדם מוביל חיובי: כאשר \(x\to-\infty\) גם \(f\to-\infty\), וכאשר \(x\to+\infty\) גם \(f\to+\infty\). הנגזרת השנייה \(f''(x)=6x-12\) מתאפסת ב־\(x=2\), וזו נקודת פיתול עם \(f(2)=2\). הסקיצה: הפונקציה עולה מ־\(-\infty\) דרך \((0,0)\) עד המקסימום \((1,4)\), יורדת דרך נקודת הפיתול \((2,2)\) עד המינימום \((3,0)\), ואז עולה לאינסוף.</li>
+    </ol></details>
+  </article>
+
+  <article class="q" id="s3">
+    <h3><span class="qn">שאלה 3 – חקירת פונקציה רציונלית (30 נקודות)</span></h3>
+    <details class="sol" open><summary>פתרון</summary>
+    <ol class="st" style="list-style:none;padding-right:0">
+    <li><b>א.</b> המכנה \(3x-19\) מתאפס כאשר \(x=\dfrac{19}{3}\), לכן התחום הוא \(x\neq\dfrac{19}{3}\). המונה מפורק: \(x^{2}-16x+63=(x-7)(x-9)\). חיתוך עם ציר \(x\): \(f=0\) כאשר \(x=7\) או \(x=9\), הנקודות \((7,0)\) ו־\((9,0)\). חיתוך עם ציר \(y\): \(f(0)=\dfrac{63}{-19}=-\dfrac{63}{19}\), הנקודה \(\left(0,-\tfrac{63}{19}\right)\).</li>
+    <li><b>ב.</b> כלל המנה: \(f'(x)=\dfrac{(2x-16)(3x-19)-3(x^{2}-16x+63)}{(3x-19)^{2}}=\dfrac{6x^{2}-86x+304-3x^{2}+48x-189}{(3x-19)^{2}}=\dfrac{3x^{2}-38x+115}{(3x-19)^{2}}\). מפרקים את המונה: \(3x^{2}-38x+115=(x-5)(3x-23)\). הנגזרת מתאפסת כאשר \(x=5\) או \(x=\dfrac{23}{3}\), ושתיהן בתחום.</li>
+    <li><b>ג.</b> המכנה \((3x-19)^{2}\) חיובי תמיד בתחום, לכן הסימן נקבע לפי \((x-5)(3x-23)\):<br>
+    בתחום \(x<5\): שני הגורמים שליליים ⇒ הנגזרת חיובית ⇒ הפונקציה עולה.<br>
+    בתחום \(5<x<\dfrac{19}{3}\): \(x-5>0\) ו־\(3x-23<0\) ⇒ הנגזרת שלילית ⇒ הפונקציה יורדת.<br>
+    בתחום \(\dfrac{19}{3}<x<\dfrac{23}{3}\): אותו סימן, הנגזרת שלילית ⇒ הפונקציה יורדת.<br>
+    בתחום \(x>\dfrac{23}{3}\): שני הגורמים חיוביים ⇒ הנגזרת חיובית ⇒ הפונקציה עולה.<br>
+    ב־\(x=5\) הנגזרת עוברת מ־+ ל־−, ולכן יש <b>מקסימום</b> \((5,\,-2)\), כי \(f(5)=\dfrac{(5-7)(5-9)}{15-19}=\dfrac{8}{-4}=-2\).<br>
+    ב־\(x=\dfrac{23}{3}\) הנגזרת עוברת מ־− ל־+, ולכן יש <b>מינימום</b> \(\left(\dfrac{23}{3},\,-\dfrac29\right)\), כי \(f\!\left(\dfrac{23}{3}\right)=\dfrac{\frac23\cdot\left(-\frac43\right)}{4}=-\dfrac29\).<br>
+    הערה: ב־\(x=\dfrac{19}{3}\) הפונקציה אינה מוגדרת, ולכן היא אינה נקודת קיצון.</li>
+    <li><b>ד.</b> אסימפטוטה אנכית: \(x=\dfrac{19}{3}\). בדיקת הסימנים: ב־\(x\to\left(\dfrac{19}{3}\right)^{-}\) הפונקציה \(\to-\infty\), וב־\(x\to\left(\dfrac{19}{3}\right)^{+}\) היא \(\to+\infty\). אין אסימפטוטה אופקית: כש־\(x\to\pm\infty\) הפונקציה אינה שואפת לערך סופי. בקצוות: כש־\(x\to-\infty\) הפונקציה \(\to-\infty\), וכש־\(x\to+\infty\) היא \(\to+\infty\). הסקיצה: הענף השמאלי עולה מ־\(-\infty\) דרך \(\left(0,-\tfrac{63}{19}\right)\) אל המקסימום \((5,-2)\), ואז יורד אל \(-\infty\) כש־\(x\to\left(\dfrac{19}{3}\right)^{-}\). הענף הימני מתחיל מ־\(+\infty\) מימין ל־\(\dfrac{19}{3}\), יורד אל המינימום \(\left(\dfrac{23}{3},-\dfrac29\right)\) שבין השורשים \(7\) ו־\(9\), ואז עולה דרך \((9,0)\) לאינסוף ואז ממשיך לעלות לאינסוף.</li>
+    </ol></details>
+  </article>
+
+  <article class="q" id="s4">
+    <h3><span class="qn">שאלה 4 – חקירת פונקציה רציונלית (30 נקודות)</span></h3>
+    <details class="sol" open><summary>פתרון</summary>
+    <ol class="st" style="list-style:none;padding-right:0">
+    <li><b>א.</b> המכנה: \(x^{2}-3x+2=(x-1)(x-2)\). לכן התחום הוא \(x\neq1\) ו־\(x\neq2\). חיתוך עם ציר \(y\): \(f(0)=0\), הנקודה \((0,0)\). חיתוך עם ציר \(x\): המונה \(x^{2}=0\) רק ב־\(x=0\), לכן אותה נקודה.</li>
+    <li><b>ב.</b> כלל המנה: \(f'(x)=\dfrac{2x(x^{2}-3x+2)-x^{2}(2x-3)}{(x^{2}-3x+2)^{2}}=\dfrac{2x^{3}-6x^{2}+4x-2x^{3}+3x^{2}}{(\cdots)^{2}}=\dfrac{-3x^{2}+4x}{(x^{2}-3x+2)^{2}}=\dfrac{-x(3x-4)}{(x-1)^{2}(x-2)^{2}}\). הנגזרת מתאפסת כאשר \(x=0\) או \(x=\dfrac43\). שני הערכים בתחום.</li>
+    <li><b>ג.</b> המכנה של הנגזרת חיובי בכל תחום ההגדרה, ולכן הסימן נקבע לפי \(-x(3x-4)\).<br>
+    בתחום \(x<0\): \(-x>0\) ו־\(3x-4<0\), המכפלה שלילית ⇒ הפונקציה יורדת.<br>
+    בתחום \(0<x<1\): \(-x<0\) ו־\(3x-4<0\), המכפלה חיובית ⇒ הפונקציה עולה.<br>
+    בתחום \(1<x<\dfrac43\): המכפלה חיובית ⇒ הפונקציה עולה.<br>
+    בתחום \(\dfrac43<x<2\): המכפלה שלילית ⇒ הפונקציה יורדת.<br>
+    בתחום \(x>2\): המכפלה שלילית ⇒ הפונקציה יורדת.<br>
+    ב־\(x=0\) הנגזרת עוברת מ־− ל־+, ולכן יש <b>מינימום</b> \((0,0)\). ב־\(x=\dfrac43\) הנגזרת עוברת מ־+ ל־−, ולכן יש <b>מקסימום</b> \(\left(\dfrac43,\,-8\right)\).<br>
+    הערה: ב־\(x=1\) ו־\(x=2\) הפונקציה אינה מוגדרת, ולכן הם אינם נקודות קיצון.</li>
+    <li><b>ד.</b> אסימפטוטות אנכיות: \(x=1\) ו־\(x=2\). בדיקת הסימנים: ב־\(x\to1^{-}\) הפונקציה \(\to+\infty\), וב־\(x\to1^{+}\) היא \(\to-\infty\). ב־\(x\to2^{-}\) הפונקציה \(\to-\infty\), וב־\(x\to2^{+}\) היא \(\to+\infty\). אסימפטוטה אופקית: דרגת המונה שווה לדרגת המכנה (2), והמקדמים המובילים הם 1, לכן \(\lim_{x\to\pm\infty}f(x)=1\), והישר \(y=1\) הוא אסימפטוטה אופקית משני הצדדים.<br>
+    הסקיצה, משמאל לקו הישר: כש־\(x\to-\infty\) הגרף מתקרב לישר \(y=1\) מלמטה, ויורד אל הראשית \((0,0)\) שהוא מינימום. ממנה הוא עולה אל \(x=1\) משמאל, שם \(f\to+\infty\). בין \(x=1\) ל־\(x=2\): מימין ל־\(x=1\) הגרף מתחיל מ־\(-\infty\), עולה אל המקסימום \(\left(\dfrac43,-8\right)\), ויורד אל \(-\infty\) משמאל ל־\(x=2\). מימין ל־\(x=2\): הגרף מתחיל מ־\(+\infty\), יורד ומתקרב לישר \(y=1\) מלמעלה כש־\(x\to+\infty\).</li>
+    </ol></details>
+  </article>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    renderMathInElement(document.body, {
+      delimiters: [{left:'\\(', right:'\\)', display:false}, {left:'\\[', right:'\\]', display:true}],
+      throwOnError: false
+    });
+  });
+</script>
+</body>
+</html>
