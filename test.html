@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מבחן: חקירת פונקציות, חזקות ושורשים</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+  body { margin:0; font-family:"Segoe UI",Arial,sans-serif; color:#1d2433; background:#fff; line-height:1.7; }
+  .wrap { max-width:900px; margin:0 auto; padding:18px 22px 50px; }
+  a.back { color:#2b6cb0; text-decoration:none; font-size:14px; }
+  h1 { font-size:24px; margin:8px 0 6px; }
+  .intro { background:#f7f8fb; border:1px solid #d9dee8; border-radius:10px; padding:12px 16px; margin:12px 0 18px; }
+  .q { border:1px solid #d9dee8; border-radius:10px; padding:12px 16px; margin-bottom:14px; }
+  .q h3 { margin:0 0 6px; font-size:17px; }
+  .qn { color:#2b6cb0; }
+  .expr { font-size:20px; direction:ltr; text-align:center; padding:6px 0; overflow-x:auto; }
+  .part { margin:10px 0 4px; font-weight:600; }
+  .blank { border-bottom:1px dashed #9aa5b8; height:28px; margin:4px 0 8px; }
+  .blank.tall { height:70px; }
+  table.tb { border-collapse:collapse; width:100%; margin:8px 0; font-size:15px; }
+  table.tb th, table.tb td { border:1px solid #d9dee8; padding:6px 8px; text-align:center; }
+  table.tb th { background:#f7f8fb; }
+  .hint { color:#5b6474; font-size:14px; margin:4px 0 0; }
+  details.sol { border:1px solid #d9dee8; border-radius:10px; padding:8px 14px; margin-bottom:10px; background:#fcfcfd; }
+  details.sol summary { cursor:pointer; font-weight:600; color:#2b6cb0; }
+  .ans { margin:8px 0; font-weight:600; }
+  ol.st li { margin-bottom:6px; }
+  .katex, .katex-display { direction:ltr; unicode-bidi:isolate; }
+  h2 { font-size:20px; margin:26px 0 10px; border-bottom:2px solid #d9dee8; padding-bottom:4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="index.html#function-investigation">→ חזרה לאינדקס</a>
+    <h1>מבחן: חקירת פונקציות, חזקות ושורשים</h1>
+  </header>
+  <style>
+  @page { size: A4; margin: 12mm; }
+  @media print { .intro { margin-top: 0; } }
+  </style>
+  <div class="intro">
+    <p><b>הנחיות: ענו על כל השאלות.</b></p>
+  </div>
+
+  <article class="q" id="q1" style="line-height:2.3;font-size:1.12em">
+    <h3><span class="qn">שאלה 1 – חזקות ושורשים (20 נקודות)</span></h3>
+    <p style="margin:6px 0 14px">פשטו את הביטויים. כתבו את התוצאה בחזקות חיוביות בלבד, כאשר אפשר לכתוב אותה בלי שורשים. נניח שכל המשתנים חיוביים.</p>
+    <div class="part" style="margin:14px 0">א.&nbsp;&nbsp;\(\dfrac{\left(x^{3}\;y^{-2}\right)^{2}\;\cdot\;x^{-5}}{x^{-1}\;\cdot\;y^{3}}\)</div>
+    <div class="part" style="margin:14px 0">ב.&nbsp;&nbsp;\(\sqrt[3]{8\,x^{6}}\;\cdot\;\sqrt{x^{-4}}\;\cdot\;x^{\frac{1}{2}}\)</div>
+    <div class="part" style="margin:14px 0">ג.&nbsp;&nbsp;\(\left(\dfrac{\sqrt{a}\;b^{-1}}{\sqrt[3]{a^{2}\,b}}\right)^{6}\;\cdot\;a^{-1}\)</div>
+  </article>
+
+  <article class="q" id="q2">
+    <h3><span class="qn">שאלה 2 – חקירת פולינום (20 נקודות)</span></h3>
+    <div class="expr">\(f(x)=x^{3}-6x^{2}+9x\)</div>
+    <div class="part">א. מצאו את תחום ההגדרה ואת נקודות החיתוך עם הצירים.</div>
+    <div class="part">ב. מצאו את הנגזרת ואת הנקודות החשודות לקיצון.</div>
+    <div class="part">ג. בנו טבלת עלייה וירידה, וקבעו את סוג כל נקודת קיצון.</div>
+    <div class="part">ד. קבעו את התנהגות הפונקציה בקצוות, וסרטטו סקיצה של הגרף.</div>
+  </article>
+
+  <article class="q" id="q3" style="page-break-before: always; break-before: page;">
+    <h3><span class="qn">שאלה 3 – חקירת פונקציה רציונלית (30 נקודות)</span></h3>
+    <div class="expr" style="overflow:visible;font-size:24px;padding:10px 0">\(f(x)=\dfrac{x^{3}}{x^{2}+x-2}\)</div>
+    <div style="height:10mm"></div>
+    <div class="part">א. מצאו את תחום ההגדרה ואת נקודות החיתוך עם הצירים.</div>
+    <div class="part">ב. מצאו את הנגזרת ואת הנקודות החשודות לקיצון.</div>
+    <div class="part">ג. בנו טבלת עלייה וירידה, וקבעו את סוג כל נקודת קיצון.</div>
+    <div class="part">ד. מצאו את האסימפטוטות, קבעו את התנהגות הפונקציה בקצוות, וסרטטו סקיצה של הגרף.</div>
+  </article>
+
+  <article class="q" id="q4">
+    <h3><span class="qn">שאלה 4 – פונקציה עם פולינום בתוך שורש (30 נקודות)</span></h3>
+    <div class="expr" style="overflow:visible">\(f(x)=\sqrt{x^{3}-3x+2}\)</div>
+    <div class="part">א. מצאו את תחום ההגדרה ואת נקודות החיתוך עם הצירים.</div>
+    <div class="part">ב. מצאו את הנגזרת ואת הנקודות החשודות לקיצון.</div>
+    <div class="part">ג. בנו טבלת עלייה וירידה, וקבעו את סוג נקודות הקיצון.</div>
+    <div class="part">ד. קבעו את התנהגות הפונקציה בקצוות, וסרטטו סקיצה של הגרף.</div>
+  </article>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    renderMathInElement(document.body, {
+      delimiters: [{left:'\\(', right:'\\)', display:false}, {left:'\\[', right:'\\]', display:true}],
+      throwOnError: false
+    });
+  });
+</script>
+</body>
+</html>

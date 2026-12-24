@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>דף עבודה ריק: חקירת פונקציה</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false}]});"></script>
+<style>
+@page { size: A4; margin: 10mm; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #111; background: #fff; }
+.page { width: 190mm; height: 277mm; margin: 0 auto; display: flex; flex-direction: column; gap: 4mm; overflow: hidden; }
+@media screen { body { background: #eee; padding: 10px 0; } .page { background: #fff; padding: 0; } }
+h1 { font-size: 16pt; margin: 0; text-align: center; }
+.fields { display: flex; justify-content: space-between; font-size: 11pt; border-bottom: 1.5px solid #222; padding-bottom: 2mm; }
+.fields span { white-space: nowrap; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; flex: 1 1 auto; min-height: 0; }
+.col { display: flex; flex-direction: column; gap: 3mm; }
+.step { font-size: 11pt; font-weight: 600; border-right: 3px solid #5b3fa0; padding-right: 2mm; }
+.step small { font-weight: 400; color: #555; }
+.lines { background: repeating-linear-gradient(to bottom, transparent 0, transparent 7.6mm, #b8b8c4 7.6mm, #b8b8c4 7.8mm); border-bottom: 0.5px solid #b8b8c4; }
+.lines.big { height: 62mm; }
+.lines.mid { height: 34mm; }
+.lines.sm  { height: 20mm; }
+.sketch { height: 92mm; border: 1px solid #444; background-image: linear-gradient(#e6e6ef 1px, transparent 1px), linear-gradient(90deg, #e6e6ef 1px, transparent 1px); background-size: 5mm 5mm; }
+.tbl-title { font-size: 11pt; font-weight: 600; margin: 0 0 1mm; }
+table { width: 100%; border-collapse: collapse; direction: ltr; font-size: 10.5pt; table-layout: fixed; }
+th, td { border: 1px solid #333; height: 9mm; text-align: center; padding: 0; }
+th.lbl { width: 24mm; direction: rtl; font-weight: 600; background: #f3f0fa; font-size: 10pt; }
+td.inf { background: #faf9fd; font-weight: 600; }
+td.pt  { background: #fff; font-size: 9pt; color: #555; }
+.tbl-wrap { display: flex; flex-direction: column; }
+.note { font-size: 8.5pt; color: #555; margin-top: 1mm; direction: rtl; }
+.bottom { flex: 0 0 auto; }
+th.lbl, td { width: auto; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>דף עבודה: חקירת פונקציה</h1>
+  <div class="fields">
+    <span>שם: ______________________</span>
+    <span>כיתה: י״א &nbsp; תאריך: ____________</span>
+  </div>
+  <div class="cols">
+    <div class="col">
+      <div class="step">1. תחום הגדרה <small>(מה מותר להציב?)</small></div>
+      <div class="lines sm"></div>
+      <div class="step">2. חיתוכים עם הצירים <small>(מציבים x=0 ומשווים f(x)=0)</small></div>
+      <div class="lines sm"></div>
+      <div class="step">3. הנגזרת <small>(כלל השרשרת / המנה / המכפלה)</small></div>
+      <div class="lines big"></div>
+      <div class="step">4. נקודות חשודות לקיצון <small>(f'(x)=0 או f'(x) לא מוגדרת)</small></div>
+      <div class="lines mid"></div>
+    </div>
+    <div class="col">
+      <div class="step">5. טבלת עלייה וירידה וסוג הקיצון <small>(ראו הטבלה למטה)</small></div>
+      <div class="step">6. אסימפטוטות <small>(אנכיות, אופקיות, משופעות)</small></div>
+      <div class="lines sm"></div>
+      <div class="step">7. התנהגות בקצוות <small>(x→±∞ וגם x→נקודות אי־רציפות)</small></div>
+      <div class="lines sm"></div>
+      <div class="step">8. סקיצה של הגרף</div>
+      <div class="sketch"></div>
+    </div>
+  </div>
+  <div class="bottom">
+    <p class="tbl-title">טבלת עלייה וירידה</p>
+    <div class="tbl-wrap">
+      <table>
+        <tr>
+          <th class="lbl">x</th>
+          <td class="inf">−∞</td><td class="pt">x₁ = </td><td class="inf"></td><td class="pt">x₂ = </td><td class="inf"></td><td class="pt">x₃ = </td><td class="inf">+∞</td>
+        </tr>
+        <tr>
+          <th class="lbl">f'(x)</th>
+          <td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+        </tr>
+        <tr>
+          <th class="lbl">f(x)</th>
+          <td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+        </tr>
+      </table>
+      <p class="note">בעמודות של הקטעים כותבים את סימן הנגזרת, ואת החץ (↗ עלייה, ↘ ירידה). בעמודות של נקודות כותבים את הערך של f(x) ואת סוג הקיצון (מקסימום / מינימום / אין קיצון).</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

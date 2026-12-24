@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>פתרונות: דף תרגול חקירת פונקציה וחזקות ושורשים</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+  body { margin:0; font-family:"Segoe UI",Arial,sans-serif; color:#1d2433; background:#fff; line-height:1.7; }
+  .wrap { max-width:900px; margin:0 auto; padding:18px 22px 50px; }
+  a.back { color:#2b6cb0; text-decoration:none; font-size:14px; }
+  h1 { font-size:24px; margin:8px 0 6px; }
+  .intro { background:#f7f8fb; border:1px solid #d9dee8; border-radius:10px; padding:12px 16px; margin:12px 0 18px; }
+  .q { border:1px solid #d9dee8; border-radius:10px; padding:12px 16px; margin-bottom:14px; }
+  .q h3 { margin:0 0 6px; font-size:17px; }
+  .qn { color:#2b6cb0; }
+  .expr { font-size:20px; direction:ltr; text-align:center; padding:6px 0; overflow-x:auto; }
+  .part { margin:10px 0 4px; font-weight:600; }
+  .blank { border-bottom:1px dashed #9aa5b8; height:28px; margin:4px 0 8px; }
+  .blank.tall { height:70px; }
+  table.tb { border-collapse:collapse; width:100%; margin:8px 0; font-size:15px; }
+  table.tb th, table.tb td { border:1px solid #d9dee8; padding:6px 8px; text-align:center; }
+  table.tb th { background:#f7f8fb; }
+  .hint { color:#5b6474; font-size:14px; margin:4px 0 0; }
+  details.sol { border:1px solid #d9dee8; border-radius:10px; padding:8px 14px; margin-bottom:10px; background:#fcfcfd; }
+  details.sol summary { cursor:pointer; font-weight:600; color:#2b6cb0; }
+  .ans { margin:8px 0; font-weight:600; }
+  ol.st li { margin-bottom:6px; }
+  .katex, .katex-display { direction:ltr; unicode-bidi:isolate; }
+  h2 { font-size:20px; margin:26px 0 10px; border-bottom:2px solid #d9dee8; padding-bottom:4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="practice.html">→ חזרה לדף התרגול</a>
+    <h1>פתרונות: דף תרגול חקירת פונקציה וחזקות ושורשים</h1>
+  </header>
+  <div class="intro">
+    <p>הטבלאות מלאות לפי בדיקות הסימן של הנגזרת. בדף התרגול אפשר לשלב את הטבלה עם הסבר של כל סעיף.</p>
+  </div>
+  <h2>הפתרונות</h2>
+  <article class="q" id="q1">
+    <h3><span class="qn">שאלה 1</span></h3>
+    <div class="expr">\(f(x)=x^{3}-6x^{2}+9x\)</div>
+    <table class="tb"><tr><th>תחום</th><th>\((-\infty,1)\)</th><th>\((1,3)\)</th><th>\((3,\infty)\)</th></tr><tr><th>סימן הנגזרת</th><td>\(+\)</td><td>\(-\)</td><td>\(+\)</td></tr><tr><th>עלייה / ירידה</th><td>\(\nearrow\)</td><td>\(\searrow\)</td><td>\(\nearrow\)</td></tr></table>
+    <details class="sol" id="s1"><summary>פתרון מלא</summary>
+    <ol class="st"><li><b>א.</b> תחום: כל \(x\) ממשי. לחיתוכים עם ציר \(x\): \(f(x)=x(x-3)^{2}=0\), לכן \(x=0\) או \(x=3\) (שורש כפול, הגרף נוגע בציר). לחיתוך עם ציר \(y\): \(f(0)=0\), לכן הנקודה \((0,0)\).</li><li><b>ב.</b> \(f'(x)=3x^{2}-12x+9=3(x^{2}-4x+3)=3(x-1)(x-3)\). הנקודות החשודות הן \(x=1\) ו־\(x=3\).</li><li><b>ג.</b> בודקים סימן של \(f'\) בנקודה בכל תחום: \(f'(0)=9>0\), \(f'(2)=-3<0\), \(f'(4)=9>0\). לכן \(f\) עולה, אחר כך יורדת, ואז עולה. ב־\(x=1\) השינוי מעלייה לירידה, ולכן מקסימום מקומי \(f(1)=4\). ב־\(x=3\) השינוי מירידה לעלייה, ולכן מינימום מקומי \(f(3)=0\).</li><li><b>ד.</b> המקדם המוביל הוא \(x^{3}\) חיובי, לכן \(x\to-\infty\Rightarrow f\to-\infty\) ו־\(x\to\infty\Rightarrow f\to\infty\). הסקיצה: עולה דרך \((0,0)\), מגיעה למקסימום \((1,4)\), יורדת אל \((3,0)\) ונוגעת בציר, ואז עולה.</li></ol>
+    </details>
+  </article>
+  <article class="q" id="q2">
+    <h3><span class="qn">שאלה 2</span></h3>
+    <div class="expr">\(f(x)=(x-1)^{2}(x+2)\)</div>
+    <table class="tb"><tr><th>תחום</th><th>\((-\infty,-1)\)</th><th>\((-1,1)\)</th><th>\((1,\infty)\)</th></tr><tr><th>סימן הנגזרת</th><td>\(+\)</td><td>\(-\)</td><td>\(+\)</td></tr><tr><th>עלייה / ירידה</th><td>\(\nearrow\)</td><td>\(\searrow\)</td><td>\(\nearrow\)</td></tr></table>
+    <details class="sol" id="s2"><summary>פתרון מלא</summary>
+    <ol class="st"><li><b>א.</b> תחום: כל \(x\) ממשי. חיתוכים עם ציר \(x\): \((x-1)^{2}(x+2)=0\), לכן \(x=1\) (שורש כפול, נוגע) ו־\(x=-2\). עם ציר \(y\): \(f(0)=1\cdot 2=2\), הנקודה \((0,2)\).</li><li><b>ב.</b> \(f'(x)=2(x-1)(x+2)+(x-1)^{2}=(x-1)(2x+4+x-1)=(x-1)(3x+3)=3(x-1)(x+1)\). הנקודות החשודות: \(x=-1\) ו־\(x=1\).</li><li><b>ג.</b> \(f'(-2)=9>0\), \(f'(0)=-3<0\), \(f'(2)=9>0\). לכן \(f\) עולה, יורדת, ואז עולה. ב־\(x=-1\) עוברים מעלייה לירידה: מקסימום מקומי \(f(-1)=4\). ב־\(x=1\) עוברים מירידה לעלייה: מינימום מקומי \(f(1)=0\).</li><li><b>ד.</b> המקדם המוביל חיובי ומעלה 3: \(x\to-\infty\Rightarrow f\to-\infty\), \(x\to\infty\Rightarrow f\to\infty\). הסקיצה: עולה דרך \((-2,0)\) למקסימום \((-1,4)\), יורדת לנקודה \((1,0)\) שבה הגרף נוגע בציר, ואז עולה דרך \((0,2)\).</li></ol>
+    </details>
+  </article>
+  <article class="q" id="q3">
+    <h3><span class="qn">שאלה 3</span></h3>
+    <div class="expr">\(f(x)=\dfrac{x^{2}}{x-1}\)</div>
+    <table class="tb"><tr><th>תחום</th><th>\((-\infty,0)\)</th><th>\((0,1)\)</th><th>\((1,2)\)</th><th>\((2,\infty)\)</th></tr><tr><th>סימן הנגזרת</th><td>\(+\)</td><td>\(-\)</td><td>\(-\)</td><td>\(+\)</td></tr><tr><th>עלייה / ירידה</th><td>\(\nearrow\)</td><td>\(\searrow\)</td><td>\(\searrow\)</td><td>\(\nearrow\)</td></tr></table>
+    <details class="sol" id="s3"><summary>פתרון מלא</summary>
+    <ol class="st"><li><b>א.</b> תחום: \(x\neq 1\). חיתוך עם ציר \(x\): המונה \(x^{2}=0\), לכן \(x=0\), הנקודה \((0,0)\). עם ציר \(y\): \(f(0)=0\), אותה נקודה.</li><li><b>ב.</b> כלל המנה: \(f'(x)=\dfrac{2x(x-1)-x^{2}}{(x-1)^{2}}=\dfrac{x^{2}-2x}{(x-1)^{2}}=\dfrac{x(x-2)}{(x-1)^{2}}\). הנקודות החשודות: \(x=0\) ו־\(x=2\). הנקודה \(x=1\) אינה בתחום.</li><li><b>ג.</b> בודקים: \(f'(-1)=\dfrac{3}{4}>0\), \(f'(0.5)=-3<0\), \(f'(1.5)=-3<0\), \(f'(3)=\dfrac{3}{4}>0\). לכן \(f\) עולה, יורדת בשני התחומים שמופרדים ב־\(x=1\), ואז עולה. ב־\(x=0\) עוברים מעלייה לירידה: מקסימום מקומי \(f(0)=0\). ב־\(x=2\) עוברים מירידה לעלייה: מינימום מקומי \(f(2)=\dfrac{4}{1}=4\).</li><li><b>ד.</b> ב־\(x=1\) יש אסימפטוטה אנכית. משמאל \(f\to-\infty\) ומימין \(f\to\infty\), כי המכנה מתאפס והמונה חיובי. לחלוקה: \(\dfrac{x^{2}}{x-1}=x+1+\dfrac{1}{x-1}\), ולכן האסימפטוטה המשופעת היא \(y=x+1\). הסקיצה: מתחילה משמאל עולה, מגיעה ל־\((0,0)\), יורדת אל האסימפטוטה \(x=1\), חוזרת מימין מ־\(\infty\), יורדת עד \((2,4)\), ואז עולה לאינסוף.</li></ol>
+    </details>
+  </article>
+  <article class="q" id="q4">
+    <h3><span class="qn">שאלה 4</span></h3>
+    <div class="expr">\(f(x)=\dfrac{x^{2}-1}{x}\)</div>
+    <table class="tb"><tr><th>תחום</th><th>\((-\infty,0)\)</th><th>\((0,\infty)\)</th></tr><tr><th>סימן הנגזרת</th><td>\(+\)</td><td>\(+\)</td></tr><tr><th>עלייה / ירידה</th><td>\(\nearrow\)</td><td>\(\nearrow\)</td></tr></table>
+    <details class="sol" id="s4"><summary>פתרון מלא</summary>
+    <ol class="st"><li><b>א.</b> תחום: \(x\neq 0\). חיתוכים עם ציר \(x\): המונה \(x^{2}-1=0\), לכן \(x=\pm1\), הנקודות \((-1,0)\) ו־\((1,0)\). עם ציר \(y\): אין, כי \(x=0\) אינו בתחום.</li><li><b>ב.</b> נפרק את הפונקציה: \(f(x)=\dfrac{x^{2}}{x}-\dfrac{1}{x}=x-\dfrac{1}{x}\). לכן \(f'(x)=1+\dfrac{1}{x^{2}}=\dfrac{x^{2}+1}{x^{2}}\). הביטוי תמיד חיובי, כי \(x^{2}+1>0\) ו־\(x^{2}>0\) בתחום. אין נקודות חשודות.</li><li><b>ג.</b> \(f'\) חיובית בכל תחום, לכן \(f\) עולה בתחום \((-\infty,0)\) ובתחום \((0,\infty)\). אין נקודות קיצון, כי הנגזרת לא מתאפסת ולא מחליפה סימן.</li><li><b>ד.</b> ב־\(x=0\) יש אסימפטוטה אנכית. משמאל \(f\to+\infty\) (כי \(-\dfrac{1}{x}\) חיובי כש־\(x\) שלילי קטן), ומימין \(f\to-\infty\). כאשר \(x\to\pm\infty\), הביטוי \(\dfrac{1}{x}\) שואף ל־0, לכן האסימפטוטה המשופעת היא \(y=x\). הסקיצה: הענף בתחום \((-\infty,0)\) עולה מ־\(-\infty\) ל־\(+\infty\) סביב האסימפטוטה \(y=x\), ועובר דרך \((-1,0)\). הענף בתחום \((0,\infty)\) עולה מ־\(-\infty\) ל־\(\infty\), ועובר דרך \((1,0)\).</li></ol>
+    </details>
+  </article>
+  <article class="q" id="q5">
+    <h3><span class="qn">שאלה 5</span></h3>
+    <div class="expr">\(f(x)=\dfrac{(x+2)^{2}}{x-1}\)</div>
+    <table class="tb"><tr><th>תחום</th><th>\((-\infty,-2)\)</th><th>\((-2,1)\)</th><th>\((1,4)\)</th><th>\((4,\infty)\)</th></tr><tr><th>סימן הנגזרת</th><td>\(+\)</td><td>\(-\)</td><td>\(-\)</td><td>\(+\)</td></tr><tr><th>עלייה / ירידה</th><td>\(\nearrow\)</td><td>\(\searrow\)</td><td>\(\searrow\)</td><td>\(\nearrow\)</td></tr></table>
+    <details class="sol" id="s5"><summary>פתרון מלא</summary>
+    <ol class="st"><li><b>א.</b> תחום: \(x\neq 1\). חיתוכים עם ציר \(x\): \((x+2)^{2}=0\), לכן \(x=-2\), שורש כפול והגרף נוגע בציר. עם ציר \(y\): \(f(0)=\dfrac{4}{-1}=-4\), הנקודה \((0,-4)\).</li><li><b>ב.</b> \(f'(x)=\dfrac{2(x+2)(x-1)-(x+2)^{2}}{(x-1)^{2}}=\dfrac{(x+2)\left[2(x-1)-(x+2)\right]}{(x-1)^{2}}=\dfrac{(x+2)(x-4)}{(x-1)^{2}}\). הנקודות החשודות: \(x=-2\) ו־\(x=4\). הנקודה \(x=1\) אינה בתחום.</li><li><b>ג.</b> \(f'(-3)=\dfrac{7}{16}>0\), \(f'(0)=-8<0\), \(f'(2)=-8<0\), \(f'(5)=\dfrac{7}{16}>0\). לכן \(f\) עולה, יורדת בשני התחומים שמופרדים ב־\(x=1\), ואז עולה. ב־\(x=-2\) עוברים מעלייה לירידה: מקסימום מקומי \(f(-2)=0\). ב־\(x=4\) עוברים מירידה לעלייה: מינימום מקומי \(f(4)=\dfrac{36}{3}=12\).</li><li><b>ד.</b> ב־\(x=1\) יש אסימפטוטה אנכית. משמאל, כש־\(x\to 1^{-}\), המונה חיובי (כ־9) והמכנה שלילי וקרוב לאפס, לכן \(f\to-\infty\). מימין \(f\to+\infty\). לחלוקה: \(\dfrac{(x+2)^{2}}{x-1}=x+5+\dfrac{9}{x-1}\), לכן האסימפטוטה המשופעת היא \(y=x+5\). הסקיצה: עולה מ־\(-\infty\) אל המקסימום \((-2,0)\), יורדת דרך \((0,-4)\) אל \(-\infty\) ליד \(x=1\), חוזרת מ־\(+\infty\) יורדת למינימום \((4,12)\), ואז עולה לאינסוף.</li></ol>
+    </details>
+  </article>
+  <article class="q" id="q6">
+    <h3><span class="qn">שאלה 6</span></h3>
+    <div class="expr">\(f(x)=\dfrac{x^{2}}{x^{2}-4}\)</div>
+    <table class="tb"><tr><th>תחום</th><th>\((-\infty,-2)\)</th><th>\((-2,0)\)</th><th>\((0,2)\)</th><th>\((2,\infty)\)</th></tr><tr><th>סימן הנגזרת</th><td>\(+\)</td><td>\(+\)</td><td>\(-\)</td><td>\(-\)</td></tr><tr><th>עלייה / ירידה</th><td>\(\nearrow\)</td><td>\(\nearrow\)</td><td>\(\searrow\)</td><td>\(\searrow\)</td></tr></table>
+    <details class="sol" id="s6"><summary>פתרון מלא</summary>
+    <ol class="st"><li><b>א.</b> תחום: \(x\neq\pm2\), כי המכנה \(x^{2}-4\) מתאפס בהם. חיתוך עם ציר \(x\): המונה \(x^{2}=0\), לכן \(x=0\), הנקודה \((0,0)\). עם ציר \(y\): \(f(0)=0\), אותה נקודה.</li><li><b>ב.</b> \(f'(x)=\dfrac{2x(x^{2}-4)-x^{2}\cdot 2x}{(x^{2}-4)^{2}}=\dfrac{2x^{3}-8x-2x^{3}}{(x^{2}-4)^{2}}=\dfrac{-8x}{(x^{2}-4)^{2}}\). הנקודה החשודה היחידה בתחום היא \(x=0\).</li><li><b>ג.</b> \(f'(-3)=\dfrac{24}{25}>0\), \(f'(-1)=\dfrac{8}{9}>0\), \(f'(1)=-\dfrac{8}{9}<0\), \(f'(3)=-\dfrac{24}{25}<0\). לכן \(f\) עולה בתחום \((-\infty,-2)\) ובתחום \((-2,0)\), ויורדת בתחום \((0,2)\) ובתחום \((2,\infty)\). ב־\(x=0\) עוברים מעלייה לירידה: מקסימום מקומי \(f(0)=0\).</li><li><b>ד.</b> ב־\(x=\pm2\) יש אסימפטוטות אנכיות. ב־\(x=2\): משמאל \(f\to-\infty\), מימין \(f\to+\infty\). ב־\(x=-2\): משמאל \(f\to+\infty\), מימין \(f\to-\infty\). כאשר \(x\to\pm\infty\), המונה והמכנה מתנהגים כמו \(x^{2}\), לכן \(f\to 1\), והאסימפטוטה האופקית היא \(y=1\). הסקיצה: הגרף סימטרי לציר \(y\), עולה אל המקסימום \((0,0)\) מכל צד, ויורד מכל צד אל האסימפטוטות.</li></ol>
+    </details>
+  </article>
+  <article class="q" id="q7k">
+    <h3><span class="qn">שאלה 7 – חזקות ושורשים</span></h3>
+    <ol class="st" style="list-style:none;padding-right:0">
+    <li><b>א. (6 נקודות)</b> מחשבים את החזקה של הסוגריים: \((x^{3}y^{-2})^{2}=x^{6}y^{-4}\). במונה כופלים ב־\(x^{-5}\): \(x^{1}y^{-4}\). מחלקים ב־\(x^{-1}y^{3}\), כלומר מחסירים את החזקות: \(x^{1-(-1)}=x^{2}\) ו־\(y^{-4-3}=y^{-7}\). התוצאה: \(\dfrac{x^{2}}{y^{7}}\).</li>
+    <li><b>ב. (7 נקודות)</b> השורש השלישי של \(8\) הוא \(2\), והשורש השלישי של \(x^{6}\) הוא \(x^{2}\), לכן \(\sqrt[3]{8x^{6}}=2x^{2}\). השורש הריבועי של \(x^{-4}\) הוא \(x^{-2}\). מכפילים: \(2x^{2}\cdot x^{-2}\,x^{\frac{1}{2}}=2x^{\frac{1}{2}}=2\sqrt{x}\).</li>
+    <li><b>ג. (7 נקודות)</b> בתוך הסוגריים כותבים את השורשים כחזקות: \(\sqrt{a}=a^{\frac{1}{2}}\) ו־\(\sqrt[3]{a^{2}b}=a^{\frac{2}{3}}b^{\frac{1}{3}}\). נקבל \(a^{\frac{1}{2}-\frac{2}{3}}b^{-1-\frac{1}{3}}=a^{-\frac{1}{6}}b^{-\frac{4}{3}}\). מעלים בחזקה 6: \(a^{-1}b^{-8}\). מכפילים ב־\(a^{-1}\): התוצאה \(\dfrac{1}{a^{2}b^{8}}\).</li>
+    </ol>
+  </article>
+  <article class="q" id="q8k">
+    <h3><span class="qn">שאלה 8 – פולינום במונה ופולינום במכנה</span></h3>
+    <div class="expr">\(f(x)=\dfrac{x^{3}}{x^{2}-1}\)</div>
+    <table class="tb"><tr><th>תחום</th><th>\((-\infty,-\sqrt{3})\)</th><th>\((-\sqrt{3},-1)\)</th><th>\((-1,1)\)</th><th>\((1,\sqrt{3})\)</th><th>\((\sqrt{3},\infty)\)</th></tr>
+    <tr><th>סימן הנגזרת</th><td>\(+\)</td><td>\(-\)</td><td>\(-\)</td><td>\(-\)</td><td>\(+\)</td></tr>
+    <tr><th>עלייה / ירידה</th><td>\(\nearrow\)</td><td>\(\searrow\)</td><td>\(\searrow\)</td><td>\(\searrow\)</td><td>\(\nearrow\)</td></tr></table>
+    <details class="sol" id="s8"><summary>פתרון מלא</summary>
+    <ol class="st" style="list-style:none;padding-right:0">
+    <li><b>א.</b> תחום: \(x\neq\pm1\). המונה \(x^{3}=0\) נותן \(x=0\), לכן החיתוך עם ציר \(x\) הוא \((0,0)\). גם \(f(0)=0\), וזו אותה נקודה.</li>
+    <li><b>ב.</b> כלל המנה: \(f'(x)=\dfrac{3x^{2}(x^{2}-1)-x^{3}\cdot 2x}{(x^{2}-1)^{2}}=\dfrac{x^{4}-3x^{2}}{(x^{2}-1)^{2}}=\dfrac{x^{2}(x^{2}-3)}{(x^{2}-1)^{2}}\). הנקודות החשודות הן \(x=0\) (שורש כפול של המונה) ו־\(x=\pm\sqrt{3}\).</li>
+    <li><b>ג.</b> המכנה חיובי תמיד בתחום, ו־\(x^{2}\geq 0\), לכן סימן הנגזרת נקבע לפי \(x^{2}-3\). בדיקות: \(f'(-2)=\dfrac{4}{9}>0\), \(f'(-0.5)=-\dfrac{11}{9}<0\), \(f'(0.5)<0\), \(f'(2)>0\). ב־\(x=0\) הנגזרת מתאפסת, אבל הסימן לא מתחלף, לכן אין שם קיצון. ב־\(x=-\sqrt{3}\) עוברים מעלייה לירידה: מקסימום מקומי \(f(-\sqrt{3})=-\dfrac{3\sqrt{3}}{2}\). ב־\(x=\sqrt{3}\) עוברים מירידה לעלייה: מינימום מקומי \(f(\sqrt{3})=\dfrac{3\sqrt{3}}{2}\).</li>
+    <li><b>ד.</b> אסימפטוטות אנכיות \(x=\pm1\). בחלוקה: \(\dfrac{x^{3}}{x^{2}-1}=x+\dfrac{x}{x^{2}-1}\), ולכן האסימפטוטה המשופעת היא \(y=x\). גבולות חד־צדדיים: כאשר \(x\to1^{-}\) מתקבל \(f\to-\infty\), וכאשר \(x\to1^{+}\) מתקבל \(f\to+\infty\). כאשר \(x\to-1^{-}\) מתקבל \(f\to-\infty\), וכאשר \(x\to-1^{+}\) מתקבל \(f\to+\infty\). הסקיצה: עולה מ־\(-\infty\) אל המקסימום \((-\sqrt{3},-\frac{3\sqrt{3}}{2})\) לאורך האסימפטוטה \(y=x\), יורדת דרך \((0,0)\) אל \(x=-1\) ומ־\(+\infty\) ליד \(x=1\), יורדת אל המינימום \((\sqrt{3},\frac{3\sqrt{3}}{2})\), ואז עולה.</li>
+    </ol></details>
+  </article>
+  <article class="q" id="q9k">
+    <h3><span class="qn">שאלה 9 – פונקציה עם פולינום בתוך שורש</span></h3>
+    <div class="expr">\(f(x)=x\sqrt{4-x}\)</div>
+    <table class="tb"><tr><th>תחום</th><th>\((-\infty,\frac{8}{3})\)</th><th>\((\frac{8}{3},4)\)</th></tr>
+    <tr><th>סימן הנגזרת</th><td>\(+\)</td><td>\(-\)</td></tr>
+    <tr><th>עלייה / ירידה</th><td>\(\nearrow\)</td><td>\(\searrow\)</td></tr></table>
+    <details class="sol" id="s9"><summary>פתרון מלא</summary>
+    <ol class="st" style="list-style:none;padding-right:0">
+    <li><b>א.</b> תחום: \(4-x\geq0\), לכן \(x\leq4\). חיתוכים: \(f(x)=0\) כאשר \(x=0\) או \(x=4\), והנקודות \((0,0)\) ו־\((4,0)\). לכן החיתוך עם ציר \(y\) הוא \((0,0)\).</li>
+    <li><b>ב.</b> כלל המכפלה והנגזרת של השורש: \(f'(x)=\sqrt{4-x}+x\cdot\dfrac{-1}{2\sqrt{4-x}}=\dfrac{2(4-x)-x}{2\sqrt{4-x}}=\dfrac{8-3x}{2\sqrt{4-x}}\), עבור \(x<4\). הנקודה החשודה בתוך התחום היא \(x=\dfrac{8}{3}\).</li>
+    <li><b>ג.</b> המכנה חיובי בתוך התחום, לכן הסימן נקבע לפי \(8-3x\). בדיקות: \(f'(0)=2>0\) ו־\(f'(3.5)\approx-1.77<0\). ב־\(x=\dfrac{8}{3}\) עוברים מעלייה לירידה, לכן יש מקסימום מקומי \(f\left(\frac{8}{3}\right)=\dfrac{8}{3}\sqrt{\dfrac{4}{3}}=\dfrac{16\sqrt{3}}{9}\approx3.08\). הנקודה \(x=4\) היא קצה התחום, ולא קיצון מקומי.</li>
+    <li><b>ד.</b> כאשר \(x\to-\infty\) מתקבל \(f\to-\infty\), כי \(x\) שלילי והשורש גדל. כאשר \(x\to4^{-}\) הנגזרת שואפת ל־\(-\infty\), לכן בנקודה \((4,0)\) יש משיק אנכי. הסקיצה: עולה מ־\(-\infty\) דרך \((0,0)\) אל המקסימום \(\left(\frac{8}{3},\frac{16\sqrt{3}}{9}\right)\), ואז יורדת אל \((4,0)\).</li>
+    </ol></details>
+  </article>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    renderMathInElement(document.body, {
+      delimiters: [{left:'\\(', right:'\\)', display:false}, {left:'\\[', right:'\\]', display:true}],
+      throwOnError: false
+    });
+  });
+</script>
+</body>
+</html>
