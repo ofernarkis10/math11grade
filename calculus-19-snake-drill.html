@@ -142,6 +142,67 @@ body.classroom .opt .shp{font-size:1.5rem}
 body.classroom .opt .shp svg{width:90px;height:60px}
 table.rules-t td .shp{font-size:.95rem}
 
+
+/* ===== look: the snake as the page's one bold element ===== */
+:root{--s1:var(--accent);--s1-soft:var(--accent-soft);--s2:var(--mark);--s2-soft:var(--mark-soft);--s3:var(--hint);--s3-soft:var(--hint-soft)}
+header.hero{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:8px 28px;align-items:center}
+header.hero .htext{display:flex;flex-direction:column;gap:10px}
+header.hero .lead{grid-column:1/-1}
+.hero-snake{width:100%;height:auto;overflow:visible}
+.hero-snake .ax{stroke:var(--muted);stroke-width:2}
+.hero-snake .sn{fill:none;stroke:var(--mark);stroke-width:6;stroke-linecap:round;stroke-dasharray:900;stroke-dashoffset:900;animation:draw 1.6s .2s ease-out forwards}
+.hero-snake .pt{fill:var(--paper);stroke:var(--ink);stroke-width:2.5}
+.hero-snake text{font-family:var(--f-body);font-weight:700;font-size:15px;fill:var(--accent)}
+.hero-snake .sg{font-family:var(--f-math);font-size:16px;fill:var(--muted);font-weight:600}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.hero-snake .sn{animation:none;stroke-dashoffset:0}}
+@media (max-width:700px){header.hero{grid-template-columns:1fr}.hero-snake{max-width:300px}}
+
+/* setup */
+.setup-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
+.setup-top .go{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.summary{color:var(--muted);font-weight:600;font-size:.95rem}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.stages{grid-template-columns:1fr}}
+.stage{border:1px solid var(--line);border-top:4px solid var(--sc);border-radius:6px;padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;background:var(--paper)}
+.stage.s1{--sc:var(--s1);--sc-soft:var(--s1-soft)} .stage.s2{--sc:var(--s2);--sc-soft:var(--s2-soft)} .stage.s3{--sc:var(--s3);--sc-soft:var(--s3-soft)}
+.stage h3{display:flex;align-items:center;gap:10px;font-size:1.08rem;color:var(--ink)}
+.disc{flex:none;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--sc);color:var(--paper);font-weight:800;font-size:1rem}
+.tog{display:flex;align-items:flex-start;gap:10px;padding:7px 10px;border-radius:6px;cursor:pointer;font-weight:600;line-height:1.35}
+.tog:hover{background:var(--sc-soft)}
+.tog input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin:1px 0 0;border:2px solid var(--line);border-radius:5px;background:var(--paper);display:grid;place-items:center;cursor:pointer}
+.tog input:checked{background:var(--sc);border-color:var(--sc)}
+.tog input:checked::after{content:"";width:5px;height:10px;border:solid var(--paper);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.tog input:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+.tog small{display:block;font-weight:400;color:var(--muted);font-size:.85rem}
+.more{border-top:1px solid var(--line);padding-top:16px}
+
+/* game */
+.track{width:100%;height:auto;display:block}
+.track .tl{fill:none;stroke:var(--line);stroke-width:4;stroke-linecap:round}
+.track .done{fill:none;stroke:var(--mark);stroke-width:4;stroke-linecap:round}
+.track circle{stroke-width:3}
+.track .fut{fill:var(--paper);stroke:var(--line)}
+.track .cur{fill:var(--paper);stroke:var(--accent);stroke-width:4}
+.track .ok{fill:var(--green);stroke:var(--green)}
+.track .bad{fill:var(--red);stroke:var(--red)}
+.track .seen{fill:var(--accent);stroke:var(--accent)}
+body:not(.sprint) #game .bar{display:none}
+body.sprint #track{display:none}
+.stagechip{align-self:center;display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:3px 14px 3px 6px;font-weight:700;background:var(--sc-soft);color:var(--sc)}
+.stagechip .disc{width:24px;height:24px;font-size:.85rem}
+.stagechip.s1{--sc:var(--s1);--sc-soft:var(--s1-soft)} .stagechip.s2{--sc:var(--s2);--sc-soft:var(--s2-soft)} .stagechip.s3{--sc:var(--s3);--sc-soft:var(--s3-soft)}
+body.classroom .stagechip{font-size:1.3rem}
+.prompt{border-bottom:1px dashed var(--line);padding-bottom:18px}
+.opt{transition:border-color .15s,background-color .15s}
+.opt .k{top:50%;transform:translateY(-50%);left:12px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);font-size:.95rem}
+.opt.ok .k{background:var(--green);color:var(--paper)} .opt.bad .k{background:var(--red);color:var(--paper)}
+body.classroom .opt .k{width:40px;height:40px;font-size:1.3rem}
+.hud .stat{font-size:.95rem}
+
+/* result */
+#r-track{max-width:760px;margin-inline:auto;width:100%}
+
 /* class mode */
 body.classroom .wrap{max-width:1200px}
 body.playing header,body.playing details.remind,body.playing footer,body.playing .back{display:none!important}
@@ -181,10 +242,17 @@ body.classroom .opt .k{font-size:1.4rem}
 <body>
 <div class="wrap">
 <a class="back" href="index.html#daily-practice">→ חזרה לרשימה: תרגול יומי</a>
-<header>
-  <span class="eyebrow">מתמטיקה · 5 יחידות · חשבון דיפרנציאלי · תרגול מהיר</span>
-  <h1><span class="ul">תרגול מהיר: שיטת הנחש</span></h1>
-  <p class="lead">תרגול יומי בשיטת הנחש, לפי הסדר. קודם <strong>צורת הגרף</strong>: לפי המעלה (זוגית או אי־זוגית) והסימן של המקדם המוביל. אחר כך <strong>גזירה מהירה</strong> של הפולינום. ובסוף <strong>כמה נקודות קיצון</strong> יש לפונקציה: נתונה הנגזרת מפורקת לגורמים, ומציירים נחש לפי הריבוי של כל שורש. בהגדרות אפשר להוסיף גם פירוק של הנגזרת לגורמים, ושאלות קיצון על פונקציה ממעלה 3. בכל שאלה בוחרים מבין ארבע תשובות, ואחרי טעות מופיע פתרון מלא עם ציור הנחש. ההסבר המלא נמצא בדף <a href="calculus-06-snake-method.html">שיטת הנחש</a>.</p>
+<header class="hero">
+  <div class="htext"><span class="eyebrow">מתמטיקה · 5 יחידות · חשבון דיפרנציאלי · תרגול מהיר</span>
+  <h1><span class="ul">תרגול מהיר: שיטת הנחש</span></h1></div>
+  <svg class="hero-snake" viewBox="0 0 300 130" role="img" aria-label="נחש של נגזרת: מעל הציר הפונקציה עולה, מתחת לציר היא יורדת">
+    <line class="ax" x1="4" y1="62" x2="296" y2="62"/>
+    <path class="sn" d="M8,30 Q50,30 80,62 Q115,104 150,62 Q172,36 200,62 Q215,76 230,62 Q262,30 292,26"/>
+    <text class="sg" x="40" y="57" text-anchor="middle">+</text><text class="sg" x="115" y="80" text-anchor="middle">−</text><text class="sg" x="175" y="58" text-anchor="middle">+</text><text class="sg" x="262" y="56" text-anchor="middle">+</text>
+    <circle class="pt" cx="80" cy="62" r="6"/><circle class="pt" cx="150" cy="62" r="6"/><circle class="pt" cx="230" cy="62" r="6"/>
+    <text x="80" y="122" text-anchor="middle">מקסימום</text><text x="150" y="122" text-anchor="middle">מינימום</text><text x="230" y="122" text-anchor="middle">עצירה</text>
+  </svg>
+  <p class="lead">שלושה שלבים, כמו בשיטת הנחש: <strong>צורת הגרף</strong> לפי המעלה והמקדם המוביל, <strong>גזירה</strong> מהירה, ו<strong>נקודות קיצון</strong> לפי הנחש של הנגזרת. בוחרים מה מתרגלים ולוחצים "התחלה". אחרי כל טעות מופיע פתרון מלא עם ציור הנחש. ההסבר המלא נמצא בדף <a href="calculus-06-snake-method.html">שיטת הנחש</a>.</p>
 </header>
 
 <details class="remind">
@@ -211,21 +279,10 @@ body.classroom .opt .k{font-size:1.4rem}
 </details>
 
 <section class="card" id="setup" aria-labelledby="setup-h">
-  <h2 id="setup-h">הגדרות הסבב</h2>
-  <div class="set-grid">
-    <fieldset>
-      <legend>מה שואלים</legend>
-      <div class="pills" id="types">
-        <label><input type="checkbox" name="type" value="shape" checked><span>א׳ · צורת הגרף לפי המעלה</span></label>
-        <label><input type="checkbox" name="type" value="limit" checked><span>א׳ · לאן שואפת f באינסוף</span></label>
-                <label><input type="checkbox" name="type" value="deriv" checked><span>ב׳ · גזירה מהירה</span></label>
-        <label><input type="checkbox" name="type" value="factor" checked><span>ב׳ · הנגזרת מפורקת לגורמים</span></label>
-        <label><input type="checkbox" name="type" value="countf" checked><span>ג׳ · כמה נקודות קיצון (נתונה f ממעלה 3)</span></label>
-        <label><input type="checkbox" name="type" value="countfp" checked><span>ג׳ · כמה נקודות קיצון (נתונה f′)</span></label>
-        <label><input type="checkbox" name="type" value="parity" checked><span>ג׳ · כמה קיצון אפשרי לפי המעלה</span></label>
-      </div>
-      <p class="hint-line">האותיות הן השלבים: א׳ צורת הגרף, ב׳ גזירה, ג׳ נקודות קיצון. אפשר לבחור כמה סוגים יחד.</p>
-    </fieldset>
+  <div class="setup-top"><h2 id="setup-h">מה מתרגלים היום?</h2><div class="go"><span class="summary" id="summary"></span><button class="big" id="start">התחלה ▶</button></div></div>
+  <div class="stages" id="types"><div class="stage s1"><h3><span class="disc">א</span>צורת הגרף</h3><label class="tog"><input type="checkbox" name="type" value="shape" checked><span>צורת הקצוות לפי המעלה<small>זוגית או אי־זוגית, וסימן המקדם המוביל</small></span></label><label class="tog"><input type="checkbox" name="type" value="limit" checked><span>לאן שואפת f באינסוף<small>כש־x שואף ל־+∞ או ל־−∞</small></span></label></div><div class="stage s2"><h3><span class="disc">ב</span>גזירה</h3><label class="tog"><input type="checkbox" name="type" value="deriv" checked><span>גזירה מהירה<small>הנגזרת של הפולינום</small></span></label><label class="tog"><input type="checkbox" name="type" value="factor" checked><span>הנגזרת מפורקת לגורמים<small>גורם משותף, סכום ומכפלה</small></span></label></div><div class="stage s3"><h3><span class="disc">ג</span>נקודות קיצון</h3><label class="tog"><input type="checkbox" name="type" value="countfp" checked><span>כמה קיצון לפי f′ מפורקת<small>מציירים נחש לפי הריבוי</small></span></label><label class="tog"><input type="checkbox" name="type" value="countf" checked><span>כמה קיצון ל־f ממעלה 3<small>גוזרים, מפרקים ומציירים נחש</small></span></label><label class="tog"><input type="checkbox" name="type" value="parity" checked><span>כמה קיצון אפשרי לפי המעלה<small>לכל היותר n − 1, וזוגיות לפי המעלה</small></span></label></div></div>
+  <span class="record" id="record"></span>
+  <div class="set-grid more">
     <fieldset>
       <legend>סדר השאלות</legend>
       <div class="pills">
@@ -279,10 +336,6 @@ body.classroom .opt .k{font-size:1.4rem}
       </div>
     </fieldset>
   </div>
-  <div class="row">
-    <button class="big" id="start">התחלה ▶</button>
-    <span class="record" id="record"></span>
-  </div>
   <p class="hint-line">מקלדת: המספרים 1–4 בוחרים תשובה, H מציג רמז, ו־Enter או רווח ממשיכים במצב כיתה.</p>
 </section>
 
@@ -294,6 +347,8 @@ body.classroom .opt .k{font-size:1.4rem}
     <button class="sec" id="quit">סיום</button>
   </div>
   <div class="bar"><i id="h-bar"></i></div>
+  <svg class="track" id="track" viewBox="0 0 1000 64" aria-hidden="true"></svg>
+  <div class="stagechip" id="stagechip"></div>
   <div class="prompt" id="prompt"></div>
   <div class="hinttxt" id="hint-txt"></div>
   <div class="row hintrow" id="hint-row"><button class="sec" id="hint-btn" type="button">רמז (H)</button></div>
@@ -314,6 +369,7 @@ body.classroom .opt .k{font-size:1.4rem}
 
 <section class="card" id="result" aria-live="polite">
   <h2>סיכום הסבב</h2>
+  <svg class="track" id="r-track" viewBox="0 0 1000 64" aria-hidden="true"></svg>
   <div class="score" id="r-score"></div>
   <div class="sumline" id="r-line"></div>
   <div id="r-mist"></div>
@@ -703,6 +759,28 @@ function calcHint(q){
   return h;
 }
 
+
+/* ---------- snake progress track ---------- */
+function trackY(x){return 32+16*Math.sin(x/62);}
+function trackPath(x0,x1){var d='';for(var x=x0;x<=x1+0.1;x+=8)d+=(d?' L':'M')+x.toFixed(1)+','+trackY(x).toFixed(1);return d;}
+function drawTrack(id,total,res,cur){
+  var el=$(id);if(!el)return;
+  if(!isFinite(total)||total<1){el.innerHTML='';return;}
+  var x0=24,x1=976,step=total>1?(x1-x0)/(total-1):0,g='<path class="tl" d="'+trackPath(x0,x1)+'"/>';
+  var last=-1;for(var i=0;i<total;i++)if(res[i])last=i;
+  if(last>0)g+='<path class="done" d="'+trackPath(x1-step*last,x1)+'"/>';
+  for(i=0;i<total;i++){
+    var x=x1-step*i,c=res[i]?res[i]:(i===cur?'cur':'fut'),r=i===cur&&!res[i]?11:9;
+    g+='<circle class="'+c+'" cx="'+x.toFixed(1)+'" cy="'+trackY(x).toFixed(1)+'" r="'+r+'"/>';
+  }
+  el.innerHTML=g;
+}
+function summaryText(){
+  var s=readSettings(),lvl={basic:'בסיסית',adv:'מתקדמת'}[s.level],len=s.len==='sprint'?'ספרינט 90 שניות':s.len+' שאלות';
+  return len+', רמה '+lvl+', '+s.types.length+' סוגי שאלות, '+(s.order==='mixed'?'סדר מעורב':'לפי השלבים');
+}
+function showSummary(){var el=$('summary');if(el)el.textContent=summaryText();}
+
 /* ---------- settings ---------- */
 var SKEY='math11grade-snake-drill-v4';
 function store(k,v){try{localStorage.setItem(SKEY+'-'+k,JSON.stringify(v));}catch(e){}}
@@ -727,8 +805,8 @@ function showRecord(){
 }
 document.querySelectorAll('#setup input').forEach(function(i){i.addEventListener('change',function(){
   if(!document.querySelector('input[name="type"]:checked'))i.checked=true;
-  store('settings',readSettings());showRecord();});});
-applySettings(load('settings'));showRecord();
+  store('settings',readSettings());showRecord();showSummary();});});
+applySettings(load('settings'));showRecord();showSummary();
 
 /* ---------- game flow ---------- */
 var S,state,timerId=null,clsTimer=null,markTimer=0,markDone=null;
@@ -744,7 +822,8 @@ function start(only){
   state={n:0,correct:0,mistakes:[],pending:[],recentTypes:[],
     phase:'main',queue:[],ri:0,replayStart:0,totalWrong:0,acc:0,running:false,t0:0,
     fixed:only||null,total:only?only.length:(S.len==='sprint'?Infinity:+S.len),sprint:!only&&S.len==='sprint',
-    cls:S.mode==='class',locked:false,done:false,hints:0,revealed:false};
+    cls:S.mode==='class',locked:false,done:false,hints:0,revealed:false,res:[]};
+  document.body.classList.toggle('sprint',state.sprint);
   document.body.classList.toggle('classroom',state.cls);
   document.body.classList.add('playing');
   $('setup').style.display='none';$('result').style.display='none';$('game').style.display='flex';
@@ -786,7 +865,9 @@ function next(){
   if(state.n>=state.total){if(!state.cls&&state.pending.length)startReplay();else finish();return;}
   state.n++;
   var q=state.fixed?state.fixed[state.n-1]:MAKERS[pickType()](LV[S.level]);
-  $('h-prog').textContent=(state.sprint?('שאלה '+state.n):('שאלה '+state.n+'/'+state.total))+' · '+STAGE_NAME[STAGE[q.type]];
+  $('h-prog').textContent=state.sprint?('שאלה '+state.n):('שאלה '+state.n+' מתוך '+state.total);
+  var stg=STAGE[q.type];$('stagechip').className='stagechip s'+stg;$('stagechip').innerHTML='<span class="disc">'+['','א','ב','ג'][stg]+'</span>'+STAGE_NAME[stg].replace(/^שלב [^:]*: /,'');
+  drawTrack('track',state.total,state.res,state.n-1);
   if(!state.sprint)$('h-bar').style.width=((state.n-1)/state.total*100)+'%';
   present(q);
 }
@@ -798,7 +879,8 @@ function presentReplay(){
   if(state.done)return;
   if(!state.queue.length){finish();return;}
   if(state.ri>=state.queue.length)state.ri=0;
-  $('h-prog').textContent='חזרה · נותרו '+state.queue.length;
+  $('h-prog').textContent='חזרה על הטעויות: נותרו '+state.queue.length;
+  var stg=STAGE[state.queue[state.ri].type];$('stagechip').className='stagechip s'+stg;$('stagechip').innerHTML='<span class="disc">'+['','א','ב','ג'][stg]+'</span>'+STAGE_NAME[stg].replace(/^שלב [^:]*: /,'');
   present(state.queue[state.ri]);
 }
 function present(q){
@@ -826,6 +908,7 @@ function answer(k,btn){
   if(!ok)btn.classList.add('bad');
   $('hint-btn').disabled=true;
   if(!replay){
+    state.res[state.n-1]=ok?'ok':'bad';drawTrack('track',state.total,state.res,state.n-1);
     if(ok){state.correct++;$('h-score').textContent='✓ '+state.correct;}
     else{state.mistakes.push(q);if(state.pending.indexOf(q)<0)state.pending.push(q);}
   }else{if(ok)state.queue.splice(state.ri,1);else state.ri++;}
@@ -868,7 +951,7 @@ function clsShowQuestion(){
 }
 function clsReveal(){
   clearInterval(clsTimer);$('cls-count').textContent='';
-  var q=state.q;state.revealed=true;
+  var q=state.q;state.revealed=true;state.res[state.n-1]='seen';drawTrack('track',state.total,state.res,state.n-1);
   [].slice.call($('opts').children).forEach(function(b){if(b.dataset.k===q.ans)b.classList.add('ok');});
   $('cls-ans').innerHTML=answerHTML(q);
   $('cls-why').innerHTML=stepsHTML(explain(q));
@@ -889,6 +972,8 @@ function finish(){
   document.body.classList.remove('classroom');document.body.classList.remove('playing');
   var answered=state.cls?state.n:(state.sprint?(state.locked?state.n:state.n-1):(state.phase==='replay'?state.total:(state.locked?state.n:state.n-1)));
   $('game').style.display='none';$('result').style.display='flex';
+  document.body.classList.remove('sprint');
+  drawTrack('r-track',state.sprint?0:Math.min(state.total,state.res.length||state.total),state.res,-1);
   if(state.cls){
     $('r-score').textContent=answered+' שאלות';
     $('r-line').textContent='הסבב בכיתה הסתיים · '+fmtTime(elapsed());
