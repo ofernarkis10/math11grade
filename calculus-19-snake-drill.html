@@ -770,7 +770,7 @@ function drawTrack(id,total,res,cur){
   var last=-1;for(var i=0;i<total;i++)if(res[i])last=i;
   if(last>0)g+='<path class="done" d="'+trackPath(x1-step*last,x1)+'"/>';
   for(i=0;i<total;i++){
-    var x=x1-step*i,c=res[i]?res[i]:(i===cur?'cur':'fut'),r=i===cur&&!res[i]?11:9;
+    var x=x1-step*i,c=res[i]?res[i]:(i===cur?'cur':'fut'),r=i===cur?12:9;
     g+='<circle class="'+c+'" cx="'+x.toFixed(1)+'" cy="'+trackY(x).toFixed(1)+'" r="'+r+'"/>';
   }
   el.innerHTML=g;
@@ -867,7 +867,7 @@ function next(){
   var q=state.fixed?state.fixed[state.n-1]:MAKERS[pickType()](LV[S.level]);
   $('h-prog').textContent=state.sprint?('שאלה '+state.n):('שאלה '+state.n+' מתוך '+state.total);
   var stg=STAGE[q.type];$('stagechip').className='stagechip s'+stg;$('stagechip').innerHTML='<span class="disc">'+['','א','ב','ג'][stg]+'</span>'+STAGE_NAME[stg].replace(/^שלב [^:]*: /,'');
-  drawTrack('track',state.total,state.res,state.n-1);
+  q.idx=state.n-1;drawTrack('track',state.total,state.res,state.n-1);
   if(!state.sprint)$('h-bar').style.width=((state.n-1)/state.total*100)+'%';
   present(q);
 }
@@ -881,6 +881,7 @@ function presentReplay(){
   if(state.ri>=state.queue.length)state.ri=0;
   $('h-prog').textContent='חזרה על הטעויות: נותרו '+state.queue.length;
   var stg=STAGE[state.queue[state.ri].type];$('stagechip').className='stagechip s'+stg;$('stagechip').innerHTML='<span class="disc">'+['','א','ב','ג'][stg]+'</span>'+STAGE_NAME[stg].replace(/^שלב [^:]*: /,'');
+  drawTrack('track',state.total,state.res,state.queue[state.ri].idx);
   present(state.queue[state.ri]);
 }
 function present(q){
@@ -912,7 +913,7 @@ function answer(k,btn){
     state.res[state.n-1]=ok?'ok':'bad';drawTrack('track',state.total,state.res,state.n-1);
     if(ok){state.correct++;$('h-score').textContent='✓ '+state.correct;}
     else{state.mistakes.push(q);if(state.pending.indexOf(q)<0)state.pending.push(q);}
-  }else{if(ok)state.queue.splice(state.ri,1);else state.ri++;}
+  }else{if(ok){state.queue.splice(state.ri,1);if(q.idx!==undefined){state.res[q.idx]='ok';drawTrack('track',state.total,state.res,-1);}}else state.ri++;}
   showMark(ok?'ok':'bad',function(){if(state.done)return;if(state.phase==='replay')presentReplay();else next();},ok?900:1500);
 }
 function showHint(){
