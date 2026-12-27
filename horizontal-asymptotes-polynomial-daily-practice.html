@@ -347,8 +347,8 @@ function makeQ(type){
   } else if(type==='equal'){
     m=n=rint(1,adv?4:3);
   } else { // greater
-    m=rint(1,3);
-    n=rint(m+1,Math.min(4,m+(adv?2:1)));
+    m=rint(1,2);
+    n=rint(m+2,Math.min(4,m+(adv?3:2)));  /* at least 2 more: a difference of 1 gives an oblique asymptote, not taught */
   }
   var mag=adv?9:6;
   an=nz(-mag,mag); bm=nz(-mag,mag);
