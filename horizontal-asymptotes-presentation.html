@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>אסימפטוטה אופקית: גרף לפי הפולינומים במונה ובמכנה</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+:root{--bg:#f3f5f7;--paper:#fff;--ink:#1c2633;--muted:#5b6878;--line:#d9dfe6;--accent:#1f6f8b;--accent-soft:#e3f0f5;--up:#1b7a4a;--down:#b4451e;--mark-soft:#fbeee5}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Assistant","Arial Hebrew",Arial,sans-serif;font-size:20px;line-height:1.55;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.katex,.katex-display{direction:ltr;unicode-bidi:isolate}
+.deck{width:1024px;height:768px;max-width:100vw;max-height:100vh;position:relative;background:var(--paper);box-shadow:0 2px 16px rgba(0,0,0,.12);border-radius:10px;overflow:hidden}
+.slide{position:absolute;inset:0;padding:40px 56px;display:none;flex-direction:column;gap:14px;overflow:hidden}
+.slide.on{display:flex}
+h1{font-family:"Frank Ruhl Libre",Georgia,serif;color:var(--accent);font-size:40px;margin:0}
+h2{font-family:"Frank Ruhl Libre",Georgia,serif;color:var(--accent);font-size:30px;margin:0}
+.lead{color:var(--muted);margin:0;font-size:22px}
+.fn{background:var(--accent-soft);border-radius:10px;padding:10px 16px;font-size:26px;text-align:center}
+.steps{margin:0;padding-inline-start:26px}
+.steps li{margin:4px 0}
+.row{display:flex;gap:16px}
+.box{flex:1;border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.box h3{margin:0 0 6px;font-size:21px;color:var(--accent)}
+.up{color:var(--up);font-weight:700}
+.down{color:var(--down);font-weight:700}
+.note{background:var(--mark-soft);border-radius:10px;padding:10px 14px;font-size:20px}
+table{border-collapse:collapse;width:100%;font-size:20px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:center}
+th{background:var(--accent-soft)}
+.nav{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:18px;color:var(--muted)}
+.nav button{font:inherit;font-size:18px;padding:6px 16px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;color:var(--accent)}
+.nav button:disabled{opacity:.35;cursor:default}
+.pg{direction:ltr}
+details{margin-top:4px}
+summary{cursor:pointer;color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- 1 -->
+<section class="slide on">
+  <h1>אסימפטוטה אופקית: מה קורה לגרף כש־x גדל מאוד</h1>
+  <p class="lead">הפולינום במונה והפולינום במכנה קובעים את הגבול. ננתח כאן ארבעה מצבים לפי המעלות של המונה והמכנה.</p>
+  <div class="fn">\(f(x)=\dfrac{a_n x^{n}+\cdots}{b_m x^{m}+\cdots}\)</div>
+  <div class="row">
+    <div class="box"><h3>מה נבדוק?</h3>
+      <ul class="steps">
+        <li>לאן שואפת הפונקציה כש־\(x\to+\infty\)?</li>
+        <li>לאן שואפת הפונקציה כש־\(x\to-\infty\)?</li>
+        <li>האם יש ערך סופי, והאם הגרף מתקרב אליו מלמעלה או מלמטה?</li>
+      </ul></div>
+    <div class="box"><h3>הכלי המרכזי</h3>
+      <p style="margin:0">במונה ובמכנה משאירים רק את החזקה הגבוהה ביותר. כל השאר נעלם כאשר \(x\) גדול מאוד.</p>
+    </div>
+  </div>
+  <div class="note">מעלה של פולינום = החזקה הגבוהה ביותר שיש בו עם מקדם שונה מאפס.</div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <h2>שלב ראשון: למה רק החזקה הגבוהה חשובה?</h2>
+  <p class="lead">דוגמה: נציב \(x=1000\) בפולינום \(x^{2}+3x\).</p>
+  <div class="row">
+    <div class="box"><h3>ערכים</h3>
+      <table>
+        <tr><th>\(x\)</th><th>\(x^{2}\)</th><th>\(3x\)</th><th>\(\dfrac{3x}{x^{2}}\)</th></tr>
+        <tr><td>10</td><td>100</td><td>30</td><td>0.3</td></tr>
+        <tr><td>1000</td><td>1,000,000</td><td>3,000</td><td>0.003</td></tr>
+        <tr><td>100000</td><td>\(10^{10}\)</td><td>300,000</td><td>\(3\cdot10^{-5}\)</td></tr>
+      </table></div>
+    <div class="box"><h3>מסקנה</h3>
+      <ul class="steps">
+        <li>ככל ש־\(x\) גדל, \(x^{2}\) גדל הרבה יותר מ־\(3x\).</li>
+        <li>היחס \(\dfrac{3x}{x^{2}}=\dfrac{3}{x}\) שואף לאפס.</li>
+        <li>לכן האיבר הנמוך מזניח ביחס לחזקה הגבוהה.</li>
+      </ul></div>
+  </div>
+  <div class="note">כלל: כאשר \(x\to\pm\infty\), שבר \(\dfrac{c}{x^{k}}\) עם \(k\geq1\) שואף ל־0.</div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <h2>מקרה א׳: מעלת המונה קטנה ממעלת המכנה</h2>
+  <div class="fn">\(f(x)=\dfrac{x+1}{x^{2}+3}\)</div>
+  <div class="row">
+    <div class="box"><h3>שלב 1: מעלות</h3>
+      <p style="margin:0">מעלת המונה 1, מעלת המכנה 2. המכנה "גדל מהר יותר".</p></div>
+    <div class="box"><h3>שלב 2: חלוקה ב־\(x^{2}\)</h3>
+      \[f(x)=\dfrac{\dfrac1x+\dfrac1{x^{2}}}{1+\dfrac{3}{x^{2}}}\]</div>
+  </div>
+  <div class="row">
+    <div class="box"><h3>שלב 3: גבולות</h3>
+      <p style="margin:0">\(\dfrac1x\to0\), \(\dfrac1{x^2}\to0\), \(\dfrac3{x^2}\to0\), לכן \(f(x)\to\dfrac{0}{1}=0\).</p></div>
+    <div class="box"><h3>שלב 4: כיוון הגרף</h3>
+      <p style="margin:0">\(f(x)-0=\dfrac{x+1}{x^{2}+3}\).<br>כש־\(x\to+\infty\) הערך <span class="up">חיובי</span>, לכן הגרף מעל הציר.<br>כש־\(x\to-\infty\) המונה <span class="down">שלילי</span>, לכן הגרף מתחת לציר.</p></div>
+  </div>
+  <div class="note"><b>מסקנה:</b> \(y=0\) היא אסימפטוטה אופקית משני הצדדים.</div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <h2>מקרה ב׳: מעלות שוות, מקדם מוביל חיובי</h2>
+  <div class="fn">\(f(x)=\dfrac{3x^{2}-1}{x^{2}+2x}\)</div>
+  <div class="row">
+    <div class="box"><h3>שלב 1: מעלות</h3>
+      <p style="margin:0">מעלת המונה 2 ומעלת המכנה 2, שוות. הגבול הוא היחס בין המקדמים המובילים.</p></div>
+    <div class="box"><h3>שלב 2: חלוקה ב־\(x^{2}\)</h3>
+      \[f(x)=\dfrac{3-\dfrac{1}{x^{2}}}{1+\dfrac{2}{x}}\]</div>
+  </div>
+  <div class="row">
+    <div class="box"><h3>שלב 3: גבולות</h3>
+      <p style="margin:0">\(f(x)\to\dfrac{3-0}{1+0}=3\) כש־\(x\to\pm\infty\).</p></div>
+    <div class="box"><h3>שלב 4: כיוון הגרף</h3>
+      <p style="margin:0">\(f(x)-3=\dfrac{-6x-1}{x^{2}+2x}\).<br>כש־\(x\to+\infty\) המונה <span class="down">שלילי</span>, הגרף <span class="down">מתחת</span> ל־\(y=3\).<br>כש־\(x\to-\infty\) המונה <span class="up">חיובי</span>, הגרף <span class="up">מעל</span> ל־\(y=3\).</p></div>
+  </div>
+  <div class="note"><b>מסקנה:</b> \(y=3\) היא אסימפטוטה אופקית משני הצדדים.</div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <h2>מקרה ב׳ (המשך): מעלות שוות, מקדם מוביל שלילי</h2>
+  <div class="fn">\(f(x)=\dfrac{2-x}{x+5}\)</div>
+  <div class="row">
+    <div class="box"><h3>שלב 1: מעלות</h3>
+      <p style="margin:0">מעלת המונה 1 ומעלת המכנה 1. היחס בין המקדמים המובילים: \(\dfrac{-1}{1}=-1\).</p></div>
+    <div class="box"><h3>שלב 2: חלוקה ב־\(x\)</h3>
+      \[f(x)=\dfrac{\dfrac{2}{x}-1}{1+\dfrac{5}{x}}\]</div>
+  </div>
+  <div class="row">
+    <div class="box"><h3>שלב 3: גבולות</h3>
+      <p style="margin:0">\(f(x)\to\dfrac{0-1}{1+0}=-1\) כש־\(x\to\pm\infty\).</p></div>
+    <div class="box"><h3>שלב 4: כיוון הגרף</h3>
+      <p style="margin:0">\(f(x)+1=\dfrac{7}{x+5}\).<br>כש־\(x\to+\infty\) הערך <span class="up">חיובי</span>, הגרף מעל \(y=-1\).<br>כש־\(x\to-\infty\) הערך <span class="down">שלילי</span>, הגרף מתחת ל־\(y=-1\).</p></div>
+  </div>
+  <div class="note"><b>מסקנה:</b> \(y=-1\) היא אסימפטוטה אופקית. המקדם השלילי הופך את הסימן של היחס, אבל לא את הערך הסופי.</div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <h2>מקרה ג׳: מעלת המונה גדולה ממעלת המכנה</h2>
+  <div class="fn">\(f(x)=\dfrac{x^{2}}{x+1}\)</div>
+  <div class="row">
+    <div class="box"><h3>שלב 1: מעלות</h3>
+      <p style="margin:0">מעלת המונה 2, מעלת המכנה 1. המונה "גדל מהר יותר".</p></div>
+    <div class="box"><h3>שלב 2: בדיקת הגבולות</h3>
+      <p style="margin:0">כש־\(x\to+\infty\): המונה חיובי גדול, המכנה חיובי גדול, לכן \(f(x)\to+\infty\).<br>כש־\(x\to-\infty\): המונה חיובי, המכנה שלילי, לכן \(f(x)\to-\infty\).</p></div>
+  </div>
+  <div class="note"><b>מסקנה:</b> אין אסימפטוטה אופקית, כי הפונקציה לא שואפת לערך סופי. כותבים את הגבולות \(\pm\infty\).</div>
+  <p class="lead">חשוב: אל תכתבו "אסימפטוטה אופקית \(y=0\)" במקרה הזה. זו טעות נפוצה.</p>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <h2>מקרה ד׳: חזקה אי־זוגית במכנה, והגרף מתקרב מאותו צד</h2>
+  <div class="fn">\(f(x)=\dfrac{2x+1}{x^{3}-x}\)</div>
+  <div class="row">
+    <div class="box"><h3>שלב 1: מעלות והגבול</h3>
+      <p style="margin:0">מעלת המונה 1, מעלת המכנה 3. לכן \(f(x)\to0\) כש־\(x\to\pm\infty\).</p></div>
+    <div class="box"><h3>שלב 2: הסימן בקצוות</h3>
+      <p style="margin:0">כש־\(x\to+\infty\): \(2x\) חיובי, \(x^{3}\) חיובי, לכן \(f\) חיובית, והגרף מעל הציר.<br>כש־\(x\to-\infty\): \(2x\) שלילי, \(x^{3}\) שלילי, לכן \(f\) חיובית, והגרף מעל הציר.</p></div>
+  </div>
+  <div class="note"><b>מסקנה:</b> \(y=0\) היא אסימפטוטה אופקית, והגרף מתקרב אליה <span class="up">מלמעלה משני הצדדים</span>. כאן הסימן של המכנה משנה את הכיוון, ולכן בודקים אותו בנפרד.</div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <h2>סיכום: השוואת מעלות</h2>
+  <table>
+    <tr><th>מעלת המונה לעומת המכנה</th><th>מה קורה כש־\(x\to\pm\infty\)</th><th>אסימפטוטה אופקית</th></tr>
+    <tr><td>המונה קטן</td><td>\(f(x)\to0\)</td><td>\(y=0\)</td></tr>
+    <tr><td>שוות</td><td>\(f(x)\to\dfrac{a_n}{b_m}\)</td><td>\(y=\dfrac{a_n}{b_m}\)</td></tr>
+    <tr><td>המונה גדול</td><td>\(f(x)\to\pm\infty\)</td><td>אין</td></tr>
+  </table>
+  <div class="note">\(a_n\) הוא המקדם המוביל במונה, \(b_m\) הוא המקדם המוביל במכנה. במקרה השוויון בודקים בנפרד מאיזה צד הגרף מתקרב לישר.</div>
+  <p class="lead">בתשובה לשאלה במבחן: כותבים את הגבול, מסבירים בחלוקה ב־\(x\) למה האיברים הנמוכים נעלמים, ומציינים את צד ההתקרבות אם מבקשים סקיצה.</p>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <h2>תרגול: קבעו את האסימפטוטה האופקית</h2>
+  <ol class="steps" style="font-size:22px">
+    <li>\(f(x)=\dfrac{5x}{x^{2}+1}\)</li>
+    <li>\(f(x)=\dfrac{4x^{2}-x}{2x^{2}+3}\)</li>
+    <li>\(f(x)=\dfrac{1-3x}{x+2}\)</li>
+    <li>\(f(x)=\dfrac{x^{3}}{x^{2}+1}\)</li>
+  </ol>
+  <details><summary>פתרון</summary>
+    <ol class="steps" style="font-size:20px">
+      <li>מעלת המונה 1 &lt; 2: \(y=0\). כש־\(x\to+\infty\) הערך חיובי (מעל), וכש־\(x\to-\infty\) הוא שלילי (מתחת).</li>
+      <li>מעלות שוות 2 ו־2: \(y=\dfrac{4}{2}=2\).</li>
+      <li>מעלות שוות 1 ו־1: \(y=\dfrac{-3}{1}=-3\).</li>
+      <li>מעלת המונה 3 &gt; 2: אין אסימפטוטה אופקית. \(\dfrac{x^{3}}{x^{2}+1}\to+\infty\) כש־\(x\to+\infty\), ו־\(\to-\infty\) כש־\(x\to-\infty\).</li>
+    </ol>
+  </details>
+</section>
+
+<div class="nav">
+  <button id="prev">→ הקודם</button>
+  <span class="pg" id="pg"></span>
+  <button id="next">הבא ←</button>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var i=0;
+  var pg=document.getElementById('pg'), prev=document.getElementById('prev'), next=document.getElementById('next');
+  function show(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach(function(s,k){s.classList.toggle('on',k===i);});
+    pg.textContent=(i+1)+' / '+slides.length;
+    prev.disabled=(i===0); next.disabled=(i===slides.length-1);
+  }
+  prev.onclick=function(){show(i-1);};
+  next.onclick=function(){show(i+1);};
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowLeft') show(i+1);
+    if(e.key==='ArrowRight') show(i-1);
+  });
+  document.addEventListener('DOMContentLoaded',function(){
+    renderMathInElement(document.getElementById('deck'),{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});
+  });
+  show(0);
+})();
+</script>
+</body>
+</html>
