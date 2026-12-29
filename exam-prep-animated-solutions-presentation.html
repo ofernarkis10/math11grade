@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מצגת: פתרונות מונפשים לשאלות ממבחנים</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="theme/math-theme.css">
+<style>
+  /* Layout: fixed 1024×768 canvas scaled to the window (fit). Right: the wording and a log of the explanations. Left: the graph,
+     the calculation with blanks and the step controls. Every part of a question is an animated solution walkthrough:
+     gate → overview → one explanation sign per action (action, goal, why) → values fly into blanks / rows appear → check. */
+  :root{--page:#f6f7fb;--warm:#f6a331;--bar:#1c2633;--gold:#f0a46f;--card-shadow:0 1px 2px rgba(31,43,91,.06),0 8px 18px -10px rgba(31,43,91,.20)}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:var(--page);font-family:var(--f-body);color:var(--ink);overflow:hidden}
+  .katex,.katex-display{direction:ltr;unicode-bidi:isolate}
+  .m{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  .nb{white-space:nowrap}
+  #app{position:absolute;left:50%;top:50%;width:1024px;height:768px;display:flex;flex-direction:column;background:var(--page);transform-origin:center;overflow:hidden}
+  header{flex:none;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--bar)}
+  header h1{margin:0;font-size:19px;font-weight:700;color:#fff}
+  header a{color:var(--gold);font-weight:600;font-size:15px;text-decoration:none}
+  main{flex:1;min-height:0;display:flex;gap:12px;padding:10px 14px}
+  #text{flex:0 0 430px;min-height:0;display:flex;flex-direction:column;gap:9px}
+  #stage{position:relative;flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;padding:8px;overflow:hidden;border-radius:4px;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='20'%3E%3Cpath d='M0,10 L17.32,0 L34.64,10 L17.32,20 Z' fill='none' stroke='%23E2E7EF'/%3E%3C/svg%3E"),var(--page)}
+
+  h2{margin:0;font-weight:800;font-size:25px;line-height:1.35;color:var(--accent);text-shadow:2px 2px 0 rgba(180,86,30,.16)}
+  h2 .ul{background-image:linear-gradient(90deg,#d9864f,var(--sought));background-repeat:no-repeat;background-position:100% 93%;background-size:100% .135em;padding-bottom:.1em;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;animation:ul .6s cubic-bezier(.3,.7,.2,1) .15s both}
+  @keyframes ul{from{background-size:0 .135em}to{background-size:100% .135em}}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .new{animation:rise .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+  .card{background:var(--paper);border-right:4px solid var(--warm);border-radius:4px;box-shadow:var(--card-shadow);padding:12px 18px}
+
+  .ask{flex:none;background:var(--given-soft);border-right:4px solid var(--given);border-radius:4px;padding:8px 14px;font-size:18px;line-height:1.5}
+  .ask .given{border-bottom:1px solid rgba(31,111,139,.25);padding-bottom:5px;margin-bottom:5px;font-size:16px}
+  .ask b{color:var(--given)}
+  .talk{flex:none;background:var(--hint-soft);border-right:4px solid var(--hint);border-radius:4px;padding:10px 14px;font-size:18px;line-height:1.6}
+  .talk b{color:var(--hint)}
+
+  /* the log of explanations: the current entry is open, earlier ones keep the action and its calculation (a click opens the goal and the why) */
+  .log{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-left:4px;scrollbar-width:thin}
+  .le{flex:none;background:var(--paper);border-right:4px solid var(--line);border-radius:4px;padding:6px 12px;font-size:16px;line-height:1.5;cursor:pointer;color:var(--muted)}
+  .le .act{font-weight:700}
+  .le .why,.le .ov{display:none}
+  .le.now,.le.open{color:var(--ink)}
+  .le.now .why,.le.open .why,.le.now .ov,.le.open .ov{display:block}
+  .le.now{border-right-color:var(--warm);box-shadow:var(--card-shadow);padding:9px 14px;animation:rise .4s ease both}
+  .ln{display:inline-block;min-width:22px;height:22px;line-height:22px;border-radius:50%;text-align:center;font-size:13px;font-weight:700;background:var(--accent-soft);color:var(--accent);margin-inline-end:7px}
+  .le.now .ln{background:var(--accent);color:#fff}
+  .why{font-size:15.5px;line-height:1.5;margin-top:4px;color:var(--ink)}
+  .why b,.ov b{color:var(--hint)}
+  .lc{direction:ltr;text-align:left;font-size:16.5px;margin-top:5px;padding:3px 10px;background:var(--page);border-radius:4px;color:var(--ink)}
+  .lc > div{padding:3px 0;white-space:nowrap}
+  .fin{flex:none;background:var(--answer-soft);border-right:4px solid var(--answer);border-radius:4px;padding:8px 14px;font-size:17px;line-height:1.55;animation:rise .5s ease both}
+  .fin .hd{font-weight:800;color:var(--answer)}
+  .fr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 0}
+
+  /* the graph and the calculation box */
+  .plot{flex:none;padding:6px 8px}
+  svg{display:block;width:100%;direction:ltr}
+  svg text{font-family:var(--f-body)}
+  .calc{flex:none;padding:6px 12px 8px}
+  .crow{display:flex;align-items:center;gap:10px;padding:0 8px;border-radius:4px;height:36px}
+  .crow.gen{background:var(--given-soft)}
+  /* a row with a fraction, and a sign table with many columns (rational functions) */
+  .crow.tall{height:50px}.crow.tall .cf{font-size:16.5px}
+  table.sg.sm{font-size:13.5px}
+  table.sg td.undef{background:repeating-linear-gradient(45deg,var(--line) 0 4px,#fff 4px 9px)}
+  .clab{flex:none;width:92px;font-size:14.5px;font-weight:700;line-height:1.25;color:var(--muted)}
+  .cf{flex:1;min-width:0;direction:ltr;text-align:left;font-size:18.5px;white-space:nowrap}
+  .cf .tx{direction:rtl;unicode-bidi:isolate;font-size:17px}
+  .slot{display:inline-block;min-width:40px;height:1.35em;line-height:1.35em;border-bottom:3px solid #a9b6cc;text-align:center;vertical-align:-.28em;margin:0 3px}
+  .slot.full{border-bottom:0;min-width:0;height:auto;margin:0 1px;vertical-align:baseline;color:var(--sought);animation:pop .3s ease both}
+  @keyframes pop{from{opacity:.2}to{opacity:1}}
+  .res{opacity:0;transform:translateY(6px);transition:opacity .5s ease,transform .5s ease}.res.on{opacity:1;transform:none}
+  .crow.ok.on{background:var(--answer-soft)}
+  .hl{background:rgba(180,86,30,.22);border-radius:4px}
+  .gx,.csign{opacity:0;transition:opacity .45s ease}.gx.on,.csign.on{opacity:1}
+  .draw{stroke-dasharray:1;stroke-dashoffset:1}.gx.on .draw{animation:draw 1.6s ease forwards}
+  .gx.still .draw{animation-duration:0s!important}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  table.sg{border-collapse:collapse;width:100%;direction:ltr;font-size:17px;text-align:center;table-layout:fixed}
+  table.sg th,table.sg td{border:1px solid var(--line);padding:5px 2px;height:38px;white-space:nowrap}
+  table.sg th{background:var(--accent-soft);color:var(--accent)}
+  table.sg .slot{min-width:30px;font-size:22px;font-weight:700}
+  .up{color:var(--answer)!important;font-weight:700}.down{color:var(--error)!important;font-weight:700}
+
+  /* before the gate opens nothing of the solution is visible */
+  #stage:not(.reveal) .sol{display:none}
+  #stage.reveal .gate{display:none}
+  .gate{margin:auto;text-align:center;padding:26px 34px}
+  .gate .gf{font-size:25px;direction:ltr;margin-bottom:18px}
+  .gate p{margin:0 0 18px;font-size:19px;font-weight:600}
+  .gobtn{font:inherit;font-size:21px;font-weight:700;border:0;border-radius:99px;padding:12px 32px;cursor:pointer;background:var(--accent);color:#fff}
+  .gobtn:hover{filter:brightness(1.1)}
+  .stepbar{flex:none;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:auto;white-space:nowrap}
+  .stepbar button{font:inherit;font-size:15px;font-weight:600;border:0;border-radius:99px;padding:6px 13px;cursor:pointer;background:var(--accent-soft);color:var(--accent)}
+  .stepbar button[data-sb=next]{background:var(--accent);color:#fff}
+  .stepbar button:disabled{opacity:.4;cursor:default}
+  .sbc{font-size:14px;color:var(--muted);min-width:92px;text-align:center}
+
+  .expl{position:absolute;z-index:40;width:450px;pointer-events:none;background:#fff;border:2px solid var(--accent);border-radius:8px;padding:10px 15px;font-size:18px;line-height:1.5;
+    box-shadow:0 8px 20px rgba(28,38,51,.2);opacity:0;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease}
+  .expl.on{opacity:1;transform:none}
+  .expl::after{content:"";position:absolute;left:calc(var(--ax) - 9px);bottom:-11px;border:9px solid transparent;border-top:10px solid var(--accent);border-bottom:0}
+  .expl.below::after{bottom:auto;top:-11px;border-top:0;border-bottom:10px solid var(--accent)}
+  .expl .act{font-weight:700}.expl .why{font-size:16.5px}
+  .ov{font-size:16.5px;line-height:1.6;color:var(--ink)}
+  .ov b{display:block}.ov div{margin-bottom:3px}
+  .flyer{position:absolute;left:0;top:0;z-index:50;pointer-events:none;direction:ltr;white-space:nowrap;font-size:18.5px;color:var(--sought);background:#fbe6d6;border-radius:5px;padding:2px 5px;transform-origin:0 0;box-shadow:0 6px 10px rgba(28,38,51,.25)}
+  .flyer.sg{font-size:22px;font-weight:700}
+
+  /* opening, question and summary slides */
+  .wide{flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px;align-items:center;padding:0 36px 10px}
+  .wide h2{font-size:33px}
+  .wide > .card{width:100%}
+  .lead{font-size:23px;line-height:1.6}
+  .lead p{margin:0}
+  .list{width:100%;display:flex;flex-direction:column;gap:10px}
+  .sbtn{font:inherit;color:inherit;text-align:right;border:0;border-right:4px solid var(--warm);cursor:pointer;width:100%;display:flex;align-items:center;gap:18px}
+  .sbtn:hover{background:var(--given-soft)}
+  .sbtn .no{flex:none;width:46px;height:46px;line-height:46px;border-radius:50%;background:var(--accent);color:#fff;font-size:22px;font-weight:800;text-align:center}
+  .sbtn .bd{flex:1;font-size:19px;line-height:1.6}.sbtn .bd b{font-size:22px;color:var(--accent)}
+  .sbtn .go{color:var(--accent);font-weight:700;font-size:17px}
+  /* more than four exercises: two columns */
+  .list.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .two .sbtn{gap:12px;padding:10px 14px;min-height:112px}.two .sbtn .bd{font-size:16px}.two .sbtn .bd b{font-size:19px;display:block;line-height:1.35}
+  .two .go span{display:none}.two .more{grid-column:1/-1}
+  .more{border:2px dashed #b9c7d3;border-radius:4px;padding:11px 18px;font-size:17px;color:var(--muted);text-align:center}
+  .how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%}
+  .how .card{font-size:18.5px;line-height:1.5;padding:12px 16px}.how b{display:block;color:var(--accent);font-size:20px;margin-bottom:3px}
+  .qt{font-size:26px;line-height:1.55;padding:24px 34px}
+  .qt .big{direction:ltr;text-align:center;font-size:34px;margin:4px 0 10px}
+  .qt p{margin:14px 0 0}.qt p b{color:var(--given);margin-inline-end:8px}
+  .rules p{margin:0 0 9px;font-size:17.5px;line-height:1.5}
+  .sumt{width:100%;border-collapse:collapse;background:var(--paper);box-shadow:var(--card-shadow);font-size:16.5px}
+  .sumt th{background:var(--accent);color:#fff;padding:5px 12px;text-align:right}
+  .sumt td{padding:4px 12px;border-bottom:1px solid var(--line)}
+  .sumt td:first-child{font-weight:700;color:var(--accent)}.sumt td:last-child{text-align:left;direction:ltr}
+
+  footer{flex:none;height:52px;background:#fff;border-top:1px solid var(--line);position:relative;display:flex;align-items:center;justify-content:center;gap:11px}
+  footer button{font:inherit;font-size:16px;font-weight:600;border:0;border-radius:99px;padding:7px 18px;cursor:pointer;background:var(--accent-soft);color:var(--accent)}
+  footer button.main{background:var(--accent);color:#fff}
+  footer button:disabled{opacity:.4;cursor:default}
+  .dots{display:flex;gap:6px}
+  .dots i{min-width:26px;height:22px;line-height:22px;border-radius:99px;background:var(--line);color:var(--muted);cursor:pointer;font-style:normal;font-size:12px;font-weight:700;text-align:center;padding:0 6px}
+  .dots i.done{background:#bcd7e1;color:var(--accent)}
+  .dots i.on{background:var(--accent);color:#fff;transform:scale(1.12)}
+  #cnt{font-size:14px;color:var(--muted);min-width:40px;text-align:center}
+  #toList{position:absolute;right:14px;font-size:15px;padding:7px 14px;background:var(--warm);color:var(--ink)}
+  [hidden]{display:none!important}
+  .wide a{color:var(--accent);font-weight:600}
+  .wide .gobtn{margin-top:6px}
+  .anim{position:absolute;left:16px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
+  .anim input{width:17px;height:17px;margin:0;accent-color:var(--accent)}
+  /* the animation switch does not touch an animated solution (data-anim-solution) */
+  body.no-anim :not([data-anim-solution]):not([data-anim-solution] *),
+  body.no-anim :not([data-anim-solution]):not([data-anim-solution] *)::before,
+  body.no-anim :not([data-anim-solution]):not([data-anim-solution] *)::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <h1 id="ttl"></h1>
+  <a href="index.html#exam-prep">→ להכנה למבחן</a>
+</header>
+<main id="main"></main>
+<footer>
+  <button id="toList" title="חזרה לרשימת התרגילים">☰ לרשימת התרגילים</button>
+  <button id="prev">→ הקודם</button>
+  <div class="dots" id="dots"></div>
+  <span id="cnt"></span>
+  <button id="next" class="main">הבא ←</button>
+  <label class="anim" title="פתרון מונפש תמיד מונפש"><input type="checkbox" id="animToggle" checked> אנימציה</label>
+</footer>
+</div>
+<script>
+/* ================= text and math helpers =================
+   Math inside Hebrew text is written \( … \) and passed through T; K renders one expression. */
+const r=String.raw;
+const K=t=>katex.renderToString(t,{throwOnError:false,strict:'ignore',trust:c=>c.command==='\\htmlClass'});
+const T=s=>s.replace(/(^|[\s(>])((?:[א-ת]{1,3}־)?)(\\\([^\n]+?\\\)[.,:;]?)/g,'$1<span class="nb">$2$3</span>').replace(/\\\((.+?)\\\)/g,(_,t)=>`<span class="m">${K(t)}</span>`);
+/* an explanation: the action, then its goal above its why */
+const W=(act,why,goal)=>`<span class="act">${T(act)}</span><div class="why"><b>המטרה:</b> ${T(goal)}<br><b>למה:</b> ${T(why)}</div>`;
+const OV=(given,way)=>`<span class="act">מה נתון, ומה הדרך?</span><div class="ov"><b>מה נתון?</b><div>${T(given)}</div><b>הדרך לפתרון:</b>${way.map((w,i)=>`${i+1}. ${T(w)}`).join('<br>')}</div>`;
+const S=id=>`<span class="slot" id="${id}"></span>`;
+/* a row of the calculation box: label on the right, expression on the left */
+const ROW=(lab,html,cls='',id='')=>`<div class="crow ${cls}"${id?` id="${id}"`:''}><span class="clab">${T(lab)}</span><span class="cf">${html}</span></div>`;
+const CALC=(...rows)=>`<div class="card calc sol">${rows.join('')}</div>`;
+const PLOT=svg=>`<div class="card plot sol">${svg}</div>`;
+
+/* ================= drawing helpers ================= */
+function plane(W0,H,x0,x1,y0,y1){
+  const X=x=>(x-x0)/(x1-x0)*W0,Y=y=>H-(y-y0)/(y1-y0)*H;
+  const path=(f,a,b)=>{let d='';for(let i=0;i<=120;i++){const x=a+(b-a)*i/120;d+=(i?'L':'M')+X(x).toFixed(1)+','+Y(f(x)).toFixed(1);}return d;};
+  const axes=lab=>`<path d="M0,${Y(0)}H${W0-4}M${X(0)},${H}V6" stroke="var(--ink)" stroke-width="1.4" fill="none"/><path d="M${W0},${Y(0)}l-9,-4v8zM${X(0)},0l-4,9h8z" fill="var(--ink)"/>
+   <text x="${W0-12}" y="${Y(0)-8}" font-size="15" font-style="italic">x</text><text x="${X(0)+9}" y="13" font-size="15" font-style="italic">${lab}</text>`;
+  return {W0,H,X,Y,path,axes};
+}
+const UP='var(--answer)',DOWN='var(--error)',INK='var(--ink)',GIV='var(--given)',SOU='var(--sought)';
+const txt=(x,y,t,c=INK,an='middle',z=14.5)=>`<text x="${x}" y="${y}" font-size="${z}" font-weight="700" fill="${c}" text-anchor="${an}">${t}</text>`;
+const G=(id,html,on)=>`<g class="gx${on?' on still':''}"${id?` id="${id}"`:''}>${html}</g>`;
+/* a small sign on the graph: its value (.val) flies into a blank */
+function calcSign(id,cx,cy,label,pre,val,c,tx,ty){
+  const w=Math.max(label.length*7.4+22,(pre+val).length*8.4+24),h=42,dx=tx-cx,dy=ty-cy;
+  const k=Math.min(dx?(w/2)/Math.abs(dx):1e9,dy?(h/2)/Math.abs(dy):1e9),sx=cx+dx*k,sy=cy+dy*k,L=Math.hypot(tx-sx,ty-sy)||1,ux=(tx-sx)/L,uy=(ty-sy)/L,ex=tx-ux*7,ey=ty-uy*7;
+  return `<g class="csign" id="${id}"><path d="M${sx},${sy}L${ex-ux*7},${ey-uy*7}" stroke="${c}" stroke-width="2.5"/><path d="M${ex},${ey}L${ex-ux*10-uy*5},${ey-uy*10+ux*5}L${ex-ux*10+uy*5},${ey-uy*10-ux*5}Z" fill="${c}"/>
+   <rect x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" rx="6" fill="#fff" stroke="${c}" stroke-width="2"/>
+   <text x="${cx}" y="${cy-5}" text-anchor="middle" direction="rtl" font-size="13" font-weight="700" fill="${c}">${label}</text>
+   <text x="${cx}" y="${cy+14}" text-anchor="middle" direction="ltr" font-size="16" font-weight="700" fill="var(--ink)">${pre}<tspan class="val" fill="${c}">${val}</tspan></text></g>`;
+}
+
+/* =====================================================================
+   Exercise 1: exam-style worksheet 1, question 2 — f(x) = x³ − 3x² − 9x + 27
+   The same axes are used in parts א, ב and ד, so the sketch is built up from part to part.
+   ===================================================================== */
+const S1=(()=>{
+  const F=r`f(x)=x^{3}-3x^{2}-9x+27`, D=r`f'(x)=3x^{2}-6x-9`;
+  const FF=r`f(x)=\htmlClass{t1}{x^{3}}\htmlClass{t2}{-3x^{2}}\htmlClass{t3}{-9x}\htmlClass{t4}{+27}`;
+  const f=x=>x**3-3*x*x-9*x+27, df=x=>3*x*x-6*x-9;
+  const P=plane(520,212,-4.6,5.6,-28,47),{X,Y}=P;
+  const dot=(x,y,c=INK)=>`<circle cx="${X(x)}" cy="${Y(y)}" r="4.8" fill="${c}"/>`;
+  const PT={ y:dot(0,27)+txt(X(0)+11,Y(27)-3,'(0, 27)',INK,'start'), a:dot(-3,0)+txt(X(-3)-8,Y(0)-10,'(−3, 0)',INK,'end'), b:dot(3,0)+txt(X(3),Y(0)+21,'(3, 0)') };
+  const tang=(x,y)=>`<path d="M${X(x)-36},${Y(y)}h72" stroke="${GIV}" stroke-width="3.2"/>`;
+  const M32=dot(-1,32)+txt(X(-1)-6,Y(32)-10,'(−1, 32)',INK,'end');
+  const seg=(a,b,c=SOU)=>`<path class="draw" pathLength="1" d="${P.path(f,a,b)}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
+  const svg=(p,label,inner,lab='y')=>`<svg viewBox="0 0 ${p.W0} ${p.H}" role="img" aria-label="${label}">${p.axes(lab)}${inner}</svg>`;
+  const ASK=[r`מצאו את תחום ההגדרה ואת נקודות החיתוך עם הצירים.`,r`מצאו את הנגזרת ואת הנקודות החשודות לקיצון.`,r`בנו טבלת עלייה וירידה, וקבעו את סוג כל נקודת קיצון.`,r`קבעו את התנהגות הפונקציה בקצוות, וסרטטו סקיצה של הגרף.`];
+  const L=['א','ב','ג','ד'];
+  const part=(i,o)=>({dot:L[i],ask:`<div class="given"><b>נתון:</b> \\(${F}\\)${o.found?`<br><b>מצאנו:</b> ${o.found}`:''}</div><b>${L[i]}.</b> ${ASK[i]}`,gate:F,...o});
+
+  /* ---------- part א ---------- */
+  const A=part(0,{title:'סעיף א – תחום וחיתוך עם הצירים',
+    talk:r`באיזה \(x\) נמצאת כל נקודה על ציר ה־\(y\)? ומה ה־\(y\) של כל נקודה על ציר ה־\(x\)?`,
+    scene:PLOT(svg(P,'מערכת צירים, נקודות החיתוך מסומנות לפי שלבי הפתרון',G('a-y',PT.y)+G('a-x',PT.a+PT.b)
+        +calcSign('sg-y',372,34,'כל נקודה על ציר y','x = ','0',GIV,X(0),Y(17))+calcSign('sg-x',418,82,'כל נקודה על ציר x','y = ','0',SOU,X(4.3),Y(0))))
+     +CALC(ROW('הפונקציה',K(F),'gen'),
+       ROW('תחום',`<span class="tx">${T(r`אין מכנה ואין שורש: מוגדרת לכל \(x\)`)}</span>`,'res','a1'),
+       ROW('ציר y',K('f(')+S('a-s1')+K(r`)=\ `)+`<span class="res" id="a2" style="display:inline-block">${K(r`0^{3}-3\cdot 0^{2}-9\cdot 0+27=27`)}</span>`),
+       ROW('ציר x',K(r`x^{3}-3x^{2}-9x+27=\ `)+S('a-s2')),
+       ROW('מקבצים',K(r`x^{2}(x-3)-9(x-3)=0`),'res','a3'),
+       ROW('גורם משותף',K(r`(x-3)(x^{2}-9)=0`),'res','a4'),
+       ROW('מפרקים',K(r`(x-3)^{2}(x+3)=0`),'res','a5'),
+       ROW('פותרים',K(r`x=3\quad,\quad x=-3`),'res ok','a6')),
+    steps:[
+     {intro:true,text:OV(r`פולינום ממעלה 3. צריך למצוא לאילו \(x\) הוא מוגדר, ואיפה הגרף שלו פוגש את הצירים.`,
+       [r`בודקים אם יש פעולה שאסור לבצע: תחום הגדרה.`,r`מציבים \(x=0\): חיתוך עם ציר ה־\(y\).`,r`פותרים \(f(x)=0\) בפירוק לגורמים: חיתוך עם ציר ה־\(x\).`])},
+     {row:'a1',calc:[],text:W(r`בודקים את תחום ההגדרה.`,r`יש בפונקציה רק חזקות טבעיות, כפל, חיבור וחיסור, ואלה פעולות שמותרות בכל מספר.`,r`לדעת אם יש ערכי \(x\) שצריך להוציא לפני שמתחילים.`)},
+     {sign:'sg-y',slot:'a-s1',tex:'0',calc:['x=0'],text:W(r`מציבים \(x=0\) בפונקציה.`,r`כל הנקודות על ציר ה־\(y\) נמצאות ב־\(x=0\).`,r`למצוא את נקודת החיתוך עם ציר ה־\(y\).`)},
+     {row:'a2',show:['a-y'],calc:['f(0)=27',r`(0,\ 27)`],text:W(r`מחשבים את \(f(0)\) ומסמנים את הנקודה.`,r`כל איבר שיש בו \(x\) מתאפס, ונשאר רק האיבר החופשי 27.`,r`לקבל את ה־\(y\) של נקודת החיתוך.`)},
+     {sign:'sg-x',slot:'a-s2',tex:'0',calc:['f(x)=0'],text:W(r`משווים את הפונקציה ל־0.`,r`בכל נקודה על ציר ה־\(x\) מתקיים \(y=0\), כלומר \(f(x)=0\).`,r`לקבל משוואה שהפתרונות שלה הם נקודות החיתוך עם ציר ה־\(x\).`)},
+     {row:'a3',calc:[r`x^{3}-3x^{2}=x^{2}(x-3)`,r`-9x+27=-9(x-3)`],text:W(r`מקבצים את האיברים בזוגות, ומוציאים גורם משותף מכל זוג.`,r`זו משוואה ממעלה 3, ואין לנו נוסחה בשבילה. בשני הזוגות נשאר אותו סוגר \((x-3)\).`,r`להפוך סכום של ארבעה איברים למכפלה.`)},
+     {row:'a4',calc:[r`(x-3)(x^{2}-9)=0`],text:W(r`מוציאים את \((x-3)\) מחוץ לסוגריים.`,r`הוא מופיע בשני המחוברים, ולכן הוא גורם משותף.`,r`לקבל מכפלה ששווה ל־0.`)},
+     {row:'a5',calc:[r`x^{2}-9=(x-3)(x+3)`,r`(x-3)^{2}(x+3)=0`],text:W(r`מפרקים את \(x^{2}-9\) לפי נוסחת הפרש ריבועים.`,r`הנוסחה: \(a^{2}-b^{2}=(a-b)(a+b)\). כאן \(9=3^{2}\). הגורם \((x-3)\) מופיע פעמיים, ולכן הוא בריבוע.`,r`להגיע לגורמים ממעלה ראשונה, שקל לאפס.`)},
+     {row:'a6',calc:[r`x-3=0\ \Rightarrow\ x=3`,r`x+3=0\ \Rightarrow\ x=-3`],text:W(r`משווים כל גורם ל־0.`,r`מכפלה שווה ל־0 רק כשאחד הגורמים שלה שווה ל־0.`,r`למצוא את ערכי ה־\(x\) של נקודות החיתוך.`)},
+     {check:true,show:['a-x'],calc:[r`f(3)=27-27-27+27=0`,r`f(-3)=-27-27+27+27=0`],text:W(r`בודקים בהצבה, ומסמנים את הנקודות על הציר.`,r`אם הפתרון נכון, ההצבה בפונקציה המקורית חייבת לתת 0.`,r`לוודא שלא נפלה טעות בפירוק.`)}],
+    fin:[['T',r`הפונקציה מוגדרת לכל \(x\).`],['ציר y',r`(0,\ 27)`],['ציר x',r`(-3,\ 0)\ ,\ (3,\ 0)`]]});
+
+  /* ---------- part ב ---------- */
+  const B=part(1,{title:'סעיף ב – הנגזרת והנקודות החשודות',
+    talk:r`מה השיפוע של הגרף בנקודת מקסימום או מינימום? איזו משוואה מתקבלת מזה?`,
+    scene:PLOT(svg(P,'מערכת צירים, משיקים אופקיים בנקודות החשודות',G('',PT.y+PT.a+PT.b,1)+G('b-p',tang(-1,32)+tang(3,0)+dot(3,0)+M32)))
+     +CALC(ROW('הכלל',K(r`(x^{n})'=n\cdot x^{n-1}`),'gen'),
+       ROW('הפונקציה',K(FF)),
+       ROW('הנגזרת',K(r`f'(x)=\ `)+S('b-s1')+S('b-s2')+S('b-s3')+S('b-s4')),
+       ROW('משווים ל־0',K(r`3x^{2}-6x-9=0`),'res','b1'),
+       ROW('גורם משותף',K(r`3(x^{2}-2x-3)=0`),'res','b2'),
+       ROW('מפרקים',K(r`3(x-3)(x+1)=0`),'res','b3'),
+       ROW('פותרים',K(r`x=-1\quad,\quad x=3`),'res','b4'),
+       ROW('מציבים ב־f',K(r`f(-1)=32\quad,\quad f(3)=0`),'res ok','b5')),
+    steps:[
+     {intro:true,text:OV(r`הפונקציה \(${F}\). צריך למצוא את \(f'(x)\) ואת הנקודות שבהן אולי יש קיצון.`,
+       [r`גוזרים כל איבר בנפרד.`,r`פותרים \(f'(x)=0\): שם המשיק אופקי.`,r`מציבים בפונקציה כדי לקבל את ה־\(y\) של כל נקודה.`])},
+     {src:'.t1',from:'x^{3}',slot:'b-s1',tex:'3x^{2}',calc:[r`(x^{3})'=3x^{2}`],text:W(r`גוזרים את האיבר \(x^{3}\).`,r`לפי הכלל, החזקה 3 יורדת להיות מקדם, והחזקה קטנה ב־1.`,r`לבנות את הנגזרת איבר אחרי איבר.`)},
+     {src:'.t2',from:'-3x^{2}',slot:'b-s2',tex:'-6x',calc:[r`(-3x^{2})'=-3\cdot 2x=-6x`],text:W(r`גוזרים את האיבר \(-3x^{2}\).`,r`המקדם \(-3\) נשאר, ומכפילים אותו בחזקה 2. החזקה קטנה ל־1.`,r`להוסיף לנגזרת את האיבר השני, עם הסימן שלו.`)},
+     {src:'.t3',from:'-9x',slot:'b-s3',tex:'-9',calc:[r`(-9x)'=-9`],text:W(r`גוזרים את האיבר \(-9x\).`,r`הנגזרת של \(x\) היא 1, ולכן נשאר רק המקדם.`,r`להוסיף לנגזרת את האיבר השלישי.`)},
+     {src:'.t4',from:'+27',slot:'b-s4',tex:'+0',calc:[r`(27)'=0`,D],text:W(r`גוזרים את המספר 27.`,r`מספר קבוע לא משתנה כש־\(x\) משתנה, ולכן הנגזרת שלו היא 0.`,r`לסיים את הנגזרת.`)},
+     {row:'b1',calc:[r`f'(x)=0`],text:W(r`משווים את הנגזרת ל־0.`,r`הנגזרת היא שיפוע המשיק. בנקודת קיצון של פולינום המשיק אופקי, והשיפוע הוא 0.`,r`למצוא את ערכי ה־\(x\) שבהם יכול להיות קיצון.`)},
+     {row:'b2',calc:[r`3(x^{2}-2x-3)=0`],text:W(r`מוציאים 3 כגורם משותף.`,r`שלושת המקדמים 3, 6 ו־9 מתחלקים ב־3.`,r`לקבל משוואה ריבועית עם מספרים קטנים.`)},
+     {row:'b3',calc:[r`(-3)+1=-2`,r`(-3)\cdot 1=-3`],text:W(r`מפרקים את הביטוי הריבועי לגורמים.`,r`מחפשים שני מספרים שסכומם \(-2\) ומכפלתם \(-3\): אלה \(-3\) ו־\(1\).`,r`לקבל מכפלה. היא תעזור גם בסעיף ג, לבדיקת הסימן.`)},
+     {row:'b4',calc:[r`x-3=0\ \Rightarrow\ x=3`,r`x+1=0\ \Rightarrow\ x=-1`],text:W(r`משווים כל גורם ל־0.`,r`מכפלה מתאפסת כשאחד הגורמים מתאפס. המספר 3 שבהתחלה אף פעם לא 0.`,r`למצוא את שני ערכי ה־\(x\) החשודים.`)},
+     {row:'b5',calc:[r`f(-1)=-1-3+9+27=32`,r`f(3)=27-27-27+27=0`],text:W(r`מציבים את שני הערכים בפונקציה המקורית \(f(x)\).`,r`הנגזרת נותנת שיפוע. את הגובה \(y\) של הנקודה נותנת רק הפונקציה עצמה.`,r`לקבל נקודות שלמות, עם \(x\) ועם \(y\).`)},
+     {check:true,show:['b-p'],calc:[r`f'(-1)=3+6-9=0`,r`f'(3)=27-18-9=0`],text:W(r`בודקים שהנגזרת מתאפסת, ומסמנים משיק אופקי בכל נקודה.`,r`שיפוע 0 הוא משיק אופקי. זו עדיין לא הוכחה שיש שם קיצון.`,r`לוודא ששתי הנקודות חשודות. את הסוג קובעים בסעיף ג.`)}],
+    fin:[['הנגזרת',D],['נקודות חשודות',r`(-1,\ 32)\ ,\ (3,\ 0)`]]});
+
+  /* ---------- part ג ---------- */
+  const Q=plane(520,212,-4.6,5.6,-20,33),QX=Q.X,QY=Q.Y;
+  const area=(a,b,c)=>`<path d="${Q.path(df,a,b)}L${QX(b)},${QY(0)}L${QX(a)},${QY(0)}Z" fill="${c}" opacity=".16"/><path class="draw" pathLength="1" d="${Q.path(df,a,b)}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
+  const qd=(x,c)=>`<circle cx="${QX(x)}" cy="${QY(df(x))}" r="5" fill="${c}"/>`;
+  const e1=1-Math.sqrt(14.5),e2=1+Math.sqrt(14.5);
+  const td=(h,id='',c='')=>`<td class="${c}"><span${id?` class="res" id="${id}" style="display:inline-block"`:''}>${h}</span></td>`;
+  const Cc=part(2,{title:'סעיף ג – טבלת עלייה וירידה',
+    found:r`\(f'(x)=3(x-3)(x+1)\)<br>נקודות חשודות: \((-1,\ 32)\) ו־\((3,\ 0)\)`,
+    talk:r`מה הסימן של הנגזרת אומר על הפונקציה? כמה בדיקות צריך כדי למלא את כל הטבלה?`,
+    scene:PLOT(svg(Q,'גרף הנגזרת: חיובית, שלילית, חיובית',
+        [-1,3].map(x=>`<path d="M${QX(x)},0V${Q.H}" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="5 5"/><circle cx="${QX(x)}" cy="${QY(0)}" r="4.5" fill="${INK}"/>`).join('')
+        +txt(QX(-1)-7,QY(0)+18,'−1',INK,'end')+txt(QX(3)+8,QY(0)+18,'3',INK,'start')
+        +G('c-g1',area(e1,-1,UP)+qd(-2,UP))+G('c-g2',area(-1,3,DOWN)+qd(0,DOWN))+G('c-g3',area(3,e2,UP)+qd(4,UP))
+        +calcSign('sg-1',90,26,'בודקים x = −2','f′(−2) = 15   ','+',UP,QX(-2),QY(15))+calcSign('sg-2',84,176,'בודקים x = 0','f′(0) = −9   ','−',DOWN,QX(0),QY(-9))+calcSign('sg-3',322,40,'בודקים x = 4','f′(4) = 15   ','+',UP,QX(4),QY(15)),'f′(x)'))
+     +CALC(ROW('הנגזרת',K(r`f'(x)=3(x-3)(x+1)`),'gen'),
+       `<table class="sg" style="margin:7px 0"><colgroup><col style="width:56px"><col style="width:88px"><col style="width:86px"><col><col style="width:80px"><col style="width:84px"></colgroup><tr><th>${K('x')}</th>${['x<-1','-1','-1<x<3','3','x>3'].map(x=>`<td>${K(x)}</td>`).join('')}</tr>
+        <tr><th>${K("f'(x)")}</th><td>${S('c-s1')}</td><td>${K('0')}</td><td>${S('c-s2')}</td><td>${K('0')}</td><td>${S('c-s3')}</td></tr>
+        <tr><th>${K('f(x)')}</th>${td('↗ עולה','c-a1','up')}${td('מקסימום','c-t1')}${td('↘ יורדת','c-a2','down')}${td('מינימום','c-t2')}${td('↗ עולה','c-a3','up')}</tr></table>`,
+       ROW('מקסימום',K(r`x=-1:\quad +\ \to\ -\quad\Rightarrow\quad(-1,\ 32)`),'res ok','c1'),
+       ROW('מינימום',K(r`x=3:\quad -\ \to\ +\quad\Rightarrow\quad(3,\ 0)`),'res ok','c2')),
+    steps:[
+     {intro:true,text:OV(r`הנגזרת מתאפסת ב־\(x=-1\) וב־\(x=3\). צריך לגלות אם יש שם קיצון, ומאיזה סוג.`,
+       [r`שתי הנקודות מחלקות את הציר ל־3 תחומים.`,r`בכל תחום מציבים מספר אחד בנגזרת, ורושמים את הסימן.`,r`סימן \(+\) הוא עלייה, סימן \(-\) הוא ירידה.`,r`לפי החצים קובעים מקסימום או מינימום.`])},
+     {sign:'sg-1',slot:'c-s1',tex:'+',cls:'up',show:['c-g1'],calc:[r`f'(-2)=3\cdot(-5)\cdot(-1)=15>0`],text:W(r`בתחום \(x<-1\) מציבים בנגזרת \(x=-2\).`,r`הנגזרת מחליפה סימן רק בנקודה שבה היא מתאפסת, ולכן מספר אחד מייצג את כל התחום.`,r`לדעת את סימן הנגזרת משמאל ל־\(-1\).`)},
+     {sign:'sg-2',slot:'c-s2',tex:'-',cls:'down',show:['c-g2'],calc:[r`f'(0)=3\cdot(-3)\cdot 1=-9<0`],text:W(r`בתחום \(-1<x<3\) מציבים בנגזרת \(x=0\).`,r`0 נמצא בתוך התחום, והוא המספר שהכי קל להציב.`,r`לדעת את סימן הנגזרת בין שתי הנקודות.`)},
+     {sign:'sg-3',slot:'c-s3',tex:'+',cls:'up',show:['c-g3'],calc:[r`f'(4)=3\cdot 1\cdot 5=15>0`],text:W(r`בתחום \(x>3\) מציבים בנגזרת \(x=4\).`,r`נשאר תחום אחד שלא בדקנו, ו־4 נמצא בתוכו.`,r`לדעת את סימן הנגזרת מימין ל־3.`)},
+     {row:['c-a1','c-a2','c-a3'],calc:[r`f'(x)>0\ \Rightarrow\ f\ \nearrow`,r`f'(x)<0\ \Rightarrow\ f\ \searrow`],text:W(r`מתרגמים כל סימן לעלייה או לירידה.`,r`הנגזרת היא השיפוע: שיפוע חיובי הוא עלייה, שיפוע שלילי הוא ירידה.`,r`לעבור מהנגזרת אל הצורה של הפונקציה עצמה.`)},
+     {row:['c-t1','c1'],at:'c-t1',calc:[r`f(-1)=32`,r`\max(-1,\ 32)`],text:W(r`ב־\(x=-1\) יש מקסימום מקומי.`,r`לפני הנקודה הפונקציה עולה ואחריה היא יורדת, ולכן הנקודה גבוהה מהסביבה שלה.`,r`לקבוע את סוג הנקודה הראשונה.`)},
+     {row:['c-t2','c2'],at:'c-t2',calc:[r`f(3)=0`,r`\min(3,\ 0)`],text:W(r`ב־\(x=3\) יש מינימום מקומי.`,r`לפני הנקודה הפונקציה יורדת ואחריה היא עולה, ולכן הנקודה נמוכה מהסביבה שלה.`,r`לקבוע את סוג הנקודה השנייה.`)},
+     {check:true,at:'c-a2',calc:[r`32>0`],text:W(r`בודקים שהטבלה הגיונית.`,r`בין המקסימום למינימום הפונקציה יורדת, ובאמת הגובה יורד מ־32 ל־0.`,r`לתפוס טעות בסימן לפני שמשרטטים.`)}],
+    fin:[['עלייה',r`x<-1\ \ ,\ \ x>3`],['ירידה',r`-1<x<3`],['מקסימום מקומי',r`(-1,\ 32)`],['מינימום מקומי',r`(3,\ 0)`]]});
+
+  /* ---------- part ד ---------- */
+  const lx=-3.62,rx=5.3;
+  const endArrow=(x,s)=>`<path d="M${X(x)},${Y(f(x))}l${-6},${s*-11}h12z" fill="${SOU}" transform="rotate(${8},${X(x)},${Y(f(x))})"/>`;
+  const ends={l:`<path d="${P.path(f,lx,-3.3)}" fill="none" stroke="${SOU}" stroke-width="3"/>`+endArrow(lx,1), r:`<path d="${P.path(f,5.0,rx)}" fill="none" stroke="${SOU}" stroke-width="3"/>`+endArrow(rx,-1)};
+  const Dd=part(3,{title:'סעיף ד – קצוות וסקיצה',
+    found:r`\((-3,0),\ (-1,32),\ (0,27),\ (3,0)\) וטבלת עלייה וירידה`,
+    talk:r`מה קורה ל־\(x^{3}\) כשמציבים מספר ענק? ומה קורה כשמציבים מספר שלילי ענק?`,
+    scene:PLOT(svg(P,'סקיצה של גרף הפונקציה, נבנית לפי שלבי הפתרון',G('d-p',PT.y+PT.a+PT.b+M32+tang(-1,32)+tang(3,0)+dot(3,0)+dot(-1,32))+G('d-l',ends.l)+G('d-r',ends.r)
+        +G('d-1',seg(-3.3,-1))+G('d-2',seg(-1,3))+G('d-3',seg(3,5.0))
+        +G('d-t',txt(X(-1)-62,Y(32)-10,'מקסימום',UP,'end')+txt(X(3),Y(0)+38,'מינימום',DOWN))))
+     +CALC(ROW('הפונקציה',K(FF),'gen'),
+       ROW('הנקודות',K(r`(-3,0),\ (-1,32),\ (0,27),\ (3,0)`),'res','d1'),
+       ROW('האיבר המוביל',S('d-s1')),
+       ROW('קצה שמאלי',K(r`x\to-\infty\ \Rightarrow\ f(x)\to-\infty`),'res','d2'),
+       ROW('קצה ימני',K(r`x\to+\infty\ \Rightarrow\ f(x)\to+\infty`),'res','d3'),
+       ROW('עולה',K(r`-\infty\ \nearrow\ (-3,0)\ \nearrow\ (-1,32)`),'res','d4'),
+       ROW('יורדת',K(r`(-1,32)\ \searrow\ (0,27)\ \searrow\ (3,0)`),'res','d5'),
+       ROW('עולה',K(r`(3,0)\ \nearrow\ +\infty`),'res','d6')),
+    steps:[
+     {intro:true,text:OV(r`נקודות החיתוך, המקסימום, המינימום וטבלת העלייה והירידה. חסר רק מה קורה רחוק מאוד, בשני הקצוות.`,
+       [r`מסמנים את כל הנקודות שמצאנו.`,r`לפי האיבר המוביל קובעים את הקצוות.`,r`מחברים את הנקודות לפי טבלת העלייה והירידה.`])},
+     {row:'d1',show:['d-p'],calc:[],text:W(r`מסמנים את ארבע הנקודות מהסעיפים הקודמים.`,r`הסקיצה חייבת לעבור בכל הנקודות שחישבנו. בקיצון מסמנים גם משיק אופקי.`,r`לקבל שלד שעליו בונים את הגרף.`)},
+     {src:'.t1',from:'x^{3}',slot:'d-s1',tex:'x^{3}',calc:[r`x^{3}`],text:W(r`בוחרים את האיבר עם החזקה הגבוהה ביותר, \(x^{3}\).`,r`כש־\(x\) ענק, \(x^{3}\) גדול בהרבה משאר האיברים, והוא קובע לאן הפונקציה הולכת.`,r`לבדוק את הקצוות לפי איבר אחד במקום ארבעה.`)},
+     {row:'d2',show:['d-l'],calc:[r`(-100)^{3}=-1{,}000{,}000`],text:W(r`בודקים את הקצה השמאלי.`,r`מספר שלילי בחזקה 3 נשאר שלילי, והוא הולך וקטן בלי גבול.`,r`לדעת מאיפה הגרף מתחיל: מלמטה.`)},
+     {row:'d3',show:['d-r'],calc:[r`100^{3}=1{,}000{,}000`],text:W(r`בודקים את הקצה הימני.`,r`מספר חיובי בחזקה 3 נשאר חיובי, והוא גדל בלי גבול.`,r`לדעת לאן הגרף ממשיך: למעלה.`)},
+     {row:'d4',show:['d-1'],calc:[],text:W(r`משרטטים את העלייה הראשונה, עד המקסימום.`,r`לפי הטבלה הפונקציה עולה בתחום \(x<-1\). בדרך היא חוצה את ציר ה־\(x\) ב־\((-3,0)\).`,r`לחבר את הקצה השמאלי אל המקסימום.`)},
+     {row:'d5',show:['d-2'],calc:[],text:W(r`משרטטים את הירידה, מהמקסימום אל המינימום.`,r`לפי הטבלה הפונקציה יורדת בתחום \(-1<x<3\). בדרך היא חוצה את ציר ה־\(y\) ב־\((0,27)\).`,r`לחבר את המקסימום אל המינימום.`)},
+     {row:'d6',show:['d-3'],calc:[r`f(x)=(x-3)^{2}(x+3)`],text:W(r`ב־\((3,0)\) נוגעים בציר, ועולים שוב.`,r`הגורם \((x-3)^{2}\) לא יכול להיות שלילי, ולכן הסימן לא מתחלף: הגרף נוגע בציר ולא חוצה אותו.`,r`לסיים את הסקיצה עד הקצה הימני.`)},
+     {check:true,show:['d-t'],calc:[],text:W(r`בודקים את הסקיצה מול כל מה שמצאנו.`,r`הסקיצה מסכמת את כל החקירה: שתי נקודות על ציר ה־\(x\), אחת על ציר ה־\(y\), עלייה, ירידה, עלייה.`,r`לוודא שהסקיצה והטבלה מספרות אותו סיפור.`)}],
+    fin:[['קצה שמאלי',r`x\to-\infty:\ f(x)\to-\infty`],['קצה ימני',r`x\to+\infty:\ f(x)\to+\infty`],['T','הסקיצה: הגרף שבלוח.']]});
+
+  /* ---------- question and summary ---------- */
+  const qs={dot:'השאלה',html:()=>`<div class="wide"><h2><span class="ul">תרגיל 1: חקירת פולינום</span></h2><div class="card qt new"><div>חקרו את הפונקציה:</div><div class="big">${K(F)}</div>${ASK.map((a,i)=>`<p><b>${L[i]}.</b> ${T(a)}</p>`).join('')}</div>
+     <div class="lead" style="font-size:18px;color:var(--muted)">עבודה 1 בסגנון המבחן, שאלה 2 (20 נקודות). כל סעיף נפתר בשקף נפרד. <a href="exam-style-practice-1.html#q2">לדף העבודה</a></div></div>`};
+  const RULES=[r`<b>חיתוך עם ציר ה־\(y\):</b> מציבים \(x=0\). <b>חיתוך עם ציר ה־\(x\):</b> פותרים \(f(x)=0\).`,r`<b>ארבעה איברים?</b> מנסים לקבץ בזוגות ולהוציא סוגר משותף.`,r`<b>\(f'(x)=0\)</b> נותן רק נקודה חשודה. קיצון יש רק אם הנגזרת מחליפה סימן.`,r`את ה־\(y\) של הנקודה מחשבים ב־\(f(x)\), <b>לא</b> בנגזרת.`,r`<b>גורם בריבוע</b>, כמו \((x-3)^{2}\): הגרף נוגע בציר ולא חוצה אותו.`,r`<b>בקצוות</b> קובע האיבר עם החזקה הגבוהה ביותר.`];
+  const SUM=[['א','תחום',r`\text{all }x`],['','ציר y',r`(0,\ 27)`],['','ציר x',r`(-3,\ 0)\ ,\ (3,\ 0)`],['ב','הנגזרת',D],['ג','מקסימום מקומי',r`(-1,\ 32)`],['','מינימום מקומי',r`(3,\ 0)`],['','עלייה',r`x<-1\ ,\ x>3`],['','ירידה',r`-1<x<3`],['ד','קצוות',r`-\infty\ \text{(left)}\,,\ +\infty\ \text{(right)}`]];
+  SUM[0][2]=null; SUM[8][2]=null;
+  const sum={dot:'סיכום',html:()=>`<div id="text"><h2><span class="ul">סיכום: חקירת פולינום</span></h2><div class="card rules new">${RULES.map((x,i)=>`<p>${i+1}. ${T(x)}</p>`).join('')}</div></div>
+     <div id="stage"><div class="card plot new">${svg(P,'סקיצה של גרף הפונקציה',G('',ends.l+ends.r+`<path d="${P.path(f,-3.3,5.0)}" fill="none" stroke="${SOU}" stroke-width="3"/>`+PT.y+PT.a+PT.b+M32,1))}</div>
+     <table class="sumt new"><tr><th>סעיף</th><th></th><th style="text-align:left">תשובה</th></tr>${SUM.map((w,i)=>`<tr><td>${w[0]}</td><td>${w[1]}</td><td>${w[2]?K(w[2]):i?`<bdi>משמאל ${T(r`\(-\infty\)`)}, מימין ${T(r`\(+\infty\)`)}</bdi>`:`<bdi>${T(r`כל \(x\)`)}</bdi>`}</td></tr>`).join('')}</table></div>`};
+  return {title:'חקירת פולינום',func:F,source:'עבודה 1 בסגנון המבחן, שאלה 2',topics:'תחום, חיתוך עם הצירים, נגזרת, קיצון וסקיצה',href:'exam-style-practice-1.html#q2',slides:[qs,A,B,Cc,Dd,sum]};
+})();
+
+/* =====================================================================
+   Exercise 2: exam-style worksheet 2, question 2 — f(x) = 2x³ − 9x² + 12x
+   One intercept only: the quadratic factor has a negative discriminant. Max (1, 5), min (2, 4), both above the x axis.
+   ===================================================================== */
+const S2=(()=>{
+  const F=r`f(x)=2x^{3}-9x^{2}+12x`, D=r`f'(x)=6x^{2}-18x+12`;
+  const FF=r`f(x)=\htmlClass{t1}{2x^{3}}\htmlClass{t2}{-9x^{2}}\htmlClass{t3}{+12x}`;
+  const f=x=>2*x**3-9*x*x+12*x, df=x=>6*x*x-18*x+12;
+  const P=plane(520,212,-1.2,3.9,-3.2,9.4),{X,Y}=P;
+  const dot=(x,y,c=INK)=>`<circle cx="${X(x)}" cy="${Y(y)}" r="4.8" fill="${c}"/>`;
+  const O0=dot(0,0)+txt(X(0)+10,Y(0)+19,'(0, 0)',INK,'start'), MX=dot(1,5)+txt(X(1),Y(5)-10,'(1, 5)'), MN=dot(2,4)+txt(X(2),Y(4)+21,'(2, 4)');
+  const tang=(x,y)=>`<path d="M${X(x)-36},${Y(y)}h72" stroke="${GIV}" stroke-width="3.2"/>`;
+  const seg=(a,b)=>`<path class="draw" pathLength="1" d="${P.path(f,a,b)}" fill="none" stroke="${SOU}" stroke-width="3" stroke-linecap="round"/>`;
+  const svg=(p,label,inner,lab='y')=>`<svg viewBox="0 0 ${p.W0} ${p.H}" role="img" aria-label="${label}">${p.axes(lab)}${inner}</svg>`;
+  const ASK=[r`מצאו את תחום ההגדרה ואת נקודות החיתוך עם הצירים.`,r`מצאו את הנגזרת ואת הנקודות החשודות לקיצון.`,r`בנו טבלת עלייה וירידה, וקבעו את סוג כל נקודת קיצון.`,r`קבעו את התנהגות הפונקציה בקצוות, וסרטטו סקיצה של הגרף.`];
+  const L=['א','ב','ג','ד'];
+  const part=(i,o)=>({dot:L[i],ask:`<div class="given"><b>נתון:</b> \\(${F}\\)${o.found?`<br><b>מצאנו:</b> ${o.found}`:''}</div><b>${L[i]}.</b> ${ASK[i]}`,gate:F,...o});
+
+  /* ---------- part א ---------- */
+  const A=part(0,{title:'סעיף א – תחום וחיתוך עם הצירים',
+    talk:r`מה משותף לכל שלושת האיברים של הפונקציה? איך זה עוזר לפתור \(f(x)=0\)?`,
+    scene:PLOT(svg(P,'מערכת צירים, נקודת החיתוך מסומנת לפי שלבי הפתרון',G('a-y',O0)+G('a-x',txt(X(0)+62,Y(0)+37,'חיתוך יחיד, עם שני הצירים',UP,'start'))
+        +calcSign('sg-y',300,40,'כל נקודה על ציר y','x = ','0',GIV,X(0),Y(5))+calcSign('sg-x',400,100,'כל נקודה על ציר x','y = ','0',SOU,X(3.2),Y(0))))
+     +CALC(ROW('הפונקציה',K(F),'gen'),
+       ROW('תחום',`<span class="tx">${T(r`אין מכנה ואין שורש: מוגדרת לכל \(x\)`)}</span>`,'res','a1'),
+       ROW('ציר y',K('f(')+S('a-s1')+K(r`)=\ `)+`<span class="res" id="a2" style="display:inline-block">${K(r`2\cdot 0^{3}-9\cdot 0^{2}+12\cdot 0=0`)}</span>`),
+       ROW('ציר x',K(r`2x^{3}-9x^{2}+12x=\ `)+S('a-s2')),
+       ROW('גורם משותף',K(r`x\,(2x^{2}-9x+12)=0`),'res','a3'),
+       ROW('מפצלים',`${K('x=0')}<span class="tx" style="margin:0 14px">או</span>${K(r`2x^{2}-9x+12=0`)}`,'res','a4'),
+       ROW('הנוסחה',K(r`\Delta=b^{2}-4ac`),'res','a5'),
+       ROW('מציבים',K(r`\Delta=(-9)^{2}-4\cdot 2\cdot 12=81-96=-15`),'res','a6'),
+       ROW('פתרון יחיד',K(r`x=0`),'res ok','a7')),
+    steps:[
+     {intro:true,text:OV(r`פולינום ממעלה 3, בלי איבר חופשי. צריך למצוא לאילו \(x\) הוא מוגדר, ואיפה הגרף שלו פוגש את הצירים.`,
+       [r`בודקים אם יש פעולה שאסור לבצע: תחום הגדרה.`,r`מציבים \(x=0\): חיתוך עם ציר ה־\(y\).`,r`פותרים \(f(x)=0\): מוציאים \(x\) כגורם משותף, ובודקים את המשוואה הריבועית שנשארת.`])},
+     {row:'a1',calc:[],text:W(r`בודקים את תחום ההגדרה.`,r`יש בפונקציה רק חזקות טבעיות, כפל, חיבור וחיסור, ואלה פעולות שמותרות בכל מספר.`,r`לדעת אם יש ערכי \(x\) שצריך להוציא לפני שמתחילים.`)},
+     {sign:'sg-y',slot:'a-s1',tex:'0',calc:['x=0'],text:W(r`מציבים \(x=0\) בפונקציה.`,r`כל הנקודות על ציר ה־\(y\) נמצאות ב־\(x=0\).`,r`למצוא את נקודת החיתוך עם ציר ה־\(y\).`)},
+     {row:'a2',show:['a-y'],calc:['f(0)=0',r`(0,\ 0)`],text:W(r`מחשבים את \(f(0)\) ומסמנים את הנקודה.`,r`אין איבר חופשי, ובכל איבר יש \(x\). לכן כולם מתאפסים, והגרף עובר בראשית הצירים.`,r`לקבל את ה־\(y\) של נקודת החיתוך.`)},
+     {sign:'sg-x',slot:'a-s2',tex:'0',calc:['f(x)=0'],text:W(r`משווים את הפונקציה ל־0.`,r`בכל נקודה על ציר ה־\(x\) מתקיים \(y=0\), כלומר \(f(x)=0\).`,r`לקבל משוואה שהפתרונות שלה הם נקודות החיתוך עם ציר ה־\(x\).`)},
+     {row:'a3',calc:[r`x(2x^{2}-9x+12)=0`],text:W(r`מוציאים \(x\) כגורם משותף.`,r`\(x\) מופיע בכל שלושת האיברים. לא מחלקים ב־\(x\), כי אז מאבדים את הפתרון \(x=0\).`,r`להפוך משוואה ממעלה 3 למכפלה ששווה ל־0.`)},
+     {row:'a4',calc:[r`x=0`,r`2x^{2}-9x+12=0`],text:W(r`משווים כל גורם ל־0.`,r`מכפלה שווה ל־0 רק כשאחד הגורמים שלה שווה ל־0.`,r`לקבל פתרון אחד מיד, ולהישאר עם משוואה ריבועית.`)},
+     {row:['a5','a6'],calc:[r`a=2,\quad b=-9,\quad c=12`,r`\Delta=b^{2}-4ac`,r`\Delta=81-96=-15`],text:W(r`מחשבים את הדיסקרימיננטה של המשוואה הריבועית.`,r`הסימן של \(\Delta\) אומר כמה פתרונות יש: חיובי – שניים, אפס – אחד, שלילי – אין.`,r`לבדוק אם יש עוד נקודות חיתוך, בלי לפתור עד הסוף.`)},
+     {row:'a7',calc:[r`\Delta<0`,r`x=0`],text:W(r`נשאר פתרון יחיד: \(x=0\).`,r`\(\Delta\) שלילי, ולכן אין מספר שמאפס את הסוגריים.`,r`לקבוע כמה נקודות חיתוך יש עם ציר ה־\(x\).`)},
+     {check:true,show:['a-x'],calc:[r`f(0)=0`,r`(0,\ 0)`],text:W(r`בודקים שהתוצאות מתאימות זו לזו.`,r`הראשית נמצאת על שני הצירים, ולכן היא חייבת להופיע גם בחיתוך עם ציר ה־\(y\) וגם בחיתוך עם ציר ה־\(x\).`,r`לוודא שמצאנו את כל נקודות החיתוך: נקודה אחת בלבד.`)}],
+    fin:[['T',r`הפונקציה מוגדרת לכל \(x\).`],['ציר y',r`(0,\ 0)`],['ציר x',r`(0,\ 0)`]]});
+
+  /* ---------- part ב ---------- */
+  const B=part(1,{title:'סעיף ב – הנגזרת והנקודות החשודות',
+    talk:r`איך גוזרים איבר שיש לו מקדם, כמו \(2x^{3}\)? ומה עושים עם הנגזרת כדי למצוא נקודות חשודות?`,
+    scene:PLOT(svg(P,'מערכת צירים, משיקים אופקיים בנקודות החשודות',G('',O0,1)+G('b-p',tang(1,5)+tang(2,4)+MX+MN)))
+     +CALC(ROW('הכלל',K(r`(a\cdot x^{n})'=a\cdot n\cdot x^{n-1}`),'gen'),
+       ROW('הפונקציה',K(FF)),
+       ROW('הנגזרת',K(r`f'(x)=\ `)+S('b-s1')+S('b-s2')+S('b-s3')),
+       ROW('משווים ל־0',K(r`6x^{2}-18x+12=0`),'res','b1'),
+       ROW('גורם משותף',K(r`6(x^{2}-3x+2)=0`),'res','b2'),
+       ROW('מפרקים',K(r`6(x-1)(x-2)=0`),'res','b3'),
+       ROW('פותרים',K(r`x=1\quad,\quad x=2`),'res','b4'),
+       ROW('מציבים ב־f',K(r`f(1)=5\quad,\quad f(2)=4`),'res ok','b5')),
+    steps:[
+     {intro:true,text:OV(r`הפונקציה \(${F}\). צריך למצוא את \(f'(x)\) ואת הנקודות שבהן אולי יש קיצון.`,
+       [r`גוזרים כל איבר בנפרד.`,r`פותרים \(f'(x)=0\): שם המשיק אופקי.`,r`מציבים בפונקציה כדי לקבל את ה־\(y\) של כל נקודה.`])},
+     {src:'.t1',from:'2x^{3}',slot:'b-s1',tex:'6x^{2}',calc:[r`(2x^{3})'=2\cdot 3x^{2}=6x^{2}`],text:W(r`גוזרים את האיבר \(2x^{3}\).`,r`לפי הכלל, מכפילים את המקדם 2 בחזקה 3, והחזקה קטנה ב־1.`,r`לבנות את הנגזרת איבר אחרי איבר.`)},
+     {src:'.t2',from:'-9x^{2}',slot:'b-s2',tex:'-18x',calc:[r`(-9x^{2})'=-9\cdot 2x=-18x`],text:W(r`גוזרים את האיבר \(-9x^{2}\).`,r`מכפילים את המקדם \(-9\) בחזקה 2, והחזקה קטנה ל־1.`,r`להוסיף לנגזרת את האיבר השני, עם הסימן שלו.`)},
+     {src:'.t3',from:'+12x',slot:'b-s3',tex:'+12',calc:[r`(12x)'=12`,D],text:W(r`גוזרים את האיבר \(12x\).`,r`הנגזרת של \(x\) היא 1, ולכן נשאר רק המקדם.`,r`לסיים את הנגזרת.`)},
+     {row:'b1',calc:[r`f'(x)=0`],text:W(r`משווים את הנגזרת ל־0.`,r`הנגזרת היא שיפוע המשיק. בנקודת קיצון של פולינום המשיק אופקי, והשיפוע הוא 0.`,r`למצוא את ערכי ה־\(x\) שבהם יכול להיות קיצון.`)},
+     {row:'b2',calc:[r`6(x^{2}-3x+2)=0`],text:W(r`מוציאים 6 כגורם משותף.`,r`שלושת המקדמים 6, 18 ו־12 מתחלקים ב־6.`,r`לקבל משוואה ריבועית עם מספרים קטנים.`)},
+     {row:'b3',calc:[r`(-1)+(-2)=-3`,r`(-1)\cdot(-2)=2`],text:W(r`מפרקים את הביטוי הריבועי לגורמים.`,r`מחפשים שני מספרים שסכומם \(-3\) ומכפלתם \(2\): אלה \(-1\) ו־\(-2\).`,r`לקבל מכפלה. היא תעזור גם בסעיף ג, לבדיקת הסימן.`)},
+     {row:'b4',calc:[r`x-1=0\ \Rightarrow\ x=1`,r`x-2=0\ \Rightarrow\ x=2`],text:W(r`משווים כל גורם ל־0.`,r`מכפלה מתאפסת כשאחד הגורמים מתאפס. המספר 6 שבהתחלה אף פעם לא 0.`,r`למצוא את שני ערכי ה־\(x\) החשודים.`)},
+     {row:'b5',calc:[r`f(1)=2-9+12=5`,r`f(2)=16-36+24=4`],text:W(r`מציבים את שני הערכים בפונקציה המקורית \(f(x)\).`,r`הנגזרת נותנת שיפוע. את הגובה \(y\) של הנקודה נותנת רק הפונקציה עצמה.`,r`לקבל נקודות שלמות, עם \(x\) ועם \(y\).`)},
+     {check:true,show:['b-p'],calc:[r`f'(1)=6-18+12=0`,r`f'(2)=24-36+12=0`],text:W(r`בודקים שהנגזרת מתאפסת, ומסמנים משיק אופקי בכל נקודה.`,r`שיפוע 0 הוא משיק אופקי. זו עדיין לא הוכחה שיש שם קיצון.`,r`לוודא ששתי הנקודות חשודות. את הסוג קובעים בסעיף ג.`)}],
+    fin:[['הנגזרת',D],['נקודות חשודות',r`(1,\ 5)\ ,\ (2,\ 4)`]]});
+
+  /* ---------- part ג ---------- */
+  const Q=plane(520,212,-1.2,3.9,-4.5,14.5),QX=Q.X,QY=Q.Y;
+  const area=(a,b,c)=>`<path d="${Q.path(df,a,b)}L${QX(b)},${QY(0)}L${QX(a)},${QY(0)}Z" fill="${c}" opacity=".16"/><path class="draw" pathLength="1" d="${Q.path(df,a,b)}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
+  const qd=(x,c)=>`<circle cx="${QX(x)}" cy="${QY(df(x))}" r="5" fill="${c}"/>`;
+  const td=(h,id,c='')=>`<td class="${c}"><span class="res" id="${id}" style="display:inline-block">${h}</span></td>`;
+  const Cc=part(2,{title:'סעיף ג – טבלת עלייה וירידה',
+    found:r`\(f'(x)=6(x-1)(x-2)\)<br>נקודות חשודות: \((1,\ 5)\) ו־\((2,\ 4)\)`,
+    talk:r`איזה מספר אפשר להציב בין 1 ל־2? ומה הסימן של הנגזרת אומר על הפונקציה?`,
+    scene:PLOT(svg(Q,'גרף הנגזרת: חיובית, שלילית, חיובית',
+        [1,2].map(x=>`<path d="M${QX(x)},0V${Q.H}" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="5 5"/><circle cx="${QX(x)}" cy="${QY(0)}" r="4.5" fill="${INK}"/>`).join('')
+        +txt(QX(1)-7,QY(0)+18,'1',INK,'end')+txt(QX(2)+8,QY(0)+18,'2',INK,'start')
+        +G('c-g1',area(-.1,1,UP)+qd(0,UP))+G('c-g2',area(1,2,DOWN)+qd(1.5,DOWN))+G('c-g3',area(2,3.1,UP)+qd(3,UP))
+        +calcSign('sg-1',222,54,'בודקים x = 0','f′(0) = 12   ','+',UP,QX(0),QY(12))+calcSign('sg-2',QX(1.5),92,'בודקים x = 1.5','f′(1.5) = −1.5   ','−',DOWN,QX(1.5),QY(-1.5))+calcSign('sg-3',318,54,'בודקים x = 3','f′(3) = 12   ','+',UP,QX(3),QY(12)),'f′(x)'))
+     +CALC(ROW('הנגזרת',K(r`f'(x)=6(x-1)(x-2)`),'gen'),
+       `<table class="sg" style="margin:7px 0"><colgroup><col style="width:56px"><col style="width:88px"><col style="width:86px"><col><col style="width:80px"><col style="width:84px"></colgroup><tr><th>${K('x')}</th>${['x<1','1','1<x<2','2','x>2'].map(x=>`<td>${K(x)}</td>`).join('')}</tr>
+        <tr><th>${K("f'(x)")}</th><td>${S('c-s1')}</td><td>${K('0')}</td><td>${S('c-s2')}</td><td>${K('0')}</td><td>${S('c-s3')}</td></tr>
+        <tr><th>${K('f(x)')}</th>${td('↗ עולה','c-a1','up')}${td('מקסימום','c-t1')}${td('↘ יורדת','c-a2','down')}${td('מינימום','c-t2')}${td('↗ עולה','c-a3','up')}</tr></table>`,
+       ROW('מקסימום',K(r`x=1:\quad +\ \to\ -\quad\Rightarrow\quad(1,\ 5)`),'res ok','c1'),
+       ROW('מינימום',K(r`x=2:\quad -\ \to\ +\quad\Rightarrow\quad(2,\ 4)`),'res ok','c2')),
+    steps:[
+     {intro:true,text:OV(r`הנגזרת מתאפסת ב־\(x=1\) וב־\(x=2\). צריך לגלות אם יש שם קיצון, ומאיזה סוג.`,
+       [r`שתי הנקודות מחלקות את הציר ל־3 תחומים.`,r`בכל תחום מציבים מספר אחד בנגזרת, ורושמים את הסימן.`,r`סימן \(+\) הוא עלייה, סימן \(-\) הוא ירידה.`,r`לפי החצים קובעים מקסימום או מינימום.`])},
+     {sign:'sg-1',slot:'c-s1',tex:'+',cls:'up',show:['c-g1'],calc:[r`f'(0)=6\cdot(-1)\cdot(-2)=12>0`],text:W(r`בתחום \(x<1\) מציבים בנגזרת \(x=0\).`,r`הנגזרת מחליפה סימן רק בנקודה שבה היא מתאפסת, ולכן מספר אחד מייצג את כל התחום.`,r`לדעת את סימן הנגזרת משמאל ל־1.`)},
+     {sign:'sg-2',slot:'c-s2',tex:'-',cls:'down',show:['c-g2'],calc:[r`f'(1.5)=6\cdot 0.5\cdot(-0.5)=-1.5<0`],text:W(r`בתחום \(1<x<2\) מציבים בנגזרת \(x=1.5\).`,r`אין מספר שלם בין 1 ל־2, ולכן בוחרים מספר עשרוני שנמצא בתוך התחום.`,r`לדעת את סימן הנגזרת בין שתי הנקודות.`)},
+     {sign:'sg-3',slot:'c-s3',tex:'+',cls:'up',show:['c-g3'],calc:[r`f'(3)=6\cdot 2\cdot 1=12>0`],text:W(r`בתחום \(x>2\) מציבים בנגזרת \(x=3\).`,r`נשאר תחום אחד שלא בדקנו, ו־3 נמצא בתוכו.`,r`לדעת את סימן הנגזרת מימין ל־2.`)},
+     {row:['c-a1','c-a2','c-a3'],calc:[r`f'(x)>0\ \Rightarrow\ f\ \nearrow`,r`f'(x)<0\ \Rightarrow\ f\ \searrow`],text:W(r`מתרגמים כל סימן לעלייה או לירידה.`,r`הנגזרת היא השיפוע: שיפוע חיובי הוא עלייה, שיפוע שלילי הוא ירידה.`,r`לעבור מהנגזרת אל הצורה של הפונקציה עצמה.`)},
+     {row:['c-t1','c1'],at:'c-t1',calc:[r`f(1)=5`,r`\max(1,\ 5)`],text:W(r`ב־\(x=1\) יש מקסימום מקומי.`,r`לפני הנקודה הפונקציה עולה ואחריה היא יורדת, ולכן הנקודה גבוהה מהסביבה שלה.`,r`לקבוע את סוג הנקודה הראשונה.`)},
+     {row:['c-t2','c2'],at:'c-t2',calc:[r`f(2)=4`,r`\min(2,\ 4)`],text:W(r`ב־\(x=2\) יש מינימום מקומי.`,r`לפני הנקודה הפונקציה יורדת ואחריה היא עולה, ולכן הנקודה נמוכה מהסביבה שלה.`,r`לקבוע את סוג הנקודה השנייה.`)},
+     {check:true,at:'c-a2',calc:[r`5>4`],text:W(r`בודקים שהטבלה הגיונית.`,r`בין המקסימום למינימום הפונקציה יורדת, ובאמת הגובה יורד מ־5 ל־4.`,r`לתפוס טעות בסימן לפני שמשרטטים.`)}],
+    fin:[['עלייה',r`x<1\ \ ,\ \ x>2`],['ירידה',r`1<x<2`],['מקסימום מקומי',r`(1,\ 5)`],['מינימום מקומי',r`(2,\ 4)`]]});
+
+  /* ---------- part ד ---------- */
+  const lx=-.21,l2=-.08,r2=2.85,rx=2.98;
+  const endArrow=(x,s,a)=>`<path d="M${X(x)},${Y(f(x))}l${-6},${s*-11}h12z" fill="${SOU}" transform="rotate(${a},${X(x)},${Y(f(x))})"/>`;
+  const line=(a,b)=>`<path d="${P.path(f,a,b)}" fill="none" stroke="${SOU}" stroke-width="3"/>`;
+  const ends={l:line(lx,l2)+endArrow(lx,1,20),r:line(r2,rx)+endArrow(rx,-1,27)};
+  const Dd=part(3,{title:'סעיף ד – קצוות וסקיצה',
+    found:r`\((0,0),\ (1,5),\ (2,4)\) וטבלת עלייה וירידה`,
+    talk:r`איזה איבר קובע מה קורה כש־\(x\) ענק? האם המקדם 2 משנה את הכיוון?`,
+    scene:PLOT(svg(P,'סקיצה של גרף הפונקציה, נבנית לפי שלבי הפתרון',G('d-p',tang(1,5)+tang(2,4)+O0+MX+MN)+G('d-l',ends.l)+G('d-r',ends.r)
+        +G('d-1',seg(l2,1))+G('d-2',seg(1,2))+G('d-3',seg(2,r2))
+        +G('d-t',txt(X(1),Y(5)-28,'מקסימום',UP)+txt(X(2),Y(4)+38,'מינימום',DOWN))))
+     +CALC(ROW('הפונקציה',K(FF),'gen'),
+       ROW('הנקודות',K(r`(0,0),\ (1,5),\ (2,4)`),'res','d1'),
+       ROW('האיבר המוביל',S('d-s1')),
+       ROW('קצה שמאלי',K(r`x\to-\infty\ \Rightarrow\ f(x)\to-\infty`),'res','d2'),
+       ROW('קצה ימני',K(r`x\to+\infty\ \Rightarrow\ f(x)\to+\infty`),'res','d3'),
+       ROW('עולה',K(r`-\infty\ \nearrow\ (0,0)\ \nearrow\ (1,5)`),'res','d4'),
+       ROW('יורדת',K(r`(1,5)\ \searrow\ (2,4)`),'res','d5'),
+       ROW('עולה',K(r`(2,4)\ \nearrow\ +\infty`),'res','d6')),
+    steps:[
+     {intro:true,text:OV(r`נקודת החיתוך, המקסימום, המינימום וטבלת העלייה והירידה. חסר רק מה קורה רחוק מאוד, בשני הקצוות.`,
+       [r`מסמנים את כל הנקודות שמצאנו.`,r`לפי האיבר המוביל קובעים את הקצוות.`,r`מחברים את הנקודות לפי טבלת העלייה והירידה.`])},
+     {row:'d1',show:['d-p'],calc:[],text:W(r`מסמנים את שלוש הנקודות מהסעיפים הקודמים.`,r`הסקיצה חייבת לעבור בכל הנקודות שחישבנו. בקיצון מסמנים גם משיק אופקי.`,r`לקבל שלד שעליו בונים את הגרף.`)},
+     {src:'.t1',from:'2x^{3}',slot:'d-s1',tex:'2x^{3}',calc:[r`2x^{3}`],text:W(r`בוחרים את האיבר עם החזקה הגבוהה ביותר, \(2x^{3}\).`,r`כש־\(x\) ענק, \(2x^{3}\) גדול בהרבה משאר האיברים, והוא קובע לאן הפונקציה הולכת.`,r`לבדוק את הקצוות לפי איבר אחד במקום שלושה.`)},
+     {row:'d2',show:['d-l'],calc:[r`2\cdot(-100)^{3}=-2{,}000{,}000`],text:W(r`בודקים את הקצה השמאלי.`,r`מספר שלילי בחזקה 3 נשאר שלילי. המקדם 2 חיובי, ולכן הוא לא משנה את הסימן.`,r`לדעת מאיפה הגרף מתחיל: מלמטה.`)},
+     {row:'d3',show:['d-r'],calc:[r`2\cdot 100^{3}=2{,}000{,}000`],text:W(r`בודקים את הקצה הימני.`,r`מספר חיובי בחזקה 3 נשאר חיובי, וכפל ב־2 משאיר אותו חיובי. הוא גדל בלי גבול.`,r`לדעת לאן הגרף ממשיך: למעלה.`)},
+     {row:'d4',show:['d-1'],calc:[],text:W(r`משרטטים את העלייה הראשונה, עד המקסימום.`,r`לפי הטבלה הפונקציה עולה בתחום \(x<1\). בדרך היא חוצה את שני הצירים בראשית.`,r`לחבר את הקצה השמאלי אל המקסימום.`)},
+     {row:'d5',show:['d-2'],calc:[],text:W(r`משרטטים את הירידה, מהמקסימום אל המינימום.`,r`לפי הטבלה הפונקציה יורדת בתחום \(1<x<2\). הירידה קטנה, מ־5 ל־4 בלבד.`,r`לחבר את המקסימום אל המינימום.`)},
+     {row:'d6',show:['d-3'],calc:[r`4>0`],text:W(r`מהמינימום \((2,4)\) עולים שוב.`,r`המינימום נמצא מעל ציר ה־\(x\), ואחריו הפונקציה רק עולה. לכן הגרף לא חוזר אל הציר.`,r`לסיים את הסקיצה עד הקצה הימני.`)},
+     {check:true,show:['d-t'],calc:[],text:W(r`בודקים את הסקיצה מול כל מה שמצאנו.`,r`בסקיצה יש חיתוך אחד בלבד עם ציר ה־\(x\), בדיוק כמו ש־\(\Delta<0\) הראה בסעיף א.`,r`לוודא שהסקיצה, הטבלה והחישוב מספרים אותו סיפור.`)}],
+    fin:[['קצה שמאלי',r`x\to-\infty:\ f(x)\to-\infty`],['קצה ימני',r`x\to+\infty:\ f(x)\to+\infty`],['T','הסקיצה: הגרף שבלוח.']]});
+
+  /* ---------- question and summary ---------- */
+  const qs={dot:'השאלה',html:()=>`<div class="wide"><h2><span class="ul">תרגיל 2: חקירת פולינום</span></h2><div class="card qt new"><div>חקרו את הפונקציה:</div><div class="big">${K(F)}</div>${ASK.map((a,i)=>`<p><b>${L[i]}.</b> ${T(a)}</p>`).join('')}</div>
+     <div class="lead" style="font-size:18px;color:var(--muted)">עבודה 2 בסגנון המבחן, שאלה 2 (20 נקודות). כל סעיף נפתר בשקף נפרד. <a href="exam-style-practice-2.html#q2">לדף העבודה</a></div></div>`};
+  const RULES=[r`<b>אין איבר חופשי?</b> הגרף עובר בראשית, ואפשר להוציא \(x\) כגורם משותף.`,r`<b>לא מחלקים ב־\(x\)</b> כשפותרים משוואה, כי מאבדים את הפתרון \(x=0\).`,r`<b>\(\Delta<0\):</b> למשוואה הריבועית אין פתרונות, ולכן אין עוד נקודות חיתוך.`,r`<b>\(f'(x)=0\)</b> נותן רק נקודה חשודה. קיצון יש רק אם הנגזרת מחליפה סימן.`,r`בתחום צר, כמו \(1<x<2\), בודקים עם מספר עשרוני.`,r`מינימום מקומי לא חייב להיות על הציר או מתחתיו. כאן הוא מעל הציר.`];
+  const SUM=[['א','תחום',null,r`כל \(x\)`],['','ציר y',r`(0,\ 0)`],['','ציר x',r`(0,\ 0)`],['ב','הנגזרת',D],['ג','מקסימום מקומי',r`(1,\ 5)`],['','מינימום מקומי',r`(2,\ 4)`],['','עלייה',r`x<1\ ,\ x>2`],['','ירידה',r`1<x<2`],['ד','קצוות',null,r`משמאל \(-\infty\), מימין \(+\infty\)`]];
+  const sum={dot:'סיכום',html:()=>`<div id="text"><h2><span class="ul">סיכום: חקירת פולינום</span></h2><div class="card rules new">${RULES.map((x,i)=>`<p>${i+1}. ${T(x)}</p>`).join('')}</div></div>
+     <div id="stage"><div class="card plot new">${svg(P,'סקיצה של גרף הפונקציה',G('',ends.l+ends.r+line(l2,r2)+O0+MX+MN,1))}</div>
+     <table class="sumt new"><tr><th>סעיף</th><th></th><th style="text-align:left">תשובה</th></tr>${SUM.map(w=>`<tr><td>${w[0]}</td><td>${w[1]}</td><td>${w[2]?K(w[2]):`<bdi>${T(w[3])}</bdi>`}</td></tr>`).join('')}</table></div>`};
+  return {title:'חקירת פולינום',func:F,source:'עבודה 2 בסגנון המבחן, שאלה 2',topics:'חיתוך יחיד, דיסקרימיננטה, קיצון וסקיצה',slides:[qs,A,B,Cc,Dd,sum]};
+})();
+
+/* =====================================================================
+   Exercise 3: exam-style worksheet 3, question 2 — f(x) = x³ + 3x² − 9x − 27 = (x + 3)²(x − 3)
+   The double root is the maximum: the graph touches the x axis from below at (−3, 0). Min (1, −32).
+   ===================================================================== */
+const S3=(()=>{
+  const F=r`f(x)=x^{3}+3x^{2}-9x-27`, D=r`f'(x)=3x^{2}+6x-9`;
+  const FF=r`f(x)=\htmlClass{t1}{x^{3}}\htmlClass{t2}{+3x^{2}}\htmlClass{t3}{-9x}\htmlClass{t4}{-27}`;
+  const f=x=>x**3+3*x*x-9*x-27, df=x=>3*x*x+6*x-9;
+  const P=plane(520,212,-5.6,4.6,-44,28),{X,Y}=P;
+  const dot=(x,y,c=INK)=>`<circle cx="${X(x)}" cy="${Y(y)}" r="4.8" fill="${c}"/>`;
+  const PY=dot(0,-27)+txt(X(0)-11,Y(-27)+11,'(0, −27)',INK,'end'), PA=dot(-3,0)+txt(X(-3),Y(0)-10,'(−3, 0)'), PB=dot(3,0)+txt(X(3)+9,Y(0)+20,'(3, 0)',INK,'start'), MN=dot(1,-32)+txt(X(1),Y(-32)+21,'(1, −32)');
+  const tang=(x,y)=>`<path d="M${X(x)-36},${Y(y)}h72" stroke="${GIV}" stroke-width="3.2"/>`;
+  const seg=(a,b)=>`<path class="draw" pathLength="1" d="${P.path(f,a,b)}" fill="none" stroke="${SOU}" stroke-width="3" stroke-linecap="round"/>`;
+  const svg=(p,label,inner,lab='y')=>`<svg viewBox="0 0 ${p.W0} ${p.H}" role="img" aria-label="${label}">${p.axes(lab)}${inner}</svg>`;
+  const ASK=[r`מצאו את תחום ההגדרה ואת נקודות החיתוך עם הצירים.`,r`מצאו את הנגזרת ואת הנקודות החשודות לקיצון.`,r`בנו טבלת עלייה וירידה, וקבעו את סוג כל נקודת קיצון.`,r`קבעו את התנהגות הפונקציה בקצוות, וסרטטו סקיצה של הגרף.`];
+  const L=['א','ב','ג','ד'];
+  const part=(i,o)=>({dot:L[i],ask:`<div class="given"><b>נתון:</b> \\(${F}\\)${o.found?`<br><b>מצאנו:</b> ${o.found}`:''}</div><b>${L[i]}.</b> ${ASK[i]}`,gate:F,...o});
+
+  /* ---------- part א ---------- */
+  const A=part(0,{title:'סעיף א – תחום וחיתוך עם הצירים',
+    talk:r`יש ארבעה איברים. אילו זוגות כדאי לקבץ? שימו לב לסימנים של שני האיברים האחרונים.`,
+    scene:PLOT(svg(P,'מערכת צירים, נקודות החיתוך מסומנות לפי שלבי הפתרון',G('a-y',PY)+G('a-x',PA+PB)
+        +calcSign('sg-y',425,30,'כל נקודה על ציר y','x = ','0',GIV,X(0),Y(11))+calcSign('sg-x',100,142,'כל נקודה על ציר x','y = ','0',SOU,X(-4.3),Y(0))))
+     +CALC(ROW('הפונקציה',K(F),'gen'),
+       ROW('תחום',`<span class="tx">${T(r`אין מכנה ואין שורש: מוגדרת לכל \(x\)`)}</span>`,'res','a1'),
+       ROW('ציר y',K('f(')+S('a-s1')+K(r`)=\ `)+`<span class="res" id="a2" style="display:inline-block">${K(r`0^{3}+3\cdot 0^{2}-9\cdot 0-27=-27`)}</span>`),
+       ROW('ציר x',K(r`x^{3}+3x^{2}-9x-27=\ `)+S('a-s2')),
+       ROW('מקבצים',K(r`x^{2}(x+3)-9(x+3)=0`),'res','a3'),
+       ROW('גורם משותף',K(r`(x+3)(x^{2}-9)=0`),'res','a4'),
+       ROW('מפרקים',K(r`(x+3)^{2}(x-3)=0`),'res','a5'),
+       ROW('פותרים',K(r`x=-3\quad,\quad x=3`),'res ok','a6')),
+    steps:[
+     {intro:true,text:OV(r`פולינום ממעלה 3 עם ארבעה איברים. צריך למצוא לאילו \(x\) הוא מוגדר, ואיפה הגרף שלו פוגש את הצירים.`,
+       [r`בודקים אם יש פעולה שאסור לבצע: תחום הגדרה.`,r`מציבים \(x=0\): חיתוך עם ציר ה־\(y\).`,r`פותרים \(f(x)=0\) בקיבוץ לזוגות: חיתוך עם ציר ה־\(x\).`])},
+     {row:'a1',calc:[],text:W(r`בודקים את תחום ההגדרה.`,r`יש בפונקציה רק חזקות טבעיות, כפל, חיבור וחיסור, ואלה פעולות שמותרות בכל מספר.`,r`לדעת אם יש ערכי \(x\) שצריך להוציא לפני שמתחילים.`)},
+     {sign:'sg-y',slot:'a-s1',tex:'0',calc:['x=0'],text:W(r`מציבים \(x=0\) בפונקציה.`,r`כל הנקודות על ציר ה־\(y\) נמצאות ב־\(x=0\).`,r`למצוא את נקודת החיתוך עם ציר ה־\(y\).`)},
+     {row:'a2',show:['a-y'],calc:['f(0)=-27',r`(0,\ -27)`],text:W(r`מחשבים את \(f(0)\) ומסמנים את הנקודה.`,r`כל איבר שיש בו \(x\) מתאפס, ונשאר רק האיבר החופשי, עם הסימן שלו: \(-27\).`,r`לקבל את ה־\(y\) של נקודת החיתוך. היא מתחת לציר ה־\(x\).`)},
+     {sign:'sg-x',slot:'a-s2',tex:'0',calc:['f(x)=0'],text:W(r`משווים את הפונקציה ל־0.`,r`בכל נקודה על ציר ה־\(x\) מתקיים \(y=0\), כלומר \(f(x)=0\).`,r`לקבל משוואה שהפתרונות שלה הם נקודות החיתוך עם ציר ה־\(x\).`)},
+     {row:'a3',calc:[r`x^{3}+3x^{2}=x^{2}(x+3)`,r`-9x-27=-9(x+3)`],text:W(r`מקבצים את האיברים בזוגות, ומוציאים גורם משותף מכל זוג.`,r`בזוג השני מוציאים \(-9\) ולא 9. כך שני הסימנים מתהפכים, ונשאר אותו סוגר \((x+3)\).`,r`לקבל אותו סוגר בשני הזוגות.`)},
+     {row:'a4',calc:[r`(x+3)(x^{2}-9)=0`],text:W(r`מוציאים את \((x+3)\) מחוץ לסוגריים.`,r`הוא מופיע בשני המחוברים, ולכן הוא גורם משותף.`,r`לקבל מכפלה ששווה ל־0.`)},
+     {row:'a5',calc:[r`a^{2}-b^{2}=(a-b)(a+b)`,r`x^{2}-9=(x-3)(x+3)`],text:W(r`מפרקים את \(x^{2}-9\) לפי נוסחת הפרש ריבועים.`,r`\(9=3^{2}\). הגורם \((x+3)\) מופיע עכשיו פעמיים, ולכן הוא בריבוע.`,r`להגיע לגורמים ממעלה ראשונה, שקל לאפס.`)},
+     {row:'a6',calc:[r`x+3=0\ \Rightarrow\ x=-3`,r`x-3=0\ \Rightarrow\ x=3`],text:W(r`משווים כל גורם ל־0.`,r`מכפלה שווה ל־0 רק כשאחד הגורמים שלה שווה ל־0.`,r`למצוא את ערכי ה־\(x\) של נקודות החיתוך.`)},
+     {check:true,show:['a-x'],calc:[r`f(-3)=-27+27+27-27=0`,r`f(3)=27+27-27-27=0`],text:W(r`בודקים בהצבה, ומסמנים את הנקודות על הציר.`,r`אם הפתרון נכון, ההצבה בפונקציה המקורית חייבת לתת 0.`,r`לוודא שלא נפלה טעות בסימנים.`)}],
+    fin:[['T',r`הפונקציה מוגדרת לכל \(x\).`],['ציר y',r`(0,\ -27)`],['ציר x',r`(-3,\ 0)\ ,\ (3,\ 0)`]]});
+
+  /* ---------- part ב ---------- */
+  const B=part(1,{title:'סעיף ב – הנגזרת והנקודות החשודות',
+    talk:r`איזו משוואה נותנת את הנקודות החשודות? האם יכול להיות שנקודה חשודה כבר מסומנת בגרף?`,
+    scene:PLOT(svg(P,'מערכת צירים, משיקים אופקיים בנקודות החשודות',G('',PY+PA+PB,1)+G('b-p',tang(-3,0)+tang(1,-32)+dot(-3,0)+MN)))
+     +CALC(ROW('הכלל',K(r`(a\cdot x^{n})'=a\cdot n\cdot x^{n-1}`),'gen'),
+       ROW('הפונקציה',K(FF)),
+       ROW('הנגזרת',K(r`f'(x)=\ `)+S('b-s1')+S('b-s2')+S('b-s3')+S('b-s4')),
+       ROW('משווים ל־0',K(r`3x^{2}+6x-9=0`),'res','b1'),
+       ROW('גורם משותף',K(r`3(x^{2}+2x-3)=0`),'res','b2'),
+       ROW('מפרקים',K(r`3(x+3)(x-1)=0`),'res','b3'),
+       ROW('פותרים',K(r`x=-3\quad,\quad x=1`),'res','b4'),
+       ROW('מציבים ב־f',K(r`f(-3)=0\quad,\quad f(1)=-32`),'res ok','b5')),
+    steps:[
+     {intro:true,text:OV(r`הפונקציה \(${F}\). צריך למצוא את \(f'(x)\) ואת הנקודות שבהן אולי יש קיצון.`,
+       [r`גוזרים כל איבר בנפרד.`,r`פותרים \(f'(x)=0\): שם המשיק אופקי.`,r`מציבים בפונקציה כדי לקבל את ה־\(y\) של כל נקודה.`])},
+     {src:'.t1',from:'x^{3}',slot:'b-s1',tex:'3x^{2}',calc:[r`(x^{3})'=3x^{2}`],text:W(r`גוזרים את האיבר \(x^{3}\).`,r`המקדם הוא 1. החזקה 3 יורדת להיות מקדם, והחזקה קטנה ב־1.`,r`לבנות את הנגזרת איבר אחרי איבר.`)},
+     {src:'.t2',from:'+3x^{2}',slot:'b-s2',tex:'+6x',calc:[r`(3x^{2})'=3\cdot 2x=6x`],text:W(r`גוזרים את האיבר \(3x^{2}\).`,r`מכפילים את המקדם 3 בחזקה 2, והחזקה קטנה ל־1.`,r`להוסיף לנגזרת את האיבר השני.`)},
+     {src:'.t3',from:'-9x',slot:'b-s3',tex:'-9',calc:[r`(-9x)'=-9`],text:W(r`גוזרים את האיבר \(-9x\).`,r`הנגזרת של \(x\) היא 1, ולכן נשאר רק המקדם, עם הסימן שלו.`,r`להוסיף לנגזרת את האיבר השלישי.`)},
+     {src:'.t4',from:'-27',slot:'b-s4',tex:'+0',calc:[r`(-27)'=0`,D],text:W(r`גוזרים את המספר \(-27\).`,r`מספר קבוע לא משתנה כש־\(x\) משתנה, ולכן הנגזרת שלו היא 0.`,r`לסיים את הנגזרת.`)},
+     {row:'b1',calc:[r`f'(x)=0`],text:W(r`משווים את הנגזרת ל־0.`,r`הנגזרת היא שיפוע המשיק. בנקודת קיצון של פולינום המשיק אופקי, והשיפוע הוא 0.`,r`למצוא את ערכי ה־\(x\) שבהם יכול להיות קיצון.`)},
+     {row:'b2',calc:[r`3(x^{2}+2x-3)=0`],text:W(r`מוציאים 3 כגורם משותף.`,r`שלושת המקדמים 3, 6 ו־9 מתחלקים ב־3.`,r`לקבל משוואה ריבועית עם מספרים קטנים.`)},
+     {row:'b3',calc:[r`3+(-1)=2`,r`3\cdot(-1)=-3`],text:W(r`מפרקים את הביטוי הריבועי לגורמים.`,r`מחפשים שני מספרים שסכומם \(2\) ומכפלתם \(-3\): אלה \(3\) ו־\(-1\).`,r`לקבל מכפלה. היא תעזור גם בסעיף ג, לבדיקת הסימן.`)},
+     {row:'b4',calc:[r`x+3=0\ \Rightarrow\ x=-3`,r`x-1=0\ \Rightarrow\ x=1`],text:W(r`משווים כל גורם ל־0.`,r`מכפלה מתאפסת כשאחד הגורמים מתאפס. המספר 3 שבהתחלה אף פעם לא 0.`,r`למצוא את שני ערכי ה־\(x\) החשודים.`)},
+     {row:'b5',calc:[r`f(-3)=-27+27+27-27=0`,r`f(1)=1+3-9-27=-32`],text:W(r`מציבים את שני הערכים בפונקציה המקורית \(f(x)\).`,r`הנגזרת נותנת שיפוע. את הגובה \(y\) של הנקודה נותנת רק הפונקציה עצמה.`,r`לקבל נקודות שלמות, עם \(x\) ועם \(y\).`)},
+     {check:true,show:['b-p'],calc:[r`f'(-3)=27-18-9=0`,r`f'(1)=3+6-9=0`],text:W(r`בודקים שהנגזרת מתאפסת, ומסמנים משיק אופקי בכל נקודה.`,r`שימו לב: \((-3,0)\) היא גם נקודת חיתוך עם ציר ה־\(x\), ולכן המשיק שלה הוא הציר עצמו.`,r`לוודא ששתי הנקודות חשודות. את הסוג קובעים בסעיף ג.`)}],
+    fin:[['הנגזרת',D],['נקודות חשודות',r`(-3,\ 0)\ ,\ (1,\ -32)`]]});
+
+  /* ---------- part ג ---------- */
+  const Q=plane(520,212,-5.6,4.6,-20,33),QX=Q.X,QY=Q.Y;
+  const area=(a,b,c)=>`<path d="${Q.path(df,a,b)}L${QX(b)},${QY(0)}L${QX(a)},${QY(0)}Z" fill="${c}" opacity=".16"/><path class="draw" pathLength="1" d="${Q.path(df,a,b)}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
+  const qd=(x,c)=>`<circle cx="${QX(x)}" cy="${QY(df(x))}" r="5" fill="${c}"/>`;
+  const e1=-1-Math.sqrt(14.5),e2=-1+Math.sqrt(14.5);
+  const td=(h,id,c='')=>`<td class="${c}"><span class="res" id="${id}" style="display:inline-block">${h}</span></td>`;
+  const Cc=part(2,{title:'סעיף ג – טבלת עלייה וירידה',
+    found:r`\(f'(x)=3(x+3)(x-1)\)<br>נקודות חשודות: \((-3,\ 0)\) ו־\((1,\ -32)\)`,
+    talk:r`איזה מספר הכי קל להציב בכל תחום? והאם נקודה שנמצאת על ציר ה־\(x\) יכולה להיות מקסימום?`,
+    scene:PLOT(svg(Q,'גרף הנגזרת: חיובית, שלילית, חיובית',
+        [-3,1].map(x=>`<path d="M${QX(x)},0V${Q.H}" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="5 5"/><circle cx="${QX(x)}" cy="${QY(0)}" r="4.5" fill="${INK}"/>`).join('')
+        +txt(QX(-3)-7,QY(0)+18,'−3',INK,'end')+txt(QX(1)+8,QY(0)+18,'1',INK,'start')
+        +G('c-g1',area(e1,-3,UP)+qd(-4,UP))+G('c-g2',area(-3,1,DOWN)+qd(0,DOWN))+G('c-g3',area(1,e2,UP)+qd(2,UP))
+        +calcSign('sg-1',192,30,'בודקים x = −4','f′(−4) = 15   ','+',UP,QX(-4),QY(15))+calcSign('sg-2',432,180,'בודקים x = 0','f′(0) = −9   ','−',DOWN,QX(0),QY(-9))+calcSign('sg-3',436,26,'בודקים x = 2','f′(2) = 15   ','+',UP,QX(2),QY(15)),'f′(x)'))
+     +CALC(ROW('הנגזרת',K(r`f'(x)=3(x+3)(x-1)`),'gen'),
+       `<table class="sg" style="margin:7px 0"><colgroup><col style="width:56px"><col style="width:88px"><col style="width:86px"><col><col style="width:80px"><col style="width:84px"></colgroup><tr><th>${K('x')}</th>${['x<-3','-3','-3<x<1','1','x>1'].map(x=>`<td>${K(x)}</td>`).join('')}</tr>
+        <tr><th>${K("f'(x)")}</th><td>${S('c-s1')}</td><td>${K('0')}</td><td>${S('c-s2')}</td><td>${K('0')}</td><td>${S('c-s3')}</td></tr>
+        <tr><th>${K('f(x)')}</th>${td('↗ עולה','c-a1','up')}${td('מקסימום','c-t1')}${td('↘ יורדת','c-a2','down')}${td('מינימום','c-t2')}${td('↗ עולה','c-a3','up')}</tr></table>`,
+       ROW('מקסימום',K(r`x=-3:\quad +\ \to\ -\quad\Rightarrow\quad(-3,\ 0)`),'res ok','c1'),
+       ROW('מינימום',K(r`x=1:\quad -\ \to\ +\quad\Rightarrow\quad(1,\ -32)`),'res ok','c2')),
+    steps:[
+     {intro:true,text:OV(r`הנגזרת מתאפסת ב־\(x=-3\) וב־\(x=1\). צריך לגלות אם יש שם קיצון, ומאיזה סוג.`,
+       [r`שתי הנקודות מחלקות את הציר ל־3 תחומים.`,r`בכל תחום מציבים מספר אחד בנגזרת, ורושמים את הסימן.`,r`סימן \(+\) הוא עלייה, סימן \(-\) הוא ירידה.`,r`לפי החצים קובעים מקסימום או מינימום.`])},
+     {sign:'sg-1',slot:'c-s1',tex:'+',cls:'up',show:['c-g1'],calc:[r`f'(-4)=3\cdot(-1)\cdot(-5)=15>0`],text:W(r`בתחום \(x<-3\) מציבים בנגזרת \(x=-4\).`,r`\(-4\) קטן מ־\(-3\), ולכן הוא בתחום. הסימן קבוע בכל התחום, ולכן מספר אחד מספיק.`,r`לדעת את סימן הנגזרת משמאל ל־\(-3\).`)},
+     {sign:'sg-2',slot:'c-s2',tex:'-',cls:'down',show:['c-g2'],calc:[r`f'(0)=3\cdot 3\cdot(-1)=-9<0`],text:W(r`בתחום \(-3<x<1\) מציבים בנגזרת \(x=0\).`,r`0 נמצא בתוך התחום, והוא המספר שהכי קל להציב.`,r`לדעת את סימן הנגזרת בין שתי הנקודות.`)},
+     {sign:'sg-3',slot:'c-s3',tex:'+',cls:'up',show:['c-g3'],calc:[r`f'(2)=3\cdot 5\cdot 1=15>0`],text:W(r`בתחום \(x>1\) מציבים בנגזרת \(x=2\).`,r`נשאר תחום אחד שלא בדקנו, ו־2 נמצא בתוכו.`,r`לדעת את סימן הנגזרת מימין ל־1.`)},
+     {row:['c-a1','c-a2','c-a3'],calc:[r`f'(x)>0\ \Rightarrow\ f\ \nearrow`,r`f'(x)<0\ \Rightarrow\ f\ \searrow`],text:W(r`מתרגמים כל סימן לעלייה או לירידה.`,r`הנגזרת היא השיפוע: שיפוע חיובי הוא עלייה, שיפוע שלילי הוא ירידה.`,r`לעבור מהנגזרת אל הצורה של הפונקציה עצמה.`)},
+     {row:['c-t1','c1'],at:'c-t1',calc:[r`f(-3)=0`,r`\max(-3,\ 0)`],text:W(r`ב־\(x=-3\) יש מקסימום מקומי.`,r`לפני הנקודה הפונקציה עולה ואחריה היא יורדת. הגובה 0 לא מפריע: הסביבה שלה נמוכה יותר.`,r`לקבוע את סוג הנקודה הראשונה.`)},
+     {row:['c-t2','c2'],at:'c-t2',calc:[r`f(1)=-32`,r`\min(1,\ -32)`],text:W(r`ב־\(x=1\) יש מינימום מקומי.`,r`לפני הנקודה הפונקציה יורדת ואחריה היא עולה, ולכן הנקודה נמוכה מהסביבה שלה.`,r`לקבוע את סוג הנקודה השנייה.`)},
+     {check:true,at:'c-a2',calc:[r`0>-27>-32`],text:W(r`בודקים שהטבלה הגיונית.`,r`בין המקסימום למינימום הפונקציה יורדת, ובאמת הגובה יורד מ־0, דרך \(-27\), עד \(-32\).`,r`לתפוס טעות בסימן לפני שמשרטטים.`)}],
+    fin:[['עלייה',r`x<-3\ \ ,\ \ x>1`],['ירידה',r`-3<x<1`],['מקסימום מקומי',r`(-3,\ 0)`],['מינימום מקומי',r`(1,\ -32)`]]});
+
+  /* ---------- part ד ---------- */
+  const lx=-5.25,l2=-4.95,r2=3.32,rx=3.58;
+  const endArrow=(x,s,a)=>`<path d="M${X(x)},${Y(f(x))}l${-6},${s*-11}h12z" fill="${SOU}" transform="rotate(${a},${X(x)},${Y(f(x))})"/>`;
+  const line=(a,b)=>`<path d="${P.path(f,a,b)}" fill="none" stroke="${SOU}" stroke-width="3"/>`;
+  const ends={l:line(lx,l2)+endArrow(lx,1,22),r:line(r2,rx)+endArrow(rx,-1,19)};
+  const Dd=part(3,{title:'סעיף ד – קצוות וסקיצה',
+    found:r`\((-3,0),\ (0,-27),\ (1,-32),\ (3,0)\) וטבלת עלייה וירידה`,
+    talk:r`הגרף מגיע לציר ה־\(x\) בשתי נקודות. האם בשתיהן הוא חוצה את הציר?`,
+    scene:PLOT(svg(P,'סקיצה של גרף הפונקציה, נבנית לפי שלבי הפתרון',G('d-p',tang(-3,0)+tang(1,-32)+PY+PA+PB+MN)+G('d-l',ends.l)+G('d-r',ends.r)
+        +G('d-1',seg(l2,-3))+G('d-2',seg(-3,1))+G('d-3',seg(1,r2))
+        +G('d-t',txt(X(-3),Y(0)-28,'מקסימום',UP)+txt(X(1)+62,Y(-32)+21,'מינימום',DOWN))))
+     +CALC(ROW('הפונקציה',K(FF),'gen'),
+       ROW('הנקודות',K(r`(-3,0),\ (0,-27),\ (1,-32),\ (3,0)`),'res','d1'),
+       ROW('האיבר המוביל',S('d-s1')),
+       ROW('קצה שמאלי',K(r`x\to-\infty\ \Rightarrow\ f(x)\to-\infty`),'res','d2'),
+       ROW('קצה ימני',K(r`x\to+\infty\ \Rightarrow\ f(x)\to+\infty`),'res','d3'),
+       ROW('עולה',K(r`-\infty\ \nearrow\ (-3,0)`),'res','d4'),
+       ROW('יורדת',K(r`(-3,0)\ \searrow\ (0,-27)\ \searrow\ (1,-32)`),'res','d5'),
+       ROW('עולה',K(r`(1,-32)\ \nearrow\ (3,0)\ \nearrow\ +\infty`),'res','d6')),
+    steps:[
+     {intro:true,text:OV(r`נקודות החיתוך, המקסימום, המינימום וטבלת העלייה והירידה. חסר רק מה קורה רחוק מאוד, בשני הקצוות.`,
+       [r`מסמנים את כל הנקודות שמצאנו.`,r`לפי האיבר המוביל קובעים את הקצוות.`,r`מחברים את הנקודות לפי טבלת העלייה והירידה.`])},
+     {row:'d1',show:['d-p'],calc:[],text:W(r`מסמנים את ארבע הנקודות מהסעיפים הקודמים.`,r`הסקיצה חייבת לעבור בכל הנקודות שחישבנו. בקיצון מסמנים גם משיק אופקי.`,r`לקבל שלד שעליו בונים את הגרף.`)},
+     {src:'.t1',from:'x^{3}',slot:'d-s1',tex:'x^{3}',calc:[r`x^{3}`],text:W(r`בוחרים את האיבר עם החזקה הגבוהה ביותר, \(x^{3}\).`,r`כש־\(x\) ענק, \(x^{3}\) גדול בהרבה משאר האיברים, והוא קובע לאן הפונקציה הולכת.`,r`לבדוק את הקצוות לפי איבר אחד במקום ארבעה.`)},
+     {row:'d2',show:['d-l'],calc:[r`(-100)^{3}=-1{,}000{,}000`],text:W(r`בודקים את הקצה השמאלי.`,r`מספר שלילי בחזקה 3 נשאר שלילי, והוא הולך וקטן בלי גבול.`,r`לדעת מאיפה הגרף מתחיל: מלמטה.`)},
+     {row:'d3',show:['d-r'],calc:[r`100^{3}=1{,}000{,}000`],text:W(r`בודקים את הקצה הימני.`,r`מספר חיובי בחזקה 3 נשאר חיובי, והוא גדל בלי גבול.`,r`לדעת לאן הגרף ממשיך: למעלה.`)},
+     {row:'d4',show:['d-1'],calc:[],text:W(r`משרטטים את העלייה הראשונה, עד המקסימום שעל הציר.`,r`לפי הטבלה הפונקציה עולה בתחום \(x<-3\), ונעצרת בגובה 0.`,r`לחבר את הקצה השמאלי אל המקסימום.`)},
+     {row:'d5',show:['d-2'],calc:[r`f(x)=(x+3)^{2}(x-3)`],text:W(r`ב־\((-3,0)\) נוגעים בציר מלמטה, ויורדים אל המינימום.`,r`ליד \(x=-3\) הגורם \((x+3)^{2}\) לא שלילי ו־\((x-3)\) שלילי. לכן משני הצדדים הגרף מתחת לציר.`,r`לחבר את המקסימום אל המינימום, דרך \((0,-27)\).`)},
+     {row:'d6',show:['d-3'],calc:[],text:W(r`מהמינימום עולים, וחוצים את הציר ב־\((3,0)\).`,r`הגורם \((x-3)\) בחזקה 1 ומחליף סימן ב־\(x=3\), ולכן כאן הגרף עובר לצד השני של הציר.`,r`לסיים את הסקיצה עד הקצה הימני.`)},
+     {check:true,show:['d-t'],calc:[],text:W(r`בודקים את הסקיצה מול כל מה שמצאנו.`,r`יש שתי נקודות על ציר ה־\(x\): באחת הגרף נוגע ובאחת הוא חוצה. הסדר הוא עלייה, ירידה, עלייה.`,r`לוודא שהסקיצה והטבלה מספרות אותו סיפור.`)}],
+    fin:[['קצה שמאלי',r`x\to-\infty:\ f(x)\to-\infty`],['קצה ימני',r`x\to+\infty:\ f(x)\to+\infty`],['T','הסקיצה: הגרף שבלוח.']]});
+
+  /* ---------- question and summary ---------- */
+  const qs={dot:'השאלה',html:()=>`<div class="wide"><h2><span class="ul">תרגיל 3: חקירת פולינום</span></h2><div class="card qt new"><div>חקרו את הפונקציה:</div><div class="big">${K(F)}</div>${ASK.map((a,i)=>`<p><b>${L[i]}.</b> ${T(a)}</p>`).join('')}</div>
+     <div class="lead" style="font-size:18px;color:var(--muted)">עבודה 3 בסגנון המבחן, שאלה 2 (20 נקודות). כל סעיף נפתר בשקף נפרד. <a href="exam-style-practice-3.html#q2">לדף העבודה</a></div></div>`};
+  const RULES=[r`<b>מקבצים בזוגות:</b> כשהזוג השני מתחיל במינוס, מוציאים גורם שלילי. \(-9x-27=-9(x+3)\).`,r`<b>גורם בריבוע</b>, כמו \((x+3)^{2}\): הגרף נוגע בציר ולא חוצה אותו.`,r`<b>גורם בחזקה 1</b>, כמו \((x-3)\): הגרף חוצה את הציר.`,r`נקודת חיתוך עם ציר ה־\(x\) יכולה להיות גם נקודת קיצון. כאן המקסימום הוא \((-3,0)\).`,r`<b>\(f'(x)=0\)</b> נותן רק נקודה חשודה. קיצון יש רק אם הנגזרת מחליפה סימן.`,r`את ה־\(y\) של הנקודה מחשבים ב־\(f(x)\), <b>לא</b> בנגזרת.`];
+  const SUM=[['א','תחום',null,r`כל \(x\)`],['','ציר y',r`(0,\ -27)`],['','ציר x',r`(-3,\ 0)\ ,\ (3,\ 0)`],['ב','הנגזרת',D],['ג','מקסימום מקומי',r`(-3,\ 0)`],['','מינימום מקומי',r`(1,\ -32)`],['','עלייה',r`x<-3\ ,\ x>1`],['','ירידה',r`-3<x<1`],['ד','קצוות',null,r`משמאל \(-\infty\), מימין \(+\infty\)`]];
+  const sum={dot:'סיכום',html:()=>`<div id="text"><h2><span class="ul">סיכום: חקירת פולינום</span></h2><div class="card rules new">${RULES.map((x,i)=>`<p>${i+1}. ${T(x)}</p>`).join('')}</div></div>
+     <div id="stage"><div class="card plot new">${svg(P,'סקיצה של גרף הפונקציה',G('',ends.l+ends.r+line(l2,r2)+PY+PA+PB+MN,1))}</div>
+     <table class="sumt new"><tr><th>סעיף</th><th></th><th style="text-align:left">תשובה</th></tr>${SUM.map(w=>`<tr><td>${w[0]}</td><td>${w[1]}</td><td>${w[2]?K(w[2]):`<bdi>${T(w[3])}</bdi>`}</td></tr>`).join('')}</table></div>`};
+  return {title:'חקירת פולינום',func:F,source:'עבודה 3 בסגנון המבחן, שאלה 2',topics:'קיבוץ לזוגות, מקסימום על הציר וסקיצה',slides:[qs,A,B,Cc,Dd,sum]};
+})();
+
+/* =====================================================================
+   Exercise 4: exam-style worksheet 1, question 3 — f(x) = x² / (x + 2)
+   Rational function: domain x ≠ −2, quotient rule (g, h), max (−4, −8) below min (0, 0), vertical asymptote, no horizontal one.
+   ===================================================================== */
+const S4=(()=>{
+  const F=r`f(x)=\dfrac{x^{2}}{x+2}`, D=r`f'(x)=\dfrac{x(x+4)}{(x+2)^{2}}`;
+  const f=x=>x*x/(x+2), df=x=>x*(x+4)/(x+2)**2;
+  const mk=H=>plane(520,H,-9,5,-19,11), P=mk(212), PB=mk(182);
+  /* the drawing pieces, on any of the two planes */
+  const dot=(p,x,y)=>`<circle cx="${p.X(x)}" cy="${p.Y(y)}" r="4.8" fill="${INK}"/>`;
+  const O0=p=>dot(p,0,0)+txt(p.X(0)+10,p.Y(0)+20,'(0, 0)',INK,'start'), MX=p=>dot(p,-4,-8)+txt(p.X(-4),p.Y(-8)-10,'(−4, −8)');
+  const tang=(p,x,y)=>`<path d="M${p.X(x)-36},${p.Y(y)}h72" stroke="${GIV}" stroke-width="3.2"/>`;
+  const gap=(p,c='var(--muted)',w=1.4)=>`<path d="M${p.X(-2)},0V${p.H}" stroke="${c}" stroke-width="${w}" stroke-dasharray="6 5"/>`;
+  const noX=p=>gap(p)+txt(p.X(-2)-8,16,'x ≠ −2','var(--muted)','end');
+  const svg=(p,label,inner,lab='y')=>`<svg viewBox="0 0 ${p.W0} ${p.H}" role="img" aria-label="${label}">${p.axes(lab)}${inner}</svg>`;
+  const TALL=(lab,html,cls='',id='')=>ROW(lab,html,'tall '+cls,id);
+  const ASK=[r`מצאו את תחום ההגדרה ואת נקודות החיתוך עם הצירים.`,r`מצאו את הנגזרת ואת הנקודות החשודות לקיצון.`,r`בנו טבלת עלייה וירידה, וקבעו את סוג כל נקודת קיצון.`,r`מצאו את האסימפטוטות, קבעו את התנהגות הפונקציה בקצוות, וסרטטו סקיצה של הגרף.`];
+  const L=['א','ב','ג','ד'];
+  const part=(i,o)=>({dot:L[i],ask:`<div class="given"><b>נתון:</b> \\(${F}\\)${o.found?`<div style="margin-top:7px"><b>מצאנו:</b> ${o.found}</div>`:''}</div><b>${L[i]}.</b> ${ASK[i]}`,gate:F,...o});
+
+  /* ---------- part א ---------- */
+  const A=part(0,{title:'סעיף א – תחום וחיתוך עם הצירים',
+    talk:r`איזו פעולה אסורה כשיש שבר? ומתי שבר שווה ל־0?`,
+    scene:PLOT(svg(P,'מערכת צירים, הערך שמחוץ לתחום ונקודת החיתוך',G('a-d',noX(P))+G('a-y',O0(P))+G('a-x',txt(P.X(0)+10,P.Y(0)+40,'חיתוך יחיד, עם שני הצירים',UP,'start'))
+        +calcSign('sg-y',440,32,'כל נקודה על ציר y','x = ','0',GIV,P.X(0),P.Y(6))+calcSign('sg-x',110,150,'כל נקודה על ציר x','y = ','0',SOU,P.X(-6),P.Y(0))))
+     +CALC(TALL('הפונקציה',K(F),'gen'),
+       ROW('המכנה לא 0',K(r`x+2\neq 0`),'res','a1'),
+       ROW('תחום',K(r`x\neq -2`),'res','a2'),
+       TALL('ציר y',K('f(')+S('a-s1')+K(r`)=\ `)+`<span class="res" id="a3" style="display:inline-block">${K(r`\dfrac{0^{2}}{0+2}=\dfrac{0}{2}=0`)}</span>`),
+       TALL('ציר x',K(r`\dfrac{x^{2}}{x+2}=\ `)+S('a-s2')),
+       ROW('המונה שווה 0',K(r`x^{2}=0`),'res','a4'),
+       ROW('פותרים',K(r`x=0`),'res ok','a5')),
+    steps:[
+     {intro:true,text:OV(r`פונקציה רציונלית: פולינום במונה ופולינום במכנה. צריך למצוא לאילו \(x\) היא מוגדרת, ואיפה הגרף שלה פוגש את הצירים.`,
+       [r`דורשים שהמכנה לא יהיה 0: תחום הגדרה.`,r`מציבים \(x=0\): חיתוך עם ציר ה־\(y\).`,r`פותרים \(f(x)=0\), כלומר מונה שווה 0: חיתוך עם ציר ה־\(x\).`])},
+     {row:'a1',calc:[r`x+2\neq 0`],text:W(r`דורשים שהמכנה יהיה שונה מ־0.`,r`חילוק ב־0 הוא פעולה שאסור לבצע. במונה אין הגבלה.`,r`למצוא אילו ערכי \(x\) צריך להוציא מהתחום.`)},
+     {row:'a2',show:['a-d'],calc:[r`x\neq -2`],text:W(r`מעבירים אגף, ומסמנים קו מקווקו ב־\(x=-2\).`,r`המכנה \(x+2\) מתאפס רק ב־\(x=-2\). בקו הזה אין אף נקודה של הגרף.`,r`לזכור בכל ההמשך שהגרף מחולק לשני חלקים.`)},
+     {sign:'sg-y',slot:'a-s1',tex:'0',calc:['x=0'],text:W(r`מציבים \(x=0\) בפונקציה.`,r`כל הנקודות על ציר ה־\(y\) נמצאות ב־\(x=0\), והערך 0 נמצא בתחום.`,r`למצוא את נקודת החיתוך עם ציר ה־\(y\).`)},
+     {row:'a3',show:['a-y'],calc:['f(0)=0',r`(0,\ 0)`],text:W(r`מחשבים את \(f(0)\) ומסמנים את הנקודה.`,r`0 חלקי מספר שונה מ־0 הוא 0. לכן הגרף עובר בראשית הצירים.`,r`לקבל את ה־\(y\) של נקודת החיתוך.`)},
+     {sign:'sg-x',slot:'a-s2',tex:'0',calc:['f(x)=0'],text:W(r`משווים את הפונקציה ל־0.`,r`בכל נקודה על ציר ה־\(x\) מתקיים \(y=0\), כלומר \(f(x)=0\).`,r`לקבל משוואה שהפתרונות שלה הם נקודות החיתוך עם ציר ה־\(x\).`)},
+     {row:'a4',calc:[r`x^{2}=0`],text:W(r`משווים רק את המונה ל־0.`,r`שבר שווה ל־0 כשהמונה שלו 0 והמכנה שלו שונה מ־0.`,r`לעבור ממשוואה עם שבר למשוואה פשוטה.`)},
+     {row:'a5',calc:[r`x=0`,r`0\neq -2`],text:W(r`פותרים, ובודקים שהפתרון נמצא בתחום.`,r`פתרון שמאפס גם את המכנה היה נפסל. כאן \(x=0\) בתחום.`,r`לקבל את נקודת החיתוך עם ציר ה־\(x\).`)},
+     {check:true,show:['a-x'],calc:[r`(0,\ 0)`],text:W(r`בודקים שהתוצאות מתאימות זו לזו.`,r`הראשית נמצאת על שני הצירים, ולכן היא חייבת להופיע בשני החישובים.`,r`לוודא שמצאנו את כל נקודות החיתוך: נקודה אחת בלבד.`)}],
+    fin:[['תחום',r`x\neq -2`],['ציר y',r`(0,\ 0)`],['ציר x',r`(0,\ 0)`]]});
+
+  /* ---------- part ב ---------- */
+  const B=part(1,{title:'סעיף ב – הנגזרת והנקודות החשודות',found:r`\(x\neq -2\)`,
+    talk:r`הפונקציה היא מנה. באיזה כלל גוזרים אותה? ומתי הנגזרת, שגם היא שבר, שווה ל־0?`,
+    scene:PLOT(svg(PB,'מערכת צירים, משיקים אופקיים בנקודות החשודות',G('',noX(PB)+O0(PB),1)+G('b-p',tang(PB,-4,-8)+tang(PB,0,0)+dot(PB,0,0)+MX(PB))))
+     +CALC(TALL('הכלל',K(r`\left(\dfrac{g(x)}{h(x)}\right)'=\dfrac{g'(x)\,h(x)-g(x)\,h'(x)}{h^{2}(x)}`),'gen'),
+       TALL('הפונקציה',K(r`f(x)=\dfrac{\htmlClass{t1}{x^{2}}}{\htmlClass{t2}{x+2}}`)),
+       ROW('מסמנים',K(r`g(x)=\ `)+S('b-s1')+K(r`\ ,\quad h(x)=\ `)+S('b-s2')),
+       ROW('גוזרים',K(r`g'(x)=2x\ ,\quad h'(x)=1`),'res','b1'),
+       TALL('מציבים',K(r`f'(x)=\dfrac{2x(x+2)-x^{2}\cdot 1}{(x+2)^{2}}`),'res','b2'),
+       TALL('מפשטים',`<span class="res" id="b3" style="display:inline-block">${K(r`f'(x)=\dfrac{x^{2}+4x}{(x+2)^{2}}`)}</span><span class="res" id="b4" style="display:inline-block">${K(r`\ =\dfrac{x(x+4)}{(x+2)^{2}}`)}</span>`),
+       ROW('משווים ל־0',K(r`x(x+4)=0\ \Rightarrow\ x=0\ ,\ x=-4`),'res','b5'),
+       ROW('מציבים ב־f',K(r`f(-4)=-8\quad,\quad f(0)=0`),'res ok','b6')),
+    steps:[
+     {intro:true,text:OV(r`הפונקציה \(${F}\), בתחום \(x\neq -2\). צריך למצוא את \(f'(x)\) ואת הנקודות שבהן אולי יש קיצון.`,
+       [r`מסמנים את המונה ב־\(g(x)\) ואת המכנה ב־\(h(x)\), וגוזרים כל אחד.`,r`מציבים בכלל המנה ומפשטים.`,r`פותרים \(f'(x)=0\), ומציבים ב־\(f(x)\) כדי לקבל את ה־\(y\).`])},
+     {src:'.t1',from:'x^{2}',slot:'b-s1',tex:'x^{2}',calc:[r`g(x)=x^{2}`],text:W(r`מסמנים את המונה ב־\(g(x)\).`,r`בכלל המנה יש תפקיד שונה למונה ולמכנה, ולכן נותנים לכל אחד שם.`,r`להתכונן להצבה בכלל, בלי להתבלבל.`)},
+     {src:'.t2',from:'x+2',slot:'b-s2',tex:'x+2',calc:[r`h(x)=x+2`],text:W(r`מסמנים את המכנה ב־\(h(x)\).`,r`המכנה כולו הוא פונקציה אחת.`,r`להשלים את שני החלקים של המנה.`)},
+     {row:'b1',calc:[r`g'(x)=2x`,r`h'(x)=1`],text:W(r`גוזרים כל חלק בנפרד.`,r`שני החלקים הם פולינומים, וגוזרים אותם איבר אחרי איבר.`,r`להכין את כל מה שמופיע בכלל המנה.`)},
+     {row:'b2',calc:[r`g'(x)\,h(x)=2x(x+2)`,r`g(x)\,h'(x)=x^{2}\cdot 1`],text:W(r`מציבים את ארבעת החלקים בכלל המנה.`,r`הסדר חשוב, כי יש מינוס: קודם נגזרת המונה כפול המכנה.`,r`לקבל את הנגזרת של כל השבר.`)},
+     {row:'b3',calc:[r`2x(x+2)-x^{2}=2x^{2}+4x-x^{2}`,r`=x^{2}+4x`],text:W(r`פותחים סוגריים במונה ומכנסים איברים דומים.`,r`את המכנה משאירים בריבוע. לא פותחים אותו, כי כך קל לראות שהוא חיובי.`,r`לקבל מונה פשוט.`)},
+     {row:'b4',at:'b4',calc:[r`x^{2}+4x=x(x+4)`],text:W(r`מוציאים \(x\) כגורם משותף במונה.`,r`קל יותר לאפס מכפלה, וגם לקבוע את הסימן שלה בסעיף ג.`,r`להביא את הנגזרת לצורה נוחה לחקירה.`)},
+     {row:'b5',calc:[r`x=0`,r`x+4=0\ \Rightarrow\ x=-4`],text:W(r`משווים את מונה הנגזרת ל־0.`,r`שבר שווה ל־0 כשהמונה שלו 0. שני הפתרונות נמצאים בתחום \(x\neq -2\).`,r`למצוא איפה המשיק אופקי ויכול להיות קיצון.`)},
+     {row:'b6',calc:[r`f(-4)=\dfrac{(-4)^{2}}{-4+2}=\dfrac{16}{-2}=-8`,r`f(0)=0`],text:W(r`מציבים את שני הערכים בפונקציה המקורית \(f(x)\).`,r`הנגזרת נותנת שיפוע. את הגובה \(y\) של הנקודה נותנת רק הפונקציה עצמה.`,r`לקבל נקודות שלמות, עם \(x\) ועם \(y\).`)},
+     {check:true,show:['b-p'],calc:[r`f'(-4)=\dfrac{-4\cdot 0}{(-2)^{2}}=0`,r`f'(0)=\dfrac{0\cdot 4}{2^{2}}=0`],text:W(r`בודקים שהנגזרת מתאפסת, ומסמנים משיק אופקי בכל נקודה.`,r`שיפוע 0 הוא משיק אופקי. זו עדיין לא הוכחה שיש שם קיצון.`,r`לוודא ששתי הנקודות חשודות. את הסוג קובעים בסעיף ג.`)}],
+    fin:[['הנגזרת',D],['נקודות חשודות',r`(-4,\ -8)\ ,\ (0,\ 0)`]]});
+
+  /* ---------- part ג ---------- */
+  const Q=plane(520,212,-9,5,-5,1.8),QX=Q.X,QY=Q.Y;
+  const area=(a,b,c)=>`<path d="${Q.path(df,a,b)}L${QX(b)},${QY(0)}L${QX(a)},${QY(0)}Z" fill="${c}" opacity=".16"/><path class="draw" pathLength="1" d="${Q.path(df,a,b)}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
+  const qd=(x,c)=>`<circle cx="${QX(x)}" cy="${QY(df(x))}" r="5" fill="${c}"/>`;
+  const td=(h,id,c='')=>`<td class="${c}"><span class="res" id="${id}" style="display:inline-block">${h}</span></td>`, NO='<td class="undef"></td>';
+  const Cc=part(2,{title:'סעיף ג – טבלת עלייה וירידה',
+    found:r`\(f'(x)=\frac{x(x+4)}{(x+2)^{2}}\)<br>נקודות חשודות: \((-4,\ -8)\) ו־\((0,\ 0)\)`,
+    talk:r`הנגזרת לא מתאפסת ב־\(x=-2\). למה בכל זאת צריך לרשום אותו בטבלה?`,
+    scene:PLOT(svg(Q,'גרף הנגזרת: חיובית, שלילית, לא מוגדרת, שלילית, חיובית',
+        gap(Q)+[-4,0].map(x=>`<circle cx="${QX(x)}" cy="${QY(0)}" r="4.5" fill="${INK}"/>`).join('')
+        +txt(QX(-4)-5,QY(0)+19,'−4',INK,'end')+txt(QX(-2)+5,QY(0)+19,'−2','var(--muted)','start')+txt(QX(0)+8,QY(0)+19,'0',INK,'start')
+        +G('c-g1',area(-8.8,-4,UP)+qd(-5,UP))+G('c-g2',area(-4,-2.85,DOWN)+qd(-3,DOWN))+G('c-g3',area(-1.15,0,DOWN)+qd(-1,DOWN))+G('c-g4',area(0,4.7,UP)+qd(1,UP))
+        +calcSign('sg-1',95,122,'בודקים x = −5','f′(−5) = 5/9   ','+',UP,QX(-5),QY(5/9))+calcSign('sg-2',95,172,'בודקים x = −3','f′(−3) = −3   ','−',DOWN,QX(-3),QY(-3))
+        +calcSign('sg-3',432,172,'בודקים x = −1','f′(−1) = −3   ','−',DOWN,QX(-1),QY(-3))+calcSign('sg-4',440,122,'בודקים x = 1','f′(1) = 5/9   ','+',UP,QX(1),QY(5/9)),'f′(x)'))
+     +CALC(TALL('הנגזרת',K(D),'gen'),
+       `<table class="sg sm" style="margin:7px 0"><colgroup>${[46,57,57,105,38,95,57,55].map(w=>`<col style="width:${w}px">`).join('')}</colgroup><tr><th>${K('x')}</th>${['x<-4','-4','-4<x<-2','-2','-2<x<0','0','x>0'].map(x=>`<td>${K(x)}</td>`).join('')}</tr>
+        <tr><th>${K("f'(x)")}</th><td>${S('c-s1')}</td><td>${K('0')}</td><td>${S('c-s2')}</td>${NO}<td>${S('c-s3')}</td><td>${K('0')}</td><td>${S('c-s4')}</td></tr>
+        <tr><th>${K('f(x)')}</th>${td('↗ עולה','c-a1','up')}${td('מקסימום','c-t1')}${td('↘ יורדת','c-a2','down')}${NO}${td('↘ יורדת','c-a3','down')}${td('מינימום','c-t2')}${td('↗ עולה','c-a4','up')}</tr></table>`,
+       ROW('מקסימום',K(r`x=-4:\quad +\ \to\ -\quad\Rightarrow\quad(-4,\ -8)`),'res ok','c1'),
+       ROW('מינימום',K(r`x=0:\quad -\ \to\ +\quad\Rightarrow\quad(0,\ 0)`),'res ok','c2')),
+    steps:[
+     {intro:true,text:OV(r`הנגזרת מתאפסת ב־\(x=-4\) וב־\(x=0\), והפונקציה לא מוגדרת ב־\(x=-2\).`,
+       [r`רושמים בטבלה את שלושת הערכים. הם יוצרים 4 תחומים. העמודה של \(-2\) מפוספסת, כי שם אין פונקציה.`,r`בכל תחום מציבים מספר אחד בנגזרת, ורושמים את הסימן.`,r`המכנה \((x+2)^{2}\) תמיד חיובי בתחום, ולכן הסימן נקבע לפי המונה \(x(x+4)\).`,r`לפי החצים קובעים מקסימום או מינימום.`])},
+     {sign:'sg-1',slot:'c-s1',tex:'+',cls:'up',show:['c-g1'],calc:[r`f'(-5)=\dfrac{-5\cdot(-1)}{(-3)^{2}}=\dfrac{5}{9}>0`],text:W(r`בתחום \(x<-4\) מציבים בנגזרת \(x=-5\).`,r`הסימן קבוע בכל תחום, ולכן מספר אחד מייצג את כולו.`,r`לדעת את סימן הנגזרת משמאל ל־\(-4\).`)},
+     {sign:'sg-2',slot:'c-s2',tex:'-',cls:'down',show:['c-g2'],calc:[r`f'(-3)=\dfrac{-3\cdot 1}{(-1)^{2}}=-3<0`],text:W(r`בתחום \(-4<x<-2\) מציבים בנגזרת \(x=-3\).`,r`התחום נגמר ב־\(-2\), כי שם הפונקציה לא מוגדרת.`,r`לדעת את סימן הנגזרת בין \(-4\) לבין הקו המקווקו.`)},
+     {sign:'sg-3',slot:'c-s3',tex:'-',cls:'down',show:['c-g3'],calc:[r`f'(-1)=\dfrac{-1\cdot 3}{1^{2}}=-3<0`],text:W(r`בתחום \(-2<x<0\) מציבים בנגזרת \(x=-1\).`,r`הסימן יכול להתחלף גם בנקודה שבה הפונקציה לא מוגדרת, ולכן בודקים כל צד בנפרד.`,r`לדעת את סימן הנגזרת בין הקו המקווקו לבין 0.`)},
+     {sign:'sg-4',slot:'c-s4',tex:'+',cls:'up',show:['c-g4'],calc:[r`f'(1)=\dfrac{1\cdot 5}{3^{2}}=\dfrac{5}{9}>0`],text:W(r`בתחום \(x>0\) מציבים בנגזרת \(x=1\).`,r`נשאר תחום אחד שלא בדקנו, ו־1 נמצא בתוכו.`,r`לדעת את סימן הנגזרת מימין ל־0.`)},
+     {row:['c-a1','c-a2','c-a3','c-a4'],calc:[r`f'(x)>0\ \Rightarrow\ f\ \nearrow`,r`f'(x)<0\ \Rightarrow\ f\ \searrow`],text:W(r`מתרגמים כל סימן לעלייה או לירידה.`,r`הנגזרת היא השיפוע: שיפוע חיובי הוא עלייה, שיפוע שלילי הוא ירידה.`,r`לעבור מהנגזרת אל הצורה של הפונקציה עצמה.`)},
+     {row:['c-t1','c1'],at:'c-t1',calc:[r`f(-4)=-8`,r`\max(-4,\ -8)`],text:W(r`ב־\(x=-4\) יש מקסימום מקומי.`,r`לפני הנקודה הפונקציה עולה ואחריה היא יורדת, ולכן הנקודה גבוהה מהסביבה שלה.`,r`לקבוע את סוג הנקודה הראשונה.`)},
+     {row:['c-t2','c2'],at:'c-t2',calc:[r`f(0)=0`,r`\min(0,\ 0)`],text:W(r`ב־\(x=0\) יש מינימום מקומי.`,r`לפני הנקודה הפונקציה יורדת ואחריה היא עולה, ולכן הנקודה נמוכה מהסביבה שלה.`,r`לקבוע את סוג הנקודה השנייה.`)},
+     {check:true,at:'c-t1',calc:[r`-8<0`],text:W(r`בודקים: המקסימום \(-8\) נמוך מהמינימום 0. זה אפשרי?`,r`כן. הקו \(x=-2\) מפריד ביניהן, וכל נקודה היא קיצון מקומי רק בחלק שלה.`,r`לוודא שזו לא טעות, אלא תכונה של פונקציה עם נקודת אי הגדרה.`)}],
+    fin:[['עלייה',r`x<-4\ \ ,\ \ x>0`],['ירידה',r`-4<x<-2\ \ ,\ \ -2<x<0`],['מקסימום מקומי',r`(-4,\ -8)`],['מינימום מקומי',r`(0,\ 0)`]]});
+
+  /* ---------- part ד ---------- */
+  const {X,Y}=P, HNT='var(--hint)';
+  const arrow=(x,s,a)=>`<path d="M${X(x)},${Y(f(x))}l${-6},${s*-11}h12z" fill="${SOU}" transform="rotate(${a},${X(x)},${Y(f(x))})"/>`;
+  const line=(a,b)=>`<path d="${P.path(f,a,b)}" fill="none" stroke="${SOU}" stroke-width="3"/>`;
+  const seg=(a,b)=>`<path class="draw" pathLength="1" d="${P.path(f,a,b)}" fill="none" stroke="${SOU}" stroke-width="3" stroke-linecap="round"/>`;
+  const asy=gap(P,HNT,2.6)+txt(X(-2)+9,Y(-16.6),'x = −2',HNT,'start');
+  const nearL=line(-2.42,-2.33)+arrow(-2.3,1,-7), nearR=line(-1.67,-1.55)+arrow(-1.7,-1,-7), far=line(-8.55,-7.6)+arrow(-8.6,1,79)+line(3.7,4.55)+arrow(4.6,-1,79);
+  const Dd=part(3,{title:'סעיף ד – אסימפטוטות וסקיצה',
+    found:r`\(x\neq -2\), מקסימום \((-4,-8)\), מינימום \((0,0)\)`,
+    talk:r`מה קורה לשבר כשהמכנה מתקרב ל־0 והמונה לא? ומה קורה כש־\(x\) ענק: מי גדל מהר יותר, המונה או המכנה?`,
+    scene:PLOT(svg(P,'סקיצה של גרף הפונקציה, נבנית לפי שלבי הפתרון',G('',gap(P)+tang(P,-4,-8)+tang(P,0,0)+O0(P)+MX(P),1)+G('d-a',asy)+G('d-l',nearL)+G('d-r',nearR)+G('d-e',far)
+        +G('d-1',seg(-8.4,-2.35))+G('d-2',seg(-1.65,4.4))
+        +G('d-t',txt(X(-4),Y(-8)-28,'מקסימום',UP)+txt(X(0)+62,Y(0)+20,'מינימום',DOWN,'start'))
+        +calcSign('sg-a',410,150,'הוצאנו מהתחום','x = ','−2',HNT,X(-2),Y(-11))))
+     +CALC(TALL('הפונקציה',K(F),'gen'),
+       ROW('המונה',K('g(')+S('d-s1')+K(r`)=\ `)+`<span class="res" id="d1" style="display:inline-block">${K(r`(-2)^{2}=4\neq 0`)}</span>`),
+       ROW('אנכית',K(r`x=-2`),'res','d2'),
+       ROW(r`משמאל ל־\(-2\)`,K(r`x\to -2^{-}\ \Rightarrow\ f(x)\to-\infty`),'res','d3'),
+       ROW(r`מימין ל־\(-2\)`,K(r`x\to -2^{+}\ \Rightarrow\ f(x)\to+\infty`),'res','d4'),
+       ROW('אופקית',`<span class="tx">אין: מעלת המונה גדולה ממעלת המכנה</span>`,'res','d5'),
+       ROW('קצוות',K(r`x\to\pm\infty\ \Rightarrow\ f(x)\to\pm\infty`),'res','d6'),
+       ROW('ענף שמאלי',K(r`-\infty\ \nearrow\ (-4,-8)\ \searrow\ -\infty`),'res','d7'),
+       ROW('ענף ימני',K(r`+\infty\ \searrow\ (0,0)\ \nearrow\ +\infty`),'res','d8')),
+    steps:[
+     {intro:true,text:OV(r`התחום, נקודות הקיצון וטבלת העלייה והירידה. חסר מה קורה ליד \(x=-2\), ומה קורה רחוק מאוד בשני הקצוות.`,
+       [r`בודקים אם \(x=-2\) הוא אסימפטוטה אנכית, ולאן הגרף הולך מכל צד שלה.`,r`בודקים אם יש אסימפטוטה אופקית, ומה קורה בקצוות.`,r`מסרטטים כל ענף לפי הטבלה.`])},
+     {sign:'sg-a',slot:'d-s1',tex:'-2',calc:[r`g(x)=x^{2}`],text:W(r`מציבים את \(x=-2\) במונה.`,r`המכנה מתאפס שם. אם גם המונה מתאפס, ייתכן שיש חור ולא אסימפטוטה.`,r`לבדוק אם יש אסימפטוטה אנכית.`)},
+     {row:['d1','d2'],at:'d1',show:['d-a'],calc:[r`g(-2)=4`,r`x=-2`],text:W(r`המונה הוא 4, ולכן \(x=-2\) הוא אסימפטוטה אנכית.`,r`כשמחלקים מספר קרוב ל־4 במספר קרוב מאוד ל־0, התוצאה ענקית.`,r`לסמן את הקו שהגרף מתקרב אליו ולא נוגע בו.`)},
+     {row:'d3',show:['d-l'],calc:[r`f(-2.1)=\dfrac{4.41}{-0.1}=-44.1`],text:W(r`בודקים מה קורה משמאל לאסימפטוטה.`,r`משמאל ל־\(-2\) המכנה שלילי וקרוב ל־0, והמונה חיובי. לכן השבר שלילי וענק.`,r`לדעת לאן יורד הענף השמאלי.`)},
+     {row:'d4',show:['d-r'],calc:[r`f(-1.9)=\dfrac{3.61}{0.1}=36.1`],text:W(r`בודקים מה קורה מימין לאסימפטוטה.`,r`מימין ל־\(-2\) המכנה חיובי וקרוב ל־0, והמונה חיובי. לכן השבר חיובי וענק.`,r`לדעת מאיפה מגיע הענף הימני.`)},
+     {row:'d5',calc:[r`2>1`],text:W(r`משווים מעלות: אין אסימפטוטה אופקית.`,r`מעלת המונה 2 ומעלת המכנה 1. המונה גדל מהר יותר, ולכן השבר לא מתקרב למספר קבוע.`,r`לדעת אם הגרף מתיישר לגובה מסוים בקצוות.`)},
+     {row:'d6',show:['d-e'],calc:[r`f(100)=\dfrac{10{,}000}{102}\approx 98`,r`f(-100)=\dfrac{10{,}000}{-98}\approx -102`],text:W(r`בודקים את שני הקצוות.`,r`המונה תמיד חיובי. בצד ימין המכנה חיובי, ובצד שמאל המכנה שלילי, והוא קובע את הסימן.`,r`לדעת איפה הגרף מתחיל ואיפה הוא נגמר.`)},
+     {row:'d7',show:['d-1'],calc:[],text:W(r`מסרטטים את הענף השמאלי, בתחום \(x<-2\).`,r`לפי הטבלה הוא עולה עד המקסימום \((-4,-8)\), ואז יורד לאורך האסימפטוטה.`,r`לחבר את כל מה שמצאנו משמאל ל־\(-2\).`)},
+     {row:'d8',show:['d-2'],calc:[],text:W(r`מסרטטים את הענף הימני, בתחום \(x>-2\).`,r`לפי הטבלה הוא יורד מלמעלה עד המינימום \((0,0)\), נוגע בציר ה־\(x\), ואז עולה.`,r`לחבר את כל מה שמצאנו מימין ל־\(-2\).`)},
+     {check:true,show:['d-t'],calc:[r`x<-2\ \Rightarrow\ f(x)<0`,r`x>-2\ \Rightarrow\ f(x)\geq 0`],text:W(r`בודקים את הסקיצה לפי סימן הפונקציה.`,r`המונה \(x^{2}\) לא שלילי, ולכן הסימן נקבע לפי המכנה: שלילי משמאל ל־\(-2\), חיובי מימין.`,r`לוודא שהענף השמאלי כולו מתחת לציר, ושהימני לא יורד מתחתיו.`)}],
+    fin:[['אסימפטוטה אנכית',r`x=-2`],['T','אסימפטוטה אופקית: אין.'],['קצוות',r`x\to\pm\infty:\ f(x)\to\pm\infty`],['T','הסקיצה: הגרף שבלוח.']]});
+
+  /* ---------- question and summary ---------- */
+  const qs={dot:'השאלה',html:()=>`<div class="wide"><h2><span class="ul">תרגיל 4: חקירת פונקציה רציונלית</span></h2><div class="card qt new"><div>חקרו את הפונקציה:</div><div class="big">${K(F)}</div>${ASK.map((a,i)=>`<p><b>${L[i]}.</b> ${T(a)}</p>`).join('')}</div>
+     <div class="lead" style="font-size:18px;color:var(--muted)">עבודה 1 בסגנון המבחן, שאלה 3 (30 נקודות). כל סעיף נפתר בשקף נפרד. <a href="exam-style-practice-1.html#q3">לדף העבודה</a></div></div>`};
+  const RULES=[r`<b>תחום:</b> המכנה שונה מ־0. את הערך שהוצאנו רושמים גם בטבלה.`,r`<b>שבר שווה ל־0</b> כשהמונה 0 והמכנה לא. זה נכון גם לנגזרת.`,r`<b>בכלל המנה</b> לא פותחים את המכנה: הוא בריבוע, ולכן חיובי.`,r`<b>אסימפטוטה אנכית:</b> המכנה מתאפס והמונה לא. בודקים כל צד בנפרד.`,r`<b>אסימפטוטה אופקית:</b> אין, כשמעלת המונה גדולה ממעלת המכנה.`,r`מקסימום מקומי יכול להיות נמוך ממינימום מקומי, כשהם בשני ענפים שונים.`];
+  const SUM=[['א','תחום',r`x\neq -2`],['','חיתוך עם הצירים',r`(0,\ 0)`],['ב','הנגזרת',r`f'(x)=\tfrac{x(x+4)}{(x+2)^{2}}`],['ג','מקסימום מקומי',r`(-4,\ -8)`],['','מינימום מקומי',r`(0,\ 0)`],['','עלייה',r`x<-4\ ,\ x>0`],['','ירידה',r`-4<x<-2\ ,\ -2<x<0`],['ד','אסימפטוטה אנכית',r`x=-2`],['','אסימפטוטה אופקית',null,'אין'],['','קצוות',null,r`משמאל \(-\infty\), מימין \(+\infty\)`]];
+  const sum={dot:'סיכום',html:()=>`<div id="text"><h2><span class="ul">סיכום: פונקציה רציונלית</span></h2><div class="card rules new">${RULES.map((x,i)=>`<p>${i+1}. ${T(x)}</p>`).join('')}</div></div>
+     <div id="stage"><div class="card plot new">${svg(P,'סקיצה של גרף הפונקציה',G('',asy+nearL+nearR+far+line(-8.4,-2.35)+line(-1.65,4.4)+O0(P)+MX(P),1))}</div>
+     <table class="sumt new"><tr><th>סעיף</th><th></th><th style="text-align:left">תשובה</th></tr>${SUM.map(w=>`<tr><td>${w[0]}</td><td>${w[1]}</td><td>${w[2]?K(w[2]):`<bdi>${T(w[3])}</bdi>`}</td></tr>`).join('')}</table></div>`};
+  return {title:'חקירת פונקציה רציונלית',func:F,source:'עבודה 1 בסגנון המבחן, שאלה 3',topics:'תחום, כלל המנה, אסימפטוטות וסקיצה',slides:[qs,A,B,Cc,Dd,sum]};
+})();
+
+/* =====================================================================
+   Exercise 5: exam-style worksheet 2, question 3 — f(x) = (x² + 3x)/(x − 1): two x intercepts on the left branch, max (−1, 1) below min (3, 9), asymptote x = 1
+   ===================================================================== */
+const S5=(()=>{
+  const F=r`f(x)=\dfrac{x^{2}+3x}{x-1}`, D=r`f'(x)=\dfrac{(x+1)(x-3)}{(x-1)^{2}}`;
+  const f=x=>(x*x+3*x)/(x-(1)), df=x=>(x-(-1))*(x-(3))/(x-(1))**2;
+  const mk=H=>plane(520,H,1-7,1+7,-8,16.5), P=mk(212), PB=mk(182);
+  /* the drawing pieces, on any of the two planes */
+  const dot=(p,x,y)=>`<circle cx="${p.X(x)}" cy="${p.Y(y)}" r="4.8" fill="${INK}"/>`;
+  const PY=p=>dot(p,0,0)+txt(p.X(0)-7,p.Y(0)+20,'(0, 0)',INK,'end'), PX=p=>dot(p,-3,0)+txt(p.X(-3)+8,p.Y(0)+20,'(−3, 0)');
+  const MX=p=>dot(p,-1,1)+txt(p.X(-1),p.Y(1)-10,'(−1, 1)');
+  const MN=p=>dot(p,3,9)+txt(p.X(3),p.Y(9)+21,'(3, 9)');
+  const tang=(p,x,y)=>`<path d="M${p.X(x)-34},${p.Y(y)}h68" stroke="${GIV}" stroke-width="3.2"/>`;
+  const gap=(p,c='var(--muted)',w=1.4)=>`<path d="M${p.X(1)},0V${p.H}" stroke="${c}" stroke-width="${w}" stroke-dasharray="6 5"/>`;
+  const noX=p=>gap(p)+txt(p.X(1)+8,16,'x ≠ 1','var(--muted)','start');
+  const svg=(p,label,inner,lab='y')=>`<svg viewBox="0 0 ${p.W0} ${p.H}" role="img" aria-label="${label}">${p.axes(lab)}${inner}</svg>`;
+  const TALL=(lab,html,cls='',id='')=>ROW(lab,html,'tall '+cls,id);
+  const ASK=[r`מצאו את תחום ההגדרה ואת נקודות החיתוך עם הצירים.`,r`מצאו את הנגזרת ואת הנקודות החשודות לקיצון.`,r`בנו טבלת עלייה וירידה, וקבעו את סוג כל נקודת קיצון.`,r`מצאו את האסימפטוטות, קבעו את התנהגות הפונקציה בקצוות, וסרטטו סקיצה של הגרף.`];
+  const L=['א','ב','ג','ד'];
+  const part=(i,o)=>({dot:L[i],ask:`<div class="given"><b>נתון:</b> \\(${F}\\)${o.found?`<div style="margin-top:7px"><b>מצאנו:</b> ${o.found}</div>`:''}</div><b>${L[i]}.</b> ${ASK[i]}`,gate:F,...o});
+
+  /* ---------- part א ---------- */
+  const A=part(0,{title:'סעיף א – תחום וחיתוך עם הצירים',
+    talk:r`מתי שבר שווה ל־0? ואיך פותרים משוואה ריבועית שאין בה איבר חופשי?`,
+    scene:PLOT(svg(P,'מערכת צירים, הערך שמחוץ לתחום ונקודות החיתוך',G('a-d',noX(P))+G('a-y',PY(P))+G('a-x',PX(P))
+        +calcSign('sg-y',80,34,'כל נקודה על ציר y','x = ','0',GIV,P.X(0),P.Y(6))+calcSign('sg-x',420,75,'כל נקודה על ציר x','y = ','0',SOU,P.X(1+4),P.Y(0))))
+     +CALC(TALL('הפונקציה',K(F),'gen'),
+       ROW('המכנה לא 0',K(r`x-1\neq 0`),'res','a1'),
+       ROW('תחום',K(r`x\neq 1`),'res','a2'),
+       TALL('ציר y',K('f(')+S('a-s1')+K(r`)=\ `)+`<span class="res" id="a3" style="display:inline-block">${K(r`\dfrac{0^{2}+3\cdot 0}{0-1}=\dfrac{0}{-1}=0`)}</span>`),
+       TALL('ציר x',K(r`\dfrac{x^{2}+3x}{x-1}=\ `)+S('a-s2')),
+       ROW('המונה שווה 0',K(r`x^{2}+3x=0`),'res','a4'),
+       ROW('מפרקים',K(r`x(x+3)=0`),'res','a5'),
+       ROW('פותרים',K(r`x=-3\quad,\quad x=0`),'res ok','a6')),
+    steps:[
+     {intro:true,text:OV(r`פונקציה רציונלית: פולינום במונה ופולינום במכנה. צריך למצוא לאילו \(x\) היא מוגדרת, ואיפה הגרף שלה פוגש את הצירים.`,
+       [r`דורשים שהמכנה לא יהיה 0: תחום הגדרה.`,r`מציבים \(x=0\): חיתוך עם ציר ה־\(y\).`,r`פותרים \(f(x)=0\), כלומר מונה שווה 0: חיתוך עם ציר ה־\(x\).`])},
+     {row:'a1',calc:[r`x-1\neq 0`],text:W(r`דורשים שהמכנה יהיה שונה מ־0.`,r`חילוק ב־0 הוא פעולה שאסור לבצע. במונה אין הגבלה.`,r`למצוא אילו ערכי \(x\) צריך להוציא מהתחום.`)},
+     {row:'a2',show:['a-d'],calc:[r`x\neq 1`],text:W(r`מעבירים אגף, ומסמנים קו מקווקו ב־\(x=1\).`,r`המכנה \(x-1\) מתאפס רק ב־\(x=1\). בקו הזה אין אף נקודה של הגרף.`,r`לזכור בכל ההמשך שהגרף מחולק לשני חלקים.`)},
+     {sign:'sg-y',slot:'a-s1',tex:'0',calc:['x=0'],text:W(r`מציבים \(x=0\) בפונקציה.`,r`כל הנקודות על ציר ה־\(y\) נמצאות ב־\(x=0\), והערך 0 נמצא בתחום.`,r`למצוא את נקודת החיתוך עם ציר ה־\(y\).`)},
+     {row:'a3',show:['a-y'],calc:['f(0)=0',r`(0,\ 0)`],text:W(r`מחשבים את \(f(0)\) ומסמנים את הנקודה.`,r`0 חלקי מספר שונה מ־0 הוא 0. לכן הגרף עובר בראשית הצירים.`,r`לקבל את ה־\(y\) של נקודת החיתוך.`)},
+     {sign:'sg-x',slot:'a-s2',tex:'0',calc:['f(x)=0'],text:W(r`משווים את הפונקציה ל־0.`,r`בכל נקודה על ציר ה־\(x\) מתקיים \(y=0\), כלומר \(f(x)=0\).`,r`לקבל משוואה שהפתרונות שלה הם נקודות החיתוך עם ציר ה־\(x\).`)},
+     {row:'a4',calc:[r`x^{2}+3x=0`],text:W(r`משווים רק את המונה ל־0.`,r`שבר שווה ל־0 כשהמונה שלו 0 והמכנה שלו שונה מ־0.`,r`לעבור ממשוואה עם שבר למשוואה ריבועית.`)},
+     {row:'a5',calc:[r`x^{2}+3x=x(x+3)`],text:W(r`מוציאים \(x\) כגורם משותף.`,r`\(x\) מופיע בשני האיברים. לא מחלקים ב־\(x\), כי אז מאבדים את הפתרון \(x=0\).`,r`לקבל מכפלה ששווה ל־0.`)},
+     {row:'a6',calc:[r`x+3=0\ \Rightarrow\ x=-3`,r`x=0`],text:W(r`משווים כל גורם ל־0, ובודקים שהפתרונות בתחום.`,r`פתרון שמאפס גם את המכנה היה נפסל. כאן שני הפתרונות שונים מ־\(1\).`,r`לקבל את נקודות החיתוך עם ציר ה־\(x\).`)},
+     {check:true,show:['a-x'],calc:[r`(-3)^{2}+3\cdot(-3)=9-9=0`,r`0^{2}+3\cdot 0=0`],text:W(r`בודקים בהצבה, ומסמנים את הנקודות על הציר.`,r`בכל אחת מהנקודות המונה חייב להיות 0.`,r`לוודא שלא נפלה טעות בפירוק.`)}],
+    fin:[['תחום',r`x\neq 1`],['ציר y',r`(0,\ 0)`],['ציר x',r`(-3,\ 0)\ ,\ (0,\ 0)`]]});
+
+  /* ---------- part ב ---------- */
+  const B=part(1,{title:'סעיף ב – הנגזרת והנקודות החשודות',found:r`\(x\neq 1\)`,
+    talk:r`במונה יש יותר מאיבר אחד. איפה חייבים לשים סוגריים כשמציבים בכלל המנה, ולמה?`,
+    scene:PLOT(svg(PB,'מערכת צירים, משיקים אופקיים בנקודות החשודות',G('',noX(PB)+PY(PB)+PX(PB),1)+G('b-p',tang(PB,-1,1)+tang(PB,3,9)+MX(PB)+MN(PB))))
+     +CALC(TALL('הכלל',K(r`\left(\dfrac{g(x)}{h(x)}\right)'=\dfrac{g'(x)\,h(x)-g(x)\,h'(x)}{h^{2}(x)}`),'gen'),
+       TALL('הפונקציה',K(r`f(x)=\dfrac{\htmlClass{t1}{x^{2}+3x}}{\htmlClass{t2}{x-1}}`)),
+       ROW('מסמנים',K(r`g(x)=\ `)+S('b-s1')+K(r`\ ,\quad h(x)=\ `)+S('b-s2')),
+       ROW('גוזרים',K(r`g'(x)=2x+3\ ,\quad h'(x)=1`),'res','b1'),
+       TALL('מציבים',K(r`f'(x)=\dfrac{(2x+3)(x-1)-(x^{2}+3x)\cdot 1}{(x-1)^{2}}`),'res','b2'),
+       TALL('מפשטים',`<span class="res" id="b3" style="display:inline-block">${K(r`f'(x)=\dfrac{x^{2}-2x-3}{(x-1)^{2}}`)}</span><span class="res" id="b4" style="display:inline-block">${K(r`\ =\dfrac{(x+1)(x-3)}{(x-1)^{2}}`)}</span>`),
+       ROW('משווים ל־0',K(r`(x+1)(x-3)=0\ \Rightarrow\ x=-1\ ,\ x=3`),'res','b5'),
+       ROW('מציבים ב־f',K(r`f(-1)=1\quad,\quad f(3)=9`),'res ok','b6')),
+    steps:[
+     {intro:true,text:OV(r`הפונקציה \(${F}\), בתחום \(x\neq 1\). צריך למצוא את \(f'(x)\) ואת הנקודות שבהן אולי יש קיצון.`,
+       [r`מסמנים את המונה ב־\(g(x)\) ואת המכנה ב־\(h(x)\), וגוזרים כל אחד.`,r`מציבים בכלל המנה ומפשטים.`,r`פותרים \(f'(x)=0\), ומציבים ב־\(f(x)\) כדי לקבל את ה־\(y\).`])},
+     {src:'.t1',from:'x^{2}+3x',slot:'b-s1',tex:'x^{2}+3x',calc:[r`g(x)=x^{2}+3x`],text:W(r`מסמנים את המונה ב־\(g(x)\).`,r`בכלל המנה יש תפקיד שונה למונה ולמכנה, ולכן נותנים לכל אחד שם.`,r`להתכונן להצבה בכלל, בלי להתבלבל.`)},
+     {src:'.t2',from:'x-1',slot:'b-s2',tex:'x-1',calc:[r`h(x)=x-1`],text:W(r`מסמנים את המכנה ב־\(h(x)\).`,r`המכנה כולו הוא פונקציה אחת.`,r`להשלים את שני החלקים של המנה.`)},
+     {row:'b1',calc:[r`g'(x)=2x+3`,r`h'(x)=1`],text:W(r`גוזרים כל חלק בנפרד.`,r`שני החלקים הם פולינומים, וגוזרים אותם איבר אחרי איבר.`,r`להכין את כל מה שמופיע בכלל המנה.`)},
+     {row:'b2',calc:[r`g'(x)\,h(x)=(2x+3)(x-1)`,r`g(x)\,h'(x)=(x^{2}+3x)\cdot 1`],text:W(r`מציבים את ארבעת החלקים בכלל המנה, כל חלק בסוגריים.`,r`לפני \(g(x)\) יש מינוס. הסוגריים שומרים שהוא יחול על כל האיברים שלו.`,r`לקבל את הנגזרת של כל השבר בלי טעות סימן.`)},
+     {row:'b3',calc:[r`(2x+3)(x-1)=2x^{2}+x-3`,r`2x^{2}+x-3-x^{2}-3x`,r`=x^{2}-2x-3`],text:W(r`פותחים סוגריים במונה ומכנסים איברים דומים.`,r`המינוס הופך את הסימן של כל איבר בסוגריים השניים. את המכנה לא פותחים, כי בריבוע קל לראות שהוא חיובי.`,r`לקבל מונה פשוט.`)},
+     {row:'b4',at:'b4',calc:[r`x^{2}-2x-3=(x+1)(x-3)`],text:W(r`מפרקים את המונה לגורמים.`,r`מחפשים שני מספרים שסכומם \(-2\) ומכפלתם \(-3\): אלה \(1\) ו־\(-3\).`,r`להביא את הנגזרת לצורה נוחה, גם לבדיקת הסימן בסעיף ג.`)},
+     {row:'b5',calc:[r`x+1=0\ \Rightarrow\ x=-1`,r`x-3=0\ \Rightarrow\ x=3`],text:W(r`משווים את מונה הנגזרת ל־0.`,r`שבר שווה ל־0 כשהמונה שלו 0. שני הפתרונות נמצאים בתחום \(x\neq 1\).`,r`למצוא איפה המשיק אופקי ויכול להיות קיצון.`)},
+     {row:'b6',calc:[r`f(-1)=\dfrac{1-3}{-1-1}=\dfrac{-2}{-2}=1`,r`f(3)=\dfrac{9+9}{3-1}=\dfrac{18}{2}=9`],text:W(r`מציבים את שני הערכים בפונקציה המקורית \(f(x)\).`,r`הנגזרת נותנת שיפוע. את הגובה \(y\) של הנקודה נותנת רק הפונקציה עצמה.`,r`לקבל נקודות שלמות, עם \(x\) ועם \(y\).`)},
+     {check:true,show:['b-p'],calc:[r`f'(-1)=\dfrac{0\cdot(-4)}{(-2)^{2}}=0`,r`f'(3)=\dfrac{4\cdot 0}{2^{2}}=0`],text:W(r`בודקים שהנגזרת מתאפסת, ומסמנים משיק אופקי בכל נקודה.`,r`שיפוע 0 הוא משיק אופקי. זו עדיין לא הוכחה שיש שם קיצון.`,r`לוודא ששתי הנקודות חשודות. את הסוג קובעים בסעיף ג.`)}],
+    fin:[['הנגזרת',D],['נקודות חשודות',r`(-1,\ 1)\ ,\ (3,\ 9)`]]});
+
+  /* ---------- part ג ---------- */
+  const Q=plane(520,212,1-7,1+7,-5,1.8),QX=Q.X,QY=Q.Y;
+  const area=(a,b,c)=>`<path d="${Q.path(df,a,b)}L${QX(b)},${QY(0)}L${QX(a)},${QY(0)}Z" fill="${c}" opacity=".16"/><path class="draw" pathLength="1" d="${Q.path(df,a,b)}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
+  const qd=(x,c)=>`<circle cx="${QX(x)}" cy="${QY(df(x))}" r="5" fill="${c}"/>`;
+  const td=(h,id,c='')=>`<td class="${c}"><span class="res" id="${id}" style="display:inline-block">${h}</span></td>`, NO='<td class="undef"></td>';
+  const Cc=part(2,{title:'סעיף ג – טבלת עלייה וירידה',
+    found:r`\(f'(x)=\frac{(x+1)(x-3)}{(x-1)^{2}}\)<br>נקודות חשודות: \((-1,\ 1)\) ו־\((3,\ 9)\)`,
+    talk:r`אילו ערכי \(x\) צריך לרשום בטבלה, וכמה תחומים הם יוצרים?`,
+    scene:PLOT(svg(Q,'גרף הנגזרת: חיובית, שלילית, לא מוגדרת, שלילית, חיובית',
+        gap(Q)+[-1,3].map(x=>`<circle cx="${QX(x)}" cy="${QY(0)}" r="4.5" fill="${INK}"/>`).join('')
+        +txt(QX(-1)-5,QY(0)+19,'−1',INK,'end')+txt(QX(1)+5,QY(0)+19,'1','var(--muted)','start')+txt(QX(3)+8,QY(0)+19,'3',INK,'start')
+        +G('c-g1',area(1-6.8,-1,UP)+qd(-2,UP))+G('c-g2',area(-1,1-.85,DOWN)+qd(0,DOWN))+G('c-g3',area(1+.85,3,DOWN)+qd(2,DOWN))+G('c-g4',area(3,1+6.7,UP)+qd(4,UP))
+        +calcSign('sg-1',95,122,'בודקים x = −2','f′(−2) = 5/9   ','+',UP,QX(-2),QY(5/9))+calcSign('sg-2',95,172,'בודקים x = 0','f′(0) = −3   ','−',DOWN,QX(0),QY(-3))
+        +calcSign('sg-3',432,172,'בודקים x = 2','f′(2) = −3   ','−',DOWN,QX(2),QY(-3))+calcSign('sg-4',440,122,'בודקים x = 4','f′(4) = 5/9   ','+',UP,QX(4),QY(5/9)),'f′(x)'))
+     +CALC(TALL('הנגזרת',K(D),'gen'),
+       `<table class="sg sm" style="margin:7px 0"><colgroup>${[46,57,57,105,38,95,57,55].map(w=>`<col style="width:${w}px">`).join('')}</colgroup><tr><th>${K('x')}</th>${['x<-1','-1','-1<x<1','1','1<x<3','3','x>3'].map(x=>`<td>${K(x)}</td>`).join('')}</tr>
+        <tr><th>${K("f'(x)")}</th><td>${S('c-s1')}</td><td>${K('0')}</td><td>${S('c-s2')}</td>${NO}<td>${S('c-s3')}</td><td>${K('0')}</td><td>${S('c-s4')}</td></tr>
+        <tr><th>${K('f(x)')}</th>${td('↗ עולה','c-a1','up')}${td('מקסימום','c-t1')}${td('↘ יורדת','c-a2','down')}${NO}${td('↘ יורדת','c-a3','down')}${td('מינימום','c-t2')}${td('↗ עולה','c-a4','up')}</tr></table>`,
+       ROW('מקסימום',K(r`x=-1:\quad +\ \to\ -\quad\Rightarrow\quad(-1,\ 1)`),'res ok','c1'),
+       ROW('מינימום',K(r`x=3:\quad -\ \to\ +\quad\Rightarrow\quad(3,\ 9)`),'res ok','c2')),
+    steps:[
+     {intro:true,text:OV(r`הנגזרת מתאפסת ב־\(x=-1\) וב־\(x=3\), והפונקציה לא מוגדרת ב־\(x=1\).`,
+       [r`רושמים בטבלה את שלושת הערכים. הם יוצרים 4 תחומים. העמודה של \(1\) מפוספסת, כי שם אין פונקציה.`,r`בכל תחום מציבים מספר אחד בנגזרת, ורושמים את הסימן.`,r`המכנה \((x-1)^{2}\) תמיד חיובי בתחום, ולכן הסימן נקבע לפי המונה.`,r`לפי החצים קובעים מקסימום או מינימום.`])},
+     {sign:'sg-1',slot:'c-s1',tex:'+',cls:'up',show:['c-g1'],calc:[r`f'(-2)=\dfrac{(-1)\cdot(-5)}{(-3)^{2}}=\dfrac{5}{9}>0`],text:W(r`בתחום \(x<-1\) מציבים בנגזרת \(x=-2\).`,r`הסימן קבוע בכל תחום, ולכן מספר אחד מייצג את כולו.`,r`לדעת את סימן הנגזרת משמאל ל־\(-1\).`)},
+     {sign:'sg-2',slot:'c-s2',tex:'-',cls:'down',show:['c-g2'],calc:[r`f'(0)=\dfrac{1\cdot(-3)}{(-1)^{2}}=-3<0`],text:W(r`בתחום \(-1<x<1\) מציבים בנגזרת \(x=0\).`,r`התחום נגמר ב־\(1\), כי שם הפונקציה לא מוגדרת.`,r`לדעת את סימן הנגזרת בין \(-1\) לבין הקו המקווקו.`)},
+     {sign:'sg-3',slot:'c-s3',tex:'-',cls:'down',show:['c-g3'],calc:[r`f'(2)=\dfrac{3\cdot(-1)}{1^{2}}=-3<0`],text:W(r`בתחום \(1<x<3\) מציבים בנגזרת \(x=2\).`,r`הסימן יכול להתחלף גם בנקודה שבה הפונקציה לא מוגדרת, ולכן בודקים כל צד בנפרד.`,r`לדעת את סימן הנגזרת בין הקו המקווקו לבין \(3\).`)},
+     {sign:'sg-4',slot:'c-s4',tex:'+',cls:'up',show:['c-g4'],calc:[r`f'(4)=\dfrac{5\cdot 1}{3^{2}}=\dfrac{5}{9}>0`],text:W(r`בתחום \(x>3\) מציבים בנגזרת \(x=4\).`,r`נשאר תחום אחד שלא בדקנו, ו־\(4\) נמצא בתוכו.`,r`לדעת את סימן הנגזרת מימין ל־\(3\).`)},
+     {row:['c-a1','c-a2','c-a3','c-a4'],calc:[r`f'(x)>0\ \Rightarrow\ f\ \nearrow`,r`f'(x)<0\ \Rightarrow\ f\ \searrow`],text:W(r`מתרגמים כל סימן לעלייה או לירידה.`,r`הנגזרת היא השיפוע: שיפוע חיובי הוא עלייה, שיפוע שלילי הוא ירידה.`,r`לעבור מהנגזרת אל הצורה של הפונקציה עצמה.`)},
+     {row:['c-t1','c1'],at:'c-t1',calc:[r`f(-1)=1`,r`\max(-1,\ 1)`],text:W(r`ב־\(x=-1\) יש מקסימום מקומי.`,r`לפני הנקודה הפונקציה עולה ואחריה היא יורדת, ולכן הנקודה גבוהה מהסביבה שלה.`,r`לקבוע את סוג הנקודה הראשונה.`)},
+     {row:['c-t2','c2'],at:'c-t2',calc:[r`f(3)=9`,r`\min(3,\ 9)`],text:W(r`ב־\(x=3\) יש מינימום מקומי.`,r`לפני הנקודה הפונקציה יורדת ואחריה היא עולה, ולכן הנקודה נמוכה מהסביבה שלה.`,r`לקבוע את סוג הנקודה השנייה.`)},
+     {check:true,at:'c-t1',calc:[r`1<9`],text:W(r`בודקים: המקסימום 1 נמוך מהמינימום 9. זה אפשרי?`,r`כן. הקו \(x=1\) מפריד ביניהן, וכל נקודה היא קיצון מקומי רק בענף שלה.`,r`לוודא שזו לא טעות בחישוב או בטבלה.`)}],
+    fin:[['עלייה',r`x<-1\ \ ,\ \ x>3`],['ירידה',r`-1<x<1\ \ ,\ \ 1<x<3`],['מקסימום מקומי',r`(-1,\ 1)`],['מינימום מקומי',r`(3,\ 9)`]]});
+
+  /* ---------- part ד ---------- */
+  const {X,Y}=P, HNT='var(--hint)', c0=1;
+  const arrow=(x,s,a)=>`<path d="M${X(x)},${Y(f(x))}l${-6},${s*-11}h12z" fill="${SOU}" transform="rotate(${a},${X(x)},${Y(f(x))})"/>`;
+  const line=(a,b)=>`<path d="${P.path(f,a,b)}" fill="none" stroke="${SOU}" stroke-width="3"/>`;
+  const seg=(a,b)=>`<path class="draw" pathLength="1" d="${P.path(f,a,b)}" fill="none" stroke="${SOU}" stroke-width="3" stroke-linecap="round"/>`;
+  const asy=gap(P,HNT,2.6)+txt(X(c0)+9,Y(-6.3),'x = 1',HNT,'start');
+  const nearL=line(c0-.5,c0-.36)+arrow(c0-.343,1,-7), nearR=line(c0+.44,c0+.6)+arrow(c0+.417,-1,-11), far=line(c0-6.55,c0-5.6)+arrow(c0-6.6,1,78)+line(c0+5.7,c0+6.55)+arrow(c0+6.6,-1,78);
+  const Dd=part(3,{title:'סעיף ד – אסימפטוטות וסקיצה',
+    found:r`\(x\neq 1\), מקסימום \((-1,1)\), מינימום \((3,9)\)`,
+    talk:r`באיזה צד של הקו \(x=1\) נמצאות נקודות החיתוך עם ציר ה־\(x\)? מה זה אומר על הענף השני?`,
+    scene:PLOT(svg(P,'סקיצה של גרף הפונקציה, נבנית לפי שלבי הפתרון',G('',gap(P)+tang(P,-1,1)+tang(P,3,9)+PY(P)+PX(P)+MX(P)+MN(P),1)+G('d-a',asy)+G('d-l',nearL)+G('d-r',nearR)+G('d-e',far)
+        +G('d-1',seg(c0-6.4,c0-.37))+G('d-2',seg(c0+.45,c0+6.4))
+        +G('d-t',txt(X(-1),Y(1)-28,'מקסימום',UP)+txt(X(3),Y(9)+38,'מינימום',DOWN))
+        +calcSign('sg-a',420,28,'הוצאנו מהתחום','x = ','1',HNT,X(c0),Y(12.5))))
+     +CALC(TALL('הפונקציה',K(F),'gen'),
+       ROW('המונה',K('g(')+S('d-s1')+K(r`)=\ `)+`<span class="res" id="d1" style="display:inline-block">${K(r`1^{2}+3\cdot 1=4\neq 0`)}</span>`),
+       ROW('אנכית',K(r`x=1`),'res','d2'),
+       ROW(r`משמאל ל־\(1\)`,K(r`x\to 1^{-}\ \Rightarrow\ f(x)\to-\infty`),'res','d3'),
+       ROW(r`מימין ל־\(1\)`,K(r`x\to 1^{+}\ \Rightarrow\ f(x)\to+\infty`),'res','d4'),
+       ROW('אופקית',`<span class="tx">אין: מעלת המונה גדולה ממעלת המכנה</span>`,'res','d5'),
+       ROW('קצוות',K(r`x\to\pm\infty\ \Rightarrow\ f(x)\to\pm\infty`),'res','d6'),
+       ROW('ענף שמאלי',K(r`\small -\infty\nearrow(-3,0)\nearrow(-1,1)\searrow(0,0)\searrow-\infty`),'res','d7'),
+       ROW('ענף ימני',K(r`+\infty\ \searrow\ (3,9)\ \nearrow\ +\infty`),'res','d8')),
+    steps:[
+     {intro:true,text:OV(r`התחום, נקודות החיתוך, נקודות הקיצון והטבלה. חסר מה קורה ליד \(x=1\), ומה קורה רחוק מאוד בשני הקצוות.`,
+       [r`בודקים אם \(x=1\) הוא אסימפטוטה אנכית, ולאן הגרף הולך מכל צד שלה.`,r`בודקים אם יש אסימפטוטה אופקית, ומה קורה בקצוות.`,r`מסרטטים כל ענף לפי הטבלה.`])},
+     {sign:'sg-a',slot:'d-s1',tex:'1',calc:[r`g(x)=x^{2}+3x`],text:W(r`מציבים את \(x=1\) במונה.`,r`המכנה מתאפס שם. אם גם המונה מתאפס, ייתכן שיש חור ולא אסימפטוטה.`,r`לבדוק אם יש אסימפטוטה אנכית.`)},
+     {row:['d1','d2'],at:'d1',show:['d-a'],calc:[r`g(1)=4`,r`x=1`],text:W(r`המונה הוא 4, ולכן \(x=1\) הוא אסימפטוטה אנכית.`,r`כשמחלקים מספר קרוב ל־4 במספר קרוב מאוד ל־0, התוצאה ענקית.`,r`לסמן את הקו שהגרף מתקרב אליו ולא נוגע בו.`)},
+     {row:'d3',show:['d-l'],calc:[r`f(0.9)=\dfrac{3.51}{-0.1}=-35.1`],text:W(r`בודקים מה קורה משמאל לאסימפטוטה.`,r`משמאל ל־\(1\) המכנה שלילי וקרוב ל־0, והמונה חיובי. לכן השבר שלילי וענק.`,r`לדעת לאן יורד הענף השמאלי.`)},
+     {row:'d4',show:['d-r'],calc:[r`f(1.1)=\dfrac{4.51}{0.1}=45.1`],text:W(r`בודקים מה קורה מימין לאסימפטוטה.`,r`מימין ל־\(1\) המכנה חיובי וקרוב ל־0, והמונה חיובי. לכן השבר חיובי וענק.`,r`לדעת מאיפה מגיע הענף הימני.`)},
+     {row:'d5',calc:[r`2>1`],text:W(r`משווים מעלות: אין אסימפטוטה אופקית.`,r`מעלת המונה 2 ומעלת המכנה 1. המונה גדל מהר יותר, ולכן השבר לא מתקרב למספר קבוע.`,r`לדעת אם הגרף מתיישר לגובה מסוים בקצוות.`)},
+     {row:'d6',show:['d-e'],calc:[r`f(100)=\dfrac{10{,}300}{99}\approx 104`,r`f(-100)=\dfrac{9{,}700}{-101}\approx -96`],text:W(r`בודקים את שני הקצוות.`,r`כש־\(x\) ענק, \(x^{2}\) קובע את סימן המונה: חיובי בשני הצדדים. לכן הסימן נקבע לפי המכנה.`,r`לדעת איפה הגרף מתחיל ואיפה הוא נגמר.`)},
+     {row:'d7',show:['d-1'],calc:[],text:W(r`מסרטטים את הענף השמאלי, בתחום \(x<1\).`,r`לפי הטבלה הוא עולה עד המקסימום \((-1,1)\) ואז יורד. בדרך הוא חוצה את ציר ה־\(x\) פעמיים.`,r`לחבר את כל מה שמצאנו משמאל ל־\(1\).`)},
+     {row:'d8',show:['d-2'],calc:[],text:W(r`מסרטטים את הענף הימני, בתחום \(x>1\).`,r`לפי הטבלה הוא יורד מלמעלה עד המינימום \((3,9)\), ואז עולה.`,r`לחבר את כל מה שמצאנו מימין ל־\(1\).`)},
+     {check:true,show:['d-t'],calc:[r`x>1\ \Rightarrow\ f(x)\geq 9`],text:W(r`בודקים את הסקיצה מול נקודות החיתוך.`,r`הנקודה הנמוכה ביותר בענף הימני היא בגובה 9, ולכן אין בו חיתוך עם ציר ה־\(x\). שתי נקודות החיתוך בענף השמאלי.`,r`לוודא שהסקיצה מתאימה לסעיף א.`)}],
+    fin:[['אסימפטוטה אנכית',r`x=1`],['T','אסימפטוטה אופקית: אין.'],['קצוות',r`x\to\pm\infty:\ f(x)\to\pm\infty`],['T','הסקיצה: הגרף שבלוח.']]});
+
+  /* ---------- question and summary ---------- */
+  const qs={dot:'השאלה',html:()=>`<div class="wide"><h2><span class="ul">תרגיל 5: חקירת פונקציה רציונלית</span></h2><div class="card qt new"><div>חקרו את הפונקציה:</div><div class="big">${K(F)}</div>${ASK.map((a,i)=>`<p><b>${L[i]}.</b> ${T(a)}</p>`).join('')}</div>
+     <div class="lead" style="font-size:18px;color:var(--muted)">עבודה 2 בסגנון המבחן, שאלה 3 (30 נקודות). כל סעיף נפתר בשקף נפרד. <a href="exam-style-practice-2.html#q3">לדף העבודה</a></div></div>`};
+  const RULES=[r`<b>שבר שווה ל־0</b> כשהמונה 0 והמכנה לא. פותרים משוואה רק על המונה.`,r`<b>אין איבר חופשי?</b> מוציאים \(x\) כגורם משותף, ולא מחלקים ב־\(x\).`,r`<b>בכלל המנה</b> שמים את \(g(x)\) בסוגריים, כי יש לפניו מינוס.`,r`<b>בטבלה</b> רושמים גם את הערך שהוצאנו מהתחום, ובודקים כל צד בנפרד.`,r`<b>אסימפטוטה אנכית:</b> המכנה מתאפס והמונה לא. <b>אופקית:</b> אין, כשמעלת המונה גדולה יותר.`,r`כשהמינימום של ענף נמצא מעל ציר ה־\(x\), אין בענף הזה חיתוך עם הציר.`];
+  const SUM=[['א','תחום',r`x\neq 1`],['','ציר y',r`(0,\ 0)`],['','ציר x',r`(-3,\ 0)\ ,\ (0,\ 0)`],['ב','הנגזרת',r`f'(x)=\tfrac{(x+1)(x-3)}{(x-1)^{2}}`],['ג','מקסימום מקומי',r`(-1,\ 1)`],['','מינימום מקומי',r`(3,\ 9)`],['','עלייה',r`x<-1\ ,\ x>3`],['','ירידה',r`-1<x<1\ ,\ 1<x<3`],['ד','אסימפטוטה אנכית',r`x=1`],['','אסימפטוטה אופקית',null,'אין'],['','קצוות',null,r`משמאל \(-\infty\), מימין \(+\infty\)`]];
+  const sum={dot:'סיכום',html:()=>`<div id="text"><h2><span class="ul">סיכום: פונקציה רציונלית</span></h2><div class="card rules new">${RULES.map((x,i)=>`<p>${i+1}. ${T(x)}</p>`).join('')}</div></div>
+     <div id="stage"><div class="card plot new">${svg(P,'סקיצה של גרף הפונקציה',G('',asy+nearL+nearR+far+line(c0-6.4,c0-.37)+line(c0+.45,c0+6.4)+PY(P)+PX(P)+MX(P)+MN(P),1))}</div>
+     <table class="sumt new"><tr><th>סעיף</th><th></th><th style="text-align:left">תשובה</th></tr>${SUM.map(w=>`<tr><td>${w[0]}</td><td>${w[1]}</td><td>${w[2]?K(w[2]):`<bdi>${T(w[3])}</bdi>`}</td></tr>`).join('')}</table></div>`};
+  return {title:'חקירת פונקציה רציונלית',func:F,source:'עבודה 2 בסגנון המבחן, שאלה 3',topics:'גורם משותף, כלל המנה ואסימפטוטות',slides:[qs,A,B,Cc,Dd,sum]};
+})();
+
+/* =====================================================================
+   Exercise 6: exam-style worksheet 3, question 3 — f(x) = (x² + x − 2)/(x − 2): trinomial numerator, the y intercept (0, 1) is the maximum, min (4, 9), asymptote x = 2
+   ===================================================================== */
+const S6=(()=>{
+  const F=r`f(x)=\dfrac{x^{2}+x-2}{x-2}`, D=r`f'(x)=\dfrac{x(x-4)}{(x-2)^{2}}`;
+  const f=x=>(x*x+x-2)/(x-(2)), df=x=>(x-(0))*(x-(4))/(x-(2))**2;
+  const mk=H=>plane(520,H,2-7,2+7,-8,16.5), P=mk(212), PB=mk(182);
+  /* the drawing pieces, on any of the two planes */
+  const dot=(p,x,y)=>`<circle cx="${p.X(x)}" cy="${p.Y(y)}" r="4.8" fill="${INK}"/>`;
+  const PY=p=>dot(p,0,1)+txt(p.X(0)-8,p.Y(1)-9,'(0, 1)',INK,'end'), PX=p=>dot(p,-2,0)+txt(p.X(-2)+8,p.Y(0)+20,'(−2, 0)')+dot(p,1,0)+txt(p.X(1)-1,p.Y(0)+20,'(1, 0)',INK,'end');
+  const MX=p=>dot(p,0,1);   /* the maximum is the y intercept: its label is already there */
+  const MN=p=>dot(p,4,9)+txt(p.X(4),p.Y(9)+21,'(4, 9)');
+  const tang=(p,x,y)=>`<path d="M${p.X(x)-34},${p.Y(y)}h68" stroke="${GIV}" stroke-width="3.2"/>`;
+  const gap=(p,c='var(--muted)',w=1.4)=>`<path d="M${p.X(2)},0V${p.H}" stroke="${c}" stroke-width="${w}" stroke-dasharray="6 5"/>`;
+  const noX=p=>gap(p)+txt(p.X(2)+8,16,'x ≠ 2','var(--muted)','start');
+  const svg=(p,label,inner,lab='y')=>`<svg viewBox="0 0 ${p.W0} ${p.H}" role="img" aria-label="${label}">${p.axes(lab)}${inner}</svg>`;
+  const TALL=(lab,html,cls='',id='')=>ROW(lab,html,'tall '+cls,id);
+  const ASK=[r`מצאו את תחום ההגדרה ואת נקודות החיתוך עם הצירים.`,r`מצאו את הנגזרת ואת הנקודות החשודות לקיצון.`,r`בנו טבלת עלייה וירידה, וקבעו את סוג כל נקודת קיצון.`,r`מצאו את האסימפטוטות, קבעו את התנהגות הפונקציה בקצוות, וסרטטו סקיצה של הגרף.`];
+  const L=['א','ב','ג','ד'];
+  const part=(i,o)=>({dot:L[i],ask:`<div class="given"><b>נתון:</b> \\(${F}\\)${o.found?`<div style="margin-top:7px"><b>מצאנו:</b> ${o.found}</div>`:''}</div><b>${L[i]}.</b> ${ASK[i]}`,gate:F,...o});
+
+  /* ---------- part א ---------- */
+  const A=part(0,{title:'סעיף א – תחום וחיתוך עם הצירים',
+    talk:r`במונה יש שלושה איברים. איך מפרקים אותו לגורמים כדי למצוא איפה הוא 0?`,
+    scene:PLOT(svg(P,'מערכת צירים, הערך שמחוץ לתחום ונקודות החיתוך',G('a-d',noX(P))+G('a-y',PY(P))+G('a-x',PX(P))
+        +calcSign('sg-y',80,34,'כל נקודה על ציר y','x = ','0',GIV,P.X(0),P.Y(6))+calcSign('sg-x',420,75,'כל נקודה על ציר x','y = ','0',SOU,P.X(2+4),P.Y(0))))
+     +CALC(TALL('הפונקציה',K(F),'gen'),
+       ROW('המכנה לא 0',K(r`x-2\neq 0`),'res','a1'),
+       ROW('תחום',K(r`x\neq 2`),'res','a2'),
+       TALL('ציר y',K('f(')+S('a-s1')+K(r`)=\ `)+`<span class="res" id="a3" style="display:inline-block">${K(r`\dfrac{0^{2}+0-2}{0-2}=\dfrac{-2}{-2}=1`)}</span>`),
+       TALL('ציר x',K(r`\dfrac{x^{2}+x-2}{x-2}=\ `)+S('a-s2')),
+       ROW('המונה שווה 0',K(r`x^{2}+x-2=0`),'res','a4'),
+       ROW('מפרקים',K(r`(x+2)(x-1)=0`),'res','a5'),
+       ROW('פותרים',K(r`x=-2\quad,\quad x=1`),'res ok','a6')),
+    steps:[
+     {intro:true,text:OV(r`פונקציה רציונלית: פולינום במונה ופולינום במכנה. צריך למצוא לאילו \(x\) היא מוגדרת, ואיפה הגרף שלה פוגש את הצירים.`,
+       [r`דורשים שהמכנה לא יהיה 0: תחום הגדרה.`,r`מציבים \(x=0\): חיתוך עם ציר ה־\(y\).`,r`פותרים \(f(x)=0\), כלומר מונה שווה 0: חיתוך עם ציר ה־\(x\).`])},
+     {row:'a1',calc:[r`x-2\neq 0`],text:W(r`דורשים שהמכנה יהיה שונה מ־0.`,r`חילוק ב־0 הוא פעולה שאסור לבצע. במונה אין הגבלה.`,r`למצוא אילו ערכי \(x\) צריך להוציא מהתחום.`)},
+     {row:'a2',show:['a-d'],calc:[r`x\neq 2`],text:W(r`מעבירים אגף, ומסמנים קו מקווקו ב־\(x=2\).`,r`המכנה \(x-2\) מתאפס רק ב־\(x=2\). בקו הזה אין אף נקודה של הגרף.`,r`לזכור בכל ההמשך שהגרף מחולק לשני חלקים.`)},
+     {sign:'sg-y',slot:'a-s1',tex:'0',calc:['x=0'],text:W(r`מציבים \(x=0\) בפונקציה.`,r`כל הנקודות על ציר ה־\(y\) נמצאות ב־\(x=0\), והערך 0 נמצא בתחום.`,r`למצוא את נקודת החיתוך עם ציר ה־\(y\).`)},
+     {row:'a3',show:['a-y'],calc:['f(0)=1',r`(0,\ 1)`],text:W(r`מחשבים את \(f(0)\) ומסמנים את הנקודה.`,r`במונה ובמכנה נשארים רק האיברים החופשיים, ומינוס חלקי מינוס הוא פלוס.`,r`לקבל את ה־\(y\) של נקודת החיתוך.`)},
+     {sign:'sg-x',slot:'a-s2',tex:'0',calc:['f(x)=0'],text:W(r`משווים את הפונקציה ל־0.`,r`בכל נקודה על ציר ה־\(x\) מתקיים \(y=0\), כלומר \(f(x)=0\).`,r`לקבל משוואה שהפתרונות שלה הם נקודות החיתוך עם ציר ה־\(x\).`)},
+     {row:'a4',calc:[r`x^{2}+x-2=0`],text:W(r`משווים רק את המונה ל־0.`,r`שבר שווה ל־0 כשהמונה שלו 0 והמכנה שלו שונה מ־0.`,r`לעבור ממשוואה עם שבר למשוואה ריבועית.`)},
+     {row:'a5',calc:[r`2+(-1)=1`,r`2\cdot(-1)=-2`],text:W(r`מפרקים את המונה לגורמים.`,r`מחפשים שני מספרים שסכומם \(1\) ומכפלתם \(-2\): אלה \(2\) ו־\(-1\).`,r`לקבל מכפלה ששווה ל־0.`)},
+     {row:'a6',calc:[r`x+2=0\ \Rightarrow\ x=-2`,r`x-1=0\ \Rightarrow\ x=1`],text:W(r`משווים כל גורם ל־0, ובודקים שהפתרונות בתחום.`,r`פתרון שמאפס גם את המכנה היה נפסל. כאן שני הפתרונות שונים מ־\(2\).`,r`לקבל את נקודות החיתוך עם ציר ה־\(x\).`)},
+     {check:true,show:['a-x'],calc:[r`(-2)^{2}+(-2)-2=4-2-2=0`,r`1^{2}+1-2=0`],text:W(r`בודקים בהצבה, ומסמנים את הנקודות על הציר.`,r`בכל אחת מהנקודות המונה חייב להיות 0.`,r`לוודא שלא נפלה טעות בפירוק.`)}],
+    fin:[['תחום',r`x\neq 2`],['ציר y',r`(0,\ 1)`],['ציר x',r`(-2,\ 0)\ ,\ (1,\ 0)`]]});
+
+  /* ---------- part ב ---------- */
+  const B=part(1,{title:'סעיף ב – הנגזרת והנקודות החשודות',found:r`\(x\neq 2\)`,
+    talk:r`במונה יש יותר מאיבר אחד. איפה חייבים לשים סוגריים כשמציבים בכלל המנה, ולמה?`,
+    scene:PLOT(svg(PB,'מערכת צירים, משיקים אופקיים בנקודות החשודות',G('',noX(PB)+PY(PB)+PX(PB),1)+G('b-p',tang(PB,0,1)+tang(PB,4,9)+MX(PB)+MN(PB))))
+     +CALC(TALL('הכלל',K(r`\left(\dfrac{g(x)}{h(x)}\right)'=\dfrac{g'(x)\,h(x)-g(x)\,h'(x)}{h^{2}(x)}`),'gen'),
+       TALL('הפונקציה',K(r`f(x)=\dfrac{\htmlClass{t1}{x^{2}+x-2}}{\htmlClass{t2}{x-2}}`)),
+       ROW('מסמנים',K(r`g(x)=\ `)+S('b-s1')+K(r`\ ,\quad h(x)=\ `)+S('b-s2')),
+       ROW('גוזרים',K(r`g'(x)=2x+1\ ,\quad h'(x)=1`),'res','b1'),
+       TALL('מציבים',K(r`f'(x)=\dfrac{(2x+1)(x-2)-(x^{2}+x-2)\cdot 1}{(x-2)^{2}}`),'res','b2'),
+       TALL('מפשטים',`<span class="res" id="b3" style="display:inline-block">${K(r`f'(x)=\dfrac{x^{2}-4x}{(x-2)^{2}}`)}</span><span class="res" id="b4" style="display:inline-block">${K(r`\ =\dfrac{x(x-4)}{(x-2)^{2}}`)}</span>`),
+       ROW('משווים ל־0',K(r`x(x-4)=0\ \Rightarrow\ x=0\ ,\ x=4`),'res','b5'),
+       ROW('מציבים ב־f',K(r`f(0)=1\quad,\quad f(4)=9`),'res ok','b6')),
+    steps:[
+     {intro:true,text:OV(r`הפונקציה \(${F}\), בתחום \(x\neq 2\). צריך למצוא את \(f'(x)\) ואת הנקודות שבהן אולי יש קיצון.`,
+       [r`מסמנים את המונה ב־\(g(x)\) ואת המכנה ב־\(h(x)\), וגוזרים כל אחד.`,r`מציבים בכלל המנה ומפשטים.`,r`פותרים \(f'(x)=0\), ומציבים ב־\(f(x)\) כדי לקבל את ה־\(y\).`])},
+     {src:'.t1',from:'x^{2}+x-2',slot:'b-s1',tex:'x^{2}+x-2',calc:[r`g(x)=x^{2}+x-2`],text:W(r`מסמנים את המונה ב־\(g(x)\).`,r`בכלל המנה יש תפקיד שונה למונה ולמכנה, ולכן נותנים לכל אחד שם.`,r`להתכונן להצבה בכלל, בלי להתבלבל.`)},
+     {src:'.t2',from:'x-2',slot:'b-s2',tex:'x-2',calc:[r`h(x)=x-2`],text:W(r`מסמנים את המכנה ב־\(h(x)\).`,r`המכנה כולו הוא פונקציה אחת.`,r`להשלים את שני החלקים של המנה.`)},
+     {row:'b1',calc:[r`g'(x)=2x+1`,r`h'(x)=1`],text:W(r`גוזרים כל חלק בנפרד.`,r`שני החלקים הם פולינומים, וגוזרים אותם איבר אחרי איבר.`,r`להכין את כל מה שמופיע בכלל המנה.`)},
+     {row:'b2',calc:[r`g'(x)\,h(x)=(2x+1)(x-2)`,r`g(x)\,h'(x)=(x^{2}+x-2)\cdot 1`],text:W(r`מציבים את ארבעת החלקים בכלל המנה, כל חלק בסוגריים.`,r`לפני \(g(x)\) יש מינוס. הסוגריים שומרים שהוא יחול על כל האיברים שלו.`,r`לקבל את הנגזרת של כל השבר בלי טעות סימן.`)},
+     {row:'b3',calc:[r`(2x+1)(x-2)=2x^{2}-3x-2`,r`2x^{2}-3x-2-x^{2}-x+2`,r`=x^{2}-4x`],text:W(r`פותחים סוגריים במונה ומכנסים איברים דומים.`,r`המינוס הופך את הסימן של כל איבר בסוגריים השניים. את המכנה לא פותחים, כי בריבוע קל לראות שהוא חיובי.`,r`לקבל מונה פשוט.`)},
+     {row:'b4',at:'b4',calc:[r`x^{2}-4x=x(x-4)`],text:W(r`מוציאים \(x\) כגורם משותף במונה.`,r`האיברים החופשיים \(-2\) ו־\(+2\) התבטלו, ולכן בשני האיברים שנשארו יש \(x\).`,r`להביא את הנגזרת לצורה נוחה, גם לבדיקת הסימן בסעיף ג.`)},
+     {row:'b5',calc:[r`x=0`,r`x-4=0\ \Rightarrow\ x=4`],text:W(r`משווים את מונה הנגזרת ל־0.`,r`שבר שווה ל־0 כשהמונה שלו 0. שני הפתרונות נמצאים בתחום \(x\neq 2\).`,r`למצוא איפה המשיק אופקי ויכול להיות קיצון.`)},
+     {row:'b6',calc:[r`f(0)=\dfrac{-2}{-2}=1`,r`f(4)=\dfrac{16+4-2}{4-2}=\dfrac{18}{2}=9`],text:W(r`מציבים את שני הערכים בפונקציה המקורית \(f(x)\).`,r`הנגזרת נותנת שיפוע. את הגובה \(y\) של הנקודה נותנת רק הפונקציה עצמה.`,r`לקבל נקודות שלמות, עם \(x\) ועם \(y\).`)},
+     {check:true,show:['b-p'],calc:[r`f'(0)=\dfrac{0\cdot(-4)}{(-2)^{2}}=0`,r`f'(4)=\dfrac{4\cdot 0}{2^{2}}=0`],text:W(r`בודקים שהנגזרת מתאפסת, ומסמנים משיק אופקי בכל נקודה.`,r`שימו לב: \((0,1)\) היא גם נקודת החיתוך עם ציר ה־\(y\) שמצאנו בסעיף א.`,r`לוודא ששתי הנקודות חשודות. את הסוג קובעים בסעיף ג.`)}],
+    fin:[['הנגזרת',D],['נקודות חשודות',r`(0,\ 1)\ ,\ (4,\ 9)`]]});
+
+  /* ---------- part ג ---------- */
+  const Q=plane(520,212,2-7,2+7,-5,1.8),QX=Q.X,QY=Q.Y;
+  const area=(a,b,c)=>`<path d="${Q.path(df,a,b)}L${QX(b)},${QY(0)}L${QX(a)},${QY(0)}Z" fill="${c}" opacity=".16"/><path class="draw" pathLength="1" d="${Q.path(df,a,b)}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
+  const qd=(x,c)=>`<circle cx="${QX(x)}" cy="${QY(df(x))}" r="5" fill="${c}"/>`;
+  const td=(h,id,c='')=>`<td class="${c}"><span class="res" id="${id}" style="display:inline-block">${h}</span></td>`, NO='<td class="undef"></td>';
+  const Cc=part(2,{title:'סעיף ג – טבלת עלייה וירידה',
+    found:r`\(f'(x)=\frac{x(x-4)}{(x-2)^{2}}\)<br>נקודות חשודות: \((0,\ 1)\) ו־\((4,\ 9)\)`,
+    talk:r`אילו ערכי \(x\) צריך לרשום בטבלה, וכמה תחומים הם יוצרים?`,
+    scene:PLOT(svg(Q,'גרף הנגזרת: חיובית, שלילית, לא מוגדרת, שלילית, חיובית',
+        gap(Q)+[0,4].map(x=>`<circle cx="${QX(x)}" cy="${QY(0)}" r="4.5" fill="${INK}"/>`).join('')
+        +txt(QX(0)-5,QY(0)+19,'0',INK,'end')+txt(QX(2)+5,QY(0)+19,'2','var(--muted)','start')+txt(QX(4)+8,QY(0)+19,'4',INK,'start')
+        +G('c-g1',area(2-6.8,0,UP)+qd(-1,UP))+G('c-g2',area(0,2-.85,DOWN)+qd(1,DOWN))+G('c-g3',area(2+.85,4,DOWN)+qd(3,DOWN))+G('c-g4',area(4,2+6.7,UP)+qd(5,UP))
+        +calcSign('sg-1',95,122,'בודקים x = −1','f′(−1) = 5/9   ','+',UP,QX(-1),QY(5/9))+calcSign('sg-2',95,172,'בודקים x = 1','f′(1) = −3   ','−',DOWN,QX(1),QY(-3))
+        +calcSign('sg-3',432,172,'בודקים x = 3','f′(3) = −3   ','−',DOWN,QX(3),QY(-3))+calcSign('sg-4',440,122,'בודקים x = 5','f′(5) = 5/9   ','+',UP,QX(5),QY(5/9)),'f′(x)'))
+     +CALC(TALL('הנגזרת',K(D),'gen'),
+       `<table class="sg sm" style="margin:7px 0"><colgroup>${[46,57,57,105,38,95,57,55].map(w=>`<col style="width:${w}px">`).join('')}</colgroup><tr><th>${K('x')}</th>${['x<0','0','0<x<2','2','2<x<4','4','x>4'].map(x=>`<td>${K(x)}</td>`).join('')}</tr>
+        <tr><th>${K("f'(x)")}</th><td>${S('c-s1')}</td><td>${K('0')}</td><td>${S('c-s2')}</td>${NO}<td>${S('c-s3')}</td><td>${K('0')}</td><td>${S('c-s4')}</td></tr>
+        <tr><th>${K('f(x)')}</th>${td('↗ עולה','c-a1','up')}${td('מקסימום','c-t1')}${td('↘ יורדת','c-a2','down')}${NO}${td('↘ יורדת','c-a3','down')}${td('מינימום','c-t2')}${td('↗ עולה','c-a4','up')}</tr></table>`,
+       ROW('מקסימום',K(r`x=0:\quad +\ \to\ -\quad\Rightarrow\quad(0,\ 1)`),'res ok','c1'),
+       ROW('מינימום',K(r`x=4:\quad -\ \to\ +\quad\Rightarrow\quad(4,\ 9)`),'res ok','c2')),
+    steps:[
+     {intro:true,text:OV(r`הנגזרת מתאפסת ב־\(x=0\) וב־\(x=4\), והפונקציה לא מוגדרת ב־\(x=2\).`,
+       [r`רושמים בטבלה את שלושת הערכים. הם יוצרים 4 תחומים. העמודה של \(2\) מפוספסת, כי שם אין פונקציה.`,r`בכל תחום מציבים מספר אחד בנגזרת, ורושמים את הסימן.`,r`המכנה \((x-2)^{2}\) תמיד חיובי בתחום, ולכן הסימן נקבע לפי המונה.`,r`לפי החצים קובעים מקסימום או מינימום.`])},
+     {sign:'sg-1',slot:'c-s1',tex:'+',cls:'up',show:['c-g1'],calc:[r`f'(-1)=\dfrac{(-1)\cdot(-5)}{(-3)^{2}}=\dfrac{5}{9}>0`],text:W(r`בתחום \(x<0\) מציבים בנגזרת \(x=-1\).`,r`הסימן קבוע בכל תחום, ולכן מספר אחד מייצג את כולו.`,r`לדעת את סימן הנגזרת משמאל ל־\(0\).`)},
+     {sign:'sg-2',slot:'c-s2',tex:'-',cls:'down',show:['c-g2'],calc:[r`f'(1)=\dfrac{1\cdot(-3)}{(-1)^{2}}=-3<0`],text:W(r`בתחום \(0<x<2\) מציבים בנגזרת \(x=1\).`,r`התחום נגמר ב־\(2\), כי שם הפונקציה לא מוגדרת.`,r`לדעת את סימן הנגזרת בין \(0\) לבין הקו המקווקו.`)},
+     {sign:'sg-3',slot:'c-s3',tex:'-',cls:'down',show:['c-g3'],calc:[r`f'(3)=\dfrac{3\cdot(-1)}{1^{2}}=-3<0`],text:W(r`בתחום \(2<x<4\) מציבים בנגזרת \(x=3\).`,r`הסימן יכול להתחלף גם בנקודה שבה הפונקציה לא מוגדרת, ולכן בודקים כל צד בנפרד.`,r`לדעת את סימן הנגזרת בין הקו המקווקו לבין \(4\).`)},
+     {sign:'sg-4',slot:'c-s4',tex:'+',cls:'up',show:['c-g4'],calc:[r`f'(5)=\dfrac{5\cdot 1}{3^{2}}=\dfrac{5}{9}>0`],text:W(r`בתחום \(x>4\) מציבים בנגזרת \(x=5\).`,r`נשאר תחום אחד שלא בדקנו, ו־\(5\) נמצא בתוכו.`,r`לדעת את סימן הנגזרת מימין ל־\(4\).`)},
+     {row:['c-a1','c-a2','c-a3','c-a4'],calc:[r`f'(x)>0\ \Rightarrow\ f\ \nearrow`,r`f'(x)<0\ \Rightarrow\ f\ \searrow`],text:W(r`מתרגמים כל סימן לעלייה או לירידה.`,r`הנגזרת היא השיפוע: שיפוע חיובי הוא עלייה, שיפוע שלילי הוא ירידה.`,r`לעבור מהנגזרת אל הצורה של הפונקציה עצמה.`)},
+     {row:['c-t1','c1'],at:'c-t1',calc:[r`f(0)=1`,r`\max(0,\ 1)`],text:W(r`ב־\(x=0\) יש מקסימום מקומי.`,r`לפני הנקודה הפונקציה עולה ואחריה היא יורדת, ולכן הנקודה גבוהה מהסביבה שלה.`,r`לקבוע את סוג הנקודה הראשונה.`)},
+     {row:['c-t2','c2'],at:'c-t2',calc:[r`f(4)=9`,r`\min(4,\ 9)`],text:W(r`ב־\(x=4\) יש מינימום מקומי.`,r`לפני הנקודה הפונקציה יורדת ואחריה היא עולה, ולכן הנקודה נמוכה מהסביבה שלה.`,r`לקבוע את סוג הנקודה השנייה.`)},
+     {check:true,at:'c-t1',calc:[r`1<9`],text:W(r`בודקים: המקסימום 1 נמוך מהמינימום 9. זה אפשרי?`,r`כן. הקו \(x=2\) מפריד ביניהן, וכל נקודה היא קיצון מקומי רק בענף שלה.`,r`לוודא שזו לא טעות בחישוב או בטבלה.`)}],
+    fin:[['עלייה',r`x<0\ \ ,\ \ x>4`],['ירידה',r`0<x<2\ \ ,\ \ 2<x<4`],['מקסימום מקומי',r`(0,\ 1)`],['מינימום מקומי',r`(4,\ 9)`]]});
+
+  /* ---------- part ד ---------- */
+  const {X,Y}=P, HNT='var(--hint)', c0=2;
+  const arrow=(x,s,a)=>`<path d="M${X(x)},${Y(f(x))}l${-6},${s*-11}h12z" fill="${SOU}" transform="rotate(${a},${X(x)},${Y(f(x))})"/>`;
+  const line=(a,b)=>`<path d="${P.path(f,a,b)}" fill="none" stroke="${SOU}" stroke-width="3"/>`;
+  const seg=(a,b)=>`<path class="draw" pathLength="1" d="${P.path(f,a,b)}" fill="none" stroke="${SOU}" stroke-width="3" stroke-linecap="round"/>`;
+  const asy=gap(P,HNT,2.6)+txt(X(c0)+9,Y(-6.3),'x = 2',HNT,'start');
+  const nearL=line(c0-.5,c0-.36)+arrow(c0-.343,1,-7), nearR=line(c0+.44,c0+.6)+arrow(c0+.417,-1,-11), far=line(c0-6.55,c0-5.6)+arrow(c0-6.6,1,78)+line(c0+5.7,c0+6.55)+arrow(c0+6.6,-1,78);
+  const Dd=part(3,{title:'סעיף ד – אסימפטוטות וסקיצה',
+    found:r`\(x\neq 2\), מקסימום \((0,1)\), מינימום \((4,9)\)`,
+    talk:r`כל נקודות החיתוך נמצאות באותו צד של הקו \(x=2\). מה זה אומר על הענף השני?`,
+    scene:PLOT(svg(P,'סקיצה של גרף הפונקציה, נבנית לפי שלבי הפתרון',G('',gap(P)+tang(P,0,1)+tang(P,4,9)+PY(P)+PX(P)+MX(P)+MN(P),1)+G('d-a',asy)+G('d-l',nearL)+G('d-r',nearR)+G('d-e',far)
+        +G('d-1',seg(c0-6.4,c0-.37))+G('d-2',seg(c0+.45,c0+6.4))
+        +G('d-t',txt(X(0)-8,Y(1)-27,'מקסימום',UP,'end')+txt(X(4),Y(9)+38,'מינימום',DOWN))
+        +calcSign('sg-a',420,28,'הוצאנו מהתחום','x = ','2',HNT,X(c0),Y(12.5))))
+     +CALC(TALL('הפונקציה',K(F),'gen'),
+       ROW('המונה',K('g(')+S('d-s1')+K(r`)=\ `)+`<span class="res" id="d1" style="display:inline-block">${K(r`2^{2}+2-2=4\neq 0`)}</span>`),
+       ROW('אנכית',K(r`x=2`),'res','d2'),
+       ROW(r`משמאל ל־\(2\)`,K(r`x\to 2^{-}\ \Rightarrow\ f(x)\to-\infty`),'res','d3'),
+       ROW(r`מימין ל־\(2\)`,K(r`x\to 2^{+}\ \Rightarrow\ f(x)\to+\infty`),'res','d4'),
+       ROW('אופקית',`<span class="tx">אין: מעלת המונה גדולה ממעלת המכנה</span>`,'res','d5'),
+       ROW('קצוות',K(r`x\to\pm\infty\ \Rightarrow\ f(x)\to\pm\infty`),'res','d6'),
+       ROW('ענף שמאלי',K(r`\small -\infty\nearrow(-2,0)\nearrow(0,1)\searrow(1,0)\searrow-\infty`),'res','d7'),
+       ROW('ענף ימני',K(r`+\infty\ \searrow\ (4,9)\ \nearrow\ +\infty`),'res','d8')),
+    steps:[
+     {intro:true,text:OV(r`התחום, נקודות החיתוך, נקודות הקיצון והטבלה. חסר מה קורה ליד \(x=2\), ומה קורה רחוק מאוד בשני הקצוות.`,
+       [r`בודקים אם \(x=2\) הוא אסימפטוטה אנכית, ולאן הגרף הולך מכל צד שלה.`,r`בודקים אם יש אסימפטוטה אופקית, ומה קורה בקצוות.`,r`מסרטטים כל ענף לפי הטבלה.`])},
+     {sign:'sg-a',slot:'d-s1',tex:'2',calc:[r`g(x)=x^{2}+x-2`],text:W(r`מציבים את \(x=2\) במונה.`,r`המכנה מתאפס שם. אם גם המונה מתאפס, ייתכן שיש חור ולא אסימפטוטה.`,r`לבדוק אם יש אסימפטוטה אנכית.`)},
+     {row:['d1','d2'],at:'d1',show:['d-a'],calc:[r`g(2)=4`,r`x=2`],text:W(r`המונה הוא 4, ולכן \(x=2\) הוא אסימפטוטה אנכית.`,r`כשמחלקים מספר קרוב ל־4 במספר קרוב מאוד ל־0, התוצאה ענקית.`,r`לסמן את הקו שהגרף מתקרב אליו ולא נוגע בו.`)},
+     {row:'d3',show:['d-l'],calc:[r`f(1.9)=\dfrac{3.51}{-0.1}=-35.1`],text:W(r`בודקים מה קורה משמאל לאסימפטוטה.`,r`משמאל ל־\(2\) המכנה שלילי וקרוב ל־0, והמונה חיובי. לכן השבר שלילי וענק.`,r`לדעת לאן יורד הענף השמאלי.`)},
+     {row:'d4',show:['d-r'],calc:[r`f(2.1)=\dfrac{4.51}{0.1}=45.1`],text:W(r`בודקים מה קורה מימין לאסימפטוטה.`,r`מימין ל־\(2\) המכנה חיובי וקרוב ל־0, והמונה חיובי. לכן השבר חיובי וענק.`,r`לדעת מאיפה מגיע הענף הימני.`)},
+     {row:'d5',calc:[r`2>1`],text:W(r`משווים מעלות: אין אסימפטוטה אופקית.`,r`מעלת המונה 2 ומעלת המכנה 1. המונה גדל מהר יותר, ולכן השבר לא מתקרב למספר קבוע.`,r`לדעת אם הגרף מתיישר לגובה מסוים בקצוות.`)},
+     {row:'d6',show:['d-e'],calc:[r`f(100)=\dfrac{10{,}098}{98}\approx 103`,r`f(-100)=\dfrac{9{,}898}{-102}\approx -97`],text:W(r`בודקים את שני הקצוות.`,r`כש־\(x\) ענק, \(x^{2}\) קובע את סימן המונה: חיובי בשני הצדדים. לכן הסימן נקבע לפי המכנה.`,r`לדעת איפה הגרף מתחיל ואיפה הוא נגמר.`)},
+     {row:'d7',show:['d-1'],calc:[],text:W(r`מסרטטים את הענף השמאלי, בתחום \(x<2\).`,r`לפי הטבלה הוא עולה עד המקסימום \((0,1)\) ואז יורד. בדרך הוא חוצה את ציר ה־\(x\) פעמיים.`,r`לחבר את כל מה שמצאנו משמאל ל־\(2\).`)},
+     {row:'d8',show:['d-2'],calc:[],text:W(r`מסרטטים את הענף הימני, בתחום \(x>2\).`,r`לפי הטבלה הוא יורד מלמעלה עד המינימום \((4,9)\), ואז עולה.`,r`לחבר את כל מה שמצאנו מימין ל־\(2\).`)},
+     {check:true,show:['d-t'],calc:[r`x>2\ \Rightarrow\ f(x)\geq 9`],text:W(r`בודקים את הסקיצה מול נקודות החיתוך.`,r`הנקודה הנמוכה ביותר בענף הימני היא בגובה 9, ולכן אין בו חיתוך עם ציר ה־\(x\). שתי נקודות החיתוך בענף השמאלי.`,r`לוודא שהסקיצה מתאימה לסעיף א.`)}],
+    fin:[['אסימפטוטה אנכית',r`x=2`],['T','אסימפטוטה אופקית: אין.'],['קצוות',r`x\to\pm\infty:\ f(x)\to\pm\infty`],['T','הסקיצה: הגרף שבלוח.']]});
+
+  /* ---------- question and summary ---------- */
+  const qs={dot:'השאלה',html:()=>`<div class="wide"><h2><span class="ul">תרגיל 6: חקירת פונקציה רציונלית</span></h2><div class="card qt new"><div>חקרו את הפונקציה:</div><div class="big">${K(F)}</div>${ASK.map((a,i)=>`<p><b>${L[i]}.</b> ${T(a)}</p>`).join('')}</div>
+     <div class="lead" style="font-size:18px;color:var(--muted)">עבודה 3 בסגנון המבחן, שאלה 3 (30 נקודות). כל סעיף נפתר בשקף נפרד. <a href="exam-style-practice-3.html#q3">לדף העבודה</a></div></div>`};
+  const RULES=[r`<b>שבר שווה ל־0</b> כשהמונה 0 והמכנה לא. פותרים משוואה רק על המונה.`,r`<b>פירוק שלושה איברים:</b> שני מספרים שהסכום שלהם הוא המקדם של \(x\), והמכפלה היא האיבר החופשי.`,r`<b>בכלל המנה</b> שמים את \(g(x)\) בסוגריים: המינוס הופך את הסימן של <b>כל</b> האיברים.`,r`נקודת החיתוך עם ציר ה־\(y\) יכולה להיות גם נקודת קיצון. כאן המקסימום הוא \((0,1)\).`,r`<b>אסימפטוטה אנכית:</b> המכנה מתאפס והמונה לא. <b>אופקית:</b> אין, כשמעלת המונה גדולה יותר.`,r`מקסימום מקומי יכול להיות נמוך ממינימום מקומי, כשהם בשני ענפים שונים.`];
+  const SUM=[['א','תחום',r`x\neq 2`],['','ציר y',r`(0,\ 1)`],['','ציר x',r`(-2,\ 0)\ ,\ (1,\ 0)`],['ב','הנגזרת',r`f'(x)=\tfrac{x(x-4)}{(x-2)^{2}}`],['ג','מקסימום מקומי',r`(0,\ 1)`],['','מינימום מקומי',r`(4,\ 9)`],['','עלייה',r`x<0\ ,\ x>4`],['','ירידה',r`0<x<2\ ,\ 2<x<4`],['ד','אסימפטוטה אנכית',r`x=2`],['','אסימפטוטה אופקית',null,'אין'],['','קצוות',null,r`משמאל \(-\infty\), מימין \(+\infty\)`]];
+  const sum={dot:'סיכום',html:()=>`<div id="text"><h2><span class="ul">סיכום: פונקציה רציונלית</span></h2><div class="card rules new">${RULES.map((x,i)=>`<p>${i+1}. ${T(x)}</p>`).join('')}</div></div>
+     <div id="stage"><div class="card plot new">${svg(P,'סקיצה של גרף הפונקציה',G('',asy+nearL+nearR+far+line(c0-6.4,c0-.37)+line(c0+.45,c0+6.4)+PY(P)+PX(P)+MX(P)+MN(P),1))}</div>
+     <table class="sumt new"><tr><th>סעיף</th><th></th><th style="text-align:left">תשובה</th></tr>${SUM.map(w=>`<tr><td>${w[0]}</td><td>${w[1]}</td><td>${w[2]?K(w[2]):`<bdi>${T(w[3])}</bdi>`}</td></tr>`).join('')}</table></div>`};
+  return {title:'חקירת פונקציה רציונלית',func:F,source:'עבודה 3 בסגנון המבחן, שאלה 3',topics:'פירוק המונה, מקסימום על ציר y ואסימפטוטות',slides:[qs,A,B,Cc,Dd,sum]};
+})();
+
+/* ================= the deck =================
+   opening → list of exercises → the slides of the chosen exercise → back to the list.
+   To add an exercise: write an object like S1 (title, func, source, topics, href, slides) and add it to EXERCISES; the list shows it by itself. */
+const EXERCISES=[S1,S2,S3,S4,S5,S6];
+const OPENING={html:()=>`<div class="wide"><h2><span class="ul">פתרונות מונפשים לשאלות ממבחנים</span></h2>
+  <div class="card lead new"><p>במצגת הזאת מופיעים <b>מספר תרגילים</b> מתוך מבחנים, עם פתרון מלא לכל תרגיל.</p><p>כל פתרון נבנה על הלוח שלב אחר שלב, ובכל שלב מוסבר מה עושים, מה המטרה ולמה.</p></div>
+  <div class="how">${[['1. בוחרים תרגיל','בשקף הבא יש רשימה. לחיצה על תרגיל פותחת את השקף הראשון שלו.'],['2. קוראים ופותרים','כל סעיף נפתח בשאלה בלבד. חושבים, ואז לוחצים על ״הצגת הפתרון״.'],['3. חוזרים לרשימה','בסיום התרגיל, או בכל רגע, חוזרים לרשימה ובוחרים תרגיל אחר.']].map((h,i)=>`<div class="card new" style="--d:${.25+.12*i}s"><b>${h[0]}</b>${h[1]}</div>`).join('')}</div>
+  <button type="button" class="gobtn new" style="--d:.7s" data-list>לרשימת התרגילים ←</button></div>`};
+const LIST={html:()=>`<div class="wide"><h2><span class="ul">רשימת התרגילים</span></h2><div class="lead">בחרו תרגיל כדי לעבור לפתרון שלו.</div>
+  <div class="list${EXERCISES.length>4?' two':''}">${EXERCISES.map((x,i)=>`<button type="button" class="card sbtn new" style="--d:${.1*i}s" data-ex="${i}"><span class="no">${i+1}</span><span class="bd"><b>${x.title}</b>&nbsp; ${T(`\\(${x.func}\\)`)}<br>${x.source} · ${x.topics}</span><span class="go"><span>לתרגיל </span>←</span></button>`).join('')}
+   <div class="more new" style="--d:.3s">תרגילים נוספים יתווספו כאן</div></div></div>`};
+
+/* ================= animated solution walkthrough (engine) ================= */
+const $=id=>document.getElementById(id), main=$('main');
+const CP={k:0,auto:true,cfg:null,done:false}; let CT=[];
+const at=(ms,fn)=>CT.push(setTimeout(fn,ms));
+const stageEl=()=>$('stage'), scaleK=()=>$('app').getBoundingClientRect().width/1024||1;
+function stopTimers(){ CT.forEach(t=>{clearTimeout(t);cancelAnimationFrame(t);}); CT=[]; document.querySelectorAll('.flyer,.expl').forEach(e=>e.remove()); document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl')); }
+const rowsOf=st=>st.row?[].concat(st.row):[];
+function fill(st){ const s=$(st.slot); s.innerHTML=K(st.tex); s.className='slot full '+(st.cls||''); }
+const showG=(st,still)=>(st.show||[]).forEach(i=>{ $(i).classList.toggle('still',!!still); $(i).classList.add('on'); });
+/* the sign stays inside the stage and above the step controls: below its target if it fits, otherwise above it, otherwise clamped */
+function explainSign(target,html){
+  const stage=stageEl(), e=document.createElement('div'); e.className='expl'; e.innerHTML=html; stage.appendChild(e);
+  const k=scaleK(), sr=stage.getBoundingClientRect(), q=target.getBoundingClientRect(), w=e.offsetWidth, h=e.offsetHeight;
+  const H=(stage.querySelector('.stepbar').getBoundingClientRect().top-sr.top)/k;
+  const tx=(q.left+q.width/2-sr.left)/k, tT=(q.top-sr.top)/k, tB=(q.bottom-sr.top)/k;
+  let up=true, top=tB+14;
+  if(top+h>H-4&&tT-h-14>=6){ up=false; top=tT-h-14; }
+  top=Math.max(6,Math.min(H-h-4,top));
+  const left=Math.max(6,Math.min(stage.clientWidth-w-6,tx-w/2));
+  e.classList.toggle('below',up); e.style.left=left+'px'; e.style.top=top+'px'; e.style.setProperty('--ax',Math.max(16,Math.min(w-16,tx-left))+'px');
+  requestAnimationFrame(()=>e.classList.add('on'));
+  return ()=>{ e.classList.remove('on'); at(400,()=>e.remove()); };
+}
+function logEntry(k,now){
+  const st=CP.cfg.steps[k], e=document.createElement('div'); e.className='le'+(now?' now':'');
+  e.innerHTML=`<span class="ln">${k+1}</span>${st.text}`; $('log').appendChild(e);
+  if(!now) addCalc(e,st);
+  return e;
+}
+function addCalc(e,st){ if(st.calc&&st.calc.length&&!e.querySelector('.lc')) e.insertAdjacentHTML('beforeend',`<div class="lc">${st.calc.map(c=>`<div>${K(c)}</div>`).join('')}</div>`); $('log').scrollTop=1e6; }
+function addFin(){ if(document.querySelector('.fin')) return;
+  $('log').insertAdjacentHTML('beforeend',`<div class="fin"><div class="hd">✓ תשובה לסעיף</div>${CP.cfg.fin.map(x=>x[0]==='T'?`<div>${T(x[1])}</div>`:`<div class="fr"><span>${x[0]}:</span><span>${K(x[1])}</span></div>`).join('')}</div>`); $('log').scrollTop=1e6; }
+/* the board and the log exactly as they are after steps 0 … n−1 */
+function applyState(n){
+  const stage=stageEl();
+  stage.querySelectorAll('.csign').forEach(g=>{ g.classList.remove('on'); g.querySelector('.val').style.opacity=''; });
+  CP.cfg.steps.forEach((st,j)=>{
+    if(st.slot){ if(j<n) fill(st); else { $(st.slot).innerHTML=''; $(st.slot).className='slot'; } }
+    rowsOf(st).forEach(i=>$(i).classList.toggle('on',j<n));
+    if(j<n) showG(st,true); else (st.show||[]).forEach(i=>$(i).classList.remove('on','still'));
+  });
+  $('log').innerHTML=''; for(let j=0;j<n;j++) logEntry(j,false);
+}
+function sbUpdate(){
+  const bar=stageEl().querySelector('.stepbar'), n=CP.cfg.steps.length, b=a=>bar.querySelector(`[data-sb=${a}]`);
+  bar.querySelector('.sbc').textContent=`שלב ${CP.k+1} מתוך ${n}`;
+  b('pause').textContent=CP.auto?'⏸ עצירה':'▶ המשך';
+  b('pause').disabled=CP.done&&CP.k===n-1; b('prev').disabled=CP.k===0; b('next').disabled=CP.k>=n-1;
+}
+function playStep(k){
+  stopTimers(); CP.k=k; CP.done=false; applyState(k); sbUpdate();
+  const stage=stageEl(), st=CP.cfg.steps[k], n=CP.cfg.steps.length, src=st.src&&stage.querySelector('.calc '+st.src);
+  const target=st.intro?stage.querySelector('.crow.gen'):st.at?$(st.at):st.slot?$(st.slot):st.row?(e=>e.querySelector('.cf')||e)($(rowsOf(st)[0])):stage.querySelector('svg');
+  const hide=explainSign(target,st.text), entry=logEntry(k,true);
+  $('log').scrollTop=1e6;
+  if(st.sign) $(st.sign).classList.add('on');
+  if(src) src.classList.add('hl');
+  const act=()=>{ rowsOf(st).forEach(i=>$(i).classList.add('on')); showG(st); addCalc(entry,st); };
+  let end;
+  if(st.intro){ at(9500,hide); end=9600; }
+  else if(st.slot){ at(4600,()=>{ hide(); fly(st,src||$(st.sign).querySelector('.val')); }); at(5650,()=>{ showG(st); addCalc(entry,st); if(src) src.classList.remove('hl'); }); end=(st.show?7000:5900); }
+  else if(st.check){ at(4600,()=>{ hide(); act(); }); at(5800,addFin); end=5900; }
+  else { at(4500,()=>{ hide(); act(); }); end=st.show?6500:5000; }
+  at(end,()=>{ CP.done=true; sbUpdate(); });
+  at(end+500,()=>{ if(CP.auto&&k<n-1) playStep(k+1); });
+}
+/* the value lifts off its sign (or its term in the function) and lands in the blank; a term that is differentiated changes on the way */
+function fly(st,v){
+  const k=scaleK(), app=$('app'), o=app.getBoundingClientRect(), a=v.getBoundingClientRect(), slot=$(st.slot);
+  const f=document.createElement('span'); f.className='flyer '+(st.sign&&st.cls?'sg':''); f.innerHTML=K(st.from||st.tex); app.appendChild(f);
+  if(st.cls) f.style.color=st.cls==='up'?'var(--answer)':'var(--error)';
+  if(st.sign){ v.style.opacity=.25; $(st.sign).classList.remove('on'); }
+  let changed=!st.from||st.from===st.tex; const t0=performance.now(), DUR=950, ez=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+  const step=now=>{
+    const u=Math.max(0,Math.min(1,(now-t0)/DUR)), e=ez(u), b=slot.getBoundingClientRect();
+    if(u>.5&&!changed){ changed=true; f.innerHTML=K(st.tex); }
+    const w=f.offsetWidth, h=f.offsetHeight;
+    const x0=(a.left+a.width/2-o.left)/k-w/2, y0=(a.top+a.height/2-o.top)/k-h/2, x1=(b.left+b.width/2-o.left)/k-w/2, y1=(b.top+b.height/2-o.top)/k-h/2;
+    f.style.transform=`translate(${x0+(x1-x0)*e}px,${y0+(y1-y0)*e-Math.sin(Math.PI*u)*34}px)`;
+    if(u<1) CT.push(requestAnimationFrame(step)); else { f.remove(); fill(st); }
+  };
+  CT.push(requestAnimationFrame(step));
+}
+function openGate(){ stageEl().classList.add('reveal'); $('text').querySelector('.talk').remove(); $('text').insertAdjacentHTML('beforeend','<div class="log" id="log"></div>'); CP.auto=true; playStep(0); }
+function sbClick(act){
+  if(act==='pause'){ CP.auto=!CP.auto; if(CP.auto){ if(CP.done&&CP.k<CP.cfg.steps.length-1) playStep(CP.k+1); else playStep(CP.k); } else sbUpdate(); return; }
+  CP.auto=false;
+  if(act==='again') playStep(CP.k);
+  if(act==='prev') playStep(Math.max(0,CP.k-1));
+  if(act==='next') playStep(Math.min(CP.cfg.steps.length-1,CP.k+1));
+}
+const STEPBAR=`<div class="stepbar sol"><button type="button" data-sb="prev">→ שלב קודם</button><button type="button" data-sb="again">↻ שוב</button><button type="button" data-sb="pause">⏸ עצירה</button><button type="button" data-sb="next">שלב הבא ←</button><span class="sbc"></span></div>`;
+
+/* ================= deck engine ================= */
+/* where we are: ex = −2 the opening, −1 the list, 0… the chosen exercise; cur = the slide inside the exercise */
+let ex=-2,cur=0;
+function draw(){
+  stopTimers(); const E=EXERCISES[ex], s=E?E.slides[cur]:ex===-1?LIST:OPENING; CP.cfg=s.steps?s:null;
+  main.toggleAttribute('data-anim-solution',!!s.steps);
+  main.innerHTML=s.html?s.html():`<div id="text"><h2><span class="ul">${s.title}</span></h2><div class="ask">${T(s.ask)}</div><div class="talk new"><b>לחשוב לפני שפותרים:</b><br>${T(s.talk)}</div></div>
+    <div id="stage">${s.scene}${STEPBAR}<div class="card gate new"><div class="gf">${K(s.gate)}</div><p>קראו את השאלה ודברו עליה: איך עונים?</p><button type="button" class="gobtn">▶ הצגת הפתרון</button></div></div>`;
+  $('ttl').textContent=E?`תרגיל ${ex+1}: ${E.title}`:'פתרונות מונפשים לשאלות ממבחנים';
+  $('toList').hidden=!E;
+  $('dots').innerHTML=E?E.slides.map((q,i)=>`<i data-i="${i}" class="${i===cur?'on':i<cur?'done':''}">${q.dot}</i>`).join(''):'';
+  $('cnt').textContent=E?`${cur+1} / ${E.slides.length}`:'';
+  $('prev').disabled=ex===-2; $('next').hidden=ex===-1;
+  $('next').textContent=E&&cur===E.slides.length-1?'סיום, לרשימה ←':'הבא ←';
+  try{history.replaceState(null,'',E?`#${ex+1}.${cur+1}`:ex===-1?'#list':'#start');}catch(e){}
+}
+const show=(e,c=0)=>{ ex=e; cur=c; draw(); }, toList=()=>show(-1);
+/* after the last slide of an exercise, and before its first one, comes the list */
+const next=()=>{ if(ex===-2) toList(); else if(ex>=0){ if(cur<EXERCISES[ex].slides.length-1) show(ex,cur+1); else toList(); } };
+const prev=()=>{ if(ex===-1) show(-2); else if(ex>=0){ if(cur>0) show(ex,cur-1); else toList(); } };
+$('next').onclick=next; $('prev').onclick=prev; $('toList').onclick=toList;
+$('dots').onclick=e=>{const d=e.target.closest('i[data-i]');if(d) show(ex,+d.dataset.i);};
+main.onclick=e=>{
+  const b=e.target.closest('[data-sb]'); if(b){ if(!b.disabled) sbClick(b.dataset.sb); return; }
+  if(e.target.closest('[data-list]')) return toList();
+  if(e.target.closest('.gobtn')) return openGate();
+  const g=e.target.closest('[data-ex]'); if(g) return show(+g.dataset.ex);
+  const l=e.target.closest('.le:not(.now)'); if(l) l.classList.toggle('open');
+};
+document.addEventListener('keydown',e=>{
+  if(e.key===' '&&e.target.tagName==='BUTTON') return;
+  if(['ArrowLeft',' ','PageDown'].includes(e.key)){e.preventDefault();next();}
+  if(['ArrowRight','PageUp'].includes(e.key)){e.preventDefault();prev();}
+});
+/* file.html#list opens the list; file.html#1.4 opens slide 4 of exercise 1 */
+function fromHash(){ const m=location.hash.match(/^#(\d+)(?:\.(\d+))?$/), E=m&&EXERCISES[m[1]-1];
+  if(E) show(m[1]-1,Math.min(Math.max((m[2]||1)-1,0),E.slides.length-1)); else show(location.hash==='#list'?-1:-2); }
+addEventListener('hashchange',fromHash);
+const fit=()=>{const k=Math.min(innerWidth/1024,innerHeight/768);$('app').style.transform=`translate(-50%,-50%) scale(${k})`;};
+addEventListener('resize',fit);fit();
+const ANIM_KEY='math11grade-anim',box=$('animToggle');
+const setAnim=on=>{box.checked=on;document.body.classList.toggle('no-anim',!on);};
+let on=true;try{on=localStorage.getItem(ANIM_KEY)!=='off';}catch(e){} setAnim(on);
+box.onchange=()=>{setAnim(box.checked);try{localStorage.setItem(ANIM_KEY,box.checked?'on':'off');}catch(e){}box.blur();};
+fromHash();
+</script>
+</body>
+</html>
