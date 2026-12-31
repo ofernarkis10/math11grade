@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>טריגונומטריה: תכולת הנושא וסוגי התרגילים</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<link rel="stylesheet" href="theme/math-theme.css">
+<script src="font-size.js"></script>
+<style>
+/* Two lists, one after the other: part 1 the sections of the topic by chapter, part 2 the exercise types by group.
+   Generated layout: ol.secs (sections) and ol.types (types); numbers run through each part, and #sN / #tN link to them */
+.katex,.katex-display{direction:ltr;unicode-bidi:isolate}
+.t-page .m{font-size:1em;font-family:inherit}
+.wrap{max-width:900px;margin:0 auto;padding:32px 16px 80px;display:flex;flex-direction:column;gap:28px}
+header{display:flex;flex-direction:column;gap:10px}
+p{margin:0} a{color:var(--accent)}
+.back{font-weight:700;text-decoration:none}
+.lead{max-width:68ch;font-size:1.06rem}
+nav.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px}
+nav.toc div{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;display:flex;flex-direction:column;gap:4px}
+nav.toc a{text-decoration:none} nav.toc a:hover{text-decoration:underline}
+nav.toc .h{font-weight:800;font-size:1.08rem}
+.part{display:flex;flex-direction:column;gap:22px;scroll-margin-top:12px}
+.part>h2{border-bottom:3px solid var(--sought);padding-bottom:6px;color:var(--ink)}
+.ch{display:flex;flex-direction:column;gap:10px;scroll-margin-top:12px}
+.ch h3{color:var(--accent)}
+.cl{color:var(--muted)}
+ol.secs,ol.types{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+ol.secs>li,ol.types>li{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;display:flex;flex-direction:column;gap:8px;scroll-margin-top:12px;break-inside:avoid}
+ol>li:target{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.sh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sh h4{margin:0;font-size:1.12rem;line-height:1.35;flex:1;min-width:150px}
+.no{flex:none;min-width:2em;height:2em;border-radius:99px;display:grid;place-items:center;font-weight:800;background:var(--given-soft);color:var(--given)}
+.no.o{background:var(--sought-soft);color:var(--sought)}
+.sl{font-size:.88rem;color:var(--muted)} .sl a{font-weight:700}
+ol ul{margin:0;padding-inline-start:1.3em}
+.fo{direction:ltr;display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center;background:var(--given-soft);border-radius:var(--r-sm);padding:10px 14px;overflow-x:auto}
+.pg{font-size:.94rem;border-top:1px dashed var(--line);padding-top:6px}
+.tb{display:grid;grid-template-columns:1.15fr 1fr;gap:10px 16px}
+.hw{display:flex;flex-direction:column;gap:4px}
+.ex{background:var(--sought-soft);border-radius:var(--r-sm);padding:8px 12px;min-width:0;overflow-x:auto}
+.ex b{color:var(--sought);font-size:.88rem}
+.ex p{line-height:2}
+.tb .katex{white-space:nowrap} .tb .katex .base{white-space:nowrap}
+@media (max-width:640px){.tb{grid-template-columns:1fr} .t-page h1{font-size:1.9rem}}
+@media print{.back,nav.toc,.pg{display:none} .t-page{background:#fff;font-size:12px} .part+.part{break-before:page} .wrap{padding:0;gap:14px}}
+</style>
+</head>
+<body class="t-page">
+<div class="wrap">
+<header>
+<a class="back" href="index.html#trigonometry">→ חזרה לנושא: פונקציות טריגונומטריות</a>
+<h1>טריגונומטריה: תכולת הנושא וסוגי התרגילים</h1>
+<p class="lead">שתי רשימות: קודם מה לומדים, 21 סעיפים לפי סדר הלימוד, ואחר כך 46 סוגי תרגילים, עם דוגמה לכל סוג. ליד כל סוג כתוב לאיזה סעיף הוא שייך. החומר לפי תוכנית הלימודים של 5 יחידות, שאלון 571.</p>
+</header>
+<nav class="toc" aria-label="תוכן העמוד">
+<div><a class="h" href="#contents">חלק 1: החומר לפי סעיפים</a><a href="#ch-a">א׳ · מעגל היחידה, גרפים ומשוואות יסוד</a><a href="#ch-b">ב׳ · טריגונומטריה במישור</a><a href="#ch-c">ג׳ · זהויות ומשוואות</a><a href="#ch-d">ד׳ · חשבון דיפרנציאלי ואינטגרלי</a></div>
+<div><a class="h" href="#exercise-types">חלק 2: סוגי התרגילים</a><a href="#ty-a">א׳ · ערכים, מעגל היחידה וגרפים</a><a href="#ty-b">ב׳ · משוואות</a><a href="#ty-c">ג׳ · זהויות</a><a href="#ty-d">ד׳ · בעיות במישור</a><a href="#ty-e">ה׳ · נגזרות, חקירה ואינטגרלים</a></div>
+</nav>
+<main class="part" id="contents"><h2>חלק 1: החומר לפי סעיפים</h2>
+<section class="ch" id="ch-a"><h3>פרק א׳ · מעגל היחידה, גרפים ומשוואות יסוד</h3><p class="cl">הבסיס לכל ההמשך: מה הן הפונקציות, איך הן נראות, ואיך פותרים משוואה פשוטה.</p><ol class="secs">
+<li id="s1"><div class="sh"><span class="no">1</span><h4>זוויות, מעלות ורדיאנים</h4><span class="t-chip c-hint">חזרה מכיתה י׳</span></div><ul><li>מדידת זווית במעגל, זווית שלילית וזווית גדולה מסיבוב שלם</li><li>רדיאן: אורך הקשת במעגל היחידה, ומעבר בין מעלות לרדיאנים</li></ul>
+<div class="fo"><div><span class="m">\(180^{\circ}=\pi\)</span></div></div>
+<p class="pg"><b>באתר:</b> <a href="trigonometry-06-radians.html">מעלות ורדיאנים</a></p>
+</li>
+<li id="s2"><div class="sh"><span class="no">2</span><h4>sin, cos ו־tan במעגל היחידה</h4><span class="t-chip c-hint">חזרה מכיתה י׳</span></div><ul><li>הנקודה של הזווית <span class="m">\(x\)</span> על המעגל היא <span class="m">\((\cos x,\ \sin x)\)</span></li><li>הסימן בכל רביע וטווח הערכים</li><li>הערכים המדויקים של הזוויות המיוחדות: <span class="m">\(30^{\circ}, 45^{\circ}, 60^{\circ}, 90^{\circ}\)</span> וכל הזוויות שמתקבלות מהן בסיבוב</li></ul>
+<div class="fo"><div><span class="m">\(-1\le\sin x\le 1\)</span></div><div><span class="m">\(-1\le\cos x\le 1\)</span></div></div>
+<p class="pg"><b>באתר:</b> <a href="trigonometry-00-unit-circle.html">סינוס וקוסינוס במעגל היחידה</a> · <a href="trigonometry-09-unit-circle-presentation.html">מצגת: הזוויות הידועות</a> · <a href="trigonometry-10-unit-circle-drill.html">תרגול מהיר: זוויות</a></p>
+</li>
+<li id="s3"><div class="sh"><span class="no">3</span><h4>זהויות היסוד וקשרי סימטריה</h4><span class="t-chip c-hint">חזרה מכיתה י׳</span></div><ul><li>הקשר בין sin, cos ו־tan של אותה זווית</li><li>זווית שלילית, זווית משלימה ל־<span class="m">\(90^{\circ}\)</span> וזווית משלימה ל־<span class="m">\(180^{\circ}\)</span></li></ul>
+<div class="fo"><div><span class="m">\(\sin^{2}x+\cos^{2}x=1\)</span></div><div><span class="m">\(\tan x=\dfrac{\sin x}{\cos x}\)</span></div><div><span class="m">\(\sin(-x)=-\sin x\)</span></div><div><span class="m">\(\cos(-x)=\cos x\)</span></div><div><span class="m">\(\sin(90^{\circ}-x)=\cos x\)</span></div><div><span class="m">\(\sin(180^{\circ}-x)=\sin x\)</span></div><div><span class="m">\(\cos(180^{\circ}-x)=-\cos x\)</span></div></div>
+<p class="pg"><b>באתר:</b> <a href="trigonometry-08-functions.html">הפונקציות sin, cos ו־tan</a></p>
+</li>
+<li id="s4"><div class="sh"><span class="no">4</span><h4>הגרפים של sin, cos ו־tan</h4><span class="t-chip c-hint">חזרה מכיתה י׳</span></div><ul><li>מחזור, נקודות חיתוך, קיצון ואסימפטוטות של tan</li><li>זוגיות: cos זוגית, sin ו־tan אי־זוגיות</li><li>הזזות ומתיחות של הגרף</li></ul>
+<p class="pg"><b>באתר:</b> <a href="trigonometry-08-functions.html">הפונקציות sin, cos ו־tan</a></p>
+</li>
+<li id="s5"><div class="sh"><span class="no">5</span><h4>משוואות יסוד</h4><span class="t-chip c-hint">חזרה מכיתה י׳</span></div><ul><li>פתרון כללי של <span class="m">\(\sin x=a\)</span>, <span class="m">\(\cos x=a\)</span> ו־<span class="m">\(\tan x=a\)</span></li><li>בחירת הפתרונות ששייכים לתחום נתון</li><li>משוואה מהצורה <span class="m">\(a\sin(x+b)+c=0\)</span></li></ul>
+<div class="fo"><div><span class="m">\(\sin x=\sin\alpha:\quad x=\alpha+2\pi k\ ,\ \ x=\pi-\alpha+2\pi k\)</span></div><div><span class="m">\(\cos x=\cos\alpha:\quad x=\pm\alpha+2\pi k\)</span></div><div><span class="m">\(\tan x=\tan\alpha:\quad x=\alpha+\pi k\)</span></div></div>
+<p class="pg"><b>באתר:</b> <a href="trigonometry-12-basic-equations.html">משוואות טריגונומטריות יסודיות: הסבר ותרגול</a></p>
+</li>
+</ol></section>
+<section class="ch" id="ch-b"><h3>פרק ב׳ · טריגונומטריה במישור</h3><p class="cl">משתמשים ב־sin וב־cos כדי למצוא צלעות, זוויות ושטחים במשולשים, במרובעים ובמעגלים.</p><ol class="secs">
+<li id="s6"><div class="sh"><span class="no">6</span><h4>משולש ישר זווית</h4><span class="t-chip c-hint">חזרה מכיתה י׳</span></div><ul><li>sin, cos ו־tan כיחס בין צלעות</li><li>משולש שווה שוקיים: הגובה לבסיס מחלק אותו לשני משולשים ישרי זווית</li></ul>
+<div class="fo"><div><span class="m">\(\sin\alpha=\dfrac{a}{c}\)</span></div><div><span class="m">\(\cos\alpha=\dfrac{b}{c}\)</span></div><div><span class="m">\(\tan\alpha=\dfrac{a}{b}\)</span></div></div>
+<p class="pg"><b>באתר:</b> <a href="trigonometry-00-unit-circle.html">סינוס וקוסינוס במעגל היחידה</a></p>
+</li>
+<li id="s7"><div class="sh"><span class="no">7</span><h4>שטח משולש</h4><span class="t-chip c-hint">חזרה מכיתה י׳</span></div><ul><li>שטח לפי שתי צלעות והזווית שביניהן, גם כשהזווית קהה</li><li>שטח מקבילית ושטח מרובע לפי אלכסונים</li></ul>
+<div class="fo"><div><span class="m">\(S=\dfrac{1}{2}ab\sin\gamma\)</span></div></div>
+</li>
+<li id="s8"><div class="sh"><span class="no">8</span><h4>משפט הסינוסים</h4><span class="t-chip c-hint">חזרה מכיתה י׳</span></div><ul><li>הקשר בין צלע לזווית שמולה</li><li>הקשר לרדיוס המעגל החוסם</li><li>מתי מתקבלות שתי זוויות אפשריות</li></ul>
+<div class="fo"><div><span class="m">\(\dfrac{a}{\sin\alpha}=\dfrac{b}{\sin\beta}=\dfrac{c}{\sin\gamma}=2R\)</span></div></div>
+<p class="pg"><b>באתר:</b> <a href="bagrut-571-05-plane-trig.html">שאלות בגרות: טריגונומטריה במישור</a></p>
+</li>
+<li id="s9"><div class="sh"><span class="no">9</span><h4>משפט הקוסינוסים</h4><span class="t-chip c-hint">חזרה מכיתה י׳</span></div><ul><li>מציאת צלע משתי צלעות והזווית שביניהן</li><li>מציאת זווית משלוש צלעות</li></ul>
+<div class="fo"><div><span class="m">\(c^{2}=a^{2}+b^{2}-2ab\cos\gamma\)</span></div></div>
+<p class="pg"><b>באתר:</b> <a href="bagrut-571-05-plane-trig.html">שאלות בגרות: טריגונומטריה במישור</a></p>
+</li>
+<li id="s10"><div class="sh"><span class="no">10</span><h4>משולשים ומעגלים</h4><span class="t-chip c-hint">חזרה מכיתה י׳</span></div><ul><li>מעגל חוסם ומעגל חסום, משיק, מיתר, זווית היקפית וזווית מרכזית</li><li>שילוב משפטים מהגאומטריה בתוך חישוב טריגונומטרי</li><li>רדיוס המעגל החסום <span class="m">\(r\)</span> מתוך השטח <span class="m">\(S\)</span> וההיקף <span class="m">\(L\)</span></li></ul>
+<div class="fo"><div><span class="m">\(S=\dfrac{L\cdot r}{2}\)</span></div></div>
+<p class="pg"><b>באתר:</b> <a href="geometry-02-circle.html">גאומטריה: המעגל</a> · <a href="geometry-05-formula-sheet.html">דף נוסחאות בגאומטריה</a> · <a href="bagrut-571-05-plane-trig.html">שאלות בגרות: טריגונומטריה במישור</a></p>
+</li>
+</ol></section>
+<section class="ch" id="ch-c"><h3>פרק ג׳ · זהויות ומשוואות</h3><p class="cl">כלים שמאפשרים לפשט ביטויים ולפתור משוואות מורכבות יותר, ולחזור איתם לבעיות במישור.</p><ol class="secs">
+<li id="s11"><div class="sh"><span class="no">11</span><h4>סינוס וקוסינוס של סכום ושל הפרש</h4><span class="t-chip c-sought">חדש בכיתה י״א</span></div><ul><li>הוכחה של אחת הזהויות, והסקת האחרות ממנה</li></ul>
+<div class="fo"><div><span class="m">\(\sin(\alpha\pm\beta)=\sin\alpha\cos\beta\pm\cos\alpha\sin\beta\)</span></div><div><span class="m">\(\cos(\alpha\pm\beta)=\cos\alpha\cos\beta\mp\sin\alpha\sin\beta\)</span></div></div>
+</li>
+<li id="s12"><div class="sh"><span class="no">12</span><h4>זווית כפולה</h4><span class="t-chip c-sought">חדש בכיתה י״א</span></div><ul><li>שלוש הצורות של <span class="m">\(\cos2\alpha\)</span>, ומתי כל אחת נוחה</li></ul>
+<div class="fo"><div><span class="m">\(\sin2\alpha=2\sin\alpha\cos\alpha\)</span></div><div><span class="m">\(\cos2\alpha=\cos^{2}\alpha-\sin^{2}\alpha=2\cos^{2}\alpha-1=1-2\sin^{2}\alpha\)</span></div></div>
+</li>
+<li id="s13"><div class="sh"><span class="no">13</span><h4>סכום והפרש כמכפלה</h4><span class="t-chip c-sought">חדש בכיתה י״א</span></div><ul><li>הופכים סכום או הפרש למכפלה, כדי לפרק לגורמים</li></ul>
+<div class="fo"><div><span class="m">\(\sin\alpha+\sin\beta=2\sin\dfrac{\alpha+\beta}{2}\cos\dfrac{\alpha-\beta}{2}\)</span></div><div><span class="m">\(\sin\alpha-\sin\beta=2\cos\dfrac{\alpha+\beta}{2}\sin\dfrac{\alpha-\beta}{2}\)</span></div><div><span class="m">\(\cos\alpha+\cos\beta=2\cos\dfrac{\alpha+\beta}{2}\cos\dfrac{\alpha-\beta}{2}\)</span></div><div><span class="m">\(\cos\alpha-\cos\beta=-2\sin\dfrac{\alpha+\beta}{2}\sin\dfrac{\alpha-\beta}{2}\)</span></div></div>
+</li>
+<li id="s14"><div class="sh"><span class="no">14</span><h4>משוואות בעזרת זהויות</h4><span class="t-chip c-sought">חדש בכיתה י״א</span></div><ul><li>מעבר לפונקציה אחת, הצבה, הוצאת גורם משותף ופירוק למכפלה</li></ul>
+</li>
+<li id="s15"><div class="sh"><span class="no">15</span><h4>בעיות במישור עם זהויות</h4><span class="t-chip c-sought">חדש בכיתה י״א</span></div><ul><li>כותבים אורך בשתי דרכים, מקבלים משוואה בזווית ופותרים</li><li>הוכחות בגאומטריה בעזרת משפט הסינוסים, משפט הקוסינוסים וזהויות</li></ul>
+<p class="pg"><b>באתר:</b> <a href="bagrut-571-05-plane-trig.html">שאלות בגרות: טריגונומטריה במישור</a></p>
+</li>
+<li id="s16"><div class="sh"><span class="no">16</span><h4>גופים פשוטים במרחב</h4><span class="t-chip c-sought">חדש בכיתה י״א</span></div><ul><li>אורכים, שטחים ונפחים במנסרה ישרה, פירמידה ישרה, גליל, חרוט וכדור</li><li>מוצאים משולש ישר זווית בתוך הגוף ועובדים בו</li></ul>
+</li>
+</ol></section>
+<section class="ch" id="ch-d"><h3>פרק ד׳ · חשבון דיפרנציאלי ואינטגרלי</h3><p class="cl">אותן חקירות שכבר מכירים מפולינומים ומפונקציות רציונליות, עכשיו עם sin, cos ו־tan. עובדים ברדיאנים בלבד.</p><ol class="secs">
+<li id="s17"><div class="sh"><span class="no">17</span><h4>הפונקציה <span class="m">\(a\sin(b(x-c))+d\)</span></h4><span class="t-chip c-sought">חדש בכיתה י״א</span></div><ul><li>התפקיד של כל פרמטר: משרעת, מחזור, הזזה לצדדים והזזה למעלה ולמטה</li><li>מציאת הפרמטרים מתוך גרף</li></ul>
+<div class="fo"><div><span class="m">\(T=\dfrac{2\pi}{|b|}\)</span></div></div>
+</li>
+<li id="s18"><div class="sh"><span class="no">18</span><h4>נגזרות ומשיקים</h4><span class="t-chip c-sought">חדש בכיתה י״א</span></div><ul><li>הנגזרת של sin, מהגבול <span class="m">\(\lim\limits_{x\to0}\dfrac{\sin x}{x}=1\)</span></li><li>נגזרות של cos ו־tan</li><li>שילוב עם כלל השרשרת, מכפלה ומנה</li></ul>
+<div class="fo"><div><span class="m">\((\sin x)^{\prime}=\cos x\)</span></div><div><span class="m">\((\cos x)^{\prime}=-\sin x\)</span></div><div><span class="m">\((\tan x)^{\prime}=\dfrac{1}{\cos^{2}x}\)</span></div></div>
+<p class="pg"><b>באתר:</b> <a href="composite-derivatives-01-rules.html">נגזרת של פונקציה מורכבת</a> · <a href="composite-derivatives-04-trig-exercises.html">תרגילי נגזרות עם sin, cos ו־tan</a></p>
+</li>
+<li id="s19"><div class="sh"><span class="no">19</span><h4>חקירת פונקציה טריגונומטרית</h4><span class="t-chip c-sought">חדש בכיתה י״א</span></div><ul><li>תחום הגדרה, אסימפטוטות אנכיות, זוגיות ומחזוריות</li><li>חיתוך עם הצירים, קיצון (גם בקצות התחום), עלייה וירידה, פיתול וקעירות</li><li>סקיצה, והקשר בין הגרפים של <span class="m">\(f\)</span> ושל <span class="m">\(f^{\prime}\)</span></li></ul>
+<p class="pg"><b>באתר:</b> <a href="bagrut-571-07-calc-trig.html">שאלות בגרות: פונקציות טריגונומטריות</a></p>
+</li>
+<li id="s20"><div class="sh"><span class="no">20</span><h4>בעיות קיצון</h4><span class="t-chip c-sought">חדש בכיתה י״א</span></div><ul><li>בוחרים זווית כמשתנה, בונים פונקציה ומוצאים מקסימום או מינימום</li></ul>
+<p class="pg"><b>באתר:</b> <a href="bagrut-571-07-calc-trig.html">שאלות בגרות: פונקציות טריגונומטריות</a></p>
+</li>
+<li id="s21"><div class="sh"><span class="no">21</span><h4>אינטגרלים ושטחים</h4><span class="t-chip c-sought">חדש בכיתה י״א</span></div><ul><li>פונקציה קדומה, גם כשהפונקציה הפנימית לינארית</li><li>שימוש בזהויות לפני האינטגרל</li><li>שטח בין גרף לציר ושטח בין שני גרפים</li></ul>
+<div class="fo"><div><span class="m">\(\int\sin x\,dx=-\cos x+C\)</span></div><div><span class="m">\(\int\cos x\,dx=\sin x+C\)</span></div><div><span class="m">\(\int\dfrac{1}{\cos^{2}x}\,dx=\tan x+C\)</span></div></div>
+<p class="pg"><b>באתר:</b> <a href="bagrut-571-07-calc-trig.html">שאלות בגרות: פונקציות טריגונומטריות</a></p>
+</li>
+</ol></section>
+</main>
+<section class="part" id="exercise-types"><h2>חלק 2: סוגי התרגילים</h2>
+<p class="cl">המספרים ליד "בבגרות" מתייחסים לשאלות שבאתר, מקיץ 2022 עד קיץ 2026: 12 שאלות מלאות במישור, ו־12 שאלות על פונקציות טריגונומטריות (11 חקירות ובעיית קיצון אחת). הקישורים פותחים שאלות לדוגמה.</p>
+<section class="ch" id="ty-a"><h3>קבוצה א׳ · ערכים, מעגל היחידה וגרפים</h3><ol class="types">
+<li id="t1"><div class="sh"><span class="no o">1</span><h4>מעבר בין מעלות לרדיאנים</h4><span class="sl">סעיף <a href="#s1">1</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> זווית ביחידה אחת, ומבקשים אותה ביחידה השנייה.</p><p><b>איך פותרים:</b> מכפילים ב־<span class="m">\(\dfrac{\pi}{180^{\circ}}\)</span> או מציבים <span class="m">\(\pi=180^{\circ}\)</span>.</p></div><div class="ex"><b>דוגמה</b><p>כתבו <span class="m">\(150^{\circ}\)</span> ברדיאנים, ואת <span class="m">\(\dfrac{7\pi}{4}\)</span> במעלות.</p></div></div>
+</li>
+<li id="t2"><div class="sh"><span class="no o">2</span><h4>ערך מדויק של זווית מיוחדת</h4><span class="sl">סעיף <a href="#s2">2</a>, <a href="#s3">3</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> זווית שהיא כפולה של <span class="m">\(30^{\circ}\)</span> או <span class="m">\(45^{\circ}\)</span>.</p><p><b>איך פותרים:</b> מוצאים את הרביע, את הסימן ואת הזווית החדה המתאימה.</p></div><div class="ex"><b>דוגמה</b><p>חשבו בלי מחשבון: <span class="m">\(\sin210^{\circ}\)</span>, <span class="m">\(\cos(-60^{\circ})\)</span>, <span class="m">\(\tan\dfrac{3\pi}{4}\)</span>.</p></div></div>
+</li>
+<li id="t3"><div class="sh"><span class="no o">3</span><h4>מפונקציה אחת לשאר הפונקציות</h4><span class="sl">סעיף <a href="#s3">3</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> נתון ערך אחד והרביע של הזווית.</p><p><b>איך פותרים:</b> <span class="m">\(\sin^{2}\alpha+\cos^{2}\alpha=1\)</span>, והסימן לפי הרביע.</p></div><div class="ex"><b>דוגמה</b><p><span class="m">\(\sin\alpha=\dfrac{3}{5}\)</span> ו־<span class="m">\(90^{\circ}&lt;\alpha&lt;180^{\circ}\)</span>. מצאו את <span class="m">\(\cos\alpha\)</span> ואת <span class="m">\(\tan\alpha\)</span>.</p></div></div>
+</li>
+<li id="t4"><div class="sh"><span class="no o">4</span><h4>פישוט ביטוי והוכחת זהות יסוד</h4><span class="sl">סעיף <a href="#s3">3</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> ביטוי עם כמה פונקציות של אותה זווית.</p><p><b>איך פותרים:</b> עובדים על צד אחד, מחליפים <span class="m">\(\tan\)</span> ב־<span class="m">\(\dfrac{\sin}{\cos}\)</span>.</p></div><div class="ex"><b>דוגמה</b><p>הוכיחו: <span class="m">\(\dfrac{1-\cos^{2}x}{\sin x\cos x}=\tan x\)</span>.</p></div></div>
+</li>
+<li id="t5"><div class="sh"><span class="no o">5</span><h4>שרטוט גרף ותיאור התכונות שלו</h4><span class="sl">סעיף <a href="#s4">4</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> נתונה נוסחה, ומבקשים מחזור, קיצון, חיתוך וסקיצה.</p><p><b>איך פותרים:</b> מתחילים מהגרף של <span class="m">\(\sin x\)</span> או <span class="m">\(\cos x\)</span>, ומזיזים ומותחים.</p></div><div class="ex"><b>דוגמה</b><p>שרטטו את <span class="m">\(y=2\sin x+1\)</span> בתחום <span class="m">\(0\le x\le2\pi\)</span>.</p></div></div>
+</li>
+<li id="t6"><div class="sh"><span class="no o">6</span><h4>מהגרף לנוסחה</h4><span class="sl">סעיף <a href="#s4">4</a>, <a href="#s17">17</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> נתונים קיצון ומחזור, ומחפשים פרמטרים.</p><p><b>איך פותרים:</b> חצי ההפרש הוא המשרעת, הממוצע הוא <span class="m">\(d\)</span>, ו־<span class="m">\(b=\dfrac{2\pi}{T}\)</span>.</p></div><div class="ex"><b>דוגמה</b><p>ל־<span class="m">\(y=a\sin(bx)+d\)</span> (<span class="m">\(a,b&gt;0\)</span>) מקסימום <span class="m">\(5\)</span>, מינימום <span class="m">\(1\)</span> ומחזור <span class="m">\(\pi\)</span>. מצאו את <span class="m">\(a\)</span>, <span class="m">\(b\)</span> ו־<span class="m">\(d\)</span>.</p></div></div>
+</li>
+</ol></section>
+<section class="ch" id="ty-b"><h3>קבוצה ב׳ · משוואות</h3><ol class="types">
+<li id="t7"><div class="sh"><span class="no o">7</span><h4>משוואת יסוד</h4><span class="sl">סעיף <a href="#s5">5</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> פונקציה אחת של <span class="m">\(x\)</span> שווה למספר.</p><p><b>איך פותרים:</b> פתרון כללי, ואז בחירת הפתרונות בתחום.</p></div><div class="ex"><b>דוגמה</b><p><span class="m">\(\sin x=\dfrac{1}{2}\)</span> בתחום <span class="m">\(0\le x\le2\pi\)</span></p></div></div>
+</li>
+<li id="t8"><div class="sh"><span class="no o">8</span><h4>בתוך הפונקציה יש ביטוי לינארי</h4><span class="sl">סעיף <a href="#s5">5</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> <span class="m">\(2x\)</span> או <span class="m">\(x+\dfrac{\pi}{3}\)</span> במקום <span class="m">\(x\)</span>.</p><p><b>איך פותרים:</b> פותרים עבור הביטוי כולו, ורק בסוף מבודדים את <span class="m">\(x\)</span>.</p></div><div class="ex"><b>דוגמה</b><p><span class="m">\(2\cos\left(2x-\dfrac{\pi}{3}\right)=1\)</span> בתחום <span class="m">\(0\le x\le\pi\)</span></p></div></div>
+</li>
+<li id="t9"><div class="sh"><span class="no o">9</span><h4>משוואה ריבועית בפונקציה</h4><span class="sl">סעיף <a href="#s5">5</a>, <a href="#s14">14</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> אותה פונקציה פעם בריבוע ופעם בלי.</p><p><b>איך פותרים:</b> מציבים אות, פותרים, ופוסלים ערכים מחוץ ל־<span class="m">\([-1,1]\)</span>.</p></div><div class="ex"><b>דוגמה</b><p><span class="m">\(2\sin^{2}x-\sin x-1=0\)</span></p></div></div>
+</li>
+<li id="t10"><div class="sh"><span class="no o">10</span><h4>מעבר לפונקציה אחת</h4><span class="sl">סעיף <a href="#s14">14</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> מופיעים גם <span class="m">\(\sin\)</span> וגם <span class="m">\(\cos\)</span>, ואחד מהם בריבוע.</p><p><b>איך פותרים:</b> מחליפים <span class="m">\(\cos^{2}x\)</span> ב־<span class="m">\(1-\sin^{2}x\)</span> (או להפך).</p></div><div class="ex"><b>דוגמה</b><p><span class="m">\(2\cos^{2}x+3\sin x=0\)</span></p></div></div>
+</li>
+<li id="t11"><div class="sh"><span class="no o">11</span><h4>הוצאת גורם משותף</h4><span class="sl">סעיף <a href="#s12">12</a>, <a href="#s14">14</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> אותו גורם מופיע בכל המחוברים.</p><p><b>איך פותרים:</b> מעבירים אגף ומפרקים; אסור לחלק בגורם שיכול להיות אפס.</p></div><div class="ex"><b>דוגמה</b><p><span class="m">\(\sin2x=\cos x\)</span></p></div></div>
+</li>
+<li id="t12"><div class="sh"><span class="no o">12</span><h4>חלוקה ל־tan</h4><span class="sl">סעיף <a href="#s5">5</a>, <a href="#s14">14</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> <span class="m">\(\sin\)</span> ו־<span class="m">\(\cos\)</span> באותה חזקה, בלי מספר חופשי.</p><p><b>איך פותרים:</b> בודקים ש־<span class="m">\(\cos x\ne0\)</span> ומחלקים.</p></div><div class="ex"><b>דוגמה</b><p><span class="m">\(\sin x=\sqrt{3}\cos x\)</span></p></div></div>
+</li>
+<li id="t13"><div class="sh"><span class="no o">13</span><h4>פונקציה שווה לפונקציה</h4><span class="sl">סעיף <a href="#s3">3</a>, <a href="#s5">5</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> <span class="m">\(\sin\)</span> של ביטוי אחד שווה ל־<span class="m">\(\sin\)</span> או ל־<span class="m">\(\cos\)</span> של ביטוי אחר.</p><p><b>איך פותרים:</b> מגיעים לאותה פונקציה ומשווים זוויות (שתי אפשרויות).</p></div><div class="ex"><b>דוגמה</b><p><span class="m">\(\cos2x=\sin x\)</span></p></div></div>
+</li>
+<li id="t14"><div class="sh"><span class="no o">14</span><h4>סכום למכפלה</h4><span class="sl">סעיף <a href="#s13">13</a>, <a href="#s14">14</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> סכום או הפרש של שתי פונקציות עם זוויות שונות.</p><p><b>איך פותרים:</b> הופכים למכפלה ומפרקים לגורמים.</p></div><div class="ex"><b>דוגמה</b><p><span class="m">\(\sin3x+\sin x=\sin2x\)</span></p></div></div>
+</li>
+<li id="t15"><div class="sh"><span class="no o">15</span><h4>אי־שוויון פשוט</h4><span class="sl">סעיף <a href="#s4">4</a>, <a href="#s5">5</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> מחפשים תחום הגדרה עם שורש, או תחומי חיוביות.</p><p><b>איך פותרים:</b> פותרים את המשוואה המתאימה וקוראים מהגרף או מהמעגל.</p></div><div class="ex"><b>דוגמה</b><p><span class="m">\(2\cos x-1\ge0\)</span> בתחום <span class="m">\(-\pi\le x\le\pi\)</span></p></div></div>
+</li>
+</ol></section>
+<section class="ch" id="ty-c"><h3>קבוצה ג׳ · זהויות</h3><ol class="types">
+<li id="t16"><div class="sh"><span class="no o">16</span><h4>ערך מדויק בעזרת סכום והפרש</h4><span class="sl">סעיף <a href="#s11">11</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> זווית שהיא סכום או הפרש של זוויות מיוחדות.</p><p><b>איך פותרים:</b> מפרקים, למשל <span class="m">\(75^{\circ}=45^{\circ}+30^{\circ}\)</span>.</p></div><div class="ex"><b>דוגמה</b><p>חשבו את <span class="m">\(\cos75^{\circ}\)</span> בלי מחשבון.</p></div></div>
+</li>
+<li id="t17"><div class="sh"><span class="no o">17</span><h4>ערך של זווית כפולה מתוך נתון</h4><span class="sl">סעיף <a href="#s12">12</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> נתון <span class="m">\(\sin\alpha\)</span> או <span class="m">\(\cos\alpha\)</span>, ומבקשים <span class="m">\(\sin2\alpha\)</span> או <span class="m">\(\cos2\alpha\)</span>.</p><p><b>איך פותרים:</b> משלימים את הפונקציה החסרה ומציבים בזהות.</p></div><div class="ex"><b>דוגמה</b><p><span class="m">\(\alpha\)</span> זווית חדה ו־<span class="m">\(\sin\alpha=\dfrac{3}{5}\)</span>. מצאו את <span class="m">\(\sin2\alpha\)</span> ואת <span class="m">\(\cos2\alpha\)</span>.</p></div></div>
+</li>
+<li id="t18"><div class="sh"><span class="no o">18</span><h4>הוכחת זהות</h4><span class="sl">סעיף <a href="#s11">11</a>–<a href="#s13">13</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> שוויון שצריך להראות שהוא נכון לכל <span class="m">\(x\)</span> בתחום.</p><p><b>איך פותרים:</b> מתחילים מהצד המורכב ומגיעים לצד הפשוט.</p></div><div class="ex"><b>דוגמה</b><p>הוכיחו: <span class="m">\(\dfrac{1-\cos2x}{\sin2x}=\tan x\)</span>.</p></div></div>
+</li>
+<li id="t19"><div class="sh"><span class="no o">19</span><h4>פישוט לפני חקירה או אינטגרל</h4><span class="sl">סעיף <a href="#s12">12</a>, <a href="#s19">19</a>, <a href="#s21">21</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> פונקציה מסורבלת שאפשר לכתוב קצר יותר.</p><p><b>איך פותרים:</b> מזהים <span class="m">\(\sin^{2}x+\cos^{2}x\)</span> או זווית כפולה.</p></div><div class="ex"><b>דוגמה</b><p>הראו ש־<span class="m">\((\sin x+\cos x)^{2}=1+\sin2x\)</span>.</p></div></div>
+<p class="pg"><b>בבגרות:</b> <a href="bagrut-571-07-calc-trig.html#2025_summer-B-q7">קיץ ב׳ 2025</a> · <a href="bagrut-571-07-calc-trig.html#2023_winter-q7">חורף 2023</a> · <a href="bagrut-571-07-calc-trig.html#2022_summer-B-q7">קיץ ב׳ 2022</a></p>
+</li>
+</ol></section>
+<section class="ch" id="ty-d"><h3>קבוצה ד׳ · בעיות במישור</h3><ol class="types">
+<li id="t20"><div class="sh"><span class="no o">20</span><h4>משולש ישר זווית ומשולש שווה שוקיים</h4><span class="sl">סעיף <a href="#s6">6</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> יש גובה, אנך, משיק ורדיוס או משולש שווה שוקיים.</p><p><b>איך פותרים:</b> מסמנים משולש ישר זווית וכותבים יחס.</p></div><div class="ex"><b>דוגמה</b><p>במשולש שווה שוקיים השוק <span class="m">\(k\)</span> וזווית הבסיס <span class="m">\(\alpha\)</span>. הביעו את הבסיס ואת הגובה אליו.</p></div></div>
+</li>
+<li id="t21"><div class="sh"><span class="no o">21</span><h4>משפט הסינוסים</h4><span class="sl">סעיף <a href="#s8">8</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> יש צלע והזווית שמולה.</p><p><b>איך פותרים:</b> משווים שני יחסים.</p></div><div class="ex"><b>דוגמה</b><p><span class="m">\(\angle A=50^{\circ}\)</span>, <span class="m">\(\angle B=70^{\circ}\)</span>, <span class="m">\(AB=8\)</span>. מצאו את <span class="m">\(BC\)</span>.</p></div></div>
+</li>
+<li id="t22"><div class="sh"><span class="no o">22</span><h4>משפט הקוסינוסים</h4><span class="sl">סעיף <a href="#s9">9</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> שתי צלעות והזווית שביניהן, או שלוש צלעות.</p><p><b>איך פותרים:</b> מציבים במשפט ומבודדים.</p></div><div class="ex"><b>דוגמה</b><p>צלעות משולש הן <span class="m">\(5\)</span>, <span class="m">\(7\)</span> ו־<span class="m">\(8\)</span>. מצאו את הזווית שמול הצלע <span class="m">\(7\)</span>.</p></div></div>
+</li>
+<li id="t23"><div class="sh"><span class="no o">23</span><h4>שטח</h4><span class="sl">סעיף <a href="#s7">7</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> מבקשים שטח, או ששטח הוא הנתון.</p><p><b>איך פותרים:</b> <span class="m">\(S=\dfrac{1}{2}ab\sin\gamma\)</span>.</p></div><div class="ex"><b>דוגמה</b><p>שתי צלעות הן <span class="m">\(6\)</span> ו־<span class="m">\(10\)</span> והשטח <span class="m">\(15\sqrt{3}\)</span>. מהן האפשרויות לזווית שביניהן?</p></div></div>
+<p class="pg"><b>בבגרות:</b> <a href="bagrut-571-05-plane-trig.html#2024_summer-B-q5">קיץ ב׳ 2024</a></p>
+</li>
+<li id="t24"><div class="sh"><span class="no o">24</span><h4>הבעת אורך בעזרת פרמטר וזווית</h4><span class="sl">סעיף <a href="#s6">6</a>–<a href="#s10">10</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> הנתונים הם אותיות: <span class="m">\(k\)</span>, <span class="m">\(R\)</span>, <span class="m">\(\alpha\)</span>.</p><p><b>איך פותרים:</b> עוברים ממשולש למשולש עד הקטע המבוקש.</p></div><div class="ex"><b>דוגמה</b><p>במשולש <span class="m">\(ABC\)</span> נתון <span class="m">\(AB=k\)</span>, <span class="m">\(\angle A=\alpha\)</span>, <span class="m">\(\angle B=2\alpha\)</span>. הביעו את <span class="m">\(BC\)</span>.</p></div></div>
+<p class="pg"><b>בבגרות:</b> כמעט בכל שאלה, בדרך כלל בסעיף א׳ · <a href="bagrut-571-05-plane-trig.html#2026_summer-B-q5">קיץ ב׳ 2026</a> · <a href="bagrut-571-05-plane-trig.html#2025_summer-A-q5">קיץ א׳ 2025</a> · <a href="bagrut-571-05-plane-trig.html#2024_summer-A-q5">קיץ א׳ 2024</a></p>
+</li>
+<li id="t25"><div class="sh"><span class="no o">25</span><h4>מציאת הזווית ממשוואה</h4><span class="sl">סעיף <a href="#s14">14</a>, <a href="#s15">15</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> אותו גודל כתוב בשתי דרכים, או שנתון יחס.</p><p><b>איך פותרים:</b> משווים, מצמצמים את הפרמטר ופותרים משוואה טריגונומטרית.</p></div><div class="ex"><b>דוגמה</b><p>במשולש שווה שוקיים הבסיס גדול פי <span class="m">\(\sqrt{3}\)</span> מהשוק. מצאו את זווית הבסיס.</p></div></div>
+<p class="pg"><b>בבגרות:</b> בכל 12 השאלות המלאות · <a href="bagrut-571-05-plane-trig.html#2026_summer-A-q5">קיץ א׳ 2026</a> · <a href="bagrut-571-05-plane-trig.html#2025_summer-B-q5">קיץ ב׳ 2025</a> · <a href="bagrut-571-05-plane-trig.html#2023_summer-A-q5">קיץ א׳ 2023</a></p>
+</li>
+<li id="t26"><div class="sh"><span class="no o">26</span><h4>מציאת הפרמטר</h4><span class="sl">סעיף <a href="#s15">15</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> אחרי שהזוויות ידועות נתון אורך אחד במספר.</p><p><b>איך פותרים:</b> מביעים את האורך הנתון באמצעות הפרמטר ומשווים.</p></div><div class="ex"><b>דוגמה</b><p>במשולש ישר זווית אחת הזוויות היא <span class="m">\(30^{\circ}\)</span> והגובה ליתר הוא <span class="m">\(6\)</span>. מצאו את היתר.</p></div></div>
+<p class="pg"><b>בבגרות:</b> ב־7 מתוך 12 · <a href="bagrut-571-05-plane-trig.html#2026_winter-q5">חורף 2026</a> · <a href="bagrut-571-05-plane-trig.html#2025_winter-q5">חורף 2025</a> · <a href="bagrut-571-05-plane-trig.html#2023_summer-A-q5">קיץ א׳ 2023</a></p>
+</li>
+<li id="t27"><div class="sh"><span class="no o">27</span><h4>מעגל חוסם</h4><span class="sl">סעיף <a href="#s8">8</a>, <a href="#s10">10</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> מופיע רדיוס של מעגל שעובר בקודקודים.</p><p><b>איך פותרים:</b> <span class="m">\(\dfrac{a}{\sin\alpha}=2R\)</span>; אם הזווית ישרה, היתר הוא הקוטר.</p></div><div class="ex"><b>דוגמה</b><p><span class="m">\(BC=10\)</span> ו־<span class="m">\(\angle A=30^{\circ}\)</span>. מצאו את רדיוס המעגל החוסם.</p></div></div>
+<p class="pg"><b>בבגרות:</b> <a href="bagrut-571-05-plane-trig.html#2026_winter-q5">חורף 2026</a> · <a href="bagrut-571-05-plane-trig.html#2024_summer-A-q5">קיץ א׳ 2024</a> · <a href="bagrut-571-05-plane-trig.html#2024_winter-q5">חורף 2024</a></p>
+</li>
+<li id="t28"><div class="sh"><span class="no o">28</span><h4>מעגל חסום</h4><span class="sl">סעיף <a href="#s10">10</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> מופיע מעגל שמשיק לשלוש הצלעות.</p><p><b>איך פותרים:</b> המרכז על חוצי הזוויות, או <span class="m">\(S=\dfrac{L\cdot r}{2}\)</span>.</p></div><div class="ex"><b>דוגמה</b><p>הביעו את רדיוס המעגל החסום במשולש שווה צלעות שצלעו <span class="m">\(a\)</span>.</p></div></div>
+<p class="pg"><b>בבגרות:</b> <a href="bagrut-571-05-plane-trig.html#2025_summer-B-q5">קיץ ב׳ 2025</a> · <a href="bagrut-571-05-plane-trig.html#2025_summer-A-q5">קיץ א׳ 2025</a> · <a href="bagrut-571-05-plane-trig.html#2024_summer-B-q5">קיץ ב׳ 2024</a> · <a href="bagrut-571-05-plane-trig.html#2023_summer-A-q5">קיץ א׳ 2023</a></p>
+</li>
+<li id="t29"><div class="sh"><span class="no o">29</span><h4>יחס בין שטחים או בין רדיוסים</h4><span class="sl">סעיף <a href="#s8">8</a>, <a href="#s15">15</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> מבקשים יחס ולא גודל.</p><p><b>איך פותרים:</b> כותבים את שני הגדלים עם אותו פרמטר, והוא מצטמצם.</p></div><div class="ex"><b>דוגמה</b><p>הנקודה <span class="m">\(D\)</span> על <span class="m">\(BC\)</span>. הראו שיחס הרדיוסים של המעגלים החוסמים את <span class="m">\(ABD\)</span> ואת <span class="m">\(ACD\)</span> הוא <span class="m">\(\dfrac{AB}{AC}\)</span>.</p></div></div>
+<p class="pg"><b>בבגרות:</b> <a href="bagrut-571-05-plane-trig.html#2025_winter-q5">חורף 2025</a> · <a href="bagrut-571-05-plane-trig.html#2024_summer-A-q5">קיץ א׳ 2024</a> · <a href="bagrut-571-05-plane-trig.html#2024_summer-B-q1-b">קיץ ב׳ 2024</a></p>
+</li>
+<li id="t30"><div class="sh"><span class="no o">30</span><h4>הוכחה טריגונומטרית במישור</h4><span class="sl">סעיף <a href="#s15">15</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> מבקשים להראות שוויון ולא לחשב.</p><p><b>איך פותרים:</b> מביעים את שני הצדדים באותן זוויות וצלעות.</p></div><div class="ex"><b>דוגמה</b><p>הוכיחו שבכל משולש <span class="m">\(c=a\cos\beta+b\cos\alpha\)</span>.</p></div></div>
+<p class="pg"><b>בבגרות:</b> <a href="bagrut-571-05-plane-trig.html#2026_summer-A-q5">קיץ א׳ 2026</a> · <a href="bagrut-571-05-plane-trig.html#2023_winter-q5">חורף 2023</a> · <a href="bagrut-571-05-plane-trig.html#2022_summer-B-q5">קיץ ב׳ 2022</a></p>
+</li>
+<li id="t31"><div class="sh"><span class="no o">31</span><h4>גוף במרחב</h4><span class="sl">סעיף <a href="#s16">16</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> מנסרה, פירמידה, חרוט, גליל או כדור.</p><p><b>איך פותרים:</b> מוצאים בתוך הגוף משולש ישר זווית ועובדים בו.</p></div><div class="ex"><b>דוגמה</b><p>בפירמידה ישרה הבסיס הוא ריבוע שצלעו <span class="m">\(6\)</span>, והזווית בין מקצוע צדדי לבסיס היא <span class="m">\(45^{\circ}\)</span>. מצאו את הגובה ואת הנפח.</p></div></div>
+</li>
+</ol></section>
+<section class="ch" id="ty-e"><h3>קבוצה ה׳ · נגזרות, חקירה ואינטגרלים</h3><ol class="types">
+<li id="t32"><div class="sh"><span class="no o">32</span><h4>חישוב נגזרת</h4><span class="sl">סעיף <a href="#s18">18</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> פונקציה עם <span class="m">\(\sin\)</span>, <span class="m">\(\cos\)</span> או <span class="m">\(\tan\)</span>.</p><p><b>איך פותרים:</b> נגזרות היסוד עם כלל השרשרת, מכפלה או מנה.</p></div><div class="ex"><b>דוגמה</b><p>גזרו: <span class="m">\(x\sin x\)</span>, <span class="m">\(\ \cos^{2}3x\)</span>, <span class="m">\(\ \dfrac{\sin x}{1+\cos x}\)</span></p></div></div>
+</li>
+<li id="t33"><div class="sh"><span class="no o">33</span><h4>משוואת משיק</h4><span class="sl">סעיף <a href="#s18">18</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> נתונה נקודה או נתון שיפוע.</p><p><b>איך פותרים:</b> <span class="m">\(f^{\prime}(x)\)</span> הוא השיפוע.</p></div><div class="ex"><b>דוגמה</b><p>מצאו את המשיק ל־<span class="m">\(f(x)=\sin2x\)</span> בנקודה <span class="m">\(x=\dfrac{\pi}{6}\)</span>.</p></div></div>
+</li>
+<li id="t34"><div class="sh"><span class="no o">34</span><h4>תחום הגדרה ואסימפטוטות</h4><span class="sl">סעיף <a href="#s5">5</a>, <a href="#s19">19</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> יש מכנה, שורש או <span class="m">\(\tan\)</span>.</p><p><b>איך פותרים:</b> המכנה שונה מאפס, מה שתחת השורש אי־שלילי, ובודקים גבול.</p></div><div class="ex"><b>דוגמה</b><p><span class="m">\(f(x)=\dfrac{1}{2\cos x-1}\)</span> בתחום <span class="m">\(0\le x\le2\pi\)</span></p></div></div>
+<p class="pg"><b>בבגרות:</b> סעיף של תחום הגדרה: ב־7 מתוך 12 · <a href="bagrut-571-07-calc-trig.html#2025_summer-B-q7">קיץ ב׳ 2025</a> · <a href="bagrut-571-07-calc-trig.html#2025_winter-q7">חורף 2025</a> · <a href="bagrut-571-07-calc-trig.html#2024_winter-q7">חורף 2024</a></p>
+</li>
+<li id="t35"><div class="sh"><span class="no o">35</span><h4>זוגית או אי־זוגית</h4><span class="sl">סעיף <a href="#s3">3</a>, <a href="#s19">19</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> מבקשים לקבוע סימטריה או להוכיח אותה.</p><p><b>איך פותרים:</b> מחשבים <span class="m">\(f(-x)\)</span> ומשווים ל־<span class="m">\(f(x)\)</span> ול־<span class="m">\(-f(x)\)</span>.</p></div><div class="ex"><b>דוגמה</b><p><span class="m">\(f(x)=x\sin x\)</span></p></div></div>
+<p class="pg"><b>בבגרות:</b> ב־9 מתוך 12, בדרך כלל בסעיף א׳ · <a href="bagrut-571-07-calc-trig.html#2026_summer-B-q7">קיץ ב׳ 2026</a> · <a href="bagrut-571-07-calc-trig.html#2025_winter-q7">חורף 2025</a> · <a href="bagrut-571-07-calc-trig.html#2024_summer-B-q7">קיץ ב׳ 2024</a></p>
+</li>
+<li id="t36"><div class="sh"><span class="no o">36</span><h4>חיתוך עם הצירים</h4><span class="sl">סעיף <a href="#s14">14</a>, <a href="#s19">19</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> מבקשים נקודות חיתוך בתחום נתון.</p><p><b>איך פותרים:</b> פותרים <span class="m">\(f(x)=0\)</span>, לרוב בפירוק לגורמים.</p></div><div class="ex"><b>דוגמה</b><p><span class="m">\(f(x)=\sin x-\sin2x\)</span> בתחום <span class="m">\(0\le x\le2\pi\)</span></p></div></div>
+<p class="pg"><b>בבגרות:</b> ב־8 מתוך 12 · <a href="bagrut-571-07-calc-trig.html#2026_winter-q7">חורף 2026</a> · <a href="bagrut-571-07-calc-trig.html#2025_summer-A-q7">קיץ א׳ 2025</a> · <a href="bagrut-571-07-calc-trig.html#2024_summer-A-q7">קיץ א׳ 2024</a></p>
+</li>
+<li id="t37"><div class="sh"><span class="no o">37</span><h4>נקודות קיצון בתחום נתון</h4><span class="sl">סעיף <a href="#s19">19</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> מבקשים קיצון וסוגו.</p><p><b>איך פותרים:</b> פותרים <span class="m">\(f^{\prime}(x)=0\)</span>, בודקים סימן, ולא שוכחים את קצות התחום.</p></div><div class="ex"><b>דוגמה</b><p><span class="m">\(f(x)=x+2\cos x\)</span> בתחום <span class="m">\(0\le x\le2\pi\)</span></p></div></div>
+<p class="pg"><b>בבגרות:</b> בכל 11 שאלות החקירה · <a href="bagrut-571-07-calc-trig.html#2026_summer-B-q7">קיץ ב׳ 2026</a> · <a href="bagrut-571-07-calc-trig.html#2025_summer-B-q7">קיץ ב׳ 2025</a> · <a href="bagrut-571-07-calc-trig.html#2024_winter-q7">חורף 2024</a></p>
+</li>
+<li id="t38"><div class="sh"><span class="no o">38</span><h4>מציאת פרמטר</h4><span class="sl">סעיף <a href="#s19">19</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> נתון קיצון או תנאי אחר, ובנוסחה יש <span class="m">\(a\)</span> או <span class="m">\(b\)</span>.</p><p><b>איך פותרים:</b> מציבים את התנאי ב־<span class="m">\(f\)</span> או ב־<span class="m">\(f^{\prime}\)</span> ופותרים.</p></div><div class="ex"><b>דוגמה</b><p>ל־<span class="m">\(f(x)=a\sin x+\cos2x\)</span> יש קיצון ב־<span class="m">\(x=\dfrac{\pi}{6}\)</span>. מצאו את <span class="m">\(a\)</span>.</p></div></div>
+<p class="pg"><b>בבגרות:</b> ב־5 מתוך 12 · <a href="bagrut-571-07-calc-trig.html#2026_summer-A-q7">קיץ א׳ 2026</a> · <a href="bagrut-571-07-calc-trig.html#2025_winter-q7">חורף 2025</a> · <a href="bagrut-571-07-calc-trig.html#2024_winter-q7">חורף 2024</a></p>
+</li>
+<li id="t39"><div class="sh"><span class="no o">39</span><h4>סקיצה, והקשר בין f לנגזרת</h4><span class="sl">סעיף <a href="#s19">19</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> מבקשים סקיצה, או לזהות איזה גרף הוא <span class="m">\(f^{\prime}\)</span>.</p><p><b>איך פותרים:</b> אוספים את כל הממצאים; קיצון של <span class="m">\(f\)</span> הוא אפס של <span class="m">\(f^{\prime}\)</span>.</p></div><div class="ex"><b>דוגמה</b><p>שרטטו את <span class="m">\(f(x)=\sin^{2}x\)</span> בתחום <span class="m">\(0\le x\le\pi\)</span>, ומתחתיה את <span class="m">\(f^{\prime}(x)\)</span>.</p></div></div>
+<p class="pg"><b>בבגרות:</b> סקיצה: בכל 11 שאלות החקירה · <a href="bagrut-571-07-calc-trig.html#2025_summer-A-q7">קיץ א׳ 2025</a> · <a href="bagrut-571-07-calc-trig.html#2024_summer-B-q7">קיץ ב׳ 2024</a> · <a href="bagrut-571-07-calc-trig.html#2024_summer-A-q7">קיץ א׳ 2024</a></p>
+</li>
+<li id="t40"><div class="sh"><span class="no o">40</span><h4>פונקציה חדשה מתוך f</h4><span class="sl">סעיף <a href="#s19">19</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> מגדירים <span class="m">\(g\)</span> בעזרת <span class="m">\(f\)</span>: שורש, מנה, ערך מוחלט, <span class="m">\(f(2x)\)</span> או הזזה.</p><p><b>איך פותרים:</b> משתמשים במה שכבר ידוע על <span class="m">\(f\)</span> ולא מתחילים מחדש.</p></div><div class="ex"><b>דוגמה</b><p><span class="m">\(f(x)=1+2\cos x\)</span> ו־<span class="m">\(g(x)=\sqrt{f(x)}\)</span>, בתחום <span class="m">\(-\pi\le x\le\pi\)</span>. מצאו את תחום ההגדרה והקיצון של <span class="m">\(g\)</span>.</p></div></div>
+<p class="pg"><b>בבגרות:</b> <a href="bagrut-571-07-calc-trig.html#2026_winter-q7">חורף 2026</a> · <a href="bagrut-571-07-calc-trig.html#2025_summer-A-q7">קיץ א׳ 2025</a> · <a href="bagrut-571-07-calc-trig.html#2022_summer-B-q7">קיץ ב׳ 2022</a></p>
+</li>
+<li id="t41"><div class="sh"><span class="no o">41</span><h4>מספר הפתרונות של f(x) = k</h4><span class="sl">סעיף <a href="#s4">4</a>, <a href="#s19">19</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> שואלים כמה פעמים ישר אופקי חותך את הגרף.</p><p><b>איך פותרים:</b> קוראים מהסקיצה לפי ערכי הקיצון.</p></div><div class="ex"><b>דוגמה</b><p>לאילו ערכי <span class="m">\(k\)</span> יש למשוואה <span class="m">\(2\sin x+1=k\)</span> בדיוק שני פתרונות בתחום <span class="m">\(0\le x&lt;2\pi\)</span>?</p></div></div>
+<p class="pg"><b>בבגרות:</b> <a href="bagrut-571-07-calc-trig.html#2026_winter-q7">חורף 2026</a> · <a href="bagrut-571-07-calc-trig.html#2025_summer-B-q7">קיץ ב׳ 2025</a> · <a href="bagrut-571-07-calc-trig.html#2024_winter-q7">חורף 2024</a></p>
+</li>
+<li id="t42"><div class="sh"><span class="no o">42</span><h4>פיתול וקעירות</h4><span class="sl">סעיף <a href="#s19">19</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> מבקשים נקודות פיתול או תחומי קעירות.</p><p><b>איך פותרים:</b> הסימן של <span class="m">\(f^{\prime\prime}(x)\)</span>.</p></div><div class="ex"><b>דוגמה</b><p><span class="m">\(f(x)=x+\sin x\)</span> בתחום <span class="m">\(0\le x\le2\pi\)</span></p></div></div>
+<p class="pg"><b>בבגרות:</b> <a href="bagrut-571-07-calc-trig.html#2023_winter-q7">חורף 2023</a></p>
+</li>
+<li id="t43"><div class="sh"><span class="no o">43</span><h4>בעיית קיצון עם זווית</h4><span class="sl">סעיף <a href="#s20">20</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> מחפשים אורך או שטח גדול ביותר או קטן ביותר, והמשתנה הוא זווית.</p><p><b>איך פותרים:</b> כותבים את הגודל כפונקציה של הזווית וגוזרים.</p></div><div class="ex"><b>דוגמה</b><p>מבין המלבנים החסומים במעגל שרדיוסו <span class="m">\(R\)</span>, למי השטח הגדול ביותר?</p></div></div>
+<p class="pg"><b>בבגרות:</b> <a href="bagrut-571-07-calc-trig.html#2023_summer-A-q8">קיץ א׳ 2023</a></p>
+</li>
+<li id="t44"><div class="sh"><span class="no o">44</span><h4>חישוב אינטגרל</h4><span class="sl">סעיף <a href="#s12">12</a>, <a href="#s21">21</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> פונקציה קדומה או אינטגרל מסוים.</p><p><b>איך פותרים:</b> אינטגרלים יסודיים; <span class="m">\(\sin^{2}x\)</span> ו־<span class="m">\(\cos^{2}x\)</span> מחליפים בעזרת <span class="m">\(\cos2x\)</span>.</p></div><div class="ex"><b>דוגמה</b><p><span class="m">\(\displaystyle\int(\sin3x+2\cos x)\,dx\)</span>, <span class="m">\(\ \displaystyle\int_{0}^{\pi}\sin^{2}x\,dx\)</span></p></div></div>
+</li>
+<li id="t45"><div class="sh"><span class="no o">45</span><h4>שטח</h4><span class="sl">סעיף <a href="#s21">21</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> שטח בין גרף לציר או בין שני גרפים.</p><p><b>איך פותרים:</b> מוצאים גבולות, קובעים מי למעלה ומחשבים.</p></div><div class="ex"><b>דוגמה</b><p>מצאו את השטח ברביע הראשון בין <span class="m">\(y=\sin x\)</span>, <span class="m">\(y=\cos x\)</span> וציר ה־<span class="m">\(y\)</span>, עד החיתוך הראשון ביניהם.</p></div></div>
+<p class="pg"><b>בבגרות:</b> אינטגרל או שטח: ב־5 מתוך 12 · <a href="bagrut-571-07-calc-trig.html#2024_summer-B-q7">קיץ ב׳ 2024</a> · <a href="bagrut-571-07-calc-trig.html#2023_winter-q7">חורף 2023</a></p>
+</li>
+<li id="t46"><div class="sh"><span class="no o">46</span><h4>אינטגרל בלי לחשב פונקציה קדומה</h4><span class="sl">סעיף <a href="#s19">19</a>, <a href="#s21">21</a></span></div><div class="tb"><div class="hw"><p><b>איך מזהים:</b> נתון שטח <span class="m">\(S\)</span>, או שבתוך האינטגרל יש <span class="m">\(f^{\prime}\)</span>.</p><p><b>איך פותרים:</b> סימטריה, הזזה, או <span class="m">\(\displaystyle\int_{a}^{b}f^{\prime}(x)\,dx=f(b)-f(a)\)</span>.</p></div><div class="ex"><b>דוגמה</b><p><span class="m">\(f\)</span> זוגית ו־<span class="m">\(\displaystyle\int_{0}^{\pi}f(x)\,dx=S\)</span>. הביעו את <span class="m">\(\displaystyle\int_{-\pi}^{\pi}\bigl(f(x)+2\bigr)dx\)</span>.</p></div></div>
+<p class="pg"><b>בבגרות:</b> <a href="bagrut-571-07-calc-trig.html#2024_summer-A-q7">קיץ א׳ 2024</a> · <a href="bagrut-571-07-calc-trig.html#2024_winter-q7">חורף 2024</a> · <a href="bagrut-571-07-calc-trig.html#2022_summer-B-q7">קיץ ב׳ 2022</a></p>
+</li>
+</ol></section>
+</section>
+</div>
+</body>
+</html>

@@ -155,6 +155,31 @@
   [hidden]{display:none!important}
   .wide a{color:var(--accent);font-weight:600}
   .wide .gobtn{margin-top:6px}
+  /* the guide: its button in the list and on the opening, its stages, its summary */
+  .gbtn{font:inherit;color:inherit;text-align:right;cursor:pointer;border:0;border-right:4px solid var(--answer);background:var(--answer-soft);display:flex;align-items:center;gap:16px;font-size:17px;line-height:1.5;padding:9px 18px}
+  .gbtn b{font-size:20px;color:var(--answer)}.gbtn .no{flex:none;width:38px;height:38px;line-height:38px;border-radius:50%;background:var(--answer);color:#fff;font-size:21px;font-weight:800;text-align:center}
+  .gbtn .go{margin-inline-start:auto;font-weight:700;color:var(--answer)}.gbtn:hover,.gst:hover{filter:brightness(.97)}
+  .gst{font:inherit;color:inherit;text-align:right;cursor:pointer;border:0;border-right:4px solid var(--warm);display:flex;align-items:center;gap:16px;font-size:20px;font-weight:600;line-height:1.4;flex:1;max-height:88px}
+  .gst .no{flex:none;width:42px;height:42px;line-height:42px;border-radius:50%;background:var(--accent);color:#fff;font-size:21px;font-weight:800;text-align:center}
+  .nw{color:var(--sought)}.garr{text-align:center;font-size:26px;line-height:1;color:var(--accent);font-weight:800}
+  .res2:not(.good) .nw{color:inherit}
+  .gsk{font-size:18px;line-height:1.5;padding:9px 0;border-top:1px solid var(--line)}.gsk b{color:var(--hint)}.gsk small{display:block;font-size:15.5px;color:var(--muted)}
+  .dots.many{gap:4px}.dots.many i{min-width:22px;padding:0 5px;font-size:11.5px}
+  .talk a{color:var(--accent);font-weight:700}
+  .btns{display:flex;gap:14px}.gobtn.alt{background:var(--answer)}
+  .res2{padding:10px 18px}.res2.good{border-right-color:var(--answer);background:var(--answer-soft)}
+  .rl{font-weight:800;font-size:17px;color:var(--accent)}.good .rl{color:var(--answer)}.rl.bad{color:var(--error);margin-bottom:4px}
+  .rx{direction:ltr;text-align:center;font-size:25px;padding:8px 0}
+  .rx.gm{font-size:22px;padding:12px 0;white-space:nowrap}
+  /* the side table of points, and the graph beside it */
+  .gst{font-size:18.5px;max-height:66px}.gst .no{width:36px;height:36px;line-height:36px;font-size:18px}
+  .sm2{font-size:16.5px;line-height:1.5}.rx.t2{padding:8px 0;font-size:20px}.two2{direction:ltr;display:grid;justify-content:center;gap:2px;font-size:16px;white-space:nowrap}
+  .stp p{margin:0 0 5px;font-size:17px;line-height:1.45}.side{border-right-color:var(--hint);padding:8px 16px}.side .rl{color:var(--hint)}
+  .ptt{border-collapse:collapse;width:100%;font-size:16.5px;margin-top:4px}.ptt th{background:var(--accent-soft);color:var(--accent);padding:2px 8px}.ptt td{border-bottom:1px solid var(--line);padding:2px 8px;text-align:center;height:28px}
+  .ptt td:nth-child(-n+2){direction:ltr}.ptt .emp{color:var(--muted);direction:rtl!important}.ptt .lnr td{background:var(--page)}.ptt .nw2 td{background:var(--answer-soft);font-weight:700}
+  .side .ptt th:nth-child(-n+2){width:17%}
+  .ptt.dg td{direction:rtl!important;text-align:right;padding:4px 8px}.ptt.dg th{text-align:right}
+  .gph{display:flex;gap:12px;align-items:flex-start;padding:6px 10px;flex:none}.gpl{flex:none;width:322px}.gph .ptt{font-size:14.5px}.gph .ptt td,.gph .ptt th{padding:2px 3px}.ck{color:var(--answer);font-weight:800;width:20px}
   .anim{position:absolute;left:16px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
   .anim input{width:17px;height:17px;margin:0;accent-color:var(--accent)}
   /* the animation switch does not touch an animated solution (data-anim-solution) */
@@ -1118,15 +1143,148 @@ const S6=(()=>{
   return {title:'חקירת פונקציה רציונלית',func:F,source:'עבודה 3 בסגנון המבחן, שאלה 3',topics:'פירוק המונה, מקסימום על ציר y ואסימפטוטות',slides:[qs,A,B,Cc,Dd,sum]};
 })();
 
+/* =====================================================================
+   The guide: how to investigate a function, in eight stages. It is first in the list, is linked from the opening and ends at the list like an exercise (#guide.1 …).
+   It is not in EXERCISES, so the exercise numbers do not change. Companion: f(x) = (x²−16)/(x²−4): two vertical asymptotes, a horizontal one, one minimum.
+   The side table (PTS) collects every point found so far; it grows from stage to stage, and in the last stage its points build the graph.
+   ===================================================================== */
+const GUIDE=(()=>{
+  const F=r`f(x)=\dfrac{x^{2}-16}{x^{2}-4}`, D=r`f'(x)=\dfrac{24x}{(x^{2}-4)^{2}}`, f=x=>(x*x-16)/(x*x-4), df=x=>24*x/(x*x-4)**2;
+  const L=['א','ב','ג','ד','ה','ו','ז','ח'], HNT='var(--hint)', AUX='var(--sought)';
+  const NAMES=['תחום הגדרה','חיתוך עם הצירים','נגזרת ונקודות חשודות לקיצון','טבלת עלייה וירידה','אסימפטוטות אנכיות','אסימפטוטות אופקיות','טבלת הנקודות בצד','מהטבלה אל הגרף'];
+  const TALL=(lab,html,cls='',id='')=>ROW(lab,html,'tall '+cls,id), TX=t=>`<span class="tx">${T(t)}</span>`;
+  const svg=(p,label,inner,lab='y')=>`<svg viewBox="0 0 ${p.W0} ${p.H}" role="img" aria-label="${label}">${p.axes(lab)}${inner}</svg>`;
+
+  /* ---------- the side table: what is known after each stage; [x, y, what, new?] ---------- */
+  const XI='חיתוך עם ציר x', YI='חיתוך עם ציר y';
+  const PTS={0:[],1:[['0','4',YI,1],['-4','0',XI,1],['4','0',XI,1]],2:[['0','4',YI+', חשודה לקיצון',1],['-4','0',XI],['4','0',XI]],3:[['0','4',YI+', מינימום',1],['-4','0',XI],['4','0',XI]]};
+  PTS[4]=PTS[5]=PTS[3].map(p=>p.slice(0,3));
+  PTS[6]=[['-4','0',XI],['-1','5','נקודת עזר',1],['0','4',YI+', מינימום'],['1','5','נקודת עזר',1],['4','0',XI]];
+  const LINES={0:[r`x\neq -2\ ,\ x\neq 2`,'מחוץ לתחום',1],4:[r`x=-2\ ,\ x=2`,'אסימפטוטות אנכיות',1],5:[r`x=\pm 2\ ,\ y=1`,'אסימפטוטות',1]};
+  LINES[1]=LINES[2]=LINES[3]=LINES[0].slice(0,2); LINES[6]=LINES[5].slice(0,2);
+  const side=(i,d)=>`<div class="card new side" style="--d:${d}s"><div class="rl">הטבלה בצד: כל הנקודות שמצאנו עד עכשיו</div><table class="ptt"><tr><th>${K('x')}</th><th>${K('y')}</th><th>מה הנקודה?</th></tr>
+     ${PTS[i].length?PTS[i].map(p=>`<tr class="${p[3]?'nw2':''}"><td>${K(p[0])}</td><td>${K(p[1])}</td><td>${p[2]}</td></tr>`).join(''):'<tr><td colspan="3" class="emp">עוד אין נקודות. מכינים טבלה ריקה.</td></tr>'}
+     <tr class="lnr${LINES[i][2]?' nw2':''}"><td colspan="2">${K(LINES[i][0])}</td><td>${LINES[i][1]}</td></tr></table></div>`;
+  const card=(lab,html,d,cls='')=>`<div class="card new res2 ${cls}" style="--d:${d}s"><div class="rl">${lab}</div>${html}</div>`, big=(...t)=>t.map(x=>`<div class="rx gm">${K(x)}</div>`).join('');
+  /* a stage slide: goal, why, rule and a note on the right; the work and the side table on the left */
+  const stage=(i,o)=>({dot:L[i],html:()=>`<div id="text"><h2><span class="ul">שלב ${L[i]}׳: ${NAMES[i]}</span></h2><div class="card rules new"><p><b>המטרה:</b> ${T(o.goal)}</p><p><b>למה:</b> ${T(o.why)}</p></div>
+     ${card(o.lab||'הכלל',o.rule,.15)}<div class="talk new" style="--d:.3s"><b>שימו לב:</b> ${T(o.note)}</div></div><div id="stage">${o.work}${side(i,o.d||1.4)}</div>`});
+  const ol=a=>`<div class="stp">${a.map((x,i)=>`<p><b>${i+1}.</b> ${T(x)}</p>`).join('')}</div>`;
+
+  const first={dot:'השלבים',html:()=>`<div id="text"><h2><span class="ul">איך חוקרים פונקציה?</span></h2><div class="card rules new"><p>בכל חקירה עובדים לפי <b>אותם שלבים</b>, ובאותו סדר. בסוף מסרטטים את הגרף.</p></div>
+     <div class="talk new" style="--d:.15s"><b>הכי חשוב: טבלה בצד</b><br>כבר בתחילת החקירה מציירים בצד הדף טבלה של נקודות. כל נקודה שמוצאים נכנסת לטבלה, לא משנה באיזה סעיף. בסוף מציבים את כל הנקודות במערכת הצירים, ומעבירים דרכן את הגרף.</div>
+     ${card('הפונקציה שמלווה את ההסבר',big(F),.3)}</div>
+     <div id="stage">${NAMES.map((x,i)=>`<button type="button" class="card gst new" style="--d:${.2+.1*i}s" data-sl="${i+1}"><span class="no">${L[i]}</span><span>${x}</span></button>`).join('')}</div>`};
+
+  const A=stage(0,{goal:r`לדעת באילו \(x\) יש לגרף נקודות, ובאילו אין.`,why:r`אסור לחלק ב־0. לכן כל \(x\) שמאפס את המכנה יוצא מהתחום.`,rule:big(r`h(x)\neq 0`)+`<div class="sm2">${T(r`\(h(x)\) הוא המכנה. בפולינום אין מכנה, ולכן הוא מוגדר לכל \(x\).`)}</div>`,
+    note:r`כל ערך שהוצאנו יקבל עמודה משלו בטבלת העלייה והירידה, והוא מועמד לאסימפטוטה אנכית.`,
+    work:card('בפונקציה שלנו',big(r`x^{2}-4\neq 0`,r`x^{2}\neq 4`,r`x\neq -2\ ,\quad x\neq 2`),.5)});
+  const B=stage(1,{goal:r`למצוא איפה הגרף פוגש את הצירים.`,why:r`על ציר ה־\(y\) מתקיים \(x=0\), ועל ציר ה־\(x\) מתקיים \(y=0\).`,rule:big(r`x=0\ \Rightarrow\ y=f(0)`,r`y=0\ \Rightarrow\ f(x)=0`),
+    note:r`שבר שווה ל־0 רק כשהמונה שלו 0. לכן פותרים משוואה על המונה בלבד, ובודקים שהפתרונות בתחום.`,
+    work:card('חיתוך עם ציר y',big(r`f(0)=\dfrac{0^{2}-16}{0^{2}-4}=\dfrac{-16}{-4}=4`),.4)+card('חיתוך עם ציר x',big(r`x^{2}-16=0\ \Rightarrow\ x=\pm 4`),.8)});
+  const Cc=stage(2,{goal:r`למצוא איפה המשיק לגרף אופקי. שם יכול להיות קיצון.`,why:r`הנגזרת היא השיפוע של הגרף, ובנקודת קיצון השיפוע הוא 0.`,rule:big(r`\small\left(\dfrac{g(x)}{h(x)}\right)'=\dfrac{g'(x)\,h(x)-g(x)\,h'(x)}{h^{2}(x)}`,r`f'(x)=0`),
+    note:r`את ה־\(y\) של הנקודה מחשבים ב־\(f(x)\), ולא בנגזרת. הנקודה \((0,\ 4)\) כבר בטבלה, ולכן רק מעדכנים אותה.`,
+    work:card('גוזרים ומשווים ל־0',big(r`f'(x)=\dfrac{2x(x^{2}-4)-(x^{2}-16)\cdot 2x}{(x^{2}-4)^{2}}`,D,r`24x=0\ \Rightarrow\ x=0\ ,\quad f(0)=4`),.5)});
+
+  /* ---------- stage ד: building the increase/decrease table ---------- */
+  const Q=plane(520,196,-6,6,-7,7), QX=Q.X, QY=Q.Y;
+  const area=(a,b,c)=>`<path d="${Q.path(df,a,b)}L${QX(b)},${QY(0)}L${QX(a)},${QY(0)}Z" fill="${c}" opacity=".16"/><path class="draw" pathLength="1" d="${Q.path(df,a,b)}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
+  const qd=(x,c)=>`<circle cx="${QX(x)}" cy="${QY(df(x))}" r="5" fill="${c}"/>`, vl=(p,x,c='var(--muted)',w=1.4)=>`<path d="M${p.X(x)},0V${p.H}" stroke="${c}" stroke-width="${w}" stroke-dasharray="6 5"/>`;
+  const sp=(h,id)=>`<span class="res" id="${id}" style="display:inline-block">${h}</span>`, td=(h,id,c='')=>`<td class="${c}">${sp(h,id)}</td>`, NO='<td class="undef"></td>';
+  const Dd={dot:L[3],title:'שלב ד׳: טבלת עלייה וירידה',ask:r`<div class="given"><b>מצאנו:</b> \(f'(x)=\frac{24x}{(x^{2}-4)^{2}}\)<br>חשודה לקיצון: \(x=0\). מחוץ לתחום: \(x=\pm 2\)</div>איך בונים את הטבלה, ומה לומדים ממנה?`,gate:D,
+    talk:r`אילו ערכי \(x\) צריך לרשום בטבלה? כמה תחומים הם יוצרים?`,
+    scene:PLOT(svg(Q,'גרף הנגזרת, צבוע לפי הסימן שלה',vl(Q,-2)+vl(Q,2)+txt(QX(-2)-5,QY(0)-7,'−2','var(--muted)','end')+txt(QX(2)+5,QY(0)+18,'2','var(--muted)','start')+`<circle cx="${QX(0)}" cy="${QY(0)}" r="4.5" fill="${INK}"/>`
+        +G('c-g1',area(-5.9,-2.68,DOWN)+qd(-3,DOWN))+G('c-g2',area(-1.36,0,DOWN)+qd(-1,DOWN))+G('c-g3',area(0,1.36,UP)+qd(1,UP))+G('c-g4',area(2.68,5.9,UP)+qd(3,UP))
+        +calcSign('sg-1',100,44,'בודקים x = −3','f′(−3) = −2.88   ','−',DOWN,QX(-3),QY(-2.88))+calcSign('sg-2',100,44,'בודקים x = −1','f′(−1) ≈ −2.67   ','−',DOWN,QX(-1),QY(-2.67))
+        +calcSign('sg-3',440,152,'בודקים x = 1','f′(1) ≈ 2.67   ','+',UP,QX(1),QY(2.67))+calcSign('sg-4',440,152,'בודקים x = 3','f′(3) = 2.88   ','+',UP,QX(3),QY(2.88)),'f′(x)'))
+     +CALC(TALL('הנגזרת',K(D),'gen'),
+       `<table class="sg sm" style="margin:7px 0"><colgroup>${[46,60,40,86,62,80,40,60].map(w=>`<col style="width:${w}px">`).join('')}</colgroup>
+        <tr><th>${K('x')}</th>${[['x<-2','i1'],['-2','v1'],['-2<x<0','i2'],['0','v2'],['0<x<2','i3'],['2','v3'],['x>2','i4']].map(x=>td(K(x[0]),x[1])).join('')}</tr>
+        <tr><th>${K("f'(x)")}</th><td>${S('c-s1')}</td>${NO}<td>${S('c-s2')}</td>${td(K('0'),'z1')}<td>${S('c-s3')}</td>${NO}<td>${S('c-s4')}</td></tr>
+        <tr><th>${K('f(x)')}</th>${td('↘ יורדת','c-a1','down')}${NO}${td('↘ יורדת','c-a2','down')}${td('מינימום','c-t1')}${td('↗ עולה','c-a3','up')}${NO}${td('↗ עולה','c-a4','up')}</tr></table>`,
+       ROW('מינימום',K(r`x=0:\quad -\ \to\ +\quad\Rightarrow\quad(0,\ 4)`),'res ok','c1')),
+    steps:[
+     {intro:true,text:OV(r`הנגזרת, הנקודה החשודה \(x=0\), ושני ערכים שמחוץ לתחום.`,[r`רושמים בשורה הראשונה את כל הערכים המיוחדים, ואת התחומים שביניהם.`,r`בכל תחום מציבים מספר אחד בנגזרת, ורושמים את הסימן.`,r`מתרגמים סימנים לחצים, וקובעים מקסימום או מינימום.`])},
+     {row:['v1','v2','v3'],at:'v2',calc:[r`-2\ ,\quad 0\ ,\quad 2`],text:W(r`רושמים בשורה הראשונה את הערכים המיוחדים, לפי הסדר מקטן לגדול.`,r`הסימן של הנגזרת יכול להתחלף רק בנקודה חשודה, או בערך שמחוץ לתחום.`,r`לדעת איפה כל תחום מתחיל ואיפה הוא נגמר.`)},
+     {row:['i1','i2','i3','i4'],at:'i2',calc:[],text:W(r`בין הערכים, ומשני הצדדים שלהם, רושמים את התחומים.`,r`שלושה ערכים מחלקים את ציר ה־\(x\) לארבעה תחומים.`,r`להכין עמודה לכל תחום שצריך לבדוק.`)},
+     {row:'z1',at:'z1',calc:[r`f'(0)=0`],text:W(r`מתחת לנקודה החשודה רושמים 0. את העמודות של \(-2\) ו־\(2\) ממלאים בקווים.`,r`בנקודה החשודה הנגזרת היא 0. ב־\(\pm 2\) אין פונקציה, ולכן גם אין נגזרת.`,r`להבדיל בין נקודה חשודה לבין ערך שמחוץ לתחום.`)},
+     {sign:'sg-1',slot:'c-s1',tex:'-',cls:'down',show:['c-g1'],calc:[r`f'(-3)=\dfrac{24\cdot(-3)}{(9-4)^{2}}=\dfrac{-72}{25}<0`],text:W(r`בתחום \(x<-2\) מציבים בנגזרת \(x=-3\).`,r`הסימן קבוע בכל תחום, ולכן מספר אחד מייצג את כולו.`,r`לדעת את סימן הנגזרת בתחום הראשון.`)},
+     {sign:'sg-2',slot:'c-s2',tex:'-',cls:'down',show:['c-g2'],calc:[r`f'(-1)=\dfrac{24\cdot(-1)}{(1-4)^{2}}=\dfrac{-24}{9}<0`],text:W(r`בתחום \(-2<x<0\) מציבים \(x=-1\).`,r`בודקים כל תחום בנפרד, גם אם נדמה שהסימן לא השתנה.`,r`לדעת את הסימן משמאל לנקודה החשודה.`)},
+     {sign:'sg-3',slot:'c-s3',tex:'+',cls:'up',show:['c-g3'],calc:[r`f'(1)=\dfrac{24\cdot 1}{(1-4)^{2}}=\dfrac{24}{9}>0`],text:W(r`בתחום \(0<x<2\) מציבים \(x=1\).`,r`בוחרים מספר שקל לחשב איתו, ושנמצא ממש בתוך התחום.`,r`לדעת את הסימן מימין לנקודה החשודה.`)},
+     {sign:'sg-4',slot:'c-s4',tex:'+',cls:'up',show:['c-g4'],calc:[r`f'(3)=\dfrac{24\cdot 3}{(9-4)^{2}}=\dfrac{72}{25}>0`],text:W(r`בתחום \(x>2\) מציבים \(x=3\).`,r`נשאר תחום אחד שלא בדקנו.`,r`להשלים את שורת הסימנים.`)},
+     {row:['c-a1','c-a2','c-a3','c-a4'],at:'c-a2',calc:[r`f'(x)>0\ \Rightarrow\ f\ \nearrow`,r`f'(x)<0\ \Rightarrow\ f\ \searrow`],text:W(r`מתרגמים כל סימן לחץ: פלוס הוא עלייה, מינוס הוא ירידה.`,r`הנגזרת היא השיפוע. שיפוע חיובי הוא עלייה, ושיפוע שלילי הוא ירידה.`,r`לקבל את תחומי העלייה והירידה.`)},
+     {row:['c-t1','c1'],at:'c-t1',calc:[r`\searrow\ \nearrow\ :\ \min`,r`\nearrow\ \searrow\ :\ \max`],text:W(r`ב־\(x=0\) יש מינימום, כי הפונקציה יורדת לפניו ועולה אחריו.`,r`אם הסדר היה הפוך, עלייה ואז ירידה, היה שם מקסימום.`,r`לקבוע את סוג הנקודה, ולעדכן אותה בטבלה שבצד.`)},
+     {check:true,at:'c1',calc:[r`(x^{2}-4)^{2}>0`,r`f'(x)>0\ \Leftrightarrow\ 24x>0`],text:W(r`בודקים את הסימנים לפי המונה בלבד.`,r`המכנה הוא ריבוע, ולכן הוא חיובי בכל התחום. הסימן של \(24x\) הוא הסימן של הנגזרת.`,r`לתפוס טעות בהצבה.`)}],
+    fin:[['עלייה',r`0<x<2\ \ ,\ \ x>2`],['ירידה',r`x<-2\ \ ,\ \ -2<x<0`],['מינימום',r`(0,\ 4)`],['T',r`בטבלה שבצד מעדכנים: \((0,\ 4)\) היא מינימום.`]]};
+
+  /* ---------- the plane of f, for the asymptotes and the graph ---------- */
+  const grp=p=>{ const {X,Y}=p, ln=(a,b,cl='')=>`<path ${cl} d="${p.path(f,a,b)}" fill="none" stroke="${SOU}" stroke-width="3" stroke-linecap="round"/>`;
+    const ar=(x,dx,dy)=>{ const n=Math.hypot(dx,dy),u=dx/n,v=dy/n,a=X(x),b=Y(f(x)); return `<path d="M${a+u*8},${b+v*8}L${a-u*3-v*5.5},${b-v*3+u*5.5}L${a-u*3+v*5.5},${b-v*3-u*5.5}Z" fill="${SOU}"/>`; };
+    return {ln,dr:(a,b)=>ln(a,b,'class="draw" pathLength="1"'),ar,va:c=>vl(p,-2,c,2.4)+vl(p,2,c,2.4),ha:c=>`<path d="M0,${Y(1)}H${p.W0}" stroke="${c}" stroke-width="2.4" stroke-dasharray="6 5"/>`}; };
+  const PA=plane(520,170,-8,8,-7,11), gA=grp(PA), hi=1.62, lo=2.36;   /* f(1.62) ≈ 9.7, f(2.36) ≈ −6.6 */
+  const nearV=(p,g)=>[[-hi,-1.25,-1],[1.25,hi,1]].map(([a,b,s])=>g.ln(a,b)+g.ar(s*hi,s*.18,-1)).join('')+[[-3,-lo],[lo,3]].map(([a,b],i)=>g.ln(a,b)+g.ar(i?lo:-lo,i?-.14:.14,1)).join('');
+  const nearH=(p,g)=>g.ln(-7,-5.6)+g.ar(-7,-1,-.03)+g.ln(5.6,7)+g.ar(7,1,-.03);
+  const E=stage(4,{d:1.9,goal:r`למצוא קווים אנכיים שהגרף מתקרב אליהם ובורח לאינסוף.`,why:r`מחלקים מספר שאינו 0 במספר שקרוב מאוד ל־0, ולכן התוצאה ענקית.`,rule:big(r`h(a)=0\ ,\ \ g(a)\neq 0`,r`\Downarrow`,r`x=a`),
+    note:r`בודקים כל צד בנפרד, עם מספר קרוב מאוד. אם גם המונה מתאפס, מצמצמים ובודקים שוב: ייתכן שיש שם חור ולא אסימפטוטה.`,
+    work:card('בפונקציה שלנו',`<div class="rx gm t2">${K(r`g(2)=g(-2)=4-16=-12\neq 0`)}</div><div class="two2"><span>${K(r`x\to 2^{-}:\ \ f(1.9)\approx 32\ \Rightarrow\ +\infty`)}</span><span>${K(r`x\to 2^{+}:\ \ f(2.1)\approx -28\ \Rightarrow\ -\infty`)}</span><span>${K(r`x\to -2^{+}:\ \ f(-1.9)\approx 32\ \Rightarrow\ +\infty`)}</span><span>${K(r`x\to -2^{-}:\ \ f(-2.1)\approx -28\ \Rightarrow\ -\infty`)}</span></div>`,.4)
+      +`<div class="card plot new" style="--d:1.1s">${svg(PA,'שתי אסימפטוטות אנכיות, והגרף לידן',gA.va(HNT)+nearV(PA,gA)+txt(PA.X(-2)-8,PA.Y(9),'x = −2',HNT,'end')+txt(PA.X(2)+8,PA.Y(9),'x = 2',HNT,'start'))}</div>`});
+  const H=stage(5,{d:1.9,goal:r`לדעת לאיזה גובה הגרף מתקרב רחוק מאוד, מימין ומשמאל.`,why:r`כש־\(x\) ענק, רק החזקה הגבוהה במונה ובמכנה קובעת. שאר האיברים זניחים.`,lab:'הכלל: משווים מעלות',
+    rule:`<table class="ptt dg"><tr><th>המעלות</th><th>אסימפטוטה אופקית</th></tr><tr><td>המונה קטן</td><td>${K('y=0')}</td></tr><tr class="nw2"><td>המעלות שוות</td><td>${K('y=')} היחס בין המקדמים המובילים</td></tr><tr><td>המונה גדול</td><td>אין, והגרף שואף ל־${K(r`\pm\infty`)}</td></tr></table>`,
+    note:r`אסימפטוטה אופקית מתארת רק את הקצוות. באמצע הגרף מותר לו לחצות אותה. אסימפטוטה אנכית הוא לא חוצה אף פעם.`,
+    work:card('בפונקציה שלנו: מעלה 2 במונה, מעלה 2 במכנה',`<div class="rx gm t2">${K(r`y=\dfrac{1}{1}=1`)}</div><div class="rx gm t2">${K(r`f(\pm 10)=\dfrac{84}{96}=0.875<1`)}</div><div class="sm2">${T(r`הערכים קטנים מ־1, ולכן בשני הקצוות הגרף מתקרב לקו \(y=1\) מלמטה.`)}</div>`,.4)
+      +`<div class="card plot new" style="--d:1.1s">${svg(PA,'האסימפטוטה האופקית, והגרף בקצוות',gA.va('var(--muted)')+gA.ha(HNT)+nearV(PA,gA)+nearH(PA,gA)+txt(PA.X(7.9),PA.Y(1)-9,'y = 1',HNT,'end'))}</div>`});
+  const Zz=stage(6,{d:.6,goal:r`לרכז במקום אחד את כל מה שצריך להציב בגרף.`,why:r`הנקודות נמצאו בסעיפים שונים. בלי טבלה קל לשכוח נקודה, או להציב אותה במקום הלא נכון.`,lab:'איך מסדרים את הטבלה?',
+    rule:ol([r`עוברים על כל הסעיפים, ובודקים שכל נקודה רשומה, עם \(x\) ועם \(y\).`,r`מסדרים לפי \(x\), מהקטן לגדול. זה הסדר שבו הגרף עובר בנקודות.`,r`מוסיפים נקודות עזר בתחום שיש בו מעט נקודות.`,r`רושמים מתחת לנקודות את האסימפטוטות.`]),
+    note:r`נקודה שנמצאה בשני סעיפים רושמים פעם אחת. כאן \((0,\ 4)\) היא גם חיתוך עם ציר ה־\(y\) וגם מינימום.`,
+    work:card('נקודות עזר',big(r`f(1)=\dfrac{1-16}{1-4}=\dfrac{-15}{-3}=5\ ,\quad f(-1)=5`)+`<div class="sm2">${T(r`בין \(-2\) ל־\(2\) יש רק נקודה אחת. מציבים ב־\(f(x)\) מספר קל מכל צד שלה, כדי לראות כמה מהר הגרף עולה.`)}</div>`,.3)});
+
+  /* ---------- stage ח: from the table to the graph ---------- */
+  const P=plane(350,360,-8,8,-7,11), g=grp(P), dot=(x,y,c=INK)=>`<circle cx="${P.X(x)}" cy="${P.Y(y)}" r="5" fill="${c}"/>`;
+  const ok=id=>`<td class="ck"><span class="res" id="${id}">✓</span></td>`, prow=(x,y,t,id)=>`<tr><td>${K(x)}</td><td>${K(y)}</td><td>${t}</td>${ok(id)}</tr>`;
+  const Gg={dot:L[7],title:'שלב ח׳: מהטבלה אל הגרף',ask:r`<div class="given"><b>נתון:</b> \(f(x)=\frac{x^{2}-16}{x^{2}-4}\), טבלת הנקודות וטבלת העלייה והירידה.</div>איך מסרטטים את הגרף מתוך הטבלה?`,gate:F,
+    talk:r`מה כדאי לסרטט קודם: את הקו של הגרף, את הנקודות, או את האסימפטוטות?`,
+    scene:`<div class="card sol gph"><div class="gpl">${svg(P,'הגרף נבנה מתוך טבלת הנקודות',G('h-va',g.va(HNT)+txt(P.X(-2)-6,14,'x = −2',HNT,'end',13)+txt(P.X(2)+6,14,'x = 2',HNT,'start',13))+G('h-ha',g.ha(HNT)+txt(P.X(7.9),P.Y(1)-8,'y = 1',HNT,'end',13))
+        +G('h-e',nearV(P,g)+nearH(P,g))+G('h-1',g.dr(-7,-lo))+G('h-2',g.dr(-hi,hi))+G('h-3',g.dr(lo,7))
+        +G('h-m',`<path d="M${P.X(0)-26},${P.Y(4)}h52" stroke="${GIV}" stroke-width="3.2"/>`+dot(0,4)+txt(P.X(0)+8,P.Y(4)+20,'(0, 4)',INK,'start',13))+G('h-x',dot(-4,0)+dot(4,0)+txt(P.X(-4)-4,P.Y(0)+20,'(−4, 0)',INK,'end',13)+txt(P.X(4)+4,P.Y(0)+20,'(4, 0)',INK,'start',13))
+        +G('h-s',dot(-1,5,HNT)+dot(1,5,HNT)))}</div>
+      <table class="ptt"><tr><th>${K('x')}</th><th>${K('y')}</th><th>נקודה</th><th></th></tr>${prow('-4','0','ציר x','k1')}${prow('-1','5','עזר','k2')}${prow('0','4','מינימום','k3')}${prow('1','5','עזר','k4')}${prow('4','0','ציר x','k5')}
+       <tr class="lnr"><td colspan="3">${K(r`x=-2\ ,\ x=2`)}</td>${ok('k6')}</tr><tr class="lnr"><td colspan="3">${K('y=1')}</td>${ok('k7')}</tr></table></div>`
+     +CALC(ROW('עלייה וירידה',K(r`\searrow\ \ (-2)\ \ \searrow\ \ (0)\ \ \nearrow\ \ (2)\ \ \nearrow`),'gen'),
+       ROW('ענף שמאלי',K(r`y=1\ \searrow\ (-4,0)\ \searrow\ -\infty`),'res','r1'),
+       ROW('ענף אמצעי',K(r`\small +\infty\searrow(-1,5)\searrow(0,4)\nearrow(1,5)\nearrow+\infty`),'res','r2'),
+       ROW('ענף ימני',K(r`-\infty\ \nearrow\ (4,0)\ \nearrow\ y=1`),'res','r3')),
+    steps:[
+     {intro:true,text:OV(r`חמש נקודות, שלוש אסימפטוטות, וטבלת עלייה וירידה.`,[r`מסרטטים את האסימפטוטות בקו מקווקו.`,r`מציבים את כל הנקודות מהטבלה, ומסמנים ✓ ליד כל אחת.`,r`מעבירים קו דרך הנקודות, לפי טבלת העלייה והירידה.`])},
+     {row:'k6',at:'k6',show:['h-va'],calc:[r`x=-2\ ,\quad x=2`],text:W(r`מסרטטים את האסימפטוטות האנכיות בקו מקווקו.`,r`הן מחלקות את הגרף לענפים נפרדים. כאן יש שלושה ענפים.`,r`לדעת איפה אסור לגרף לעבור.`)},
+     {row:'k7',at:'k7',show:['h-ha'],calc:[r`y=1`],text:W(r`מסרטטים את האסימפטוטה האופקית.`,r`בקצוות הגרף מתקרב לגובה 1.`,r`לדעת לאן הגרף הולך מימין ומשמאל.`)},
+     {row:['k1','k5'],at:'k1',show:['h-x'],calc:[r`(-4,\ 0)\ ,\ (4,\ 0)`],text:W(r`מציבים את נקודות החיתוך עם ציר ה־\(x\), ומסמנים ✓ בטבלה.`,r`הסימון בטבלה מראה אילו נקודות כבר בגרף.`,r`להעביר את כל הטבלה אל הגרף, בלי לדלג.`)},
+     {row:'k3',at:'k3',show:['h-m'],calc:[r`\min(0,\ 4)`],text:W(r`מציבים את המינימום, ומסרטטים דרכו קו אופקי קצר.`,r`בנקודת קיצון המשיק אופקי, ולכן הגרף עובר שם "שטוח".`,r`לדעת איפה הגרף משנה כיוון.`)},
+     {row:['k2','k4'],at:'k2',show:['h-s'],calc:[r`(-1,\ 5)\ ,\ (1,\ 5)`],text:W(r`מציבים את נקודות העזר.`,r`הן מראות שליד המינימום הגרף עולה לאט, ורק ליד האסימפטוטות הוא עולה מהר.`,r`לסרטט את הענף האמצעי בצורה נכונה.`)},
+     {at:'k6',row:[],show:['h-e'],calc:[r`x\to\pm 2:\ f\to\pm\infty`,r`x\to\pm\infty:\ f\to 1`],text:W(r`מוסיפים קטעים קצרים ליד האסימפטוטות.`,r`בשלבים ה׳ ו־ו׳ בדקנו לאן הגרף הולך מכל צד.`,r`לדעת איפה כל ענף מתחיל ואיפה הוא נגמר.`)},
+     {row:'r1',show:['h-1'],calc:[r`x<-2:\ \searrow`],text:W(r`מסרטטים את הענף השמאלי דרך \((-4,\ 0)\).`,r`לפי הטבלה הפונקציה יורדת: מגובה 1, דרך הנקודה, ועד מינוס אינסוף.`,r`להעביר קו אחד דרך כל הנקודות של הענף.`)},
+     {row:'r2',show:['h-2'],calc:[r`-2<x<0:\ \searrow\quad 0<x<2:\ \nearrow`],text:W(r`מסרטטים את הענף האמצעי דרך שלוש הנקודות שלו.`,r`לפי הטבלה הוא יורד עד המינימום \((0,\ 4)\), ואז עולה.`,r`לחבר את הנקודות לפי הסדר, משמאל לימין.`)},
+     {row:'r3',show:['h-3'],calc:[r`x>2:\ \nearrow`],text:W(r`מסרטטים את הענף הימני דרך \((4,\ 0)\).`,r`לפי הטבלה הפונקציה עולה: ממינוס אינסוף, דרך הנקודה, ועד הגובה 1.`,r`להשלים את הגרף.`)},
+     {check:true,at:'r2',calc:[r`f(x)=0:\ x=\pm 4`,r`f(0)=4`],text:W(r`עוברים על הטבלה שורה אחרי שורה, ובודקים שהגרף עובר בכל נקודה.`,r`אם נקודה אחת לא על הגרף, או שהגרף עולה איפה שכתוב יורדת, יש טעות באחד השלבים.`,r`לוודא שהגרף מתאים לכל מה שמצאנו.`)}],
+    fin:[['T',r`הגרף עובר בכל חמש הנקודות שבטבלה.`],['T',r`הוא מתקרב לשלוש האסימפטוטות, ולא חוצה את האנכיות.`]]};
+
+  const last={dot:'סיכום',html:()=>`<div id="text"><h2><span class="ul">סיכום: סדר החקירה</span></h2><div class="card rules new">${NAMES.map((x,i)=>`<p><b>${L[i]}.</b> ${x}.</p>`).join('')}</div>
+     <div class="talk new" style="--d:.2s">רוצים להעמיק באסימפטוטה אופקית? <a href="horizontal-asymptotes-presentation.html">למצגת אסימפטוטות אופקיות</a></div></div>
+     <div id="stage">${card('מה נכנס לטבלה שבצד?',`<table class="ptt dg"><tr><th>מאיזה שלב</th><th>מה רושמים</th></tr><tr><td>חיתוך עם הצירים</td><td>נקודה על ציר y, ונקודות על ציר x</td></tr><tr><td>נגזרת, וטבלת עלייה וירידה</td><td>נקודות הקיצון, והסוג שלהן</td></tr><tr><td>אסימפטוטות</td><td>הקווים, בשורות נפרדות בסוף</td></tr><tr><td>לפני הסרטוט</td><td>נקודות עזר, אם חסר</td></tr></table>`,.2)}
+     ${card('לא בכל תרגיל יש אסימפטוטות',[['פולינום:',r`אין מכנה, ולכן אין אסימפטוטות. במקום שלבים ה׳ ו־ו׳ בודקים מה קורה כש־\(x\to\pm\infty\).`,'תרגילים 1, 2, 3'],['פונקציה רציונלית:',r`כשמעלת המונה גדולה ממעלת המכנה, אין אסימפטוטה אופקית.`,'תרגילים 4, 5, 6']].map(x=>`<div class="gsk"><b>${x[0]}</b> ${T(x[1])}<small>${x[2]}</small></div>`).join(''),.4)}
+     ${card('עכשיו אתם',`<div style="font-size:18px;line-height:1.6">חוזרים לרשימה ובוחרים תרגיל. לפני הסעיף הראשון מציירים בצד הדף טבלה ריקה, וממלאים אותה מסעיף לסעיף.</div>`,.6,'good')}</div>`};
+  return {title:'איך חוקרים פונקציה',desc:'מתחילים כאן. שמונה שלבים, מתחום ההגדרה ועד הגרף, עם טבלת נקודות בצד.',slides:[first,A,B,Cc,Dd,E,H,Zz,Gg,last]};
+})();
+
 /* ================= the deck =================
-   opening → list of exercises → the slides of the chosen exercise → back to the list.
+   opening → list (the guide first, then the exercises) → the slides of the chosen exercise → back to the list.
    To add an exercise: write an object like S1 (title, func, source, topics, href, slides) and add it to EXERCISES; the list shows it by itself. */
 const EXERCISES=[S1,S2,S3,S4,S5,S6];
 const OPENING={html:()=>`<div class="wide"><h2><span class="ul">פתרונות מונפשים לשאלות ממבחנים</span></h2>
   <div class="card lead new"><p>במצגת הזאת מופיעים <b>מספר תרגילים</b> מתוך מבחנים, עם פתרון מלא לכל תרגיל.</p><p>כל פתרון נבנה על הלוח שלב אחר שלב, ובכל שלב מוסבר מה עושים, מה המטרה ולמה.</p></div>
   <div class="how">${[['1. בוחרים תרגיל','בשקף הבא יש רשימה. לחיצה על תרגיל פותחת את השקף הראשון שלו.'],['2. קוראים ופותרים','כל סעיף נפתח בשאלה בלבד. חושבים, ואז לוחצים על ״הצגת הפתרון״.'],['3. חוזרים לרשימה','בסיום התרגיל, או בכל רגע, חוזרים לרשימה ובוחרים תרגיל אחר.']].map((h,i)=>`<div class="card new" style="--d:${.25+.12*i}s"><b>${h[0]}</b>${h[1]}</div>`).join('')}</div>
-  <button type="button" class="gobtn new" style="--d:.7s" data-list>לרשימת התרגילים ←</button></div>`};
-const LIST={html:()=>`<div class="wide"><h2><span class="ul">רשימת התרגילים</span></h2><div class="lead">בחרו תרגיל כדי לעבור לפתרון שלו.</div>
+  ${GUIDE?'<div class="card new" style="--d:.6s;font-size:19px"><b>לא זוכרים איך חוקרים פונקציה?</b> יש כאן הסבר על חקירת פונקציה: מתחום ההגדרה, דרך הטבלאות, ועד הגרף.</div>':''}
+  <div class="btns new" style="--d:.7s">${GUIDE?'<button type="button" class="gobtn alt" data-guide>להסבר: איך חוקרים ←</button>':''}<button type="button" class="gobtn" data-list>לרשימת התרגילים ←</button></div></div>`};
+const LIST={html:()=>`<div class="wide"><h2><span class="ul">רשימת התרגילים</span></h2>${GUIDE?`<button type="button" class="card gbtn new" data-guide><span class="no">?</span><span><b>הסבר: ${GUIDE.title}</b><br>${GUIDE.desc}</span><span class="go">להסבר ←</span></button>`:'<div class="lead">בחרו תרגיל כדי לעבור לפתרון שלו.</div>'}
   <div class="list${EXERCISES.length>4?' two':''}">${EXERCISES.map((x,i)=>`<button type="button" class="card sbtn new" style="--d:${.1*i}s" data-ex="${i}"><span class="no">${i+1}</span><span class="bd"><b>${x.title}</b>&nbsp; ${T(`\\(${x.func}\\)`)}<br>${x.source} · ${x.topics}</span><span class="go"><span>לתרגיל </span>←</span></button>`).join('')}
    <div class="more new" style="--d:.3s">תרגילים נוספים יתווספו כאן</div></div></div>`};
 
@@ -1224,30 +1382,34 @@ function sbClick(act){
 const STEPBAR=`<div class="stepbar sol"><button type="button" data-sb="prev">→ שלב קודם</button><button type="button" data-sb="again">↻ שוב</button><button type="button" data-sb="pause">⏸ עצירה</button><button type="button" data-sb="next">שלב הבא ←</button><span class="sbc"></span></div>`;
 
 /* ================= deck engine ================= */
-/* where we are: ex = −2 the opening, −1 the list, 0… the chosen exercise; cur = the slide inside the exercise */
+/* where we are: ex = −3 the guide, −2 the opening, −1 the list, 0… the chosen exercise; cur = the slide inside the exercise */
 let ex=-2,cur=0;
+const group=()=>ex===-3?GUIDE:EXERCISES[ex];
 function draw(){
-  stopTimers(); const E=EXERCISES[ex], s=E?E.slides[cur]:ex===-1?LIST:OPENING; CP.cfg=s.steps?s:null;
+  stopTimers(); const E=group(), s=E?E.slides[cur]:ex===-1?LIST:OPENING; CP.cfg=s.steps?s:null;
   main.toggleAttribute('data-anim-solution',!!s.steps);
   main.innerHTML=s.html?s.html():`<div id="text"><h2><span class="ul">${s.title}</span></h2><div class="ask">${T(s.ask)}</div><div class="talk new"><b>לחשוב לפני שפותרים:</b><br>${T(s.talk)}</div></div>
     <div id="stage">${s.scene}${STEPBAR}<div class="card gate new"><div class="gf">${K(s.gate)}</div><p>קראו את השאלה ודברו עליה: איך עונים?</p><button type="button" class="gobtn">▶ הצגת הפתרון</button></div></div>`;
-  $('ttl').textContent=E?`תרגיל ${ex+1}: ${E.title}`:'פתרונות מונפשים לשאלות ממבחנים';
+  $('ttl').textContent=ex===-3?`הסבר: ${E.title}`:E?`תרגיל ${ex+1}: ${E.title}`:'פתרונות מונפשים לשאלות ממבחנים';
   $('toList').hidden=!E;
+  $('dots').classList.toggle('many',!!E&&E.slides.length>6);
   $('dots').innerHTML=E?E.slides.map((q,i)=>`<i data-i="${i}" class="${i===cur?'on':i<cur?'done':''}">${q.dot}</i>`).join(''):'';
   $('cnt').textContent=E?`${cur+1} / ${E.slides.length}`:'';
   $('prev').disabled=ex===-2; $('next').hidden=ex===-1;
   $('next').textContent=E&&cur===E.slides.length-1?'סיום, לרשימה ←':'הבא ←';
-  try{history.replaceState(null,'',E?`#${ex+1}.${cur+1}`:ex===-1?'#list':'#start');}catch(e){}
+  try{history.replaceState(null,'',E?`#${ex===-3?'guide':ex+1}.${cur+1}`:ex===-1?'#list':'#start');}catch(e){}
 }
 const show=(e,c=0)=>{ ex=e; cur=c; draw(); }, toList=()=>show(-1);
 /* after the last slide of an exercise, and before its first one, comes the list */
-const next=()=>{ if(ex===-2) toList(); else if(ex>=0){ if(cur<EXERCISES[ex].slides.length-1) show(ex,cur+1); else toList(); } };
-const prev=()=>{ if(ex===-1) show(-2); else if(ex>=0){ if(cur>0) show(ex,cur-1); else toList(); } };
+const next=()=>{ if(ex===-2) toList(); else if(group()){ if(cur<group().slides.length-1) show(ex,cur+1); else toList(); } };
+const prev=()=>{ if(ex===-1) show(-2); else if(group()){ if(cur>0) show(ex,cur-1); else toList(); } };
 $('next').onclick=next; $('prev').onclick=prev; $('toList').onclick=toList;
 $('dots').onclick=e=>{const d=e.target.closest('i[data-i]');if(d) show(ex,+d.dataset.i);};
 main.onclick=e=>{
   const b=e.target.closest('[data-sb]'); if(b){ if(!b.disabled) sbClick(b.dataset.sb); return; }
   if(e.target.closest('[data-list]')) return toList();
+  if(e.target.closest('[data-guide]')) return show(-3);
+  const sl=e.target.closest('[data-sl]'); if(sl) return show(ex,+sl.dataset.sl);
   if(e.target.closest('.gobtn')) return openGate();
   const g=e.target.closest('[data-ex]'); if(g) return show(+g.dataset.ex);
   const l=e.target.closest('.le:not(.now)'); if(l) l.classList.toggle('open');
@@ -1257,9 +1419,9 @@ document.addEventListener('keydown',e=>{
   if(['ArrowLeft',' ','PageDown'].includes(e.key)){e.preventDefault();next();}
   if(['ArrowRight','PageUp'].includes(e.key)){e.preventDefault();prev();}
 });
-/* file.html#list opens the list; file.html#1.4 opens slide 4 of exercise 1 */
-function fromHash(){ const m=location.hash.match(/^#(\d+)(?:\.(\d+))?$/), E=m&&EXERCISES[m[1]-1];
-  if(E) show(m[1]-1,Math.min(Math.max((m[2]||1)-1,0),E.slides.length-1)); else show(location.hash==='#list'?-1:-2); }
+/* file.html#list opens the list; file.html#guide the guide; file.html#1.4 opens slide 4 of exercise 1 */
+function fromHash(){ const m=location.hash.match(/^#(\d+|guide)(?:\.(\d+))?$/), n=m&&(m[1]==='guide'?-3:m[1]-1), E=m&&(n===-3?GUIDE:EXERCISES[n]);
+  if(E) show(n,Math.min(Math.max((m[2]||1)-1,0),E.slides.length-1)); else show(location.hash==='#list'?-1:-2); }
 addEventListener('hashchange',fromHash);
 const fit=()=>{const k=Math.min(innerWidth/1024,innerHeight/768);$('app').style.transform=`translate(-50%,-50%) scale(${k})`;};
 addEventListener('resize',fit);fit();
