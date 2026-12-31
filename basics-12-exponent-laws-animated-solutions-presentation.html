@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מצגת: פישוט ביטויים עם חזקות ושורשים – פתרונות מונפשים</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="theme/math-theme.css">
+<style>
+  /* Layout: fixed 1024×768 canvas scaled to the window (fit). Right: the wording and a log of the explanations. Left: the graph,
+     the calculation with blanks and the step controls. Every part of a question is an animated solution walkthrough:
+     gate → overview → one explanation sign per action (action, goal, why) → values fly into blanks / rows appear → check. */
+  :root{--page:#f6f7fb;--warm:#f6a331;--bar:#1c2633;--gold:#f0a46f;--card-shadow:0 1px 2px rgba(31,43,91,.06),0 8px 18px -10px rgba(31,43,91,.20)}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:var(--page);font-family:var(--f-body);color:var(--ink);overflow:hidden}
+  .katex,.katex-display{direction:ltr;unicode-bidi:isolate}
+  .m{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  .nb{white-space:nowrap}
+  #app{position:absolute;left:50%;top:50%;width:1024px;height:768px;display:flex;flex-direction:column;background:var(--page);transform-origin:center;overflow:hidden}
+  header{flex:none;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--bar)}
+  header h1{margin:0;font-size:19px;font-weight:700;color:#fff}
+  header a{color:var(--gold);font-weight:600;font-size:15px;text-decoration:none}
+  main{flex:1;min-height:0;display:flex;gap:12px;padding:10px 14px}
+  #text{flex:0 0 430px;min-height:0;display:flex;flex-direction:column;gap:9px}
+  #stage{position:relative;flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;padding:8px;overflow:hidden;border-radius:4px;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='20'%3E%3Cpath d='M0,10 L17.32,0 L34.64,10 L17.32,20 Z' fill='none' stroke='%23E2E7EF'/%3E%3C/svg%3E"),var(--page)}
+
+  h2{margin:0;font-weight:800;font-size:25px;line-height:1.35;color:var(--accent);text-shadow:2px 2px 0 rgba(180,86,30,.16)}
+  h2 .ul{background-image:linear-gradient(90deg,#d9864f,var(--sought));background-repeat:no-repeat;background-position:100% 93%;background-size:100% .135em;padding-bottom:.1em;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;animation:ul .6s cubic-bezier(.3,.7,.2,1) .15s both}
+  @keyframes ul{from{background-size:0 .135em}to{background-size:100% .135em}}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .new{animation:rise .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+  .card{background:var(--paper);border-right:4px solid var(--warm);border-radius:4px;box-shadow:var(--card-shadow);padding:12px 18px}
+
+  .ask{flex:none;background:var(--given-soft);border-right:4px solid var(--given);border-radius:4px;padding:8px 14px;font-size:18px;line-height:1.5}
+  .ask .given{border-bottom:1px solid rgba(31,111,139,.25);padding-bottom:5px;margin-bottom:5px;font-size:16px}
+  .ask b{color:var(--given)}
+  .talk{flex:none;background:var(--hint-soft);border-right:4px solid var(--hint);border-radius:4px;padding:10px 14px;font-size:18px;line-height:1.6}
+  .talk b{color:var(--hint)}
+
+  /* the log of explanations: the current entry is open, earlier ones keep the action and its calculation (a click opens the goal and the why) */
+  .log{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-left:4px;scrollbar-width:thin}
+  .le{flex:none;background:var(--paper);border-right:4px solid var(--line);border-radius:4px;padding:6px 12px;font-size:16px;line-height:1.5;cursor:pointer;color:var(--muted)}
+  .le .act{font-weight:700}
+  .le .why,.le .ov{display:none}
+  .le.now,.le.open{color:var(--ink)}
+  .le.now .why,.le.open .why,.le.now .ov,.le.open .ov{display:block}
+  .le.now{border-right-color:var(--warm);box-shadow:var(--card-shadow);padding:9px 14px;animation:rise .4s ease both}
+  .ln{display:inline-block;min-width:22px;height:22px;line-height:22px;border-radius:50%;text-align:center;font-size:13px;font-weight:700;background:var(--accent-soft);color:var(--accent);margin-inline-end:7px}
+  .le.now .ln{background:var(--accent);color:#fff}
+  .why{font-size:15.5px;line-height:1.5;margin-top:4px;color:var(--ink)}
+  .why b,.ov b{color:var(--hint)}
+  .lc{direction:ltr;text-align:left;font-size:16.5px;margin-top:5px;padding:3px 10px;background:var(--page);border-radius:4px;color:var(--ink)}
+  .lc > div{padding:3px 0;white-space:nowrap}
+  .fin{flex:none;background:var(--answer-soft);border-right:4px solid var(--answer);border-radius:4px;padding:8px 14px;font-size:17px;line-height:1.55;animation:rise .5s ease both}
+  .fin .hd{font-weight:800;color:var(--answer)}
+  .fr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 0}
+
+  /* the graph and the calculation box */
+  .plot{flex:none;padding:6px 8px}
+  svg{display:block;width:100%;direction:ltr}
+  svg text{font-family:var(--f-body)}
+  .calc{flex:none;padding:6px 12px 8px}
+  .crow{display:flex;align-items:center;gap:10px;padding:0 8px;border-radius:4px;height:36px}
+  .crow.gen{background:var(--given-soft)}
+  /* a fraction made of HTML, so that it can hold blanks */
+  .crow.frac{height:66px}
+  .hf{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.3}
+  .hf > span{padding:2px 5px;display:block}.hf > span:first-child{border-bottom:1.6px solid var(--ink)}
+  .hf .slot:not(.full){min-width:33px}
+  .crow.expo.res.tight .cf{font-size:17.5px}
+  .tgrid{width:100%;display:grid;grid-template-columns:128px repeat(3,1fr);gap:9px}
+  .tsrc{display:flex;align-items:center;font-weight:800;font-size:17px;line-height:1.3;color:var(--accent)}
+  .tbtn{font:inherit;color:inherit;cursor:pointer;border:0;border-right:4px solid var(--warm);height:80px;padding:4px 12px;display:flex;align-items:center;gap:10px}
+  .tbtn:hover{background:var(--given-soft)}
+  .tbtn .no{flex:none;width:32px;height:32px;line-height:32px;border-radius:50%;background:var(--accent);color:#fff;font-size:16px;font-weight:800;text-align:center}
+  .tbtn .te{flex:1;direction:ltr;text-align:center;font-size:17px;white-space:nowrap}
+  /* the guide: its button in the list, its stages, its example */
+  .gbtn{font:inherit;color:inherit;text-align:right;cursor:pointer;border:0;border-right:4px solid var(--answer);background:var(--answer-soft);display:flex;align-items:center;gap:16px;font-size:17px;line-height:1.5;padding:9px 18px}
+  .gbtn b{font-size:20px;color:var(--answer)}.gbtn .no{flex:none;width:38px;height:38px;line-height:38px;border-radius:50%;background:var(--answer);color:#fff;font-size:21px;font-weight:800;text-align:center}
+  .gbtn .go{margin-inline-start:auto;font-weight:700;color:var(--answer)}.gbtn:hover,.gst:hover{filter:brightness(.97)}
+  .gst{font:inherit;color:inherit;text-align:right;cursor:pointer;border:0;border-right:4px solid var(--warm);display:flex;align-items:center;gap:16px;font-size:20px;font-weight:600;line-height:1.4;flex:1;max-height:88px}
+  .gst .no{flex:none;width:42px;height:42px;line-height:42px;border-radius:50%;background:var(--accent);color:#fff;font-size:21px;font-weight:800;text-align:center}
+  .nw{color:var(--sought)}.rx.gm{font-size:22px;padding:12px 0;white-space:nowrap}.garr{text-align:center;font-size:26px;line-height:1;color:var(--accent);font-weight:800}
+  .gsk{font-size:18px;line-height:1.5;padding:9px 0;border-top:1px solid var(--line)}.gsk b{color:var(--hint)}.gsk span{display:block;font-size:15.5px;color:var(--muted)}
+  .crow.frac.gfr{height:80px}.crow.gfr .cf{font-size:16.5px}
+  .res2:not(.good) .nw{color:inherit}
+  .dots.many{gap:4px}.dots.many i{min-width:22px;padding:0 5px;font-size:11.5px}
+  .talk a{color:var(--accent);font-weight:700}
+  .btns{display:flex;gap:14px}.gobtn.alt{background:var(--answer)}
+  /* a power whose exponent holds brackets and blanks */
+  .crow.expo{height:50px}.crow.expo .cf{font-size:20.5px}
+  .pw{white-space:nowrap}.ex{display:inline-block;font-size:.8em;vertical-align:.62em;margin-left:1px;line-height:1.2}
+  .ex .slot{margin:0 1px}.ex .slot:not(.full){min-width:20px;height:1.15em;border-bottom-width:2px;vertical-align:-.15em}
+  .res2{padding:10px 18px}.res2.good{border-right-color:var(--answer);background:var(--answer-soft)}
+  .rl{font-weight:800;font-size:17px;color:var(--accent)}.good .rl{color:var(--answer)}.rl.bad{color:var(--error);margin-bottom:4px}
+  .rx{direction:ltr;text-align:center;font-size:25px;padding:8px 0}
+  .mk{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;align-items:center;font-size:16.5px;padding:8px 0;border-top:1px solid var(--line)}
+  .mk > span:first-child{grid-column:1/-1;font-weight:600}.mx{direction:ltr;text-align:left;white-space:nowrap}
+  /* a row with a fraction, and a sign table with many columns (rational functions) */
+  .crow.tall{height:50px}.crow.tall .cf{font-size:16.5px}
+  table.sg.sm{font-size:13.5px}
+  table.sg td.undef{background:repeating-linear-gradient(45deg,var(--line) 0 4px,#fff 4px 9px)}
+  .clab{flex:none;width:92px;font-size:14.5px;font-weight:700;line-height:1.25;color:var(--muted)}
+  .cf{flex:1;min-width:0;direction:ltr;text-align:left;font-size:18.5px;white-space:nowrap}
+  .cf .tx{direction:rtl;unicode-bidi:isolate;font-size:17px}
+  .slot{display:inline-block;min-width:40px;height:1.35em;line-height:1.35em;border-bottom:3px solid #a9b6cc;text-align:center;vertical-align:-.28em;margin:0 3px}
+  .slot.full{border-bottom:0;min-width:0;height:auto;margin:0 1px;vertical-align:baseline;color:var(--sought);animation:pop .3s ease both}
+  @keyframes pop{from{opacity:.2}to{opacity:1}}
+  .res{opacity:0;transform:translateY(6px);transition:opacity .5s ease,transform .5s ease}.res.on{opacity:1;transform:none}
+  .crow.ok.on{background:var(--answer-soft)}
+  .hl{background:rgba(180,86,30,.22);border-radius:4px}
+  .gx,.csign{opacity:0;transition:opacity .45s ease}.gx.on,.csign.on{opacity:1}
+  .draw{stroke-dasharray:1;stroke-dashoffset:1}.gx.on .draw{animation:draw 1.6s ease forwards}
+  .gx.still .draw{animation-duration:0s!important}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  table.sg{border-collapse:collapse;width:100%;direction:ltr;font-size:17px;text-align:center;table-layout:fixed}
+  table.sg th,table.sg td{border:1px solid var(--line);padding:5px 2px;height:38px;white-space:nowrap}
+  table.sg th{background:var(--accent-soft);color:var(--accent)}
+  table.sg .slot{min-width:30px;font-size:22px;font-weight:700}
+  .up{color:var(--answer)!important;font-weight:700}.down{color:var(--error)!important;font-weight:700}
+
+  /* before the gate opens nothing of the solution is visible */
+  #stage:not(.reveal) .sol{display:none}
+  #stage.reveal .gate{display:none}
+  .gate{margin:auto;text-align:center;padding:26px 34px}
+  .gate .gf{font-size:25px;direction:ltr;margin-bottom:18px}
+  .gate p{margin:0 0 18px;font-size:19px;font-weight:600}
+  .gobtn{font:inherit;font-size:21px;font-weight:700;border:0;border-radius:99px;padding:12px 32px;cursor:pointer;background:var(--accent);color:#fff}
+  .gobtn:hover{filter:brightness(1.1)}
+  .stepbar{flex:none;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:auto;white-space:nowrap}
+  .stepbar button{font:inherit;font-size:15px;font-weight:600;border:0;border-radius:99px;padding:6px 13px;cursor:pointer;background:var(--accent-soft);color:var(--accent)}
+  .stepbar button[data-sb=next]{background:var(--accent);color:#fff}
+  .stepbar button:disabled{opacity:.4;cursor:default}
+  .sbc{font-size:14px;color:var(--muted);min-width:92px;text-align:center}
+
+  .expl{position:absolute;z-index:40;width:450px;pointer-events:none;background:#fff;border:2px solid var(--accent);border-radius:8px;padding:10px 15px;font-size:18px;line-height:1.5;
+    box-shadow:0 8px 20px rgba(28,38,51,.2);opacity:0;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease}
+  .expl.on{opacity:1;transform:none}
+  .expl::after{content:"";position:absolute;left:calc(var(--ax) - 9px);bottom:-11px;border:9px solid transparent;border-top:10px solid var(--accent);border-bottom:0}
+  .expl.below::after{bottom:auto;top:-11px;border-top:0;border-bottom:10px solid var(--accent)}
+  .expl .act{font-weight:700}.expl .why{font-size:16.5px}
+  .ov{font-size:16.5px;line-height:1.6;color:var(--ink)}
+  .ov b{display:block}.ov div{margin-bottom:3px}
+  .flyer{position:absolute;left:0;top:0;z-index:50;pointer-events:none;direction:ltr;white-space:nowrap;font-size:18.5px;color:var(--sought);background:#fbe6d6;border-radius:5px;padding:2px 5px;transform-origin:0 0;box-shadow:0 6px 10px rgba(28,38,51,.25)}
+  .flyer.sg{font-size:22px;font-weight:700}
+
+  /* opening, question and summary slides */
+  .wide{flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px;align-items:center;padding:0 36px 10px}
+  .wide h2{font-size:33px}
+  .wide > .card{width:100%}
+  .lead{font-size:23px;line-height:1.6}
+  .lead p{margin:0}
+  .list{width:100%;display:flex;flex-direction:column;gap:10px}
+  .sbtn{font:inherit;color:inherit;text-align:right;border:0;border-right:4px solid var(--warm);cursor:pointer;width:100%;display:flex;align-items:center;gap:18px}
+  .sbtn:hover{background:var(--given-soft)}
+  .sbtn .no{flex:none;width:46px;height:46px;line-height:46px;border-radius:50%;background:var(--accent);color:#fff;font-size:22px;font-weight:800;text-align:center}
+  .sbtn .bd{flex:1;font-size:19px;line-height:1.6}.sbtn .bd b{font-size:22px;color:var(--accent)}
+  .sbtn .go{color:var(--accent);font-weight:700;font-size:17px}
+  /* more than four exercises: two columns */
+  .list.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .two .sbtn{gap:12px;padding:10px 14px;min-height:112px}.two .sbtn .bd{font-size:16px}.two .sbtn .bd b{font-size:19px;display:block;line-height:1.35}
+  .two .go span{display:none}.two .more{grid-column:1/-1}
+  .more{border:2px dashed #b9c7d3;border-radius:4px;padding:11px 18px;font-size:17px;color:var(--muted);text-align:center}
+  .how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%}
+  .how .card{font-size:18.5px;line-height:1.5;padding:12px 16px}.how b{display:block;color:var(--accent);font-size:20px;margin-bottom:3px}
+  .qt{font-size:26px;line-height:1.55;padding:24px 34px}
+  .qt .big{direction:ltr;text-align:center;font-size:34px;margin:4px 0 10px}
+  .qt p{margin:14px 0 0}.qt p b{color:var(--given);margin-inline-end:8px}
+  .rules p{margin:0 0 9px;font-size:17.5px;line-height:1.5}
+  .sumt{width:100%;border-collapse:collapse;background:var(--paper);box-shadow:var(--card-shadow);font-size:16.5px}
+  .sumt th{background:var(--accent);color:#fff;padding:5px 12px;text-align:right}
+  .sumt td{padding:4px 12px;border-bottom:1px solid var(--line)}
+  .sumt td:first-child{font-weight:700;color:var(--accent)}.sumt td:last-child{text-align:left;direction:ltr}
+
+  footer{flex:none;height:52px;background:#fff;border-top:1px solid var(--line);position:relative;display:flex;align-items:center;justify-content:center;gap:11px}
+  footer button{font:inherit;font-size:16px;font-weight:600;border:0;border-radius:99px;padding:7px 18px;cursor:pointer;background:var(--accent-soft);color:var(--accent)}
+  footer button.main{background:var(--accent);color:#fff}
+  footer button:disabled{opacity:.4;cursor:default}
+  .dots{display:flex;gap:6px}
+  .dots i{min-width:26px;height:22px;line-height:22px;border-radius:99px;background:var(--line);color:var(--muted);cursor:pointer;font-style:normal;font-size:12px;font-weight:700;text-align:center;padding:0 6px}
+  .dots i.done{background:#bcd7e1;color:var(--accent)}
+  .dots i.on{background:var(--accent);color:#fff;transform:scale(1.12)}
+  #cnt{font-size:14px;color:var(--muted);min-width:40px;text-align:center}
+  #toList{position:absolute;right:14px;font-size:15px;padding:7px 14px;background:var(--warm);color:var(--ink)}
+  [hidden]{display:none!important}
+  .wide a{color:var(--accent);font-weight:600}
+  .wide .gobtn{margin-top:6px}
+  .anim{position:absolute;left:16px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
+  .anim input{width:17px;height:17px;margin:0;accent-color:var(--accent)}
+  /* the animation switch does not touch an animated solution (data-anim-solution) */
+  body.no-anim :not([data-anim-solution]):not([data-anim-solution] *),
+  body.no-anim :not([data-anim-solution]):not([data-anim-solution] *)::before,
+  body.no-anim :not([data-anim-solution]):not([data-anim-solution] *)::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <h1 id="ttl"></h1>
+  <a href="index.html#exponent-laws">→ לחוקי החזקות</a>
+</header>
+<main id="main"></main>
+<footer>
+  <button id="toList" title="חזרה לרשימת התרגילים">☰ לרשימת התרגילים</button>
+  <button id="prev">→ הקודם</button>
+  <div class="dots" id="dots"></div>
+  <span id="cnt"></span>
+  <button id="next" class="main">הבא ←</button>
+  <label class="anim" title="פתרון מונפש תמיד מונפש"><input type="checkbox" id="animToggle" checked> אנימציה</label>
+</footer>
+</div>
+<script>
+/* ================= text and math helpers =================
+   Math inside Hebrew text is written \( … \) and passed through T; K renders one expression. */
+const r=String.raw;
+const K=t=>katex.renderToString(t,{throwOnError:false,strict:'ignore',trust:c=>c.command==='\\htmlClass'});
+const T=s=>s.replace(/(^|[\s(>])((?:[א-ת]{1,3}־)?)(\\\([^\n]+?\\\)[.,:;]?)/g,'$1<span class="nb">$2$3</span>').replace(/\\\((.+?)\\\)/g,(_,t)=>`<span class="m">${K(t)}</span>`);
+/* an explanation: the action, then its goal above its why */
+const W=(act,why,goal)=>`<span class="act">${T(act)}</span><div class="why"><b>המטרה:</b> ${T(goal)}<br><b>למה:</b> ${T(why)}</div>`;
+const OV=(given,way)=>`<span class="act">מה נתון, ומה הדרך?</span><div class="ov"><b>מה נתון?</b><div>${T(given)}</div><b>הדרך לפתרון:</b>${way.map((w,i)=>`${i+1}. ${T(w)}`).join('<br>')}</div>`;
+const S=id=>`<span class="slot" id="${id}"></span>`;
+/* a row of the calculation box: label on the right, expression on the left */
+const ROW=(lab,html,cls='',id='')=>`<div class="crow ${cls}"${id?` id="${id}"`:''}><span class="clab">${T(lab)}</span><span class="cf">${html}</span></div>`;
+const CALC=(...rows)=>`<div class="card calc sol">${rows.join('')}</div>`;
+const PLOT=svg=>`<div class="card plot sol">${svg}</div>`;
+
+/* ================= drawing helpers ================= */
+function plane(W0,H,x0,x1,y0,y1){
+  const X=x=>(x-x0)/(x1-x0)*W0,Y=y=>H-(y-y0)/(y1-y0)*H;
+  const path=(f,a,b)=>{let d='';for(let i=0;i<=120;i++){const x=a+(b-a)*i/120;d+=(i?'L':'M')+X(x).toFixed(1)+','+Y(f(x)).toFixed(1);}return d;};
+  const axes=lab=>`<path d="M0,${Y(0)}H${W0-4}M${X(0)},${H}V6" stroke="var(--ink)" stroke-width="1.4" fill="none"/><path d="M${W0},${Y(0)}l-9,-4v8zM${X(0)},0l-4,9h8z" fill="var(--ink)"/>
+   <text x="${W0-12}" y="${Y(0)-8}" font-size="15" font-style="italic">x</text><text x="${X(0)+9}" y="13" font-size="15" font-style="italic">${lab}</text>`;
+  return {W0,H,X,Y,path,axes};
+}
+const UP='var(--answer)',DOWN='var(--error)',INK='var(--ink)',GIV='var(--given)',SOU='var(--sought)';
+const txt=(x,y,t,c=INK,an='middle',z=14.5)=>`<text x="${x}" y="${y}" font-size="${z}" font-weight="700" fill="${c}" text-anchor="${an}">${t}</text>`;
+const G=(id,html,on)=>`<g class="gx${on?' on still':''}"${id?` id="${id}"`:''}>${html}</g>`;
+/* a small sign on the graph: its value (.val) flies into a blank */
+function calcSign(id,cx,cy,label,pre,val,c,tx,ty){
+  const w=Math.max(label.length*7.4+22,(pre+val).length*8.4+24),h=42,dx=tx-cx,dy=ty-cy;
+  const k=Math.min(dx?(w/2)/Math.abs(dx):1e9,dy?(h/2)/Math.abs(dy):1e9),sx=cx+dx*k,sy=cy+dy*k,L=Math.hypot(tx-sx,ty-sy)||1,ux=(tx-sx)/L,uy=(ty-sy)/L,ex=tx-ux*7,ey=ty-uy*7;
+  return `<g class="csign" id="${id}"><path d="M${sx},${sy}L${ex-ux*7},${ey-uy*7}" stroke="${c}" stroke-width="2.5"/><path d="M${ex},${ey}L${ex-ux*10-uy*5},${ey-uy*10+ux*5}L${ex-ux*10+uy*5},${ey-uy*10-ux*5}Z" fill="${c}"/>
+   <rect x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" rx="6" fill="#fff" stroke="${c}" stroke-width="2"/>
+   <text x="${cx}" y="${cy-5}" text-anchor="middle" direction="rtl" font-size="13" font-weight="700" fill="${c}">${label}</text>
+   <text x="${cx}" y="${cy+14}" text-anchor="middle" direction="ltr" font-size="16" font-weight="700" fill="var(--ink)">${pre}<tspan class="val" fill="${c}">${val}</tspan></text></g>`;
+}
+
+/* =====================================================================
+   Exercises 1–3: test of 30.12.2026, question 1 — powers and roots.
+   Method: a root becomes a bracket with a power; the exponents are multiplied in the place of the exponent, in brackets;
+   the denominator goes up with a negative power; the exponents of each base are collected in brackets and added.
+   ===================================================================== */
+const HF=(num,den)=>`<span class="hf"><span>${num}</span><span>${den}</span></span>`;            /* a fraction that can hold blanks */
+const BR=(id,after='')=>K('(')+S(id)+K(')'+after);                                                /* an empty bracket */
+const PW=(base,...parts)=>`<span class="pw">${K(base)}<span class="ex">${parts.join('')}</span></span>`;   /* a power whose exponent can hold blanks */
+const C=(c,t)=>r`\htmlClass{${c}}{${t}}`;
+const EXPR=(lab,html,cls='',id='')=>ROW(lab,html,'expo '+cls,id), FRAC=(lab,html,cls='',id='')=>ROW(lab,html,'frac '+cls,id), TALL=(lab,html,cls='',id='')=>ROW(lab,html,'tall '+cls,id);
+const span=(id,t)=>`<span class="res" id="${id}" style="display:inline-block">${K(t)}</span>`;
+/* the three slides of an exercise: question, animated solution, summary */
+function simplify(o){
+  const L='אבג'[(o.n-1)%3], from=o.src||{name:'המבחן',q:1}, line='פשטו את הביטוי. כתבו את התוצאה בחזקות חיוביות בלבד, כאשר אפשר לכתוב אותה בלי שורשים. כל המשתנים חיוביים.';
+  const qs={dot:'השאלה',html:()=>`<div class="wide"><h2><span class="ul">תרגיל ${o.n}: ${o.title}</span></h2><div class="card qt new"><div>${line}</div><div class="big" style="margin:34px 0">${K(o.F)}</div></div>
+     <div class="lead" style="font-size:18px;color:var(--muted)">${from.name}, שאלה ${from.q} סעיף ${L}׳.${from.href?` <a href="${from.href}">לדף העבודה</a>`:''}</div></div>`};
+  const sol={dot:'הפתרון',title:o.title,ask:`<div class="given"><b>נתון:</b> \\(${o.F}\\)</div>${line}`,gate:o.F,talk:o.talk,scene:o.scene,steps:o.steps,fin:[['הביטוי המפושט',o.D]]};
+  const sum={dot:'סיכום',html:()=>`<div id="text"><h2><span class="ul">סיכום: ${o.title}</span></h2><div class="card rules new">${o.rules.map((x,i)=>`<p>${i+1}. ${T(x)}</p>`).join('')}</div></div>
+     <div id="stage"><div class="card new res2"><div class="rl">הביטוי</div><div class="rx">${K(o.F)}</div></div><div class="card new res2 good" style="--d:.15s"><div class="rl">התשובה</div><div class="rx">${K(o.D)}</div></div>
+     <div class="card new" style="--d:.3s"><div class="rl bad">טעויות נפוצות</div>${o.mistakes.map(m=>`<div class="mk"><span>${T(m[0])}</span><span class="mx"><span class="down">✗</span> ${K(m[1])}</span><span class="mx"><span class="up">✓</span> ${K(m[2])}</span></div>`).join('')}</div></div>`};
+  return {title:o.title,func:o.F,source:from.name,topics:o.topics,slides:[qs,sol,sum]};
+}
+const DOT=K(r`\,\cdot\,`), PLUS=K(r`\,+\,`);
+const CHECKWHY=r`הפישוט לא משנה את ערך הביטוי. לכן אותם מספרים חייבים לתת אותה תוצאה לפני ואחרי.`;
+
+/* ---------- 1: no roots ---------- */
+const S1=simplify({n:1,title:'חזקה של סוגריים ומכנה',F:r`\dfrac{\left(x^{4}\,y^{-3}\right)^{2}\cdot x^{-3}}{x^{-2}\cdot y^{2}}`,D:r`\dfrac{x^{7}}{y^{8}}`,topics:'מכפלות במעריך, מכנה למונה, קיבוץ מעריכים',
+  talk:r`על אילו גורמים חלה החזקה 2 שמחוץ לסוגריים? ומה קורה למעריך כשגורם עובר מהמכנה למונה?`,
+  scene:CALC(ROW('הכללים',K(r`(a^{m})^{n}=a^{m\cdot n}\ ,\quad a^{m}\cdot a^{n}=a^{m+n}`),'gen'),
+    FRAC('הביטוי',K(r`\dfrac{\left(x^{${C('p1','4')}}\,y^{${C('p2','-3')}}\right)^{${C('p3','2')}}\cdot x^{${C('p4','-3')}}}{x^{-2}\cdot y^{2}}`)),
+    EXPR('פותחים סוגריים',K(r`(x^{4}\,y^{-3})^{2}=\ `)+PW('x',BR('a-1'),DOT,BR('a-2'))+DOT+PW('y',BR('a-3'),DOT,BR('a-4')),'res','r1'),
+    EXPR('מכפלות',K(r`(x^{4}\,y^{-3})^{2}=x^{${C('q1','8')}}\cdot y^{${C('q2','-6')}}`),'res','r2'),
+    TALL('מכנה למונה',K(r`\dfrac{1}{x^{-2}\cdot y^{2}}=x^{${C('q3','2')}}\cdot y^{${C('q4','-2')}}`),'res','r3'),
+    EXPR('מקבצים',PW('x',BR('b-1'),PLUS,BR('b-2'),PLUS,BR('b-3'))+DOT+PW('y',BR('b-4'),PLUS,BR('b-5')),'res','r4'),
+    EXPR('מחברים',K(r`x^{7}\cdot y^{-8}`),'res','r5'),
+    TALL('חזקות חיוביות',K(r`\dfrac{x^{7}}{y^{8}}`),'res ok','r6')),
+  steps:[
+   {intro:true,text:OV(r`שבר עם שני בסיסים, \(x\) ו־\(y\). אין שורשים, אבל יש חזקה מחוץ לסוגריים ומעריכים שליליים.`,
+     [r`פותחים סוגריים: במקום המעריך כותבים מכפלה, ומחשבים אותה.`,r`מעלים את המכנה למונה, עם מעריך בסימן הפוך.`,r`מקבצים את המעריכים של כל בסיס ומחברים.`,r`עוברים לחזקות חיוביות.`])},
+   {pre:'r1',fly:[{src:'.p1',slot:'a-1',tex:'4'},{src:'.p3',slot:'a-2',tex:'2'},{src:'.p2',slot:'a-3',tex:'-3'},{src:'.p3',slot:'a-4',tex:'2'}],calc:[r`(a\cdot b)^{n}=a^{n}\cdot b^{n}`,r`(a^{m})^{n}=a^{m\cdot n}`],
+    text:W(r`פותחים את הסוגריים: במקום כל מעריך כותבים מכפלה של שני סוגריים.`,r`החזקה 2 חלה על כל גורם בסוגריים. חזקה של חזקה היא כפל של המעריכים.`,r`לתת לכל בסיס מעריך משלו.`)},
+   {row:'r2',calc:[r`4\cdot 2=8`,r`(-3)\cdot 2=-6`],text:W(r`מחשבים את המכפלות שבמקום המעריך.`,r`כל מכפלה היא חישוב קצר נפרד. מינוס כפול פלוס הוא מינוס.`,r`לקבל מעריך אחד לכל בסיס.`)},
+   {row:'r3',calc:[r`\dfrac{1}{a^{n}}=a^{-n}`,r`-(-2)=2`],text:W(r`מעלים את המכנה למונה, והופכים את הסימן של כל מעריך.`,r`אחד חלקי חזקה הוא אותה חזקה עם מעריך נגדי. המעריך \(-2\) הופך ל־2, והמעריך 2 הופך ל־\(-2\).`,r`להפוך את השבר למכפלה אחת.`)},
+   {pre:'r4',fly:[{src:'.q1',slot:'b-1',tex:'8'},{src:'.p4',slot:'b-2',tex:'-3'},{src:'.q3',slot:'b-3',tex:'2'}],calc:[r`a^{m}\cdot a^{n}=a^{m+n}`],text:W(r`מקבצים את כל המעריכים של \(x\), כל אחד בסוגריים משלו.`,r`בכפל של חזקות עם אותו בסיס מחברים מעריכים. הסוגריים שומרים על הסימן.`,r`לרכז את כל ה־\(x\) במקום אחד.`)},
+   {fly:[{src:'.q2',slot:'b-4',tex:'-6'},{src:'.q4',slot:'b-5',tex:'-2'}],calc:[r`y^{-6}\cdot y^{-2}`],text:W(r`מקבצים את המעריכים של \(y\).`,r`אסור לחבר מעריכים של בסיסים שונים, ולכן \(y\) נשאר בנפרד.`,r`לרכז את כל ה־\(y\) במקום אחד.`)},
+   {row:'r5',calc:[r`8+(-3)+2=7`,r`(-6)+(-2)=-8`],text:W(r`מחברים את המעריכים.`,r`כל בסיס מחושב לחוד, לפי הסוגריים שלו.`,r`לקבל כל בסיס פעם אחת בלבד.`)},
+   {row:'r6',calc:[r`a^{-n}=\dfrac{1}{a^{n}}`],text:W(r`מורידים את \(y^{-8}\) למכנה, כחזקה חיובית.`,r`בשאלה ביקשו חזקות חיוביות בלבד. מעריך שלילי הוא אחד חלקי.`,r`לכתוב את התשובה בצורה הנדרשת.`)},
+   {check:true,at:'r6',calc:[r`\dfrac{\left(16\cdot\frac{1}{8}\right)^{2}\cdot\frac{1}{8}}{\frac{1}{4}\cdot 4}=\dfrac{4\cdot\frac{1}{8}}{1}=\dfrac{1}{2}`,r`\dfrac{2^{7}}{2^{8}}=\dfrac{1}{2}`],text:W(r`בודקים עם מספרים: \(x=2\) ו־\(y=2\).`,CHECKWHY,r`לתפוס טעות סימן באחד המעריכים.`)}],
+  rules:[r`<b>חזקה של סוגריים</b> חלה על כל גורם: \((x^{4}y^{-3})^{2}=x^{8}y^{-6}\).`,r`<b>במקום המעריך כותבים מכפלה</b> בסוגריים, ורק אז מחשבים.`,r`<b>מכנה למונה:</b> המעריך משנה סימן.`,r`<b>מקבצים לפי בסיס:</b> מחברים רק מעריכים של אותו בסיס.`,r`<b>בסוף</b> מעריך שלילי יורד למכנה והופך לחיובי.`],
+  mistakes:[['מחברים מעריכים במקום לכפול',r`(x^{4})^{2}=x^{6}`,r`(x^{4})^{2}=x^{8}`],['שוכחים להפוך סימן כשעולים מהמכנה',r`\dfrac{x^{5}}{x^{-2}}=x^{3}`,r`\dfrac{x^{5}}{x^{-2}}=x^{7}`]]});
+
+/* ---------- 2: a product of roots ---------- */
+const S2=simplify({n:2,title:'מכפלה של שורשים',F:r`\sqrt[3]{125\,x^{6}}\cdot\sqrt{x^{-2}}\cdot x^{-\frac{1}{2}}`,D:r`5x^{\frac{1}{2}}=5\sqrt{x}`,topics:'שורש לסוגריים עם חזקה, מכפלות במעריך',
+  talk:r`איזו חזקה מתאימה לשורש שלישי, ואיזו לשורש ריבועי? על מה חל השורש השלישי?`,
+  scene:CALC(TALL('הכללים',K(r`\sqrt[n]{a}=(a)^{\frac{1}{n}}\ ,\quad (a^{m})^{n}=a^{m\cdot n}`),'gen'),
+    TALL('הביטוי',K(r`\sqrt[3]{${C('t1',r`125\,x^{${C('p1','6')}}`)}}\cdot\sqrt{${C('t2',r`x^{${C('p2','-2')}}`)}}\cdot x^{${C('p5',r`-\frac{1}{2}`)}}`)),
+    EXPR('שורש לסוגריים',BR('a-1',r`^{${C('p3',r`\frac{1}{3}`)}}\cdot`)+BR('a-2',r`^{${C('p4',r`\frac{1}{2}`)}}\cdot x^{-\frac{1}{2}}`)),
+    EXPR('פותחים סוגריים',K(r`125^{\frac{1}{3}}\cdot`)+PW('x',BR('b-1'),DOT,BR('b-2'))+DOT+PW('x',BR('b-3'),DOT,BR('b-4'))+K(r`\cdot x^{-\frac{1}{2}}`),'res','r1'),
+    EXPR('המקדם',K(r`125^{\frac{1}{3}}=\sqrt[3]{125}=5`),'res','r2'),
+    EXPR('מכפלות',K(r`5\cdot x^{${C('q1','2')}}\cdot x^{${C('q2','-1')}}\cdot x^{-\frac{1}{2}}`),'res','r3'),
+    EXPR('מקבצים',K(r`5\cdot`)+PW('x',BR('c-1'),PLUS,BR('c-2'),PLUS,BR('c-3')),'res','r4'),
+    EXPR('מחברים',K(r`5x^{\frac{1}{2}}`),'res','r5'),
+    ROW('התשובה',K(r`5x^{\frac{1}{2}}=5\sqrt{x}`),'res ok','r6')),
+  steps:[
+   {intro:true,text:OV(r`מכפלה של שורש שלישי, שורש ריבועי וחזקה עם שבר. בכולם אותו בסיס, \(x\).`,
+     [r`הופכים כל שורש לסוגריים עם חזקה.`,r`מוציאים את המקדם, ובמקום כל מעריך כותבים מכפלה ומחשבים אותה.`,r`מקבצים את המעריכים של \(x\) ומחברים.`])},
+   {fly:[{src:'.t1',slot:'a-1',tex:r`125\,x^{6}`},{src:'.t2',slot:'a-2',tex:'x^{-2}'}],calc:[r`\sqrt[3]{a}=(a)^{\frac{1}{3}}`,r`\sqrt{a}=(a)^{\frac{1}{2}}`],text:W(r`הופכים כל שורש לסוגריים עם חזקה.`,r`סדר השורש הוא המכנה של המעריך: שורש שלישי הוא \(\frac{1}{3}\), ושורש ריבועי הוא \(\frac{1}{2}\).`,r`לעבוד רק עם חוקי חזקות, בלי שורשים.`)},
+   {pre:'r1',fly:[{src:'.p1',slot:'b-1',tex:'6'},{src:'.p3',slot:'b-2',tex:r`\frac{1}{3}`},{src:'.p2',slot:'b-3',tex:'-2'},{src:'.p4',slot:'b-4',tex:r`\frac{1}{2}`}],calc:[r`(a\cdot b)^{n}=a^{n}\cdot b^{n}`,r`(a^{m})^{n}=a^{m\cdot n}`],
+    text:W(r`פותחים סוגריים: מוציאים את הגורם 125, ובמקום כל מעריך כותבים מכפלה.`,r`החזקה \(\frac{1}{3}\) חלה על שני הגורמים, גם על 125 וגם על \(x^{6}\).`,r`להפריד בין המספר לבין ה־\(x\).`)},
+   {row:'r2',calc:[r`5^{3}=125`],text:W(r`מחשבים את המקדם.`,r`חזקה \(\frac{1}{3}\) היא שורש שלישי, ו־\(5\cdot 5\cdot 5=125\).`,r`לקבל מספר פשוט לפני ה־\(x\).`)},
+   {row:'r3',calc:[r`6\cdot\dfrac{1}{3}=2`,r`(-2)\cdot\dfrac{1}{2}=-1`],text:W(r`מחשבים את המכפלות שבמקום המעריך.`,r`כפל בשליש הוא חילוק ב־3, וכפל בחצי הוא חילוק ב־2.`,r`לקבל מעריך אחד לכל חזקה.`)},
+   {pre:'r4',fly:[{src:'.q1',slot:'c-1',tex:'2'},{src:'.q2',slot:'c-2',tex:'-1'},{src:'.p5',slot:'c-3',tex:r`-\frac{1}{2}`}],calc:[r`a^{m}\cdot a^{n}=a^{m+n}`],text:W(r`מקבצים את שלושת המעריכים של \(x\), כל אחד בסוגריים.`,r`הבסיס זהה, ולכן בכפל מחברים מעריכים. המקדם 5 לא משתתף.`,r`להגיע לחזקה אחת של \(x\).`)},
+   {row:'r5',calc:[r`2+(-1)+\left(-\dfrac{1}{2}\right)=\dfrac{1}{2}`],text:W(r`מחברים את המעריכים.`,r`\(2-1=1\), ואחרי שמחסירים חצי נשאר חצי.`,r`לקבל ביטוי מפושט.`)},
+   {row:'r6',calc:[r`(a)^{\frac{1}{2}}=\sqrt{a}`],text:W(r`כותבים את התשובה, כחזקה או כשורש.`,r`המעריך \(\frac{1}{2}\) חיובי, ולכן אין מה להוריד למכנה. שתי הצורות נכונות.`,r`לסיים בצורה ברורה.`)},
+   {check:true,at:'r6',calc:[r`\sqrt[3]{125\cdot 4096}=5\cdot 16=80`,r`\sqrt{4^{-2}}=\dfrac{1}{4}\ ,\quad 4^{-\frac{1}{2}}=\dfrac{1}{2}`,r`80\cdot\dfrac{1}{4}\cdot\dfrac{1}{2}=10`,r`5\sqrt{4}=10`],text:W(r`בודקים עם מספר: \(x=4\).`,CHECKWHY,r`לוודא שהמקדם והמעריך נכונים.`)}],
+  rules:[r`<b>שורש הוא סוגריים עם חזקה:</b> \(\sqrt[n]{a}=(a)^{\frac{1}{n}}\).`,r`<b>החזקה חלה גם על המספר:</b> \(125^{\frac{1}{3}}=5\).`,r`<b>במקום המעריך כותבים מכפלה</b> בסוגריים, ורק אז מחשבים.`,r`<b>מקדמים לחוד, מעריכים לחוד.</b> את המקדם לא מחברים למעריכים.`,r`<b>מעריך חיובי עם שבר</b> אפשר להשאיר כחזקה או לכתוב כשורש.`],
+  mistakes:[['שוכחים את השורש של המקדם',r`\sqrt[3]{125x^{6}}=125x^{2}`,r`\sqrt[3]{125x^{6}}=5x^{2}`],['מחלקים את המספר במקום להוציא שורש',r`125^{\frac{1}{3}}=\dfrac{125}{3}`,r`125^{\frac{1}{3}}=5`]]});
+
+/* ---------- 3: roots inside a bracket with a power ---------- */
+const H=r`\frac{1}{2}`, TH=r`\frac{1}{3}`, TT=r`\frac{2}{3}`;
+const S3=simplify({n:3,title:'שורשים בתוך סוגריים עם חזקה',F:r`\left(\dfrac{\sqrt{a}\;b^{-2}}{\sqrt[3]{a\,b^{2}}}\right)^{6}\cdot a^{-3}`,D:r`\dfrac{1}{a^{2}\,b^{16}}`,topics:'שורש לסוגריים, מכנה למונה, מכפלה ב־6',
+  talk:r`למה כדאי להכפיל בחזקה 6 לפני שמחברים שברים?`,
+  scene:CALC(ROW('הכללים',K(r`\sqrt[n]{a}=(a)^{\frac{1}{n}}\ ,\ \ (a^{m})^{n}=a^{m\cdot n}`),'gen expo'),
+    FRAC('הביטוי',K(r`\left(\dfrac{\sqrt{${C('t1','a')}}\;b^{-2}}{\sqrt[3]{${C('t2','a\\,b^{2}')}}}\right)^{6}\cdot a^{${C('p9','-3')}}`)),
+    FRAC('שורש לסוגריים',K(r`\Bigg(`)+HF(BR('a-1',r`^{${H}}\cdot b^{-2}`),BR('a-2',r`^{${C('p3',TH)}}`))+K(r`\Bigg)^{6}\cdot a^{-3}`)),
+    EXPR('פותחים סוגריים',K(r`(a^{${C('p1','1')}}\,b^{${C('p2','2')}})^{${TH}}=\ `)+PW('a',BR('b-1'),DOT,BR('b-2'))+DOT+PW('b',BR('b-3'),DOT,BR('b-4')),'res','r1'),
+    EXPR('מכנה למונה',K(r`\big(a^{${C('s1',H)}}\cdot b^{${C('s2','-2')}}\cdot a^{${C('s3','-'+TH)}}\cdot b^{${C('s4','-'+TT)}}\big)^{6}\cdot a^{-3}`),'res','r2'),
+    EXPR('כופלים ב־6',PW('a',BR('c-1'),DOT,K('6'))+DOT+PW('b',BR('c-2'),DOT,K('6'))+DOT+PW('a',BR('c-3'),DOT,K('6'))+DOT+PW('b',BR('c-4'),DOT,K('6'))+K(r`\cdot a^{-3}`),'res','r3'),
+    EXPR('מכפלות',K(r`a^{${C('q1','3')}}\cdot b^{${C('q2','-12')}}\cdot a^{${C('q3','-2')}}\cdot b^{${C('q4','-4')}}\cdot a^{-3}`),'res','r4'),
+    EXPR('מקבצים',PW('a',BR('d-1'),PLUS,BR('d-2'),PLUS,BR('d-3'))+DOT+PW('b',BR('d-4'),PLUS,BR('d-5')),'res','r5'),
+    EXPR('מחברים',K(r`a^{-2}\cdot b^{-16}`),'res','r6'),
+    TALL('חזקות חיוביות',K(r`\dfrac{1}{a^{2}\,b^{16}}`),'res ok','r7')),
+  steps:[
+   {intro:true,text:OV(r`שבר עם שני שורשים, בתוך סוגריים בחזקה 6, ומחוץ להם \(a^{-3}\).`,
+     [r`הופכים כל שורש לסוגריים עם חזקה, ופותחים אותם.`,r`מעלים את המכנה למונה, עם מעריכים בסימן הפוך.`,r`במקום כל מעריך כותבים מכפלה ב־6. השברים נעלמים.`,r`מקבצים לפי בסיס, מחברים ועוברים לחזקות חיוביות.`])},
+   {fly:[{src:'.t1',slot:'a-1',tex:'a'},{src:'.t2',slot:'a-2',tex:r`a\,b^{2}`}],calc:[r`\sqrt{a}=(a)^{${H}}`,r`\sqrt[3]{a\,b^{2}}=(a\,b^{2})^{${TH}}`],text:W(r`הופכים כל שורש לסוגריים עם חזקה.`,r`כל מה שמתחת לשורש השלישי, גם \(a\) וגם \(b^{2}\), נכנס לאותם סוגריים.`,r`לעבוד רק עם חוקי חזקות, בלי שורשים.`)},
+   {pre:'r1',fly:[{src:'.p1',slot:'b-1',tex:'1'},{src:'.p3',slot:'b-2',tex:TH},{src:'.p2',slot:'b-3',tex:'2'},{src:'.p3',slot:'b-4',tex:TH}],calc:[r`1\cdot\dfrac{1}{3}=\dfrac{1}{3}`,r`2\cdot\dfrac{1}{3}=\dfrac{2}{3}`],
+    text:W(r`פותחים את הסוגריים שבמכנה: במקום כל מעריך כותבים מכפלה.`,r`\(a\) בלי מעריך הוא \(a^{1}\). החזקה \(\frac{1}{3}\) חלה על שני הגורמים.`,r`לתת לכל בסיס במכנה מעריך משלו.`)},
+   {row:'r2',calc:[r`\dfrac{1}{a^{n}}=a^{-n}`],text:W(r`מעלים את המכנה למונה, והופכים את הסימן של כל מעריך.`,r`המעריכים \(\frac{1}{3}\) ו־\(\frac{2}{3}\) היו במכנה, ולכן במונה הם \(-\frac{1}{3}\) ו־\(-\frac{2}{3}\).`,r`להפוך את השבר שבסוגריים למכפלה אחת.`)},
+   {pre:'r3',fly:[{src:'.s1',slot:'c-1',tex:H},{src:'.s2',slot:'c-2',tex:'-2'},{src:'.s3',slot:'c-3',tex:'-'+TH},{src:'.s4',slot:'c-4',tex:'-'+TT}],calc:[r`(a^{m})^{n}=a^{m\cdot n}`],text:W(r`במקום כל מעריך כותבים מכפלה ב־6.`,r`החזקה 6 חלה על כל ארבעת הגורמים. היא לא חלה על \(a^{-3}\), שנמצא מחוץ לסוגריים.`,r`להיפטר מהשברים לפני שמחברים.`)},
+   {row:'r4',calc:[r`\dfrac{1}{2}\cdot 6=3\ ,\quad (-2)\cdot 6=-12`,r`\left(-\dfrac{1}{3}\right)\cdot 6=-2\ ,\quad \left(-\dfrac{2}{3}\right)\cdot 6=-4`],text:W(r`מחשבים את המכפלות שבמקום המעריך.`,r`6 מתחלק ב־2 וב־3, ולכן כל המעריכים יוצאים מספרים שלמים.`,r`לקבל מעריכים שקל לחבר.`)},
+   {pre:'r5',fly:[{src:'.q1',slot:'d-1',tex:'3'},{src:'.q3',slot:'d-2',tex:'-2'},{src:'.p9',slot:'d-3',tex:'-3'}],calc:[r`a^{m}\cdot a^{n}=a^{m+n}`],text:W(r`מקבצים את המעריכים של \(a\), כל אחד בסוגריים.`,r`עכשיו מצטרף גם \(a^{-3}\) שהיה מחוץ לסוגריים, כי הבסיס זהה.`,r`לרכז את כל ה־\(a\) במקום אחד.`)},
+   {fly:[{src:'.q2',slot:'d-4',tex:'-12'},{src:'.q4',slot:'d-5',tex:'-4'}],calc:[r`b^{-12}\cdot b^{-4}`],text:W(r`מקבצים את המעריכים של \(b\).`,r`מחברים רק מעריכים של אותו בסיס.`,r`לרכז את כל ה־\(b\) במקום אחד.`)},
+   {row:'r6',calc:[r`3+(-2)+(-3)=-2`,r`(-12)+(-4)=-16`],text:W(r`מחברים את המעריכים.`,r`כל בסיס מחושב לחוד, לפי הסוגריים שלו.`,r`לקבל כל בסיס פעם אחת בלבד.`)},
+   {row:'r7',calc:[r`a^{-n}=\dfrac{1}{a^{n}}`],text:W(r`מורידים את שני הגורמים למכנה, כחזקות חיוביות.`,r`שני המעריכים שליליים, ולכן במונה נשאר 1.`,r`לכתוב את התשובה בחזקות חיוביות בלבד.`)},
+   {check:true,at:'r7',calc:[r`a=64,\ b=1:\ \left(\dfrac{8}{4}\right)^{6}\cdot 64^{-3}=\dfrac{64}{64^{3}}=\dfrac{1}{64^{2}}`,r`a=1,\ b=8:\ \left(\dfrac{1}{64\cdot 4}\right)^{6}=\dfrac{1}{2^{48}}=\dfrac{1}{8^{16}}`],text:W(r`בודקים עם מספרים, כל בסיס בנפרד.`,CHECKWHY,r`לוודא שהמעריך של \(a\) ושל \(b\) נכונים.`)}],
+  rules:[r`<b>שורש הוא סוגריים עם חזקה.</b> כל מה שמתחת לשורש נכנס לסוגריים.`,r`<b>בסיס בלי מעריך</b> הוא בחזקת 1: \(a=a^{1}\).`,r`<b>קודם כופלים ב־6 ואז מחברים:</b> כך השברים נעלמים ואין צורך במכנה משותף.`,r`<b>החזקה 6</b> לא חלה על \(a^{-3}\), שנמצא מחוץ לסוגריים.`,r`אפשר גם לחבר קודם בתוך הסוגריים: \(a^{\frac{1}{6}}b^{-\frac{8}{3}}\), ואז לכפול ב־6. התוצאה זהה.`],
+  mistakes:[['החזקה חלה רק על גורם אחד',r`(a\,b^{2})^{\frac{1}{3}}=a\cdot b^{\frac{2}{3}}`,r`(a\,b^{2})^{\frac{1}{3}}=a^{\frac{1}{3}}\cdot b^{\frac{2}{3}}`],['מחברים את 6 למעריך במקום לכפול',r`(b^{-2})^{6}=b^{4}`,r`(b^{-2})^{6}=b^{-12}`]]});
+
+/* =====================================================================
+   Exercises 4–15: the same question in the other versions (exam-style worksheets 1–3, practice sheet question 7).
+   They are built from stages: each stage returns its rows and its steps. A term is [base, exponent, class of the exponent].
+   ===================================================================== */
+const term=([b,e,c])=>e==='1'&&!c?b:`${b}^{${c?C(c,e):e}}`, prod=ts=>ts.map(term).join(r`\cdot `);
+let sid=0; const nid=()=>'k'+(++sid);
+const f12=r`\frac{1}{2}`, f13=r`\frac{1}{3}`, f23=r`\frac{2}{3}`, f14=r`\frac{1}{4}`;
+const RT={2:['השורש הריבועי',f12],3:['השורש השלישי',f13],4:['השורש הרביעי',f14]};
+/* the expression itself */
+const xExpr=(t,frac)=>({rows:[frac?FRAC('הביטוי',K(t)):TALL('הביטוי',K(t))],steps:[]});
+/* roots → brackets with a power. html: (ids)=>row, pieces: what flies in */
+const xRoots=(pieces,html,orders,frac,why)=>{ const ids=pieces.map(nid);
+  return {rows:[(frac?FRAC:EXPR)('שורש לסוגריים',html(ids))],steps:[{fly:pieces.map((p,i)=>({src:p[0],slot:ids[i],tex:p[1]})),calc:orders.map(n=>r`${n==2?r`\sqrt{a}`:r`\sqrt[${n}]{a}`}=(a)^{${RT[n][1]}}`),
+    text:W(orders.length+pieces.length>2?'הופכים כל שורש לסוגריים עם חזקה.':'הופכים את השורש לסוגריים עם חזקה.',why||r`סדר השורש הוא המכנה של המעריך. כל מה שמתחת לשורש נכנס לסוגריים.`,r`לעבוד רק עם חוקי חזקות, בלי שורשים.`)}]}; };
+/* a power of a bracket: a product in the place of each exponent. ts: [base, exponent, source]; n: [tex, source]; without a source n is already written */
+const xOpen=(o)=>{ const ids=[],fly=[],id=nid(),id2=nid();
+  const html=(o.lhs?K(o.lhs+r`=\ `):'')+(o.pre?K(o.pre+r`\cdot `):'')+o.ts.map(t=>{ const a=nid(),b=nid(); fly.push({src:t[2],slot:a,tex:t[1]}); if(o.n[1]||t[3]) fly.push({src:t[3]||o.n[1],slot:b,tex:t[4]||o.n[0]});
+    return PW(t[0],BR(a),DOT,(o.n[1]||t[3])?BR(b):K(o.n[0].startsWith('-')?`(${o.n[0]})`:o.n[0])); }).join(o.ts.length>3?K(r`\cdot`):DOT)+(o.post?K(r`\cdot `+o.post):'');
+  const coef=o.coef?nid():null;
+  return {rows:[EXPR(o.lab||'פותחים סוגריים',html,o.ts.length>3?'res tight':'res',id),...(o.coef?[EXPR('המקדם',K(o.coef[0]),'res',coef)]:[]),EXPR('מכפלות',K((o.lhs?o.lhs+'=':'')+o.out),'res',id2)],
+   steps:[{pre:id,fly,calc:o.calc1||[r`(a\cdot b)^{n}=a^{n}\cdot b^{n}`,r`(a^{m})^{n}=a^{m\cdot n}`],text:W(o.act||'פותחים סוגריים: במקום כל מעריך כותבים מכפלה.',o.why,o.goal||r`לתת לכל בסיס מעריך משלו.`)},
+    ...(o.coef?[{row:coef,calc:[o.coef[1]],text:W(r`מחשבים את המקדם.`,o.coef[2],r`לקבל מספר פשוט לפני ה־\(x\).`)}]:[]),
+    {row:id2,calc:o.calc2,text:W(r`מחשבים את המכפלות שבמקום המעריך.`,o.why2||r`כל מכפלה היא חישוב קצר נפרד. שומרים על הסימן.`,r`לקבל מעריך אחד לכל חזקה.`)}]}; };
+/* the denominator goes up */
+const xUp=(t,why,calc)=>{ const id=nid(); return {rows:[TALL('מכנה למונה',K(t),'res',id)],steps:[{row:id,calc:[r`\dfrac{1}{a^{n}}=a^{-n}`,...(calc||[])],text:W(r`מעלים את המכנה למונה, והופכים את הסימן של המעריך.`,why,r`להפוך את השבר למכפלה אחת.`)}]}; };
+/* collect the exponents of each base. gs: [base, [[source, tex]…], why?]; tail = a power that has nothing to join */
+const xGroup=(pre,gs,tail,add,calc,whyAdd)=>{ const id=nid(),id2=nid(),st=[];
+  const html=(pre?K(pre+r`\cdot `):'')+gs.map(([b,it,why],i)=>{ const ids=it.map(nid);
+    st.push({...(i?{}:{pre:id}),fly:it.map((p,j)=>({src:p[0],slot:ids[j],tex:p[1]})),calc:[r`a^{m}\cdot a^{n}=a^{m+n}`],text:W(r`מקבצים את המעריכים של \(${b}\), כל אחד בסוגריים.`,why||(i?r`מחברים רק מעריכים של אותו בסיס.`:r`בכפל של חזקות עם אותו בסיס מחברים מעריכים. הסוגריים שומרים על הסימן.`),r`לרכז את כל ה־\(${b}\) במקום אחד.`)});
+    return PW(b,ids.map(x=>BR(x)).join(PLUS)); }).join(DOT)+(tail?K(r`\cdot `+tail):'');
+  return {rows:[EXPR('מקבצים',html,'res',id),EXPR('מחברים',K(add),'res',id2)],steps:[...st,{row:id2,calc,text:W(r`מחברים את המעריכים.`,whyAdd||r`כל בסיס מחושב לחוד, לפי הסוגריים שלו.`,r`לקבל כל בסיס פעם אחת בלבד.`)}]}; };
+/* the answer and a check with numbers */
+const xEnd=(lab,t,act,why,calc,chkAct,chk,flat)=>{ const id=nid(); return {rows:[(flat?ROW:TALL)(lab,K(t),'res ok',id)],
+  steps:[{row:id,calc,text:W(act,why,r`לכתוב את התשובה בצורה הנדרשת.`)},{check:true,at:id,calc:chk,text:W(chkAct,CHECKWHY,r`לתפוס טעות סימן או טעות במעריך.`)}]}; };
+const POS=(t,act,chkAct,chk,why)=>xEnd('חזקות חיוביות',t,act,why||r`בשאלה ביקשו חזקות חיוביות בלבד. מעריך שלילי הוא אחד חלקי.`,[r`a^{-n}=\dfrac{1}{a^{n}}`],chkAct,chk);
+const G2=r`(a^{m})^{n}=a^{m\cdot n}\ ,\quad a^{m}\cdot a^{n}=a^{m+n}`, GR=r`\sqrt[n]{a}=(a)^{\frac{1}{n}}\ ,\ \ (a^{m})^{n}=a^{m\cdot n}`;
+const built=o=>simplify({...o,scene:CALC(ROW('הכללים',K(o.gen),'gen expo'),...o.st.flatMap(x=>x.rows)),steps:[{intro:true,text:OV(o.given,o.way)},...o.st.flatMap(x=>x.steps)]});
+const WAY_A=[r`פותחים סוגריים: במקום כל מעריך כותבים מכפלה.`,r`מקבצים את המעריכים של כל בסיס ומחברים.`,r`עוברים לחזקות חיוביות.`];
+const WAY_AU=[WAY_A[0],r`מעלים את המכנה למונה, עם מעריך בסימן הפוך.`,WAY_A[1],WAY_A[2]];
+const WAY_B=[r`הופכים כל שורש לסוגריים עם חזקה.`,r`מוציאים את המקדם, ובמקום כל מעריך כותבים מכפלה.`,r`מקבצים את המעריכים של \(x\) ומחברים.`];
+const X22=r`בודקים עם מספרים: \(x=2\) ו־\(y=2\).`, X4=r`בודקים עם מספר: \(x=4\).`, AB2=r`בודקים עם מספרים: \(a=2\) ו־\(b=2\).`;
+const SRC={ w1:{name:'עבודת הכנה 1',q:1,href:'exam-style-practice-1.html#q1'}, w2:{name:'עבודת הכנה 2',q:1,href:'exam-style-practice-2.html#q1'}, w3:{name:'עבודת הכנה 3',q:1,href:'exam-style-practice-3.html#q1'}, pr:{name:'דף תרגול',q:7,href:'practice.html#q7'} };
+
+/* ---------- worksheet 1 ---------- */
+const S4=built({n:4,src:SRC.w1,title:'חזקה שלישית של סוגריים',F:r`\dfrac{\left(x^{3}y^{-2}\right)^{3}\cdot x^{4}}{y^{-2}}`,D:r`\dfrac{x^{13}}{y^{4}}`,gen:G2,
+  talk:r`במכנה יש חזקה שלילית. מה יקרה לה כשהיא תעלה למונה?`,given:r`שבר עם שני בסיסים. במכנה יש רק \(y\), עם מעריך שלילי.`,way:WAY_AU,
+  st:[xExpr(r`\dfrac{\left(x^{${C('p1','3')}}y^{${C('p2','-2')}}\right)^{${C('p3','3')}}\cdot x^{${C('p4','4')}}}{y^{-2}}`,1),
+   xOpen({lhs:r`(x^{3}y^{-2})^{3}`,ts:[['x','3','.p1'],['y','-2','.p2']],n:['3','.p3'],out:prod([['x','9','q1'],['y','-6','q2']]),calc2:[r`3\cdot 3=9`,r`(-2)\cdot 3=-6`],why:r`החזקה 3 שמחוץ לסוגריים חלה על כל גורם בתוכם. חזקה של חזקה היא כפל של מעריכים.`}),
+   xUp(r`\dfrac{1}{y^{-2}}=y^{${C('q3','2')}}`,r`אחד חלקי חזקה הוא אותה חזקה עם מעריך נגדי. המעריך היה שלילי, ולכן הוא הופך לחיובי.`,[r`-(-2)=2`]),
+   xGroup('',[['x',[['.q1','9'],['.p4','4']]],['y',[['.q2','-6'],['.q3','2']]]],'',r`x^{13}\cdot y^{-4}`,[r`9+4=13`,r`(-6)+2=-4`]),
+   POS(r`\dfrac{x^{13}}{y^{4}}`,r`מורידים את \(y^{-4}\) למכנה, כחזקה חיובית.`,X22,[r`\dfrac{\left(8\cdot\frac{1}{4}\right)^{3}\cdot 16}{\frac{1}{4}}=8\cdot 16\cdot 4=512`,r`\dfrac{2^{13}}{2^{4}}=2^{9}=512`])],
+  rules:[r`<b>חזקה של סוגריים</b> חלה על כל גורם: \((x^{3}y^{-2})^{3}=x^{9}y^{-6}\).`,r`<b>\(x^{4}\) נמצא מחוץ לסוגריים</b>, ולכן החזקה 3 לא חלה עליו.`,r`<b>מעריך שלילי במכנה</b> הופך לחיובי במונה: \(\dfrac{1}{y^{-2}}=y^{2}\).`,r`<b>מקבצים לפי בסיס:</b> \(x\) לחוד ו־\(y\) לחוד.`],
+  mistakes:[['החזקה 3 חלה גם על מה שמחוץ לסוגריים',r`x^{9}\cdot x^{12}`,r`x^{9}\cdot x^{4}`],['שוכחים להפוך סימן',r`\dfrac{y^{-6}}{y^{-2}}=y^{-8}`,r`\dfrac{y^{-6}}{y^{-2}}=y^{-4}`]]});
+const S5=built({n:5,src:SRC.w1,title:'שורש שלישי ושורש ריבועי',F:r`\sqrt[3]{27x^{9}}\cdot\sqrt{x^{-4}}\cdot x^{\frac{1}{2}}`,D:r`3x^{\frac{3}{2}}=3x\sqrt{x}`,gen:GR,
+  talk:r`על מה חל השורש השלישי? מה השורש השלישי של 27?`,given:r`מכפלה של שורש שלישי, שורש ריבועי וחזקה עם שבר. בכולם אותו בסיס, \(x\).`,way:WAY_B,
+  st:[xExpr(r`\sqrt[3]{${C('t1',r`27x^{${C('p1','9')}}`)}}\cdot\sqrt{${C('t2',r`x^{${C('p2','-4')}}`)}}\cdot x^{${C('p5',f12)}}`),
+   xRoots([['.t1','27x^{9}'],['.t2','x^{-4}']],i=>BR(i[0],r`^{${C('p3',f13)}}\cdot `)+BR(i[1],r`^{${C('p4',f12)}}\cdot x^{${f12}}`),[3,2]),
+   xOpen({pre:r`27^{${f13}}`,ts:[['x','9','.p1','.p3',f13],['x','-4','.p2','.p4',f12]],n:['',''],post:r`x^{${f12}}`,out:r`3\cdot `+prod([['x','3','q1'],['x','-2','q2']])+r`\cdot x^{${f12}}`,calc2:[r`9\cdot\dfrac{1}{3}=3`,r`(-4)\cdot\dfrac{1}{2}=-2`],why:r`החזקה \(${f13}\) חלה על שני הגורמים, גם על 27 וגם על \(x^{9}\).`,goal:r`להפריד בין המספר לבין ה־\(x\).`,coef:[r`27^{${f13}}=\sqrt[3]{27}=3`,r`3^{3}=27`,r`חזקה \(${f13}\) היא שורש שלישי, ו־\(3\cdot 3\cdot 3=27\).`],why2:r`כפל בשליש הוא חילוק ב־3, וכפל בחצי הוא חילוק ב־2.`}),
+   xGroup('3',[['x',[['.q1','3'],['.q2','-2'],['.p5',f12]],r`הבסיס זהה, ולכן בכפל מחברים מעריכים. המקדם 3 לא משתתף.`]],'',r`3x^{\frac{3}{2}}`,[r`3+(-2)+\dfrac{1}{2}=\dfrac{3}{2}`]),
+   xEnd('התשובה',r`3x^{\frac{3}{2}}=3x\sqrt{x}`,r`כותבים את התשובה, כחזקה או כשורש.`,r`\(\frac{3}{2}=1+\frac{1}{2}\), ולכן \(x^{\frac{3}{2}}=x\cdot\sqrt{x}\). שתי הצורות נכונות.`,[r`x^{\frac{3}{2}}=x^{1}\cdot x^{\frac{1}{2}}`],X4,[r`\sqrt[3]{27\cdot 4^{9}}=3\cdot 4^{3}=192`,r`\sqrt{4^{-4}}=4^{-2}=\dfrac{1}{16}\ ,\quad 4^{\frac{1}{2}}=2`,r`192\cdot\dfrac{1}{16}\cdot 2=24`,r`3\cdot 4\cdot\sqrt{4}=24`],1)],
+  rules:[r`<b>שורש הוא סוגריים עם חזקה:</b> \(\sqrt[3]{27x^{9}}=(27x^{9})^{\frac{1}{3}}\).`,r`<b>החזקה חלה גם על המספר:</b> \(27^{\frac{1}{3}}=3\).`,r`<b>מעריך שלילי מתחת לשורש</b> נשאר שלילי: \(\sqrt{x^{-4}}=x^{-2}\).`,r`<b>מעריך גדול מ־1 עם שבר</b> אפשר לפרק: \(x^{\frac{3}{2}}=x\sqrt{x}\).`],
+  mistakes:[['מוציאים שורש ריבועי במקום שלישי',r`\sqrt[3]{x^{9}}=x^{\frac{9}{2}}`,r`\sqrt[3]{x^{9}}=x^{3}`],['מחלקים את המספר במקום להוציא שורש',r`27^{\frac{1}{3}}=9`,r`27^{\frac{1}{3}}=3`]]});
+const S6=built({n:6,src:SRC.w1,title:'שורש במכנה, בתוך סוגריים',F:r`\left(\dfrac{a^{2}b^{-3}}{\sqrt{a}}\right)^{2}\cdot b^{5}`,D:r`\dfrac{a^{3}}{b}`,gen:GR,
+  talk:r`איזה מעריך יש ל־\(\sqrt{a}\) במכנה, ואיזה יהיה לו במונה?`,given:r`שבר בתוך סוגריים בחזקה 2, ובמכנה שלו שורש. מחוץ לסוגריים \(b^{5}\).`,
+  way:[r`הופכים את השורש לסוגריים עם חזקה, ומעלים אותו למונה.`,r`במקום כל מעריך כותבים מכפלה ב־2.`,r`מקבצים לפי בסיס, מחברים ועוברים לחזקות חיוביות.`],
+  st:[xExpr(r`\left(\dfrac{a^{2}b^{-3}}{\sqrt{${C('t1','a')}}}\right)^{2}\cdot b^{${C('p9','5')}}`,1),
+   xRoots([['.t1','a']],i=>K(r`\Bigg(`)+HF(K(r`a^{2}\cdot b^{-3}`),BR(i[0],r`^{${f12}}`))+K(r`\Bigg)^{2}\cdot b^{5}`),[2],1,r`שורש ריבועי הוא חזקה \(${f12}\). הבסיס \(a\) נכנס לסוגריים.`),
+   xUp(r`\big(a^{${C('s1','2')}}\cdot b^{${C('s2','-3')}}\cdot a^{${C('s3','-'+f12)}}\big)^{2}\cdot b^{5}`,r`\(a^{${f12}}\) היה במכנה, ולכן במונה המעריך שלו \(-${f12}\).`),
+   xOpen({lab:'כופלים ב־2',ts:[['a','2','.s1'],['b','-3','.s2'],['a','-'+f12,'.s3']],n:['2',''],post:'b^{5}',out:prod([['a','4','q1'],['b','-6','q2'],['a','-1','q3']])+r`\cdot b^{5}`,calc2:[r`2\cdot 2=4\ ,\quad (-3)\cdot 2=-6`,r`\left(-\dfrac{1}{2}\right)\cdot 2=-1`],act:r`במקום כל מעריך כותבים מכפלה ב־2.`,why:r`החזקה 2 חלה על שלושת הגורמים שבסוגריים. היא לא חלה על \(b^{5}\) שבחוץ.`,goal:r`להיפטר מהשבר לפני שמחברים.`}),
+   xGroup('',[['a',[['.q1','4'],['.q3','-1']]],['b',[['.q2','-6'],['.p9','5']],r`עכשיו מצטרף גם \(b^{5}\) שהיה מחוץ לסוגריים, כי הבסיס זהה.`]],'',r`a^{3}\cdot b^{-1}`,[r`4+(-1)=3`,r`(-6)+5=-1`]),
+   POS(r`\dfrac{a^{3}}{b}`,r`מורידים את \(b^{-1}\) למכנה, כחזקה חיובית.`,r`בודקים עם מספרים: \(a=4\) ו־\(b=2\).`,[r`\left(\dfrac{16\cdot\frac{1}{8}}{2}\right)^{2}\cdot 32=1\cdot 32=32`,r`\dfrac{4^{3}}{2}=32`],r`\(b^{-1}\) הוא אחד חלקי \(b\). מעריך 1 לא כותבים.`)],
+  rules:[r`<b>שורש במכנה:</b> \(\dfrac{1}{\sqrt{a}}=a^{-\frac{1}{2}}\).`,r`<b>החזקה 2 מבטלת את החצי:</b> \(\left(-\frac{1}{2}\right)\cdot 2=-1\).`,r`<b>\(b^{5}\) נמצא מחוץ לסוגריים</b>, ומצטרף רק בקיבוץ.`,r`<b>\(b^{-1}=\dfrac{1}{b}\)</b>.`],
+  mistakes:[['מעלים את השורש בלי להפוך סימן',r`\dfrac{a^{2}}{\sqrt{a}}=a^{\frac{5}{2}}`,r`\dfrac{a^{2}}{\sqrt{a}}=a^{\frac{3}{2}}`],['החזקה 2 חלה גם על מה שבחוץ',r`b^{-6}\cdot b^{10}`,r`b^{-6}\cdot b^{5}`]]});
+
+/* ---------- worksheet 2 ---------- */
+const S7=built({n:7,src:SRC.w2,title:'חזקה שלילית של סוגריים',F:r`\left(x^{-2}y^{3}\right)^{-2}\cdot x^{5}y^{-4}`,D:r`\dfrac{x^{9}}{y^{10}}`,gen:G2,
+  talk:r`החזקה שמחוץ לסוגריים שלילית. מה יקרה לסימן של כל מעריך?`,given:r`מכפלה עם שני בסיסים. אין שבר ואין שורש, אבל החזקה של הסוגריים שלילית.`,way:WAY_A,
+  st:[xExpr(r`\left(x^{${C('p1','-2')}}y^{${C('p2','3')}}\right)^{${C('p3','-2')}}\cdot x^{${C('p4','5')}}y^{${C('p5','-4')}}`),
+   xOpen({lhs:r`(x^{-2}y^{3})^{-2}`,ts:[['x','-2','.p1'],['y','3','.p2']],n:['-2','.p3'],out:prod([['x','4','q1'],['y','-6','q2']]),calc2:[r`(-2)\cdot(-2)=4`,r`3\cdot(-2)=-6`],why:r`החזקה \(-2\) חלה על כל גורם. לא צריך להפוך את הביטוי: פשוט כופלים במעריך השלילי.`,why2:r`מינוס כפול מינוס הוא פלוס, ופלוס כפול מינוס הוא מינוס.`}),
+   xGroup('',[['x',[['.q1','4'],['.p4','5']]],['y',[['.q2','-6'],['.p5','-4']]]],'',r`x^{9}\cdot y^{-10}`,[r`4+5=9`,r`(-6)+(-4)=-10`]),
+   POS(r`\dfrac{x^{9}}{y^{10}}`,r`מורידים את \(y^{-10}\) למכנה, כחזקה חיובית.`,X22,[r`\left(\dfrac{1}{4}\cdot 8\right)^{-2}\cdot 32\cdot\dfrac{1}{16}=\dfrac{1}{4}\cdot 2=\dfrac{1}{2}`,r`\dfrac{2^{9}}{2^{10}}=\dfrac{1}{2}`])],
+  rules:[r`<b>חזקה שלילית של סוגריים:</b> כופלים כל מעריך במספר השלילי.`,r`<b>סימנים:</b> \((-2)\cdot(-2)=4\), אבל \(3\cdot(-2)=-6\).`,r`<b>מחברים מעריכים שליליים:</b> \((-6)+(-4)=-10\).`,r`<b>בסוף</b> מעריך שלילי יורד למכנה והופך לחיובי.`],
+  mistakes:[['טעות סימן במכפלה',r`(x^{-2})^{-2}=x^{-4}`,r`(x^{-2})^{-2}=x^{4}`],['כופלים מעריכים כשצריך לחבר',r`x^{4}\cdot x^{5}=x^{20}`,r`x^{4}\cdot x^{5}=x^{9}`]]});
+const S8=built({n:8,src:SRC.w2,title:'שורש רביעי',F:r`\sqrt[4]{16x^{8}}\cdot x^{-3}\cdot\sqrt{x}`,D:r`\dfrac{2}{x^{\frac{1}{2}}}=\dfrac{2}{\sqrt{x}}`,gen:GR,
+  talk:r`איזו חזקה מתאימה לשורש רביעי? איזה מספר בחזקת 4 נותן 16?`,given:r`מכפלה של שורש רביעי, חזקה שלילית ושורש ריבועי. בכולם אותו בסיס, \(x\).`,way:[...WAY_B,r`המעריך יוצא שלילי, ולכן יורדים למכנה.`],
+  st:[xExpr(r`\sqrt[4]{${C('t1',r`16x^{${C('p1','8')}}`)}}\cdot x^{${C('p5','-3')}}\cdot\sqrt{${C('t2','x')}}`),
+   xRoots([['.t1','16x^{8}'],['.t2','x']],i=>BR(i[0],r`^{${C('p3',f14)}}\cdot x^{-3}\cdot `)+BR(i[1],r`^{${C('p4',f12)}}`),[4,2]),
+   xOpen({pre:r`16^{${f14}}`,ts:[['x','8','.p1','.p3',f14]],n:['',''],post:r`x^{-3}\cdot x^{${f12}}`,out:r`2\cdot x^{${C('q1','2')}}\cdot x^{-3}\cdot x^{${C('q2',f12)}}`,calc2:[r`8\cdot\dfrac{1}{4}=2`],why:r`החזקה \(${f14}\) חלה על שני הגורמים, גם על 16 וגם על \(x^{8}\).`,goal:r`להפריד בין המספר לבין ה־\(x\).`,coef:[r`16^{${f14}}=\sqrt[4]{16}=2`,r`2^{4}=16`,r`חזקה \(${f14}\) היא שורש רביעי, ו־\(2\cdot 2\cdot 2\cdot 2=16\).`],why2:r`כפל ברבע הוא חילוק ב־4.`}),
+   xGroup('2',[['x',[['.q1','2'],['.p5','-3'],['.q2',f12]],r`הבסיס זהה, ולכן בכפל מחברים מעריכים. המקדם 2 לא משתתף.`]],'',r`2x^{-\frac{1}{2}}`,[r`2+(-3)+\dfrac{1}{2}=-\dfrac{1}{2}`]),
+   xEnd('חזקות חיוביות',r`\dfrac{2}{x^{\frac{1}{2}}}=\dfrac{2}{\sqrt{x}}`,r`מורידים את \(x^{-\frac{1}{2}}\) למכנה.`,r`רק ל־\(x\) יש מעריך שלילי. המקדם 2 נשאר במונה.`,[r`a^{-n}=\dfrac{1}{a^{n}}`],X4,[r`\sqrt[4]{16\cdot 4^{8}}=2\cdot 4^{2}=32`,r`4^{-3}=\dfrac{1}{64}\ ,\quad\sqrt{4}=2`,r`32\cdot\dfrac{1}{64}\cdot 2=1`,r`\dfrac{2}{\sqrt{4}}=1`])],
+  rules:[r`<b>שורש רביעי הוא חזקה \(\frac{1}{4}\):</b> \(\sqrt[4]{16x^{8}}=(16x^{8})^{\frac{1}{4}}\).`,r`<b>\(\sqrt{x}\) בלי מעריך</b> הוא \(x^{\frac{1}{2}}\).`,r`<b>המקדם לא יורד למכנה:</b> \(2x^{-\frac{1}{2}}=\dfrac{2}{\sqrt{x}}\).`,r`<b>מקדמים לחוד, מעריכים לחוד.</b>`],
+  mistakes:[['מורידים גם את המקדם',r`2x^{-\frac{1}{2}}=\dfrac{1}{2\sqrt{x}}`,r`2x^{-\frac{1}{2}}=\dfrac{2}{\sqrt{x}}`],['מחלקים את המספר ב־4',r`\sqrt[4]{16}=4`,r`\sqrt[4]{16}=2`]]});
+const S9=built({n:9,src:SRC.w2,title:'חזקה שלילית של שבר',F:r`\left(\dfrac{a\,b^{2}}{a^{-1}\,b^{3}}\right)^{-2}`,D:r`\dfrac{b^{2}}{a^{4}}`,gen:G2,
+  talk:r`מה המעריך של \(a\) במונה? ומה יקרה ל־\(a^{-1}\) כשהוא יעלה מהמכנה?`,given:r`שבר בתוך סוגריים, והחזקה שלהם \(-2\). אין שורשים.`,
+  way:[r`מעלים את המכנה למונה, עם מעריכים בסימן הפוך.`,r`במקום כל מעריך כותבים מכפלה ב־\(-2\).`,r`מקבצים לפי בסיס, מחברים ועוברים לחזקות חיוביות.`],
+  st:[xExpr(r`\left(\dfrac{a\,b^{2}}{a^{-1}\,b^{3}}\right)^{-2}`,1),
+   xUp(r`\big(a^{${C('s1','1')}}\cdot b^{${C('s2','2')}}\cdot a^{${C('s3','1')}}\cdot b^{${C('s4','-3')}}\big)^{-2}`,r`\(a^{-1}\) הופך ל־\(a^{1}\), ו־\(b^{3}\) הופך ל־\(b^{-3}\). גם \(a\) בלי מעריך הוא \(a^{1}\).`),
+   xOpen({lab:'כופלים ב־(2−)',ts:[['a','1','.s1'],['b','2','.s2'],['a','1','.s3'],['b','-3','.s4']],n:['-2',''],out:prod([['a','-2','q1'],['b','-4','q2'],['a','-2','q3'],['b','6','q4']]),calc2:[r`1\cdot(-2)=-2\ ,\quad 2\cdot(-2)=-4`,r`(-3)\cdot(-2)=6`],act:r`במקום כל מעריך כותבים מכפלה ב־\(-2\).`,why:r`החזקה \(-2\) חלה על כל ארבעת הגורמים שבסוגריים.`,why2:r`כפל במספר שלילי הופך את הסימן של כל מעריך.`}),
+   xGroup('',[['a',[['.q1','-2'],['.q3','-2']]],['b',[['.q2','-4'],['.q4','6']]]],'',r`a^{-4}\cdot b^{2}`,[r`(-2)+(-2)=-4`,r`(-4)+6=2`]),
+   POS(r`\dfrac{b^{2}}{a^{4}}`,r`מורידים את \(a^{-4}\) למכנה, ואת \(b^{2}\) משאירים במונה.`,AB2,[r`\left(\dfrac{2\cdot 4}{\frac{1}{2}\cdot 8}\right)^{-2}=2^{-2}=\dfrac{1}{4}`,r`\dfrac{2^{2}}{2^{4}}=\dfrac{1}{4}`],r`רק מעריך שלילי יורד למכנה. המעריך של \(b\) כבר חיובי.`)],
+  rules:[r`<b>בסיס בלי מעריך</b> הוא בחזקת 1: \(a=a^{1}\).`,r`<b>מכנה למונה:</b> כל מעריך משנה סימן, גם שלילי שהופך לחיובי.`,r`<b>חזקה שלילית</b> הופכת את הסימן של כל מעריך.`,r`אפשר גם להפוך את השבר: \(\left(\dfrac{g}{h}\right)^{-2}=\left(\dfrac{h}{g}\right)^{2}\). התוצאה זהה.`],
+  mistakes:[['שוכחים שהמעריך של a הוא 1',r`\dfrac{a}{a^{-1}}=a^{1}`,r`\dfrac{a}{a^{-1}}=a^{2}`],['מורידים למכנה גם מעריך חיובי',r`a^{-4}b^{2}=\dfrac{1}{a^{4}b^{2}}`,r`a^{-4}b^{2}=\dfrac{b^{2}}{a^{4}}`]]});
+
+/* ---------- worksheet 3 ---------- */
+const S10=built({n:10,src:SRC.w3,title:'חזקה שלילית, בסיס אחד מצטרף',F:r`\left(x^{-3}y^{2}\right)^{-2}\cdot x^{5}`,D:r`\dfrac{x^{11}}{y^{4}}`,gen:G2,
+  talk:r`לאיזה בסיס מצטרף \(x^{5}\)? ומה קורה לבסיס השני?`,given:r`סוגריים בחזקה \(-2\), ומחוץ להם רק \(x^{5}\).`,way:WAY_A,
+  st:[xExpr(r`\left(x^{${C('p1','-3')}}y^{${C('p2','2')}}\right)^{${C('p3','-2')}}\cdot x^{${C('p4','5')}}`),
+   xOpen({lhs:r`(x^{-3}y^{2})^{-2}`,ts:[['x','-3','.p1'],['y','2','.p2']],n:['-2','.p3'],out:prod([['x','6','q1'],['y','-4','q2']]),calc2:[r`(-3)\cdot(-2)=6`,r`2\cdot(-2)=-4`],why:r`החזקה \(-2\) חלה על שני הגורמים שבסוגריים.`,why2:r`מינוס כפול מינוס הוא פלוס, ופלוס כפול מינוס הוא מינוס.`}),
+   xGroup('',[['x',[['.q1','6'],['.p4','5']],r`ל־\(x\) יש שני מעריכים. ל־\(y\) יש רק אחד, ולכן \(y^{-4}\) נשאר כמו שהוא.`]],'y^{-4}',r`x^{11}\cdot y^{-4}`,[r`6+5=11`]),
+   POS(r`\dfrac{x^{11}}{y^{4}}`,r`מורידים את \(y^{-4}\) למכנה, כחזקה חיובית.`,X22,[r`\left(\dfrac{1}{8}\cdot 4\right)^{-2}\cdot 32=4\cdot 32=128`,r`\dfrac{2^{11}}{2^{4}}=2^{7}=128`])],
+  rules:[r`<b>חזקה שלילית של סוגריים:</b> כופלים כל מעריך ב־\(-2\).`,r`<b>\(x^{5}\)</b> נמצא מחוץ לסוגריים, ומצטרף רק ל־\(x\).`,r`<b>בסיס שמופיע פעם אחת</b> נשאר כמו שהוא.`,r`<b>בסוף</b> מעריך שלילי יורד למכנה והופך לחיובי.`],
+  mistakes:[['החזקה חלה רק על הגורם הראשון',r`(x^{-3}y^{2})^{-2}=x^{6}y^{2}`,r`(x^{-3}y^{2})^{-2}=x^{6}y^{-4}`],['מחברים מעריכים של בסיסים שונים',r`x^{6}\cdot y^{-4}=(xy)^{2}`,r`x^{6}\cdot y^{-4}=\dfrac{x^{6}}{y^{4}}`]]});
+const S11=built({n:11,src:SRC.w3,title:'מעריכים שמתבטלים',F:r`\sqrt[3]{64x^{3}}\cdot x^{-\frac{1}{2}}\cdot\sqrt{x}`,D:r`4x`,gen:GR,
+  talk:r`הסתכלו על שני הגורמים האחרונים. מה הקשר בין המעריכים שלהם?`,given:r`מכפלה של שורש שלישי, חזקה עם שבר שלילי ושורש ריבועי. בכולם אותו בסיס, \(x\).`,way:WAY_B,
+  st:[xExpr(r`\sqrt[3]{${C('t1',r`64x^{${C('p1','3')}}`)}}\cdot x^{${C('p5','-'+f12)}}\cdot\sqrt{${C('t2','x')}}`),
+   xRoots([['.t1','64x^{3}'],['.t2','x']],i=>BR(i[0],r`^{${C('p3',f13)}}\cdot x^{-${f12}}\cdot `)+BR(i[1],r`^{${C('p4',f12)}}`),[3,2]),
+   xOpen({pre:r`64^{${f13}}`,ts:[['x','3','.p1','.p3',f13]],n:['',''],post:r`x^{-${f12}}\cdot x^{${f12}}`,out:r`4\cdot x^{${C('q1','1')}}\cdot x^{-${f12}}\cdot x^{${C('q2',f12)}}`,calc2:[r`3\cdot\dfrac{1}{3}=1`],why:r`החזקה \(${f13}\) חלה על שני הגורמים, גם על 64 וגם על \(x^{3}\).`,goal:r`להפריד בין המספר לבין ה־\(x\).`,coef:[r`64^{${f13}}=\sqrt[3]{64}=4`,r`4^{3}=64`,r`חזקה \(${f13}\) היא שורש שלישי, ו־\(4\cdot 4\cdot 4=64\).`],why2:r`השורש השלישי והחזקה 3 מבטלים זה את זה, ונשאר מעריך 1.`}),
+   xGroup('4',[['x',[['.q1','1'],['.p5','-'+f12],['.q2',f12]],r`הבסיס זהה, ולכן בכפל מחברים מעריכים. המקדם 4 לא משתתף.`]],'',r`4x^{1}`,[r`1+\left(-\dfrac{1}{2}\right)+\dfrac{1}{2}=1`],r`\(-\frac{1}{2}\) ו־\(\frac{1}{2}\) מתבטלים, ונשאר 1.`),
+   xEnd('התשובה',r`4x`,r`כותבים את התשובה בלי המעריך 1.`,r`\(x^{1}=x\). אין שורש ואין מעריך שלילי, ולכן סיימנו.`,[r`x^{1}=x`],X4,[r`\sqrt[3]{64\cdot 64}=4\cdot 4=16`,r`4^{-\frac{1}{2}}=\dfrac{1}{2}\ ,\quad\sqrt{4}=2`,r`16\cdot\dfrac{1}{2}\cdot 2=16`,r`4\cdot 4=16`],1)],
+  rules:[r`<b>מעריכים נגדיים מתבטלים:</b> \(x^{-\frac{1}{2}}\cdot x^{\frac{1}{2}}=x^{0}=1\).`,r`<b>שורש שלישי של חזקה שלישית:</b> \((x^{3})^{\frac{1}{3}}=x\).`,r`<b>החזקה חלה גם על המספר:</b> \(64^{\frac{1}{3}}=4\).`,r`<b>\(\sqrt{x}\) בלי מעריך</b> הוא \(x^{\frac{1}{2}}\).`],
+  mistakes:[['חושבים שחזקת 0 היא 0',r`x^{-\frac{1}{2}}\cdot x^{\frac{1}{2}}=0`,r`x^{-\frac{1}{2}}\cdot x^{\frac{1}{2}}=1`],['מוציאים שורש ריבועי מ־64',r`\sqrt[3]{64}=8`,r`\sqrt[3]{64}=4`]]});
+const S12=built({n:12,src:SRC.w3,title:'חזקת מינוס 1 של שבר',F:r`\left(\dfrac{a^{2}b^{-3}}{a^{-1}b}\right)^{-1}`,D:r`\dfrac{b^{4}}{a^{3}}`,gen:G2,
+  talk:r`מה עושה חזקה \(-1\) לכל מעריך? ומה המעריך של \(b\) במכנה?`,given:r`שבר בתוך סוגריים, והחזקה שלהם \(-1\). אין שורשים.`,
+  way:[r`מעלים את המכנה למונה, עם מעריכים בסימן הפוך.`,r`במקום כל מעריך כותבים מכפלה ב־\(-1\).`,r`מקבצים לפי בסיס, מחברים ועוברים לחזקות חיוביות.`],
+  st:[xExpr(r`\left(\dfrac{a^{2}b^{-3}}{a^{-1}b}\right)^{-1}`,1),
+   xUp(r`\big(a^{${C('s1','2')}}\cdot b^{${C('s2','-3')}}\cdot a^{${C('s3','1')}}\cdot b^{${C('s4','-1')}}\big)^{-1}`,r`\(a^{-1}\) הופך ל־\(a^{1}\). \(b\) בלי מעריך הוא \(b^{1}\), ולכן הוא הופך ל־\(b^{-1}\).`),
+   xOpen({lab:'כופלים ב־(1−)',ts:[['a','2','.s1'],['b','-3','.s2'],['a','1','.s3'],['b','-1','.s4']],n:['-1',''],out:prod([['a','-2','q1'],['b','3','q2'],['a','-1','q3'],['b','1','q4']]),calc2:[r`2\cdot(-1)=-2\ ,\quad (-3)\cdot(-1)=3`,r`1\cdot(-1)=-1\ ,\quad (-1)\cdot(-1)=1`],act:r`במקום כל מעריך כותבים מכפלה ב־\(-1\).`,why:r`החזקה \(-1\) חלה על כל ארבעת הגורמים שבסוגריים.`,why2:r`כפל ב־\(-1\) רק הופך את הסימן.`}),
+   xGroup('',[['a',[['.q1','-2'],['.q3','-1']]],['b',[['.q2','3'],['.q4','1']]]],'',r`a^{-3}\cdot b^{4}`,[r`(-2)+(-1)=-3`,r`3+1=4`]),
+   POS(r`\dfrac{b^{4}}{a^{3}}`,r`מורידים את \(a^{-3}\) למכנה, ואת \(b^{4}\) משאירים במונה.`,AB2,[r`\left(\dfrac{4\cdot\frac{1}{8}}{\frac{1}{2}\cdot 2}\right)^{-1}=\left(\dfrac{1}{2}\right)^{-1}=2`,r`\dfrac{2^{4}}{2^{3}}=2`],r`רק מעריך שלילי יורד למכנה. המעריך של \(b\) כבר חיובי.`)],
+  rules:[r`<b>חזקה \(-1\)</b> הופכת את הסימן של כל מעריך.`,r`<b>בסיס בלי מעריך</b> הוא בחזקת 1, גם במכנה: \(\dfrac{1}{b}=b^{-1}\).`,r`<b>מקבצים לפי בסיס:</b> \(a\) לחוד ו־\(b\) לחוד.`,r`אפשר גם להפוך את השבר: \(\dfrac{a^{-1}b}{a^{2}b^{-3}}\). התוצאה זהה.`],
+  mistakes:[['חזקה מינוס 1 כאילו היא מינוס לפני הביטוי',r`(a^{3})^{-1}=-a^{3}`,r`(a^{3})^{-1}=\dfrac{1}{a^{3}}`],['שוכחים את b במכנה',r`\dfrac{b^{-3}}{b}=b^{-3}`,r`\dfrac{b^{-3}}{b}=b^{-4}`]]});
+
+/* ---------- practice sheet, question 7 ---------- */
+const S13=built({n:13,src:SRC.pr,title:'שבר עם שני בסיסים',F:r`\dfrac{(x^{3}y^{-2})^{2}\cdot x^{-5}}{x^{-1}\,y^{3}}`,D:r`\dfrac{x^{2}}{y^{7}}`,gen:G2,
+  talk:r`כמה פעמים מופיע \(x\) בביטוי? מה המעריך שלו בכל מקום?`,given:r`שבר עם שני בסיסים, \(x\) ו־\(y\). שניהם מופיעים גם במונה וגם במכנה.`,way:WAY_AU,
+  st:[xExpr(r`\dfrac{\left(x^{${C('p1','3')}}y^{${C('p2','-2')}}\right)^{${C('p3','2')}}\cdot x^{${C('p4','-5')}}}{x^{-1}\,y^{3}}`,1),
+   xOpen({lhs:r`(x^{3}y^{-2})^{2}`,ts:[['x','3','.p1'],['y','-2','.p2']],n:['2','.p3'],out:prod([['x','6','q1'],['y','-4','q2']]),calc2:[r`3\cdot 2=6`,r`(-2)\cdot 2=-4`],why:r`החזקה 2 חלה על כל גורם בסוגריים. חזקה של חזקה היא כפל של מעריכים.`}),
+   xUp(r`\dfrac{1}{x^{-1}\,y^{3}}=x^{${C('q3','1')}}\cdot y^{${C('q4','-3')}}`,r`כל גורם במכנה מקבל מעריך נגדי: \(-1\) הופך ל־1, ו־3 הופך ל־\(-3\).`),
+   xGroup('',[['x',[['.q1','6'],['.p4','-5'],['.q3','1']]],['y',[['.q2','-4'],['.q4','-3']]]],'',r`x^{2}\cdot y^{-7}`,[r`6+(-5)+1=2`,r`(-4)+(-3)=-7`]),
+   POS(r`\dfrac{x^{2}}{y^{7}}`,r`מורידים את \(y^{-7}\) למכנה, כחזקה חיובית.`,X22,[r`\dfrac{\left(8\cdot\frac{1}{4}\right)^{2}\cdot\frac{1}{32}}{\frac{1}{2}\cdot 8}=\dfrac{4\cdot\frac{1}{32}}{4}=\dfrac{1}{32}`,r`\dfrac{2^{2}}{2^{7}}=\dfrac{1}{32}`])],
+  rules:[r`<b>חזקה של סוגריים</b> חלה על כל גורם: \((x^{3}y^{-2})^{2}=x^{6}y^{-4}\).`,r`<b>מכנה למונה:</b> לכל גורם מעריך נגדי.`,r`<b>סופרים הופעות:</b> \(x\) מופיע שלוש פעמים, ולכן מחברים שלושה מעריכים.`,r`<b>בסוף</b> מעריך שלילי יורד למכנה והופך לחיובי.`],
+  mistakes:[['מחברים את 2 למעריך במקום לכפול',r`(x^{3})^{2}=x^{5}`,r`(x^{3})^{2}=x^{6}`],['הופכים סימן רק לגורם אחד במכנה',r`\dfrac{1}{x^{-1}y^{3}}=x\cdot y^{3}`,r`\dfrac{1}{x^{-1}y^{3}}=x\cdot y^{-3}`]]});
+const S14=built({n:14,src:SRC.pr,title:'שורשים שמבטלים זה את זה',F:r`\sqrt[3]{8x^{6}}\cdot\sqrt{x^{-4}}\cdot x^{\frac{1}{2}}`,D:r`2x^{\frac{1}{2}}=2\sqrt{x}`,gen:GR,
+  talk:r`מה מקבלים מכל שורש בנפרד? האם משהו מתבטל?`,given:r`מכפלה של שורש שלישי, שורש ריבועי וחזקה עם שבר. בכולם אותו בסיס, \(x\).`,way:WAY_B,
+  st:[xExpr(r`\sqrt[3]{${C('t1',r`8x^{${C('p1','6')}}`)}}\cdot\sqrt{${C('t2',r`x^{${C('p2','-4')}}`)}}\cdot x^{${C('p5',f12)}}`),
+   xRoots([['.t1','8x^{6}'],['.t2','x^{-4}']],i=>BR(i[0],r`^{${C('p3',f13)}}\cdot `)+BR(i[1],r`^{${C('p4',f12)}}\cdot x^{${f12}}`),[3,2]),
+   xOpen({pre:r`8^{${f13}}`,ts:[['x','6','.p1','.p3',f13],['x','-4','.p2','.p4',f12]],n:['',''],post:r`x^{${f12}}`,out:r`2\cdot `+prod([['x','2','q1'],['x','-2','q2']])+r`\cdot x^{${f12}}`,calc2:[r`6\cdot\dfrac{1}{3}=2`,r`(-4)\cdot\dfrac{1}{2}=-2`],why:r`החזקה \(${f13}\) חלה על שני הגורמים, גם על 8 וגם על \(x^{6}\).`,goal:r`להפריד בין המספר לבין ה־\(x\).`,coef:[r`8^{${f13}}=\sqrt[3]{8}=2`,r`2^{3}=8`,r`חזקה \(${f13}\) היא שורש שלישי, ו־\(2\cdot 2\cdot 2=8\).`],why2:r`כפל בשליש הוא חילוק ב־3, וכפל בחצי הוא חילוק ב־2.`}),
+   xGroup('2',[['x',[['.q1','2'],['.q2','-2'],['.p5',f12]],r`הבסיס זהה, ולכן בכפל מחברים מעריכים. המקדם 2 לא משתתף.`]],'',r`2x^{\frac{1}{2}}`,[r`2+(-2)+\dfrac{1}{2}=\dfrac{1}{2}`],r`2 ו־\(-2\) מתבטלים, ונשאר רק חצי.`),
+   xEnd('התשובה',r`2x^{\frac{1}{2}}=2\sqrt{x}`,r`כותבים את התשובה, כחזקה או כשורש.`,r`המעריך \(\frac{1}{2}\) חיובי, ולכן אין מה להוריד למכנה. שתי הצורות נכונות.`,[r`(a)^{\frac{1}{2}}=\sqrt{a}`],X4,[r`\sqrt[3]{8\cdot 4^{6}}=2\cdot 4^{2}=32`,r`\sqrt{4^{-4}}=4^{-2}=\dfrac{1}{16}\ ,\quad 4^{\frac{1}{2}}=2`,r`32\cdot\dfrac{1}{16}\cdot 2=4`,r`2\sqrt{4}=4`],1)],
+  rules:[r`<b>שורש הוא סוגריים עם חזקה:</b> \(\sqrt[3]{8x^{6}}=(8x^{6})^{\frac{1}{3}}\).`,r`<b>החזקה חלה גם על המספר:</b> \(8^{\frac{1}{3}}=2\).`,r`<b>מעריכים נגדיים מתבטלים:</b> \(x^{2}\cdot x^{-2}=1\).`,r`<b>המקדם 2 נשאר:</b> הוא לא חלק מהמעריכים.`],
+  mistakes:[['המקדם מתבטל יחד עם המעריכים',r`2\cdot x^{2}\cdot x^{-2}=1`,r`2\cdot x^{2}\cdot x^{-2}=2`],['שוכחים את השורש של המקדם',r`\sqrt[3]{8x^{6}}=8x^{2}`,r`\sqrt[3]{8x^{6}}=2x^{2}`]]});
+const S15=built({n:15,src:SRC.pr,title:'שני שורשים בשבר, בחזקה 6',F:r`\left(\dfrac{\sqrt{a}\,b^{-1}}{\sqrt[3]{a^{2}b}}\right)^{6}\cdot a^{-1}`,D:r`\dfrac{1}{a^{2}\,b^{8}}`,gen:GR,
+  talk:r`למה דווקא חזקה 6 נוחה כשיש שורש ריבועי ושורש שלישי?`,given:r`שבר עם שני שורשים, בתוך סוגריים בחזקה 6, ומחוץ להם \(a^{-1}\).`,
+  way:[r`הופכים כל שורש לסוגריים עם חזקה, ופותחים אותם.`,r`מעלים את המכנה למונה, עם מעריכים בסימן הפוך.`,r`במקום כל מעריך כותבים מכפלה ב־6. השברים נעלמים.`,r`מקבצים לפי בסיס, מחברים ועוברים לחזקות חיוביות.`],
+  st:[xExpr(r`\left(\dfrac{\sqrt{${C('t1','a')}}\,b^{-1}}{\sqrt[3]{${C('t2','a^{2}b')}}}\right)^{6}\cdot a^{${C('p9','-1')}}`,1),
+   xRoots([['.t1','a'],['.t2','a^{2}b']],i=>K(r`\Bigg(`)+HF(BR(i[0],r`^{${f12}}\cdot b^{-1}`),BR(i[1],r`^{${C('p3',f13)}}`))+K(r`\Bigg)^{6}\cdot a^{-1}`),[2,3],1,r`כל מה שמתחת לשורש השלישי, גם \(a^{2}\) וגם \(b\), נכנס לאותם סוגריים.`),
+   (()=>{ const i=[1,2,3,4].map(nid),id=nid(); return {rows:[EXPR('פותחים סוגריים',K(r`(a^{${C('p1','2')}}\,b^{${C('p2','1')}})^{${f13}}=\ `)+PW('a',BR(i[0]),DOT,BR(i[1]))+DOT+PW('b',BR(i[2]),DOT,BR(i[3])),'res',id)],
+     steps:[{pre:id,fly:[{src:'.p1',slot:i[0],tex:'2'},{src:'.p3',slot:i[1],tex:f13},{src:'.p2',slot:i[2],tex:'1'},{src:'.p3',slot:i[3],tex:f13}],calc:[r`2\cdot\dfrac{1}{3}=\dfrac{2}{3}`,r`1\cdot\dfrac{1}{3}=\dfrac{1}{3}`],text:W(r`פותחים את הסוגריים שבמכנה: במקום כל מעריך כותבים מכפלה.`,r`\(b\) בלי מעריך הוא \(b^{1}\). החזקה \(${f13}\) חלה על שני הגורמים.`,r`לתת לכל בסיס במכנה מעריך משלו.`)}]}; })(),
+   xUp(r`\big(a^{${C('s1',f12)}}\cdot b^{${C('s2','-1')}}\cdot a^{${C('s3','-'+f23)}}\cdot b^{${C('s4','-'+f13)}}\big)^{6}\cdot a^{-1}`,r`המעריכים \(${f23}\) ו־\(${f13}\) היו במכנה, ולכן במונה הם \(-${f23}\) ו־\(-${f13}\).`),
+   xOpen({lab:'כופלים ב־6',ts:[['a',f12,'.s1'],['b','-1','.s2'],['a','-'+f23,'.s3'],['b','-'+f13,'.s4']],n:['6',''],post:'a^{-1}',out:prod([['a','3','q1'],['b','-6','q2'],['a','-4','q3'],['b','-2','q4']])+r`\cdot a^{-1}`,calc1:[r`(a^{m})^{n}=a^{m\cdot n}`],calc2:[r`\dfrac{1}{2}\cdot 6=3\ ,\quad (-1)\cdot 6=-6`,r`\left(-\dfrac{2}{3}\right)\cdot 6=-4\ ,\quad \left(-\dfrac{1}{3}\right)\cdot 6=-2`],act:r`במקום כל מעריך כותבים מכפלה ב־6.`,why:r`החזקה 6 חלה על כל ארבעת הגורמים. היא לא חלה על \(a^{-1}\) שבחוץ.`,goal:r`להיפטר מהשברים לפני שמחברים.`,why2:r`6 מתחלק ב־2 וב־3, ולכן כל המעריכים יוצאים מספרים שלמים.`}),
+   xGroup('',[['a',[['.q1','3'],['.q3','-4'],['.p9','-1']],r`עכשיו מצטרף גם \(a^{-1}\) שהיה מחוץ לסוגריים, כי הבסיס זהה.`],['b',[['.q2','-6'],['.q4','-2']]]],'',r`a^{-2}\cdot b^{-8}`,[r`3+(-4)+(-1)=-2`,r`(-6)+(-2)=-8`]),
+   POS(r`\dfrac{1}{a^{2}\,b^{8}}`,r`מורידים את שני הגורמים למכנה, כחזקות חיוביות.`,r`בודקים עם מספרים, כל בסיס בנפרד.`,[r`a=64,\ b=1:\ \left(\dfrac{8}{16}\right)^{6}\cdot\dfrac{1}{64}=\dfrac{1}{64^{2}}`,r`a=1,\ b=8:\ \left(\dfrac{1}{8\cdot 2}\right)^{6}=\dfrac{1}{2^{24}}=\dfrac{1}{8^{8}}`],r`שני המעריכים שליליים, ולכן במונה נשאר 1.`)],
+  rules:[r`<b>שורש הוא סוגריים עם חזקה.</b> כל מה שמתחת לשורש נכנס לסוגריים.`,r`<b>קודם כופלים ב־6 ואז מחברים:</b> כך השברים נעלמים.`,r`<b>6 הוא מכפלה של 2 ו־3</b>, ולכן הוא מבטל גם שורש ריבועי וגם שורש שלישי.`,r`<b>\(a^{-1}\)</b> נמצא מחוץ לסוגריים, ומצטרף רק בקיבוץ.`],
+  mistakes:[['השורש חל רק על גורם אחד',r`\sqrt[3]{a^{2}b}=a^{\frac{2}{3}}\cdot b`,r`\sqrt[3]{a^{2}b}=a^{\frac{2}{3}}\cdot b^{\frac{1}{3}}`],['החזקה 6 חלה גם על מה שבחוץ',r`a^{3}\cdot a^{-4}\cdot a^{-6}`,r`a^{3}\cdot a^{-4}\cdot a^{-1}`]]});
+
+/* =====================================================================
+   The guide: the order of work in six stages, after basics-10-simplify-method-presentation.html (its example 1).
+   It works like an exercise (#guide.1 …), but it is not in EXERCISES, so the numbers of the exercises do not change.
+   ===================================================================== */
+const GUIDE=(()=>{
+  const N=t=>C('nw',t);                                   /* what changed in this stage */
+  const E0=r`\dfrac{\left(\sqrt{4a^{3}b^{-2}}\right)^{3}\cdot 2a^{-5}b}{\left(2a^{2}b^{-1}\right)^{2}}`, ANS=r`\dfrac{4}{a^{\frac{9}{2}}}`;
+  const L=[E0,
+    r`\dfrac{\Big(${N(r`(4a^{3}b^{-2})^{\frac{1}{2}}`)}\Big)^{3}\cdot 2a^{-5}b}{\left(2a^{2}b^{-1}\right)^{2}}`,
+    r`\dfrac{${N(r`4^{\frac{3}{2}}\cdot a^{\frac{9}{2}}\cdot b^{-3}`)}\cdot 2a^{-5}b}{${N(r`2^{2}\cdot a^{4}\cdot b^{-2}`)}}`,
+    r`4^{\frac{3}{2}}a^{\frac{9}{2}}b^{-3}\cdot 2a^{-5}b\cdot ${N(r`2^{-2}a^{-4}b^{2}`)}`,
+    r`\left(4^{\frac{3}{2}}\cdot 2\cdot 2^{-2}\right)\cdot\left(a^{\frac{9}{2}}\cdot a^{-5}\cdot a^{-4}\right)\cdot\left(b^{-3}\cdot b\cdot b^{2}\right)`,
+    r`${N('4')}\cdot\left(a^{\frac{9}{2}}\cdot a^{-5}\cdot a^{-4}\right)\cdot\left(b^{-3}\cdot b\cdot b^{2}\right)`,
+    r`4\cdot ${N(r`a^{-\frac{9}{2}}`)}\cdot ${N('b^{0}')}=\dfrac{4}{a^{\frac{9}{2}}}`];
+  const ST=[
+   {l:'א',t:'הופכים כל שורש לסוגריים עם חזקה',goal:r`לעבוד רק עם חוקי חזקות, בלי שורשים.`,why:r`סדר השורש הוא המכנה של המעריך: שורש ריבועי הוא חזקה \(\frac{1}{2}\), ושורש שלישי הוא חזקה \(\frac{1}{3}\).`,
+    rule:[r`\sqrt[n]{a}=(a)^{\frac{1}{n}}`],ex:r`\sqrt[3]{8x^{6}}=(8x^{6})^{\frac{1}{3}}`,note:r`כל מה שמתחת לשורש נכנס לסוגריים, גם המספר וגם כל המשתנים.`},
+   {l:'ב',t:'פותחים סוגריים: במקום כל מעריך כותבים מכפלה',goal:r`לתת לכל מספר ולכל משתנה מעריך משלו.`,why:r`החזקה שמחוץ לסוגריים חלה על כל גורם בתוכם. חזקה של חזקה היא כפל של מעריכים.`,
+    rule:[r`(a\cdot b)^{n}=a^{n}\cdot b^{n}`,r`(a^{m})^{n}=a^{(m)\cdot(n)}`],ex:r`(2x^{3})^{2}=2^{2}\cdot x^{(3)\cdot(2)}=2^{2}\cdot x^{6}`,note:r`בדוגמה המעריך של \(a\) במונה הוא מכפלה של שלושה מספרים: \((3)\cdot\left(\frac{1}{2}\right)\cdot(3)=\frac{9}{2}\).`},
+   {l:'ג',t:'מעלים את המכנה למונה, עם מעריך בסימן הפוך',goal:r`להפוך את השבר למכפלה אחת, שקל לקבץ בה.`,why:r`אחד חלקי חזקה הוא אותה חזקה עם מעריך נגדי.`,
+    rule:[r`\dfrac{1}{a^{n}}=a^{-n}`],ex:r`\dfrac{x^{5}}{x^{2}\,y^{-3}}=x^{5}\cdot x^{-2}\cdot y^{3}`,note:r`הופכים את הסימן של כל מעריך במכנה. מעריך שלילי במכנה הופך לחיובי במונה.`},
+   {l:'ד',t:'מקבצים: מספרים לחוד, וכל משתנה לחוד',goal:r`לחשב כל קבוצה בנפרד, בלי לבלבל ביניהן.`,why:r`בכפל מותר לשנות את סדר הגורמים. מעריכים מחברים רק כשהבסיס זהה.`,
+    rule:[r`a^{m}\cdot b^{k}\cdot a^{n}=\left(a^{m}\cdot a^{n}\right)\cdot b^{k}`],ex:r`3x^{2}y\cdot 5x^{4}=(3\cdot 5)\cdot(x^{2}\cdot x^{4})\cdot y`,note:r`סופרים את הגורמים לפני הקיבוץ ואחריו, כדי לוודא ששום גורם לא נשכח.`},
+   {l:'ה',t:'מחשבים את המספרים',goal:r`לקבל מקדם אחד.`,why:r`אלה מספרים בלבד, ולכן אפשר לחשב אותם עד הסוף. מעריך עם שבר הוא שורש.`,
+    rule:[r`a^{\frac{m}{n}}=\left(\sqrt[n]{a}\right)^{m}`],ex:r`8^{\frac{1}{3}}\cdot 3=\sqrt[3]{8}\cdot 3=2\cdot 3=6`,note:r`בדוגמה: \(4^{\frac{3}{2}}=(\sqrt{4})^{3}=8\), ולכן \(8\cdot 2\cdot\frac{1}{4}=4\).`},
+   {l:'ו',t:'מחברים מעריכים, ועוברים לחזקות חיוביות',goal:r`לקבל כל משתנה פעם אחת בלבד, בצורה שביקשו בשאלה.`,why:r`בכפל של חזקות עם אותו בסיס מחברים מעריכים. מעריך שלילי הוא אחד חלקי, ולכן הוא יורד למכנה.`,
+    rule:[r`a^{m}\cdot a^{n}=a^{(m)+(n)}`,r`a^{-n}=\dfrac{1}{a^{n}}\ ,\quad a^{0}=1`],ex:r`x^{2}\cdot x^{-5}=x^{(2)+(-5)}=x^{-3}=\dfrac{1}{x^{3}}`,note:r`כותבים כל מעריך בסוגריים משלו. כך לא מאבדים את סימן המינוס.`}];
+  const first={dot:'השלבים',html:()=>`<div id="text"><h2><span class="ul">איך מפשטים ביטוי עם חזקות ושורשים?</span></h2>
+     <div class="card rules new"><p>בכל תרגיל עובדים לפי <b>אותם שישה שלבים</b>, ובאותו סדר.</p><p>בכל שלב כותבים את הביטוי מחדש. כך רואים מה השתנה.</p></div>
+     <div class="talk new" style="--d:.15s"><b>מה יש בהסבר?</b><br>שקף לכל שלב: הכלל, דוגמה קצרה ומה שקורה לביטוי אחד שמלווה אותנו עד הסוף. אחר כך פתרון מונפש שלו, מההתחלה.</div>
+     <div class="card new res2" style="--d:.3s"><div class="rl">הביטוי שמלווה את ההסבר</div><div class="rx">${K(E0)}</div></div></div>
+     <div id="stage">${ST.map((x,i)=>`<button type="button" class="card gst new" style="--d:${.2+.12*i}s" data-sl="${i+1}"><span class="no">${x.l}</span><span>${x.t}</span></button>`).join('')}</div>`};
+  const stage=(x,i)=>({dot:x.l,html:()=>`<div id="text"><h2><span class="ul">שלב ${x.l}׳: ${x.t}</span></h2>
+     <div class="card rules new"><p><b>המטרה:</b> ${T(x.goal)}</p><p><b>למה:</b> ${T(x.why)}</p></div>
+     <div class="card new res2" style="--d:.15s"><div class="rl">הכלל</div>${x.rule.map(t=>`<div class="rx">${K(t)}</div>`).join('')}</div>
+     <div class="talk new" style="--d:.3s"><b>שימו לב:</b> ${T(x.note)}</div></div>
+     <div id="stage"><div class="card new res2" style="--d:.3s"><div class="rl">דוגמה קצרה</div><div class="rx gm">${K(x.ex)}</div></div>
+     <div class="card new res2" style="--d:.7s"><div class="rl">הביטוי שלנו, לפני השלב</div><div class="rx gm">${K(L[i])}</div></div><div class="garr new" style="--d:1.2s">↓</div>
+     <div class="card new res2 good" style="--d:1.6s"><div class="rl">אחרי השלב</div><div class="rx gm">${K(L[i+1])}</div></div></div>`});
+  const h=r`\frac{1}{2}`, KB=t=>K(`(${t})`);
+  const demo={dot:'דוגמה',title:'הדוגמה המלאה, שלב אחרי שלב',ask:`<div class="given"><b>נתון:</b> \\(${E0}\\)</div>פשטו את הביטוי, וכתבו את התוצאה בחזקות חיוביות. כל המשתנים חיוביים.`,gate:E0,
+   talk:r`נסו להיזכר בששת השלבים לפי הסדר. מה עושים קודם, ומה עושים בסוף?`,
+   scene:CALC(ROW('הכללים',K(r`(a^{m})^{n}=a^{m\cdot n}\ ,\quad a^{m}\cdot a^{n}=a^{m+n}`),'gen'),
+     FRAC('הביטוי',K(r`\dfrac{\Big(\sqrt{${C('t1',r`4a^{${C('p1','3')}}b^{${C('p2','-2')}}`)}}\Big)^{3}\cdot 2a^{-5}b}{\left(2a^{2}b^{-1}\right)^{2}}`),'gfr'),
+     FRAC('א. שורש לסוגריים',HF(K(r`\Big(`)+BR('a-1',r`^{${h}}`)+K(r`\Big)^{3}\cdot 2a^{-5}b`),K(r`(2a^{2}b^{-1})^{2}`)),'gfr'),
+     EXPR('ב. פותחים סוגריים',PW('4',KB(h),DOT,KB('3'))+DOT+PW('a',BR('b-1'),DOT,KB(h),DOT,KB('3'))+DOT+PW('b',BR('b-2'),DOT,KB(h),DOT,KB('3')),'res','r1'),
+     FRAC('ב. מכפלות',K(r`\dfrac{4^{\frac{3}{2}}\cdot a^{\frac{9}{2}}\cdot b^{-3}\cdot 2a^{-5}b}{2^{2}\cdot a^{4}\cdot b^{-2}}`),'res','r2'),
+     TALL('ג. מכנה למונה',K(r`4^{\frac{3}{2}}a^{\frac{9}{2}}b^{-3}\cdot 2a^{-5}b\cdot 2^{-2}a^{-4}b^{2}`),'res','r3'),
+     TALL('ד. מקבצים',K(r`\big(4^{\frac{3}{2}}\cdot 2\cdot 2^{-2}\big)\big(a^{${C('q1',r`\frac{9}{2}`)}}\cdot a^{${C('q2','-5')}}\cdot a^{${C('q3','-4')}}\big)\big(b^{${C('s1','-3')}}\cdot b^{${C('s2','1')}}\cdot b^{${C('s3','2')}}\big)`),'res','r4'),
+     EXPR('ה. המספרים',K(r`4^{\frac{3}{2}}\cdot 2\cdot 2^{-2}=8\cdot 2\cdot\tfrac{1}{4}=4`),'res','r5'),
+     EXPR('ו. מחברים מעריכים',K(r`4\cdot`)+PW('a',BR('c-1'),PLUS,BR('c-2'),PLUS,BR('c-3'))+DOT+PW('b',BR('c-4'),PLUS,BR('c-5'),PLUS,BR('c-6')),'res','r6'),
+     TALL('חזקות חיוביות',K(r`4\cdot a^{-\frac{9}{2}}\cdot b^{0}=\dfrac{4}{a^{\frac{9}{2}}}`),'res ok','r7')),
+   steps:[
+    {intro:true,text:OV(r`שבר עם שורש בחזקה 3 במונה, וסוגריים בחזקה 2 במכנה. יש בו מספרים ושני משתנים.`,[r`שלבים א׳ ו־ב׳: שורש לסוגריים, ופתיחת סוגריים.`,r`שלבים ג׳ ו־ד׳: מכנה למונה, וקיבוץ.`,r`שלבים ה׳ ו־ו׳: חישוב המספרים, וחיבור המעריכים.`])},
+    {fly:[{src:'.t1',slot:'a-1',tex:'4a^{3}b^{-2}'}],calc:[r`\sqrt{a}=(a)^{${h}}`],text:W(r`שלב א׳: הופכים את השורש לסוגריים עם חזקה.`,r`שורש ריבועי הוא חזקה \(${h}\). כל מה שמתחת לשורש נכנס לסוגריים.`,r`לעבוד רק עם חוקי חזקות, בלי שורשים.`)},
+    {pre:'r1',fly:[{src:'.p1',slot:'b-1',tex:'3'},{src:'.p2',slot:'b-2',tex:'-2'}],calc:[r`(a^{m})^{n}=a^{m\cdot n}`],text:W(r`שלב ב׳: פותחים סוגריים במונה. במקום כל מעריך כותבים מכפלה.`,r`על כל גורם חלות שתי חזקות: \(${h}\) מהשורש, ו־3 מהסוגריים שמחוץ לו.`,r`לתת לכל גורם מעריך משלו.`)},
+    {row:'r2',calc:[r`3\cdot${h}\cdot 3=\tfrac{9}{2}\ ,\quad (-2)\cdot${h}\cdot 3=-3`,r`(2a^{2}b^{-1})^{2}=2^{2}\cdot a^{4}\cdot b^{-2}`],text:W(r`מחשבים את המכפלות, ופותחים באותה דרך גם את המכנה.`,r`החזקה 2 שבמכנה חלה גם על המספר 2, ולא רק על המשתנים.`,r`לקבל שבר בלי סוגריים.`)},
+    {row:'r3',calc:[r`\dfrac{1}{2^{2}a^{4}b^{-2}}=2^{-2}a^{-4}b^{2}`],text:W(r`שלב ג׳: מעלים את המכנה למונה, והופכים את הסימן של כל מעריך.`,r`אחד חלקי חזקה הוא אותה חזקה עם מעריך נגדי.`,r`להפוך את השבר למכפלה אחת.`)},
+    {row:'r4',calc:[r`b=b^{1}`],text:W(r`שלב ד׳: מקבצים את המספרים לחוד, ואת כל משתנה לחוד.`,r`בכפל מותר לשנות את סדר הגורמים. \(b\) בלי מעריך הוא \(b^{1}\).`,r`לחשב כל קבוצה בנפרד.`)},
+    {row:'r5',calc:[r`4^{\frac{3}{2}}=(\sqrt{4})^{3}=8`,r`2^{-2}=\dfrac{1}{4}`],text:W(r`שלב ה׳: מחשבים את המספרים.`,r`אלה מספרים בלבד, ולכן אפשר לחשב אותם עד הסוף.`,r`לקבל מקדם אחד.`)},
+    {pre:'r6',fly:[{src:'.q1',slot:'c-1',tex:r`\frac{9}{2}`},{src:'.q2',slot:'c-2',tex:'-5'},{src:'.q3',slot:'c-3',tex:'-4'}],calc:[r`\tfrac{9}{2}+(-5)+(-4)=-\tfrac{9}{2}`],text:W(r`שלב ו׳: כותבים את המעריכים של \(a\) בסוגריים, ומחברים.`,r`בכפל של חזקות עם אותו בסיס מחברים מעריכים.`,r`לקבל את \(a\) פעם אחת בלבד.`)},
+    {fly:[{src:'.s1',slot:'c-4',tex:'-3'},{src:'.s2',slot:'c-5',tex:'1'},{src:'.s3',slot:'c-6',tex:'2'}],calc:[r`(-3)+1+2=0`],text:W(r`עושים אותו דבר עם המעריכים של \(b\).`,r`אסור לחבר מעריכים של בסיסים שונים, ולכן \(b\) מחושב לחוד.`,r`לקבל את \(b\) פעם אחת בלבד.`)},
+    {row:'r7',calc:[r`b^{0}=1\ ,\quad a^{-n}=\dfrac{1}{a^{n}}`],text:W(r`עוברים לחזקות חיוביות: \(a\) יורד למכנה, ו־\(b\) נעלם.`,r`כל מספר חיובי בחזקת 0 הוא 1. מעריך שלילי הוא אחד חלקי.`,r`לכתוב את התשובה בצורה הנדרשת.`)},
+    {check:true,at:'r7',calc:[r`\dfrac{8^{3}\cdot 2\cdot\frac{1}{1{,}024}\cdot 2}{16^{2}}=\dfrac{2}{256}=\dfrac{1}{128}`,r`\dfrac{4}{4^{\frac{9}{2}}}=\dfrac{4}{512}=\dfrac{1}{128}`],text:W(r`בודקים עם מספרים: \(a=4\) ו־\(b=2\).`,CHECKWHY,r`לתפוס טעות סימן או טעות במעריך.`)}],
+   fin:[['הביטוי המפושט',ANS]]};
+  const last={dot:'סיכום',html:()=>`<div id="text"><h2><span class="ul">סיכום: סדר העבודה</span></h2><div class="card rules new">${ST.map(x=>`<p><b>${x.l}.</b> ${x.t}.</p>`).join('')}</div>
+     <div class="talk new" style="--d:.2s">רוצים עוד דוגמה, עם פולינומים בתוך הסוגריים? <a href="basics-10-simplify-method-presentation.html">למצגת סדר העבודה</a></div></div>
+     <div id="stage"><div class="card new res2" style="--d:.2s"><div class="rl">לא בכל תרגיל צריך את כל השלבים</div>${[
+       ['אין שורש?','מתחילים משלב ב׳.','תרגילים 1, 4, 7, 9, 10, 12, 13'],['אין מכנה?','מדלגים על שלב ג׳.','תרגילים 2, 5, 7, 8, 10, 11, 14'],['אין מספרים?','מדלגים על שלב ה׳.','תרגילים 1, 3, 4, 6, 7, 9, 10, 12, 13, 15'],
+       ['כל השבר בתוך סוגריים?','קודם מעלים את המכנה למונה, ורק אז כופלים בחזקה שבחוץ.','תרגילים 3, 6, 9, 12, 15']].map(x=>`<div class="gsk"><b>${x[0]}</b> ${x[1]}<span>${x[2]}</span></div>`).join('')}</div>
+     <div class="card new res2 good" style="--d:.5s"><div class="rl">עכשיו אתם</div><div style="font-size:18px;line-height:1.6">חוזרים לרשימה, ובוחרים תרגיל. בתרגילים 2, 5 ו־14 יש שורשים ומספרים, ובתרגיל 1 יש שבר בלי שורשים.</div></div></div>`};
+  return {title:'סדר העבודה בפישוט',slides:[first,...ST.map(stage),demo,last]};
+})();
+
+/* ================= the deck =================
+   opening → list of exercises → the slides of the chosen exercise → back to the list.
+   To add an exercise: write an object like S1 (title, func, source, topics, href, slides) and add it to EXERCISES; the list shows it by itself. */
+const EXERCISES=[S1,S2,S3,S4,S5,S6,S7,S8,S9,S10,S11,S12,S13,S14,S15];
+const OPENING={html:()=>`<div class="wide"><h2><span class="ul">חזקות ושורשים: פתרונות מונפשים</span></h2>
+  <div class="card lead new"><p>במצגת הזאת מופיעים <b>מספר תרגילים</b> של פישוט ביטויים עם חזקות ושורשים, מתוך המבחן, עבודות ההכנה ודף התרגול. לכל תרגיל פתרון מלא.</p><p><b>לא זוכרים איך מפשטים?</b> יש כאן הסבר: שישה שלבים שפותרים לפיהם כל תרגיל, עם דוגמה מונפשת. כדאי להתחיל בו.</p></div>
+  <div class="how">${[['1. בוחרים תרגיל','בשקף הבא יש רשימה. לחיצה על תרגיל פותחת את השקף הראשון שלו.'],['2. קוראים ופותרים','כל תרגיל נפתח בשאלה בלבד. חושבים, ואז לוחצים על ״הצגת הפתרון״.'],['3. חוזרים לרשימה','בסיום התרגיל, או בכל רגע, חוזרים לרשימה ובוחרים תרגיל אחר.']].map((h,i)=>`<div class="card new" style="--d:${.25+.12*i}s"><b>${h[0]}</b>${h[1]}</div>`).join('')}</div>
+  <div class="btns new" style="--d:.7s"><button type="button" class="gobtn alt" data-guide>להסבר: איך פותרים ←</button><button type="button" class="gobtn" data-list>לרשימת התרגילים ←</button></div></div>`};
+/* the list is a table: a row for each source (three parts), so exercises are added three at a time */
+const LIST={html:()=>`<div class="wide"><h2><span class="ul">רשימת התרגילים</span></h2><button type="button" class="card gbtn new" data-guide><span class="no">?</span><span><b>הסבר: סדר העבודה בפישוט</b><br>מתחילים כאן. שישה שלבים שחוזרים בכל תרגיל, עם דוגמה מונפשת.</span><span class="go">להסבר ←</span></button>
+  <div class="tgrid">${EXERCISES.map((x,i)=>`${i%3?'':`<div class="tsrc">${x.source}</div>`}<button type="button" class="card tbtn new" style="--d:${.04*i}s" data-ex="${i}" aria-label="תרגיל ${i+1}: ${x.title}"><span class="no">${i+1}</span><span class="te">${K(x.func)}</span></button>`).join('')}</div></div>`};
+
+/* ================= animated solution walkthrough (engine) ================= */
+const $=id=>document.getElementById(id), main=$('main');
+const CP={k:0,auto:true,cfg:null,done:false}; let CT=[];
+const at=(ms,fn)=>CT.push(setTimeout(fn,ms));
+const stageEl=()=>$('stage'), scaleK=()=>$('app').getBoundingClientRect().width/1024||1;
+function stopTimers(){ CT.forEach(t=>{clearTimeout(t);cancelAnimationFrame(t);}); CT=[]; document.querySelectorAll('.flyer,.expl').forEach(e=>e.remove()); document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl')); }
+/* a step can fly several pieces one after the other: fly:[{src,slot,tex,from}]; pre = the row that receives them */
+const rowsOf=st=>[].concat(st.row||[],st.pre||[]), slotsOf=st=>st.fly||(st.slot?[st]:[]);
+function fill(st){ const s=$(st.slot); s.innerHTML=K(st.tex); s.className='slot full '+(st.cls||''); }
+const showG=(st,still)=>(st.show||[]).forEach(i=>{ $(i).classList.toggle('still',!!still); $(i).classList.add('on'); });
+/* the sign stays inside the stage and above the step controls: below its target if it fits, otherwise above it, otherwise clamped */
+function explainSign(target,html){
+  const stage=stageEl(), e=document.createElement('div'); e.className='expl'; e.innerHTML=html; stage.appendChild(e);
+  const k=scaleK(), sr=stage.getBoundingClientRect(), q=target.getBoundingClientRect(), w=e.offsetWidth, h=e.offsetHeight;
+  const H=(stage.querySelector('.stepbar').getBoundingClientRect().top-sr.top)/k;
+  const tx=(q.left+q.width/2-sr.left)/k, tT=(q.top-sr.top)/k, tB=(q.bottom-sr.top)/k;
+  let up=true, top=tB+14;
+  if(top+h>H-4&&tT-h-14>=6){ up=false; top=tT-h-14; }
+  top=Math.max(6,Math.min(H-h-4,top));
+  const left=Math.max(6,Math.min(stage.clientWidth-w-6,tx-w/2));
+  e.classList.toggle('below',up); e.style.left=left+'px'; e.style.top=top+'px'; e.style.setProperty('--ax',Math.max(16,Math.min(w-16,tx-left))+'px');
+  requestAnimationFrame(()=>e.classList.add('on'));
+  return ()=>{ e.classList.remove('on'); at(400,()=>e.remove()); };
+}
+function logEntry(k,now){
+  const st=CP.cfg.steps[k], e=document.createElement('div'); e.className='le'+(now?' now':'');
+  e.innerHTML=`<span class="ln">${k+1}</span>${st.text}`; $('log').appendChild(e);
+  if(!now) addCalc(e,st);
+  return e;
+}
+function addCalc(e,st){ if(st.calc&&st.calc.length&&!e.querySelector('.lc')) e.insertAdjacentHTML('beforeend',`<div class="lc">${st.calc.map(c=>`<div>${K(c)}</div>`).join('')}</div>`); $('log').scrollTop=1e6; }
+function addFin(){ if(document.querySelector('.fin')) return;
+  $('log').insertAdjacentHTML('beforeend',`<div class="fin"><div class="hd">✓ התשובה</div>${CP.cfg.fin.map(x=>x[0]==='T'?`<div>${T(x[1])}</div>`:`<div class="fr"><span>${x[0]}:</span><span>${K(x[1])}</span></div>`).join('')}</div>`); $('log').scrollTop=1e6; }
+/* the board and the log exactly as they are after steps 0 … n−1 */
+function applyState(n){
+  const stage=stageEl();
+  stage.querySelectorAll('.csign').forEach(g=>{ g.classList.remove('on'); g.querySelector('.val').style.opacity=''; });
+  CP.cfg.steps.forEach((st,j)=>{
+    slotsOf(st).forEach(p=>{ if(j<n) fill(p); else { $(p.slot).innerHTML=''; $(p.slot).className='slot'; } });
+    rowsOf(st).forEach(i=>$(i).classList.toggle('on',j<n));
+    if(j<n) showG(st,true); else (st.show||[]).forEach(i=>$(i).classList.remove('on','still'));
+  });
+  $('log').innerHTML=''; for(let j=0;j<n;j++) logEntry(j,false);
+}
+function sbUpdate(){
+  const bar=stageEl().querySelector('.stepbar'), n=CP.cfg.steps.length, b=a=>bar.querySelector(`[data-sb=${a}]`);
+  bar.querySelector('.sbc').textContent=`שלב ${CP.k+1} מתוך ${n}`;
+  b('pause').textContent=CP.auto?'⏸ עצירה':'▶ המשך';
+  b('pause').disabled=CP.done&&CP.k===n-1; b('prev').disabled=CP.k===0; b('next').disabled=CP.k>=n-1;
+}
+function playStep(k){
+  stopTimers(); CP.k=k; CP.done=false; applyState(k); sbUpdate();
+  const stage=stageEl(), st=CP.cfg.steps[k], n=CP.cfg.steps.length, src=st.src&&stage.querySelector('.calc '+st.src);
+  const target=st.intro?stage.querySelector('.crow.gen'):st.at?$(st.at):st.fly?$(st.fly[0].slot):st.slot?$(st.slot):st.row?(e=>e.querySelector('.cf')||e)($(rowsOf(st)[0])):stage.querySelector('svg');
+  const hide=explainSign(target,st.text), entry=logEntry(k,true);
+  $('log').scrollTop=1e6;
+  if(st.sign) $(st.sign).classList.add('on');
+  if(src) src.classList.add('hl');
+  if(st.pre) $(st.pre).classList.add('on');
+  const parts=(st.fly||[]).map(p=>stage.querySelector('.calc '+p.src)); parts.forEach(e=>e.classList.add('hl'));
+  const act=()=>{ rowsOf(st).forEach(i=>$(i).classList.add('on')); showG(st); addCalc(entry,st); };
+  let end;
+  if(st.intro){ at(9500,hide); end=9600; }
+  else if(st.fly){ const n=parts.length; at(4600,hide); st.fly.forEach((p,i)=>{ at(4600+i*1150,()=>fly(p,parts[i])); at(5650+i*1150,()=>parts[i].classList.remove('hl')); });
+    at(4600+n*1150,()=>addCalc(entry,st)); end=4900+n*1150; }
+  else if(st.slot){ at(4600,()=>{ hide(); fly(st,src||$(st.sign).querySelector('.val')); }); at(5650,()=>{ showG(st); addCalc(entry,st); if(src) src.classList.remove('hl'); }); end=(st.show?7000:5900); }
+  else if(st.check){ at(4600,()=>{ hide(); act(); }); at(5800,addFin); end=5900; }
+  else { at(4500,()=>{ hide(); act(); }); end=st.show?6500:5000; }
+  at(end,()=>{ CP.done=true; sbUpdate(); });
+  at(end+500,()=>{ if(CP.auto&&k<n-1) playStep(k+1); });
+}
+/* the value lifts off its sign (or its term in the function) and lands in the blank; a term that is differentiated changes on the way */
+function fly(st,v){
+  const k=scaleK(), app=$('app'), o=app.getBoundingClientRect(), a=v.getBoundingClientRect(), slot=$(st.slot);
+  const f=document.createElement('span'); f.className='flyer '+(st.sign&&st.cls?'sg':''); f.innerHTML=K(st.from||st.tex); app.appendChild(f);
+  if(st.cls) f.style.color=st.cls==='up'?'var(--answer)':'var(--error)';
+  if(st.sign){ v.style.opacity=.25; $(st.sign).classList.remove('on'); }
+  let changed=!st.from||st.from===st.tex; const t0=performance.now(), DUR=950, ez=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+  const step=now=>{
+    const u=Math.max(0,Math.min(1,(now-t0)/DUR)), e=ez(u), b=slot.getBoundingClientRect();
+    if(u>.5&&!changed){ changed=true; f.innerHTML=K(st.tex); }
+    const w=f.offsetWidth, h=f.offsetHeight;
+    const x0=(a.left+a.width/2-o.left)/k-w/2, y0=(a.top+a.height/2-o.top)/k-h/2, x1=(b.left+b.width/2-o.left)/k-w/2, y1=(b.top+b.height/2-o.top)/k-h/2;
+    f.style.transform=`translate(${x0+(x1-x0)*e}px,${y0+(y1-y0)*e-Math.sin(Math.PI*u)*34}px)`;
+    if(u<1) CT.push(requestAnimationFrame(step)); else { f.remove(); fill(st); }
+  };
+  CT.push(requestAnimationFrame(step));
+}
+function openGate(){ stageEl().classList.add('reveal'); $('text').querySelector('.talk').remove(); $('text').insertAdjacentHTML('beforeend','<div class="log" id="log"></div>'); CP.auto=true; playStep(0); }
+function sbClick(act){
+  if(act==='pause'){ CP.auto=!CP.auto; if(CP.auto){ if(CP.done&&CP.k<CP.cfg.steps.length-1) playStep(CP.k+1); else playStep(CP.k); } else sbUpdate(); return; }
+  CP.auto=false;
+  if(act==='again') playStep(CP.k);
+  if(act==='prev') playStep(Math.max(0,CP.k-1));
+  if(act==='next') playStep(Math.min(CP.cfg.steps.length-1,CP.k+1));
+}
+const STEPBAR=`<div class="stepbar sol"><button type="button" data-sb="prev">→ שלב קודם</button><button type="button" data-sb="again">↻ שוב</button><button type="button" data-sb="pause">⏸ עצירה</button><button type="button" data-sb="next">שלב הבא ←</button><span class="sbc"></span></div>`;
+
+/* ================= deck engine ================= */
+/* where we are: ex = −3 the guide, −2 the opening, −1 the list, 0… the chosen exercise; cur = the slide inside the exercise */
+let ex=-2,cur=0;
+const group=()=>ex===-3?GUIDE:EXERCISES[ex];
+function draw(){
+  stopTimers(); const E=group(), s=E?E.slides[cur]:ex===-1?LIST:OPENING; CP.cfg=s.steps?s:null;
+  main.toggleAttribute('data-anim-solution',!!s.steps);
+  main.innerHTML=s.html?s.html():`<div id="text"><h2><span class="ul">${s.title}</span></h2><div class="ask">${T(s.ask)}</div><div class="talk new"><b>לחשוב לפני שפותרים:</b><br>${T(s.talk)}</div></div>
+    <div id="stage">${s.scene}${STEPBAR}<div class="card gate new"><div class="gf">${K(s.gate)}</div><p>קראו את השאלה ודברו עליה: איך עונים?</p><button type="button" class="gobtn">▶ הצגת הפתרון</button></div></div>`;
+  $('ttl').textContent=ex===-3?`הסבר: ${E.title}`:E?`תרגיל ${ex+1}: ${E.title}`:'חזקות ושורשים: פתרונות מונפשים';
+  $('toList').hidden=!E;
+  $('dots').classList.toggle('many',!!E&&E.slides.length>6);
+  $('dots').innerHTML=E?E.slides.map((q,i)=>`<i data-i="${i}" class="${i===cur?'on':i<cur?'done':''}">${q.dot}</i>`).join(''):'';
+  $('cnt').textContent=E?`${cur+1} / ${E.slides.length}`:'';
+  $('prev').disabled=ex===-2; $('next').hidden=ex===-1;
+  $('next').textContent=E&&cur===E.slides.length-1?'סיום, לרשימה ←':'הבא ←';
+  try{history.replaceState(null,'',E?`#${ex===-3?'guide':ex+1}.${cur+1}`:ex===-1?'#list':'#start');}catch(e){}
+}
+const show=(e,c=0)=>{ ex=e; cur=c; draw(); }, toList=()=>show(-1);
+/* after the last slide of an exercise, and before its first one, comes the list */
+const next=()=>{ if(ex===-2) toList(); else if(group()){ if(cur<group().slides.length-1) show(ex,cur+1); else toList(); } };
+const prev=()=>{ if(ex===-1) show(-2); else if(group()){ if(cur>0) show(ex,cur-1); else toList(); } };
+$('next').onclick=next; $('prev').onclick=prev; $('toList').onclick=toList;
+$('dots').onclick=e=>{const d=e.target.closest('i[data-i]');if(d) show(ex,+d.dataset.i);};
+main.onclick=e=>{
+  const b=e.target.closest('[data-sb]'); if(b){ if(!b.disabled) sbClick(b.dataset.sb); return; }
+  if(e.target.closest('[data-list]')) return toList();
+  if(e.target.closest('[data-guide]')) return show(-3);
+  const sl=e.target.closest('[data-sl]'); if(sl) return show(ex,+sl.dataset.sl);
+  if(e.target.closest('.gobtn')) return openGate();
+  const g=e.target.closest('[data-ex]'); if(g) return show(+g.dataset.ex);
+  const l=e.target.closest('.le:not(.now)'); if(l) l.classList.toggle('open');
+};
+document.addEventListener('keydown',e=>{
+  if(e.key===' '&&e.target.tagName==='BUTTON') return;
+  if(['ArrowLeft',' ','PageDown'].includes(e.key)){e.preventDefault();next();}
+  if(['ArrowRight','PageUp'].includes(e.key)){e.preventDefault();prev();}
+});
+/* file.html#list opens the list; file.html#guide the guide; file.html#1.4 opens slide 4 of exercise 1 */
+function fromHash(){ const m=location.hash.match(/^#(\d+|guide)(?:\.(\d+))?$/), n=m&&(m[1]==='guide'?-3:m[1]-1), E=m&&(n===-3?GUIDE:EXERCISES[n]);
+  if(E) show(n,Math.min(Math.max((m[2]||1)-1,0),E.slides.length-1)); else show(location.hash==='#list'?-1:-2); }
+addEventListener('hashchange',fromHash);
+const fit=()=>{const k=Math.min(innerWidth/1024,innerHeight/768);$('app').style.transform=`translate(-50%,-50%) scale(${k})`;};
+addEventListener('resize',fit);fit();
+const ANIM_KEY='math11grade-anim',box=$('animToggle');
+const setAnim=on=>{box.checked=on;document.body.classList.toggle('no-anim',!on);};
+let on=true;try{on=localStorage.getItem(ANIM_KEY)!=='off';}catch(e){} setAnim(on);
+box.onchange=()=>{setAnim(box.checked);try{localStorage.setItem(ANIM_KEY,box.checked?'on':'off');}catch(e){}box.blur();};
+fromHash();
+</script>
+</body>
+</html>

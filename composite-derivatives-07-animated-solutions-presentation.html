@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מצגת: נגזרות של מנה ושל שורש – פתרונות מונפשים</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="theme/math-theme.css">
+<style>
+  /* Layout: fixed 1024×768 canvas scaled to the window (fit). Right: the wording and a log of the explanations. Left: the graph,
+     the calculation with blanks and the step controls. Every part of a question is an animated solution walkthrough:
+     gate → overview → one explanation sign per action (action, goal, why) → values fly into blanks / rows appear → check. */
+  :root{--page:#f6f7fb;--warm:#f6a331;--bar:#1c2633;--gold:#f0a46f;--card-shadow:0 1px 2px rgba(31,43,91,.06),0 8px 18px -10px rgba(31,43,91,.20)}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:var(--page);font-family:var(--f-body);color:var(--ink);overflow:hidden}
+  .katex,.katex-display{direction:ltr;unicode-bidi:isolate}
+  .m{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  .nb{white-space:nowrap}
+  #app{position:absolute;left:50%;top:50%;width:1024px;height:768px;display:flex;flex-direction:column;background:var(--page);transform-origin:center;overflow:hidden}
+  header{flex:none;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--bar)}
+  header h1{margin:0;font-size:19px;font-weight:700;color:#fff}
+  header a{color:var(--gold);font-weight:600;font-size:15px;text-decoration:none}
+  main{flex:1;min-height:0;display:flex;gap:12px;padding:10px 14px}
+  #text{flex:0 0 430px;min-height:0;display:flex;flex-direction:column;gap:9px}
+  #stage{position:relative;flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;padding:8px;overflow:hidden;border-radius:4px;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='20'%3E%3Cpath d='M0,10 L17.32,0 L34.64,10 L17.32,20 Z' fill='none' stroke='%23E2E7EF'/%3E%3C/svg%3E"),var(--page)}
+
+  h2{margin:0;font-weight:800;font-size:25px;line-height:1.35;color:var(--accent);text-shadow:2px 2px 0 rgba(180,86,30,.16)}
+  h2 .ul{background-image:linear-gradient(90deg,#d9864f,var(--sought));background-repeat:no-repeat;background-position:100% 93%;background-size:100% .135em;padding-bottom:.1em;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;animation:ul .6s cubic-bezier(.3,.7,.2,1) .15s both}
+  @keyframes ul{from{background-size:0 .135em}to{background-size:100% .135em}}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .new{animation:rise .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+  .card{background:var(--paper);border-right:4px solid var(--warm);border-radius:4px;box-shadow:var(--card-shadow);padding:12px 18px}
+
+  .ask{flex:none;background:var(--given-soft);border-right:4px solid var(--given);border-radius:4px;padding:8px 14px;font-size:18px;line-height:1.5}
+  .ask .given{border-bottom:1px solid rgba(31,111,139,.25);padding-bottom:5px;margin-bottom:5px;font-size:16px}
+  .ask b{color:var(--given)}
+  .talk{flex:none;background:var(--hint-soft);border-right:4px solid var(--hint);border-radius:4px;padding:10px 14px;font-size:18px;line-height:1.6}
+  .talk b{color:var(--hint)}
+
+  /* the log of explanations: the current entry is open, earlier ones keep the action and its calculation (a click opens the goal and the why) */
+  .log{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-left:4px;scrollbar-width:thin}
+  .le{flex:none;background:var(--paper);border-right:4px solid var(--line);border-radius:4px;padding:6px 12px;font-size:16px;line-height:1.5;cursor:pointer;color:var(--muted)}
+  .le .act{font-weight:700}
+  .le .why,.le .ov{display:none}
+  .le.now,.le.open{color:var(--ink)}
+  .le.now .why,.le.open .why,.le.now .ov,.le.open .ov{display:block}
+  .le.now{border-right-color:var(--warm);box-shadow:var(--card-shadow);padding:9px 14px;animation:rise .4s ease both}
+  .ln{display:inline-block;min-width:22px;height:22px;line-height:22px;border-radius:50%;text-align:center;font-size:13px;font-weight:700;background:var(--accent-soft);color:var(--accent);margin-inline-end:7px}
+  .le.now .ln{background:var(--accent);color:#fff}
+  .why{font-size:15.5px;line-height:1.5;margin-top:4px;color:var(--ink)}
+  .why b,.ov b{color:var(--hint)}
+  .lc{direction:ltr;text-align:left;font-size:16.5px;margin-top:5px;padding:3px 10px;background:var(--page);border-radius:4px;color:var(--ink)}
+  .lc > div{padding:3px 0;white-space:nowrap}
+  .fin{flex:none;background:var(--answer-soft);border-right:4px solid var(--answer);border-radius:4px;padding:8px 14px;font-size:17px;line-height:1.55;animation:rise .5s ease both}
+  .fin .hd{font-weight:800;color:var(--answer)}
+  .fr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 0}
+
+  /* the graph and the calculation box */
+  .plot{flex:none;padding:6px 8px}
+  svg{display:block;width:100%;direction:ltr}
+  svg text{font-family:var(--f-body)}
+  .calc{flex:none;padding:6px 12px 8px}
+  .crow{display:flex;align-items:center;gap:10px;padding:0 8px;border-radius:4px;height:36px}
+  .crow.gen{background:var(--given-soft)}
+  /* a fraction made of HTML, so that it can hold blanks */
+  .crow.frac{height:66px}
+  .hf{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.3}
+  .hf > span{padding:2px 5px;display:block}.hf > span:first-child{border-bottom:1.6px solid var(--ink)}
+  .hf .slot:not(.full){min-width:33px}
+  .res2{padding:10px 18px}.res2.good{border-right-color:var(--answer);background:var(--answer-soft)}
+  .rl{font-weight:800;font-size:17px;color:var(--accent)}.good .rl{color:var(--answer)}.rl.bad{color:var(--error);margin-bottom:4px}
+  .rx{direction:ltr;text-align:center;font-size:25px;padding:8px 0}
+  .mk{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;align-items:center;font-size:16.5px;padding:8px 0;border-top:1px solid var(--line)}
+  .mk > span:first-child{grid-column:1/-1;font-weight:600}.mx{direction:ltr;text-align:left;white-space:nowrap}
+  /* a row with a fraction, and a sign table with many columns (rational functions) */
+  .crow.tall{height:50px}.crow.tall .cf{font-size:16.5px}
+  table.sg.sm{font-size:13.5px}
+  table.sg td.undef{background:repeating-linear-gradient(45deg,var(--line) 0 4px,#fff 4px 9px)}
+  .clab{flex:none;width:92px;font-size:14.5px;font-weight:700;line-height:1.25;color:var(--muted)}
+  .cf{flex:1;min-width:0;direction:ltr;text-align:left;font-size:18.5px;white-space:nowrap}
+  .cf .tx{direction:rtl;unicode-bidi:isolate;font-size:17px}
+  .slot{display:inline-block;min-width:40px;height:1.35em;line-height:1.35em;border-bottom:3px solid #a9b6cc;text-align:center;vertical-align:-.28em;margin:0 3px}
+  .slot.full{border-bottom:0;min-width:0;height:auto;margin:0 1px;vertical-align:baseline;color:var(--sought);animation:pop .3s ease both}
+  @keyframes pop{from{opacity:.2}to{opacity:1}}
+  .res{opacity:0;transform:translateY(6px);transition:opacity .5s ease,transform .5s ease}.res.on{opacity:1;transform:none}
+  .crow.ok.on{background:var(--answer-soft)}
+  .hl{background:rgba(180,86,30,.22);border-radius:4px}
+  .gx,.csign{opacity:0;transition:opacity .45s ease}.gx.on,.csign.on{opacity:1}
+  .draw{stroke-dasharray:1;stroke-dashoffset:1}.gx.on .draw{animation:draw 1.6s ease forwards}
+  .gx.still .draw{animation-duration:0s!important}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  table.sg{border-collapse:collapse;width:100%;direction:ltr;font-size:17px;text-align:center;table-layout:fixed}
+  table.sg th,table.sg td{border:1px solid var(--line);padding:5px 2px;height:38px;white-space:nowrap}
+  table.sg th{background:var(--accent-soft);color:var(--accent)}
+  table.sg .slot{min-width:30px;font-size:22px;font-weight:700}
+  .up{color:var(--answer)!important;font-weight:700}.down{color:var(--error)!important;font-weight:700}
+
+  /* before the gate opens nothing of the solution is visible */
+  #stage:not(.reveal) .sol{display:none}
+  #stage.reveal .gate{display:none}
+  .gate{margin:auto;text-align:center;padding:26px 34px}
+  .gate .gf{font-size:25px;direction:ltr;margin-bottom:18px}
+  .gate p{margin:0 0 18px;font-size:19px;font-weight:600}
+  .gobtn{font:inherit;font-size:21px;font-weight:700;border:0;border-radius:99px;padding:12px 32px;cursor:pointer;background:var(--accent);color:#fff}
+  .gobtn:hover{filter:brightness(1.1)}
+  .stepbar{flex:none;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:auto;white-space:nowrap}
+  .stepbar button{font:inherit;font-size:15px;font-weight:600;border:0;border-radius:99px;padding:6px 13px;cursor:pointer;background:var(--accent-soft);color:var(--accent)}
+  .stepbar button[data-sb=next]{background:var(--accent);color:#fff}
+  .stepbar button:disabled{opacity:.4;cursor:default}
+  .sbc{font-size:14px;color:var(--muted);min-width:92px;text-align:center}
+
+  .expl{position:absolute;z-index:40;width:450px;pointer-events:none;background:#fff;border:2px solid var(--accent);border-radius:8px;padding:10px 15px;font-size:18px;line-height:1.5;
+    box-shadow:0 8px 20px rgba(28,38,51,.2);opacity:0;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease}
+  .expl.on{opacity:1;transform:none}
+  .expl::after{content:"";position:absolute;left:calc(var(--ax) - 9px);bottom:-11px;border:9px solid transparent;border-top:10px solid var(--accent);border-bottom:0}
+  .expl.below::after{bottom:auto;top:-11px;border-top:0;border-bottom:10px solid var(--accent)}
+  .expl .act{font-weight:700}.expl .why{font-size:16.5px}
+  .ov{font-size:16.5px;line-height:1.6;color:var(--ink)}
+  .ov b{display:block}.ov div{margin-bottom:3px}
+  .flyer{position:absolute;left:0;top:0;z-index:50;pointer-events:none;direction:ltr;white-space:nowrap;font-size:18.5px;color:var(--sought);background:#fbe6d6;border-radius:5px;padding:2px 5px;transform-origin:0 0;box-shadow:0 6px 10px rgba(28,38,51,.25)}
+  .flyer.sg{font-size:22px;font-weight:700}
+
+  /* opening, question and summary slides */
+  .wide{flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px;align-items:center;padding:0 36px 10px}
+  .wide h2{font-size:33px}
+  .wide > .card{width:100%}
+  .lead{font-size:23px;line-height:1.6}
+  .lead p{margin:0}
+  .list{width:100%;display:flex;flex-direction:column;gap:10px}
+  .sbtn{font:inherit;color:inherit;text-align:right;border:0;border-right:4px solid var(--warm);cursor:pointer;width:100%;display:flex;align-items:center;gap:18px}
+  .sbtn:hover{background:var(--given-soft)}
+  .sbtn .no{flex:none;width:46px;height:46px;line-height:46px;border-radius:50%;background:var(--accent);color:#fff;font-size:22px;font-weight:800;text-align:center}
+  .sbtn .bd{flex:1;font-size:19px;line-height:1.6}.sbtn .bd b{font-size:22px;color:var(--accent)}
+  .sbtn .go{color:var(--accent);font-weight:700;font-size:17px}
+  /* more than four exercises: two columns */
+  .list.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .two .sbtn{gap:12px;padding:10px 14px;min-height:112px}.two .sbtn .bd{font-size:16px}.two .sbtn .bd b{font-size:19px;display:block;line-height:1.35}
+  .two .go span{display:none}.two .more{grid-column:1/-1}
+  .more{border:2px dashed #b9c7d3;border-radius:4px;padding:11px 18px;font-size:17px;color:var(--muted);text-align:center}
+  .how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%}
+  .how .card{font-size:18.5px;line-height:1.5;padding:12px 16px}.how b{display:block;color:var(--accent);font-size:20px;margin-bottom:3px}
+  .qt{font-size:26px;line-height:1.55;padding:24px 34px}
+  .qt .big{direction:ltr;text-align:center;font-size:34px;margin:4px 0 10px}
+  .qt p{margin:14px 0 0}.qt p b{color:var(--given);margin-inline-end:8px}
+  .rules p{margin:0 0 9px;font-size:17.5px;line-height:1.5}
+  .sumt{width:100%;border-collapse:collapse;background:var(--paper);box-shadow:var(--card-shadow);font-size:16.5px}
+  .sumt th{background:var(--accent);color:#fff;padding:5px 12px;text-align:right}
+  .sumt td{padding:4px 12px;border-bottom:1px solid var(--line)}
+  .sumt td:first-child{font-weight:700;color:var(--accent)}.sumt td:last-child{text-align:left;direction:ltr}
+
+  footer{flex:none;height:52px;background:#fff;border-top:1px solid var(--line);position:relative;display:flex;align-items:center;justify-content:center;gap:11px}
+  footer button{font:inherit;font-size:16px;font-weight:600;border:0;border-radius:99px;padding:7px 18px;cursor:pointer;background:var(--accent-soft);color:var(--accent)}
+  footer button.main{background:var(--accent);color:#fff}
+  footer button:disabled{opacity:.4;cursor:default}
+  .dots{display:flex;gap:6px}
+  .dots i{min-width:26px;height:22px;line-height:22px;border-radius:99px;background:var(--line);color:var(--muted);cursor:pointer;font-style:normal;font-size:12px;font-weight:700;text-align:center;padding:0 6px}
+  .dots i.done{background:#bcd7e1;color:var(--accent)}
+  .dots i.on{background:var(--accent);color:#fff;transform:scale(1.12)}
+  #cnt{font-size:14px;color:var(--muted);min-width:40px;text-align:center}
+  #toList{position:absolute;right:14px;font-size:15px;padding:7px 14px;background:var(--warm);color:var(--ink)}
+  [hidden]{display:none!important}
+  .wide a{color:var(--accent);font-weight:600}
+  .wide .gobtn{margin-top:6px}
+  .anim{position:absolute;left:16px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
+  .anim input{width:17px;height:17px;margin:0;accent-color:var(--accent)}
+  /* the animation switch does not touch an animated solution (data-anim-solution) */
+  body.no-anim :not([data-anim-solution]):not([data-anim-solution] *),
+  body.no-anim :not([data-anim-solution]):not([data-anim-solution] *)::before,
+  body.no-anim :not([data-anim-solution]):not([data-anim-solution] *)::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <h1 id="ttl"></h1>
+  <a href="index.html#composite-derivatives">→ לנגזרות</a>
+</header>
+<main id="main"></main>
+<footer>
+  <button id="toList" title="חזרה לרשימת התרגילים">☰ לרשימת התרגילים</button>
+  <button id="prev">→ הקודם</button>
+  <div class="dots" id="dots"></div>
+  <span id="cnt"></span>
+  <button id="next" class="main">הבא ←</button>
+  <label class="anim" title="פתרון מונפש תמיד מונפש"><input type="checkbox" id="animToggle" checked> אנימציה</label>
+</footer>
+</div>
+<script>
+/* ================= text and math helpers =================
+   Math inside Hebrew text is written \( … \) and passed through T; K renders one expression. */
+const r=String.raw;
+const K=t=>katex.renderToString(t,{throwOnError:false,strict:'ignore',trust:c=>c.command==='\\htmlClass'});
+const T=s=>s.replace(/(^|[\s(>])((?:[א-ת]{1,3}־)?)(\\\([^\n]+?\\\)[.,:;]?)/g,'$1<span class="nb">$2$3</span>').replace(/\\\((.+?)\\\)/g,(_,t)=>`<span class="m">${K(t)}</span>`);
+/* an explanation: the action, then its goal above its why */
+const W=(act,why,goal)=>`<span class="act">${T(act)}</span><div class="why"><b>המטרה:</b> ${T(goal)}<br><b>למה:</b> ${T(why)}</div>`;
+const OV=(given,way)=>`<span class="act">מה נתון, ומה הדרך?</span><div class="ov"><b>מה נתון?</b><div>${T(given)}</div><b>הדרך לפתרון:</b>${way.map((w,i)=>`${i+1}. ${T(w)}`).join('<br>')}</div>`;
+const S=id=>`<span class="slot" id="${id}"></span>`;
+/* a row of the calculation box: label on the right, expression on the left */
+const ROW=(lab,html,cls='',id='')=>`<div class="crow ${cls}"${id?` id="${id}"`:''}><span class="clab">${T(lab)}</span><span class="cf">${html}</span></div>`;
+const CALC=(...rows)=>`<div class="card calc sol">${rows.join('')}</div>`;
+const PLOT=svg=>`<div class="card plot sol">${svg}</div>`;
+
+/* ================= drawing helpers ================= */
+function plane(W0,H,x0,x1,y0,y1){
+  const X=x=>(x-x0)/(x1-x0)*W0,Y=y=>H-(y-y0)/(y1-y0)*H;
+  const path=(f,a,b)=>{let d='';for(let i=0;i<=120;i++){const x=a+(b-a)*i/120;d+=(i?'L':'M')+X(x).toFixed(1)+','+Y(f(x)).toFixed(1);}return d;};
+  const axes=lab=>`<path d="M0,${Y(0)}H${W0-4}M${X(0)},${H}V6" stroke="var(--ink)" stroke-width="1.4" fill="none"/><path d="M${W0},${Y(0)}l-9,-4v8zM${X(0)},0l-4,9h8z" fill="var(--ink)"/>
+   <text x="${W0-12}" y="${Y(0)-8}" font-size="15" font-style="italic">x</text><text x="${X(0)+9}" y="13" font-size="15" font-style="italic">${lab}</text>`;
+  return {W0,H,X,Y,path,axes};
+}
+const UP='var(--answer)',DOWN='var(--error)',INK='var(--ink)',GIV='var(--given)',SOU='var(--sought)';
+const txt=(x,y,t,c=INK,an='middle',z=14.5)=>`<text x="${x}" y="${y}" font-size="${z}" font-weight="700" fill="${c}" text-anchor="${an}">${t}</text>`;
+const G=(id,html,on)=>`<g class="gx${on?' on still':''}"${id?` id="${id}"`:''}>${html}</g>`;
+/* a small sign on the graph: its value (.val) flies into a blank */
+function calcSign(id,cx,cy,label,pre,val,c,tx,ty){
+  const w=Math.max(label.length*7.4+22,(pre+val).length*8.4+24),h=42,dx=tx-cx,dy=ty-cy;
+  const k=Math.min(dx?(w/2)/Math.abs(dx):1e9,dy?(h/2)/Math.abs(dy):1e9),sx=cx+dx*k,sy=cy+dy*k,L=Math.hypot(tx-sx,ty-sy)||1,ux=(tx-sx)/L,uy=(ty-sy)/L,ex=tx-ux*7,ey=ty-uy*7;
+  return `<g class="csign" id="${id}"><path d="M${sx},${sy}L${ex-ux*7},${ey-uy*7}" stroke="${c}" stroke-width="2.5"/><path d="M${ex},${ey}L${ex-ux*10-uy*5},${ey-uy*10+ux*5}L${ex-ux*10+uy*5},${ey-uy*10-ux*5}Z" fill="${c}"/>
+   <rect x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" rx="6" fill="#fff" stroke="${c}" stroke-width="2"/>
+   <text x="${cx}" y="${cy-5}" text-anchor="middle" direction="rtl" font-size="13" font-weight="700" fill="${c}">${label}</text>
+   <text x="${cx}" y="${cy+14}" text-anchor="middle" direction="ltr" font-size="16" font-weight="700" fill="var(--ink)">${pre}<tspan class="val" fill="${c}">${val}</tspan></text></g>`;
+}
+
+/* =====================================================================
+   Exercises 1–4: test of 30.12.2026, question 2 — four derivatives.
+   1, 2: quotients. The rule is written with empty brackets, the parts fly into them, each product is computed on its own and put back.
+   3, 4: roots. The root becomes a power, the rule is written with empty brackets, a common factor is taken out, back to a root.
+   ===================================================================== */
+const HF=(num,den)=>`<span class="hf"><span>${num}</span><span>${den}</span></span>`;            /* a fraction that can hold blanks */
+const BR=(id,after='')=>K('(')+S(id)+K(')'+after);                                                /* an empty bracket */
+const TALL=(lab,html,cls='',id='')=>ROW(lab,html,'tall '+cls,id), FRAC=(lab,html,cls='',id='')=>ROW(lab,html,'frac '+cls,id);
+/* the three slides of an exercise: question, animated solution, summary */
+function derivative(o){
+  const L='אבגד'[o.n-1], line='מצאו את הנגזרת של הפונקציה, ופשטו אותה ככל האפשר.';
+  const qs={dot:'השאלה',html:()=>`<div class="wide"><h2><span class="ul">תרגיל ${o.n}: ${o.title}</span></h2><div class="card qt new"><div>${line}</div><div class="big" style="margin:34px 0">${K(o.F)}</div></div>
+     <div class="lead" style="font-size:18px;color:var(--muted)">מתוך המבחן, שאלה 2 סעיף ${L}׳.</div></div>`};
+  const sol={dot:'הפתרון',title:o.title,ask:`<div class="given"><b>נתון:</b> \\(${o.F}\\)</div>${line}`,gate:o.F,talk:o.talk,scene:o.scene,steps:o.steps,fin:o.fin};
+  const sum={dot:'סיכום',html:()=>`<div id="text"><h2><span class="ul">סיכום: ${o.title}</span></h2><div class="card rules new">${o.rules.map((x,i)=>`<p>${i+1}. ${T(x)}</p>`).join('')}</div></div>
+     <div id="stage"><div class="card new res2"><div class="rl">הפונקציה</div><div class="rx">${K(o.F)}</div></div><div class="card new res2 good" style="--d:.15s"><div class="rl">הנגזרת</div><div class="rx">${K(o.D)}</div></div>
+     <div class="card new" style="--d:.3s"><div class="rl bad">טעויות נפוצות</div>${o.mistakes.map(m=>`<div class="mk"><span>${T(m[0])}</span><span class="mx"><span class="down">✗</span> ${K(m[1])}</span><span class="mx"><span class="up">✓</span> ${K(m[2])}</span></div>`).join('')}</div></div>`};
+  return {title:o.title,func:o.F,source:`המבחן, שאלה 2 סעיף ${L}׳`,topics:o.topics,slides:[qs,sol,sum]};
+}
+
+/* ---------- a quotient ---------- */
+function quotient(o){
+  const {g,h,gd,hd,p1,p2,open,done}=o;
+  return derivative({...o,
+    scene:CALC(TALL('הכלל',K(r`\left(\dfrac{g(x)}{h(x)}\right)'=\dfrac{g'(x)\cdot h(x)-g(x)\cdot h'(x)}{h^{2}(x)}`),'gen'),
+      TALL('הפונקציה',K(r`f(x)=\dfrac{\htmlClass{t1}{${g}}}{\htmlClass{t2}{${h}}}`)),
+      ROW('מסמנים',K(r`g(x)=\ `)+S('s-g')+K(r`\ ,\quad h(x)=\ `)+S('s-h')),
+      ROW('גוזרים',K(r`g'(x)=\htmlClass{t3}{${gd}}\ ,\quad h'(x)=\htmlClass{t4}{${hd}}`),'res','r1'),
+      FRAC('סוגריים ריקים',K(r`f'(x)=\ `)+HF(BR('b-1',r`\,\cdot\,`)+BR('b-2')+K(r`\ -\ `)+BR('b-3',r`\,\cdot\,`)+BR('b-4'),BR('b-5','^{2}')),'res','r2'),
+      ROW('מכפלה 1',K(r`(${gd})(${h})=\htmlClass{t5}{${p1}}`),'res','r3'),
+      ROW('מכפלה 2',K(r`(${g})\cdot ${hd}=\htmlClass{t6}{${p2}}`),'res','r4'),
+      FRAC('חוזרים לסוגריים',K(r`f'(x)=\ `)+HF(BR('c-1')+K(r`\ -\ `)+BR('c-2'),K(r`(${h})^{2}`)),'res','r5'),
+      TALL('פותחים סוגריים',K(r`f'(x)=\dfrac{${open}}{(${h})^{2}}`),'res','r6'),
+      TALL('מכנסים',K(r`f'(x)=${done}`),'res'+(o.factored?'':' ok'),'r7'),
+      ...(o.factored?[TALL('גורמים',K(o.factored),'res ok','r8')]:[])),
+    steps:[
+     {intro:true,text:OV(r`פונקציה שהיא מנה: \(${o.F}\). צריך למצוא את \(f'(x)\) ולפשט.`,
+       [r`מסמנים מונה ומכנה, וגוזרים כל אחד.`,r`כותבים את הכלל עם סוגריים ריקים, ומכניסים כל ביטוי לסוגריים שלו.`,r`מחשבים כל מכפלה בנפרד, ומחזירים אותה לסוגריים.`,o.way4])},
+     {fly:[{src:'.t1',slot:'s-g',tex:g},{src:'.t2',slot:'s-h',tex:h}],calc:[r`g(x)=${g}`,r`h(x)=${h}`],text:W(r`מסמנים את המונה ב־\(g(x)\) ואת המכנה ב־\(h(x)\).`,r`בכלל יש תפקיד שונה למונה ולמכנה, ולכן נותנים לכל אחד שם.`,r`לדעת איזה ביטוי נכנס לכל מקום בכלל.`)},
+     {row:'r1',calc:[r`g'(x)=${gd}`,r`h'(x)=${hd}`],text:W(r`גוזרים את המונה ואת המכנה, כל אחד בנפרד.`,o.whyD,r`להכין את ארבעת הביטויים שהכלל צריך.`)},
+     {row:'r2',calc:[r`f'(x)=\dfrac{(\ \ )(\ \ )-(\ \ )(\ \ )}{(\ \ )^{2}}`],text:W(r`כותבים את הכלל עם סוגריים ריקים במקום כל ביטוי.`,r`הסוגריים שומרים מקום. הסימנים, הכפל והמינוס כבר במקום שלהם.`,r`לבנות שלד שאי אפשר להתבלבל בו.`)},
+     {fly:[{src:'.t3',slot:'b-1',tex:gd},{src:'#s-h',slot:'b-2',tex:h}],calc:[r`g'(x)\cdot h(x)`],text:W(r`מכניסים לסוגריים את המכפלה הראשונה: \(g'(x)\cdot h(x)\).`,r`הסדר חשוב, כי יש מינוס אחרי המכפלה הזאת. מתחילים בנגזרת המונה.`,r`למלא את שני הסוגריים שלפני המינוס.`)},
+     {fly:[{src:'#s-g',slot:'b-3',tex:g},{src:'.t4',slot:'b-4',tex:hd}],calc:[r`g(x)\cdot h'(x)`],text:W(r`מכניסים לסוגריים את המכפלה השנייה: \(g(x)\cdot h'(x)\).`,r`המינוס שלפני הסוגריים יחול על כל המכפלה, ולא רק על האיבר הראשון.`,r`למלא את שני הסוגריים שאחרי המינוס.`)},
+     {fly:[{src:'#s-h',slot:'b-5',tex:h}],calc:[r`h^{2}(x)=(${h})^{2}`],text:W(r`מכניסים את המכנה לסוגריים שבריבוע.`,r`המכנה כולו עולה בריבוע. משאירים אותו כך, ולא פותחים.`,r`להשלים את ההצבה בכלל.`)},
+     {row:'r3',calc:[r`g'(x)\cdot h(x)=${p1}`],text:W(r`מחשבים בצד את המכפלה הראשונה.`,r`מכפילים כל איבר בסוגריים. חישוב קצר בצד קל יותר לבדוק.`,r`להחליף שני סוגריים בביטוי אחד.`)},
+     {row:'r4',calc:[r`g(x)\cdot h'(x)=${p2}`],text:W(r`מחשבים בצד את המכפלה השנייה.`,r`כפל ב־1 לא משנה את הביטוי.`,r`להחליף גם את שני הסוגריים האחרים בביטוי אחד.`)},
+     {pre:'r5',fly:[{src:'.t5',slot:'c-1',tex:p1},{src:'.t6',slot:'c-2',tex:p2}],calc:[r`f'(x)=\dfrac{(${p1})-(${p2})}{(${h})^{2}}`],text:W(r`מחזירים כל מכפלה לסוגריים, במקום שלה בנגזרת.`,r`הסוגריים נשארים גם עכשיו, כי יש מינוס לפני הביטוי השני.`,r`לחבר את שני החישובים בחזרה לנגזרת.`)},
+     {row:'r6',calc:[r`-(${p2})=${o.neg}`],text:W(r`פותחים את הסוגריים.`,r`המינוס הופך את הסימן של כל איבר בסוגריים השניים.`,r`לקבל מונה בלי סוגריים.`)},
+     {row:'r7',calc:o.collect,text:W(r`מכנסים איברים דומים במונה.`,o.whyC,r`לקבל מונה קצר ככל האפשר.`)},
+     ...(o.factored?[{row:'r8',calc:o.factCalc,text:W(o.factAct,o.factWhy,o.factGoal)}]:[]),
+     {check:true,at:o.factored?'r8':'r7',calc:o.check,text:W(o.checkAct,r`הנגזרת היא השיפוע. בקטע קצר מאוד השיפוע הממוצע צריך להיות קרוב אליה.`,r`לתפוס טעות סימן לפני שממשיכים.`)}],
+    fin:[['הנגזרת',o.D]]});
+}
+const S1=quotient({n:1,title:'נגזרת של מנה',F:r`f(x)=\dfrac{3x+1}{x-2}`,D:r`f'(x)=-\dfrac{7}{(x-2)^{2}}`,topics:'כלל המנה עם סוגריים, מונה ממעלה ראשונה',
+  g:'3x+1',h:'x-2',gd:'3',hd:'1',p1:'3x-6',p2:'3x+1',open:'3x-6-3x-1',neg:'-3x-1',done:r`\dfrac{-7}{(x-2)^{2}}=-\dfrac{7}{(x-2)^{2}}`,
+  talk:r`יש מינוס בכלל המנה. על מה הוא חל, ואיך לא מפספסים אותו?`,way4:r`פותחים סוגריים ומכנסים.`,
+  whyD:r`שני הביטויים הם ממעלה ראשונה, ולכן הנגזרת שלהם היא המקדם של \(x\).`,
+  collect:[r`3x-3x=0`,r`-6-1=-7`],whyC:r`\(3x\) ו־\(-3x\) מתבטלים, ונשאר רק מספר.`,
+  check:[r`f(3)=10`,r`f(3.01)\approx 9.931`,r`\dfrac{9.931-10}{0.01}\approx -6.9`,r`f'(3)=-\dfrac{7}{1^{2}}=-7`],checkAct:r`בודקים עם מספר: \(x=3\).`,
+  rules:[r`<b>כותבים את הכלל עם סוגריים ריקים</b>, ורק אחר כך ממלאים.`,r`<b>כל מכפלה מחושבת בצד</b>, וחוזרת לסוגריים שלה.`,r`<b>המינוס</b> הופך את הסימן של כל האיברים בסוגריים השניים.`,r`<b>את המכנה לא פותחים:</b> משאירים \((x-2)^{2}\).`,r`הנגזרת כאן תמיד שלילית: המונה \(-7\) והמכנה חיובי. לכן הפונקציה יורדת בכל אחד מחלקי התחום.`],
+  mistakes:[['פותחים סוגריים בלי להפוך סימן',r`3x-6-3x+1`,r`3x-6-3x-1`],['מחליפים את הסדר במונה',r`g\cdot h'-g'\cdot h`,r`g'\cdot h-g\cdot h'`]]});
+const S2=quotient({n:2,title:'נגזרת של מנה עם ריבוע',F:r`f(x)=\dfrac{x^{2}-5}{x+3}`,D:r`f'(x)=\dfrac{(x+1)(x+5)}{(x+3)^{2}}`,topics:'כלל המנה עם סוגריים, פירוק המונה לגורמים',
+  g:'x^{2}-5',h:'x+3',gd:'2x',hd:'1',p1:'2x^{2}+6x',p2:'x^{2}-5',open:'2x^{2}+6x-x^{2}+5',neg:'-x^{2}+5',done:r`\dfrac{x^{2}+6x+5}{(x+3)^{2}}`,factored:r`f'(x)=\dfrac{(x+1)(x+5)}{(x+3)^{2}}`,
+  talk:r`מה יקרה ל־\(-5\) כשפותחים את הסוגריים שאחרי המינוס?`,way4:r`פותחים סוגריים, מכנסים ומפרקים לגורמים.`,
+  whyD:r`לפי הכלל \((x^{n})'=n\cdot x^{n-1}\). המספרים \(-5\) ו־\(3\) קבועים, והנגזרת שלהם 0.`,
+  collect:[r`2x^{2}-x^{2}=x^{2}`,r`x^{2}+6x+5`],whyC:r`רק \(2x^{2}\) ו־\(-x^{2}\) הם איברים דומים. \(6x\) ו־\(5\) נשארים.`,
+  factAct:r`מפרקים את המונה לגורמים.`,factWhy:r`מחפשים שני מספרים שסכומם 6 ומכפלתם 5: אלה 1 ו־5.`,factGoal:r`להגיע לצורה שנוחה לחקירה: רואים מיד איפה הנגזרת מתאפסת.`,factCalc:[r`1+5=6`,r`1\cdot 5=5`],
+  check:[r`f(1)=-1`,r`f(1.01)\approx -0.9925`,r`\dfrac{-0.9925-(-1)}{0.01}\approx 0.75`,r`f'(1)=\dfrac{2\cdot 6}{4^{2}}=0.75`],checkAct:r`בודקים עם מספר: \(x=1\).`,
+  rules:[r`<b>כותבים את הכלל עם סוגריים ריקים</b>, ורק אחר כך ממלאים.`,r`<b>מינוס לפני סוגריים:</b> \(-(x^{2}-5)=-x^{2}+5\).`,r`<b>לא מצמצמים</b> איבר מהמונה עם איבר מהמכנה. מצמצמים רק גורם של כל המונה.`,r`<b>מפרקים את המונה לגורמים</b> בסוף. \(\dfrac{x^{2}+6x+5}{(x+3)^{2}}\) היא אותה תשובה.`,r`מהצורה המפורקת רואים: הנגזרת מתאפסת ב־\(x=-1\) וב־\(x=-5\).`],
+  mistakes:[['המינוס חל רק על האיבר הראשון',r`2x^{2}+6x-x^{2}-5`,r`2x^{2}+6x-x^{2}+5`],['שוכחים את הריבוע במכנה',r`\dfrac{x^{2}+6x+5}{x+3}`,r`\dfrac{x^{2}+6x+5}{(x+3)^{2}}`]]});
+
+/* ---------- a root ---------- */
+function root(o){
+  const {g,gd,k,rest}=o, H=r`^{\frac{1}{2}}`, M=r`^{-\frac{1}{2}}`;
+  return derivative({...o,
+    scene:CALC(TALL('הכלל',K(r`\Big(\big(g(x)\big)^{n}\Big)'=n\cdot\big(g(x)\big)^{n-1}\cdot g'(x)`),'gen'),
+      ROW('הפונקציה',K(r`f(x)=\sqrt{\htmlClass{t1}{${g}}}`)),
+      TALL('שורש לחזקה',K(r`f(x)=\ `)+BR('s-g',H)),
+      ROW('גוזרים את הפנים',K(r`g'(x)=\htmlClass{t2}{${gd}}`),'res','r1'),
+      TALL('סוגריים ריקים',K(r`f'(x)=\dfrac{1}{2}\,\cdot\,`)+BR('b-1',M+r`\,\cdot\,`)+BR('b-2'),'res','r2'),
+      ROW('מוציאים גורם',K(r`${gd}=\htmlClass{t3}{${k}(${rest})}`),'res','r3'),
+      TALL('במקום הנגזרת',K(r`f'(x)=\dfrac{1}{2}\,\cdot\,`)+S('c-1')+K(r`\,\cdot\,(${g})${M}`),'res','r4'),
+      TALL('מכפילים',K(r`f'(x)=${o.prod}\cdot(${g})${M}`),'res','r5'),
+      TALL('חזרה לשורש',K(o.D),'res ok','r6')),
+    steps:[
+     {intro:true,text:OV(r`פונקציה עם שורש: \(${o.F}\). צריך למצוא את \(f'(x)\) ולפשט.`,
+       [r`הופכים את השורש לחזקה \(\frac{1}{2}\).`,r`כותבים את כלל החזקה עם סוגריים ריקים, ומכניסים כל ביטוי למקום שלו.`,r`מוציאים גורם משותף מהנגזרת הפנימית, ומחשבים את המכפלות.`,r`חוזרים מחזקה לשורש.`])},
+     {fly:[{src:'.t1',slot:'s-g',tex:g}],calc:[r`\sqrt{a}=a^{\frac{1}{2}}`],text:W(r`הופכים את השורש לחזקה \(\frac{1}{2}\).`,r`שורש ריבועי הוא חזקה \(\frac{1}{2}\). כל מה שבתוך השורש נכנס לסוגריים אחד.`,r`להשתמש בכלל החזקה המוכר, במקום לזכור כלל נפרד לשורש.`)},
+     {row:'r1',calc:[r`g(x)=${g}`,r`g'(x)=${gd}`],text:W(r`גוזרים את הביטוי שבתוך הסוגריים.`,o.whyD,r`להכין את הנגזרת הפנימית, שהכלל דורש להכפיל בה.`)},
+     {row:'r2',calc:[r`n=\dfrac{1}{2}`,r`n-1=\dfrac{1}{2}-1=-\dfrac{1}{2}`],text:W(r`כותבים את הכלל עם סוגריים ריקים: אחד לפנים ואחד לנגזרת שלו.`,r`החזקה \(\frac{1}{2}\) יורדת להיות מקדם, והחזקה החדשה קטנה ב־1.`,r`לשמור מקום לכל ביטוי לפני שמציבים.`)},
+     {fly:[{src:'#s-g',slot:'b-1',tex:g},{src:'.t2',slot:'b-2',tex:gd}],calc:[r`f'(x)=\dfrac{1}{2}(${g})${M}(${gd})`],text:W(r`מכניסים את שני הביטויים לסוגריים.`,r`הפנים נשאר כמו שהוא, עם החזקה החדשה. לידו הנגזרת הפנימית, והיא חייבת סוגריים כי יש בה יותר מאיבר אחד.`,r`לקבל את הנגזרת המלאה, לפני הפישוט.`)},
+     {row:'r3',calc:o.factCalc,text:W(o.factAct,o.factWhy,r`לקבל מספר שאפשר להכפיל ב־\(\frac{1}{2}\).`)},
+     {pre:'r4',fly:[{src:'.t3',slot:'c-1',tex:r`${k}(${rest})`}],calc:[r`\dfrac{1}{2}\cdot ${k}(${rest})`],text:W(r`מציבים את המכפלה במקום הנגזרת הפנימית.`,r`בכפל מותר להחליף את הסדר, ולכן כותבים אותה ליד ה־\(\frac{1}{2}\).`,r`לקרב את המספרים זה לזה.`)},
+     {row:'r5',calc:o.mulCalc,text:W(r`מכפילים את המספרים.`,o.mulWhy,r`להיפטר מהשבר \(\frac{1}{2}\).`)},
+     {row:'r6',calc:[r`a^{-\frac{1}{2}}=\dfrac{1}{\sqrt{a}}`,...(o.back||[])],text:W(r`חוזרים מחזקה שלילית לשורש במכנה.`,r`חזקה שלילית היא אחד חלקי, וחזקה \(\frac{1}{2}\) היא שורש. לכן הסוגריים יורדים למכנה כשורש.`,r`לכתוב את התשובה באותה צורה שבה נתונה הפונקציה.`)},
+     {check:true,at:'r6',calc:o.check,text:W(o.checkAct,r`הנגזרת היא השיפוע. בקטע קצר מאוד השיפוע הממוצע צריך להיות קרוב אליה.`,r`לוודא שלא שכחנו את הנגזרת הפנימית או את ה־\(\frac{1}{2}\).`)}],
+    fin:[['הנגזרת',o.D]]});
+}
+const S3=root({n:3,title:'נגזרת של שורש',F:r`f(x)=\sqrt{x^{2}+6x+10}`,D:r`f'(x)=\dfrac{x+3}{\sqrt{x^{2}+6x+10}}`,topics:'שורש לחזקה, הוצאת גורם 2',
+  g:'x^{2}+6x+10',gd:'2x+6',k:'2',rest:'x+3',prod:'(x+3)',
+  talk:r`איך כותבים שורש כחזקה? ואיזה מספר אפשר להוציא מ־\(2x+6\)?`,
+  whyD:r`גוזרים איבר אחרי איבר: \((x^{2})'=2x\), \((6x)'=6\), והנגזרת של 10 היא 0.`,
+  factAct:r`מוציאים 2 כגורם משותף מהנגזרת הפנימית.`,factWhy:r`שני המקדמים, 2 ו־6, מתחלקים ב־2.`,factCalc:[r`2x+6=2\cdot x+2\cdot 3`],
+  mulCalc:[r`\dfrac{1}{2}\cdot 2=1`],mulWhy:r`\(\frac{1}{2}\cdot 2=1\), ולכן נשאר רק \((x+3)\).`,
+  check:[r`f(0)=\sqrt{10}\approx 3.1623`,r`f(0.01)\approx 3.1718`,r`\dfrac{3.1718-3.1623}{0.01}\approx 0.95`,r`f'(0)=\dfrac{3}{\sqrt{10}}\approx 0.95`],checkAct:r`בודקים עם מספר: \(x=0\).`,
+  rules:[r`<b>שורש הוא חזקה:</b> \(\sqrt{a}=a^{\frac{1}{2}}\).`,r`<b>שני סוגריים:</b> אחד לביטוי הפנימי ואחד לנגזרת שלו.`,r`<b>החזקה החדשה</b> היא \(\frac{1}{2}-1=-\frac{1}{2}\), והיא מורידה את השורש למכנה.`,r`<b>מוציאים גורם משותף</b> לפני שמכפילים ב־\(\frac{1}{2}\).`,r`הביטוי \(x^{2}+6x+10=(x+3)^{2}+1\) תמיד חיובי, ולכן הפונקציה והנגזרת מוגדרות לכל \(x\).`],
+  mistakes:[['שוכחים את הנגזרת הפנימית',r`\dfrac{1}{2\sqrt{x^{2}+6x+10}}`,r`\dfrac{2x+6}{2\sqrt{x^{2}+6x+10}}`],['מצמצמים 2 רק עם איבר אחד',r`\dfrac{2x+6}{2}=x+6`,r`\dfrac{2(x+3)}{2}=x+3`]]});
+const S4=root({n:4,title:'נגזרת של שורש ממעלה 3',F:r`f(x)=\sqrt{2x^{3}-9x^{2}+30}`,D:r`f'(x)=\dfrac{3x(x-3)}{\sqrt{2x^{3}-9x^{2}+30}}`,topics:r`שורש לחזקה, הוצאת גורם 6x`,
+  g:'2x^{3}-9x^{2}+30',gd:'6x^{2}-18x',k:'6x',rest:'x-3',prod:'3x(x-3)',
+  talk:r`בנגזרת הפנימית יש שני איברים. מה הגורם הגדול ביותר שמשותף לשניהם?`,
+  whyD:r`גוזרים איבר אחרי איבר: \((2x^{3})'=6x^{2}\), \((-9x^{2})'=-18x\), והנגזרת של 30 היא 0.`,
+  factAct:r`מוציאים \(6x\) כגורם משותף מהנגזרת הפנימית.`,factWhy:r`6 ו־18 מתחלקים ב־6, ובשני האיברים יש \(x\).`,factCalc:[r`6x^{2}-18x=6x\cdot x-6x\cdot 3`],
+  mulCalc:[r`\dfrac{1}{2}\cdot 6x=3x`],mulWhy:r`\(\frac{1}{2}\) כופל רק את \(6x\). הסוגריים \((x-3)\) לא משתנים.`,back:[r`3x(x-3)=3x^{2}-9x`],
+  check:[r`f(1)=\sqrt{23}\approx 4.7958`,r`f(1.01)\approx 4.7833`,r`\dfrac{4.7833-4.7958}{0.01}\approx -1.25`,r`f'(1)=\dfrac{3\cdot(-2)}{\sqrt{23}}\approx -1.25`],checkAct:r`בודקים עם מספר: \(x=1\).`,
+  rules:[r`<b>שורש הוא חזקה:</b> \(\sqrt{a}=a^{\frac{1}{2}}\).`,r`<b>מוציאים את הגורם הגדול ביותר</b>, כולל \(x\): \(6x^{2}-18x=6x(x-3)\).`,r`<b>\(\frac{1}{2}\) כופל גורם אחד בלבד</b> במכפלה, ולא את כל אחד מהגורמים.`,r`גם \(\dfrac{3x^{2}-9x}{\sqrt{2x^{3}-9x^{2}+30}}\) היא תשובה נכונה. זו אותה מכפלה אחרי פתיחת סוגריים.`,r`מהצורה המפורקת רואים: המונה מתאפס ב־\(x=0\) וב־\(x=3\).`],
+  mistakes:[['כופלים בחצי את שני הגורמים',r`\tfrac{1}{2}\cdot 6x(x-3)=3x\left(\tfrac{x-3}{2}\right)`,r`\tfrac{1}{2}\cdot 6x(x-3)=3x(x-3)`],['שוכחים את המינוס בחזקה',r`3x(x-3)\cdot\sqrt{\ \cdots\ }`,r`\dfrac{3x(x-3)}{\sqrt{\ \cdots\ }}`]]});
+
+/* ================= the deck =================
+   opening → list of exercises → the slides of the chosen exercise → back to the list.
+   To add an exercise: write an object like S1 (title, func, source, topics, href, slides) and add it to EXERCISES; the list shows it by itself. */
+const EXERCISES=[S1,S2,S3,S4];
+const OPENING={html:()=>`<div class="wide"><h2><span class="ul">נגזרות: פתרונות מונפשים לשאלות מהמבחן</span></h2>
+  <div class="card lead new"><p>במצגת הזאת מופיעים <b>מספר תרגילים</b> מהמבחן: נגזרות של מנה ונגזרות של שורש, עם פתרון מלא לכל תרגיל.</p><p>הדרך: הופכים שורש לחזקה, כותבים את הכלל עם <b>סוגריים ריקים</b>, מכניסים כל ביטוי למקום שלו, מחשבים כל מכפלה בנפרד, ומוציאים גורם משותף.</p></div>
+  <div class="how">${[['1. בוחרים תרגיל','בשקף הבא יש רשימה. לחיצה על תרגיל פותחת את השקף הראשון שלו.'],['2. קוראים ופותרים','כל תרגיל נפתח בשאלה בלבד. חושבים, ואז לוחצים על ״הצגת הפתרון״.'],['3. חוזרים לרשימה','בסיום התרגיל, או בכל רגע, חוזרים לרשימה ובוחרים תרגיל אחר.']].map((h,i)=>`<div class="card new" style="--d:${.25+.12*i}s"><b>${h[0]}</b>${h[1]}</div>`).join('')}</div>
+  <button type="button" class="gobtn new" style="--d:.7s" data-list>לרשימת התרגילים ←</button></div>`};
+const LIST={html:()=>`<div class="wide"><h2><span class="ul">רשימת התרגילים</span></h2><div class="lead">בחרו תרגיל כדי לעבור לפתרון שלו.</div>
+  <div class="list${EXERCISES.length>4?' two':''}">${EXERCISES.map((x,i)=>`<button type="button" class="card sbtn new" style="--d:${.1*i}s" data-ex="${i}"><span class="no">${i+1}</span><span class="bd"><b>${x.title}</b>&nbsp; ${T(`\\(${x.func}\\)`)}<br>${x.source} · ${x.topics}</span><span class="go"><span>לתרגיל </span>←</span></button>`).join('')}
+   <div class="more new" style="--d:.3s">תרגילים נוספים יתווספו כאן</div></div></div>`};
+
+/* ================= animated solution walkthrough (engine) ================= */
+const $=id=>document.getElementById(id), main=$('main');
+const CP={k:0,auto:true,cfg:null,done:false}; let CT=[];
+const at=(ms,fn)=>CT.push(setTimeout(fn,ms));
+const stageEl=()=>$('stage'), scaleK=()=>$('app').getBoundingClientRect().width/1024||1;
+function stopTimers(){ CT.forEach(t=>{clearTimeout(t);cancelAnimationFrame(t);}); CT=[]; document.querySelectorAll('.flyer,.expl').forEach(e=>e.remove()); document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl')); }
+/* a step can fly several pieces one after the other: fly:[{src,slot,tex,from}]; pre = the row that receives them */
+const rowsOf=st=>[].concat(st.row||[],st.pre||[]), slotsOf=st=>st.fly||(st.slot?[st]:[]);
+function fill(st){ const s=$(st.slot); s.innerHTML=K(st.tex); s.className='slot full '+(st.cls||''); }
+const showG=(st,still)=>(st.show||[]).forEach(i=>{ $(i).classList.toggle('still',!!still); $(i).classList.add('on'); });
+/* the sign stays inside the stage and above the step controls: below its target if it fits, otherwise above it, otherwise clamped */
+function explainSign(target,html){
+  const stage=stageEl(), e=document.createElement('div'); e.className='expl'; e.innerHTML=html; stage.appendChild(e);
+  const k=scaleK(), sr=stage.getBoundingClientRect(), q=target.getBoundingClientRect(), w=e.offsetWidth, h=e.offsetHeight;
+  const H=(stage.querySelector('.stepbar').getBoundingClientRect().top-sr.top)/k;
+  const tx=(q.left+q.width/2-sr.left)/k, tT=(q.top-sr.top)/k, tB=(q.bottom-sr.top)/k;
+  let up=true, top=tB+14;
+  if(top+h>H-4&&tT-h-14>=6){ up=false; top=tT-h-14; }
+  top=Math.max(6,Math.min(H-h-4,top));
+  const left=Math.max(6,Math.min(stage.clientWidth-w-6,tx-w/2));
+  e.classList.toggle('below',up); e.style.left=left+'px'; e.style.top=top+'px'; e.style.setProperty('--ax',Math.max(16,Math.min(w-16,tx-left))+'px');
+  requestAnimationFrame(()=>e.classList.add('on'));
+  return ()=>{ e.classList.remove('on'); at(400,()=>e.remove()); };
+}
+function logEntry(k,now){
+  const st=CP.cfg.steps[k], e=document.createElement('div'); e.className='le'+(now?' now':'');
+  e.innerHTML=`<span class="ln">${k+1}</span>${st.text}`; $('log').appendChild(e);
+  if(!now) addCalc(e,st);
+  return e;
+}
+function addCalc(e,st){ if(st.calc&&st.calc.length&&!e.querySelector('.lc')) e.insertAdjacentHTML('beforeend',`<div class="lc">${st.calc.map(c=>`<div>${K(c)}</div>`).join('')}</div>`); $('log').scrollTop=1e6; }
+function addFin(){ if(document.querySelector('.fin')) return;
+  $('log').insertAdjacentHTML('beforeend',`<div class="fin"><div class="hd">✓ התשובה</div>${CP.cfg.fin.map(x=>x[0]==='T'?`<div>${T(x[1])}</div>`:`<div class="fr"><span>${x[0]}:</span><span>${K(x[1])}</span></div>`).join('')}</div>`); $('log').scrollTop=1e6; }
+/* the board and the log exactly as they are after steps 0 … n−1 */
+function applyState(n){
+  const stage=stageEl();
+  stage.querySelectorAll('.csign').forEach(g=>{ g.classList.remove('on'); g.querySelector('.val').style.opacity=''; });
+  CP.cfg.steps.forEach((st,j)=>{
+    slotsOf(st).forEach(p=>{ if(j<n) fill(p); else { $(p.slot).innerHTML=''; $(p.slot).className='slot'; } });
+    rowsOf(st).forEach(i=>$(i).classList.toggle('on',j<n));
+    if(j<n) showG(st,true); else (st.show||[]).forEach(i=>$(i).classList.remove('on','still'));
+  });
+  $('log').innerHTML=''; for(let j=0;j<n;j++) logEntry(j,false);
+}
+function sbUpdate(){
+  const bar=stageEl().querySelector('.stepbar'), n=CP.cfg.steps.length, b=a=>bar.querySelector(`[data-sb=${a}]`);
+  bar.querySelector('.sbc').textContent=`שלב ${CP.k+1} מתוך ${n}`;
+  b('pause').textContent=CP.auto?'⏸ עצירה':'▶ המשך';
+  b('pause').disabled=CP.done&&CP.k===n-1; b('prev').disabled=CP.k===0; b('next').disabled=CP.k>=n-1;
+}
+function playStep(k){
+  stopTimers(); CP.k=k; CP.done=false; applyState(k); sbUpdate();
+  const stage=stageEl(), st=CP.cfg.steps[k], n=CP.cfg.steps.length, src=st.src&&stage.querySelector('.calc '+st.src);
+  const target=st.intro?stage.querySelector('.crow.gen'):st.at?$(st.at):st.fly?$(st.fly[0].slot):st.slot?$(st.slot):st.row?(e=>e.querySelector('.cf')||e)($(rowsOf(st)[0])):stage.querySelector('svg');
+  const hide=explainSign(target,st.text), entry=logEntry(k,true);
+  $('log').scrollTop=1e6;
+  if(st.sign) $(st.sign).classList.add('on');
+  if(src) src.classList.add('hl');
+  if(st.pre) $(st.pre).classList.add('on');
+  const parts=(st.fly||[]).map(p=>stage.querySelector('.calc '+p.src)); parts.forEach(e=>e.classList.add('hl'));
+  const act=()=>{ rowsOf(st).forEach(i=>$(i).classList.add('on')); showG(st); addCalc(entry,st); };
+  let end;
+  if(st.intro){ at(9500,hide); end=9600; }
+  else if(st.fly){ const n=parts.length; at(4600,hide); st.fly.forEach((p,i)=>{ at(4600+i*1150,()=>fly(p,parts[i])); at(5650+i*1150,()=>parts[i].classList.remove('hl')); });
+    at(4600+n*1150,()=>addCalc(entry,st)); end=4900+n*1150; }
+  else if(st.slot){ at(4600,()=>{ hide(); fly(st,src||$(st.sign).querySelector('.val')); }); at(5650,()=>{ showG(st); addCalc(entry,st); if(src) src.classList.remove('hl'); }); end=(st.show?7000:5900); }
+  else if(st.check){ at(4600,()=>{ hide(); act(); }); at(5800,addFin); end=5900; }
+  else { at(4500,()=>{ hide(); act(); }); end=st.show?6500:5000; }
+  at(end,()=>{ CP.done=true; sbUpdate(); });
+  at(end+500,()=>{ if(CP.auto&&k<n-1) playStep(k+1); });
+}
+/* the value lifts off its sign (or its term in the function) and lands in the blank; a term that is differentiated changes on the way */
+function fly(st,v){
+  const k=scaleK(), app=$('app'), o=app.getBoundingClientRect(), a=v.getBoundingClientRect(), slot=$(st.slot);
+  const f=document.createElement('span'); f.className='flyer '+(st.sign&&st.cls?'sg':''); f.innerHTML=K(st.from||st.tex); app.appendChild(f);
+  if(st.cls) f.style.color=st.cls==='up'?'var(--answer)':'var(--error)';
+  if(st.sign){ v.style.opacity=.25; $(st.sign).classList.remove('on'); }
+  let changed=!st.from||st.from===st.tex; const t0=performance.now(), DUR=950, ez=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+  const step=now=>{
+    const u=Math.max(0,Math.min(1,(now-t0)/DUR)), e=ez(u), b=slot.getBoundingClientRect();
+    if(u>.5&&!changed){ changed=true; f.innerHTML=K(st.tex); }
+    const w=f.offsetWidth, h=f.offsetHeight;
+    const x0=(a.left+a.width/2-o.left)/k-w/2, y0=(a.top+a.height/2-o.top)/k-h/2, x1=(b.left+b.width/2-o.left)/k-w/2, y1=(b.top+b.height/2-o.top)/k-h/2;
+    f.style.transform=`translate(${x0+(x1-x0)*e}px,${y0+(y1-y0)*e-Math.sin(Math.PI*u)*34}px)`;
+    if(u<1) CT.push(requestAnimationFrame(step)); else { f.remove(); fill(st); }
+  };
+  CT.push(requestAnimationFrame(step));
+}
+function openGate(){ stageEl().classList.add('reveal'); $('text').querySelector('.talk').remove(); $('text').insertAdjacentHTML('beforeend','<div class="log" id="log"></div>'); CP.auto=true; playStep(0); }
+function sbClick(act){
+  if(act==='pause'){ CP.auto=!CP.auto; if(CP.auto){ if(CP.done&&CP.k<CP.cfg.steps.length-1) playStep(CP.k+1); else playStep(CP.k); } else sbUpdate(); return; }
+  CP.auto=false;
+  if(act==='again') playStep(CP.k);
+  if(act==='prev') playStep(Math.max(0,CP.k-1));
+  if(act==='next') playStep(Math.min(CP.cfg.steps.length-1,CP.k+1));
+}
+const STEPBAR=`<div class="stepbar sol"><button type="button" data-sb="prev">→ שלב קודם</button><button type="button" data-sb="again">↻ שוב</button><button type="button" data-sb="pause">⏸ עצירה</button><button type="button" data-sb="next">שלב הבא ←</button><span class="sbc"></span></div>`;
+
+/* ================= deck engine ================= */
+/* where we are: ex = −2 the opening, −1 the list, 0… the chosen exercise; cur = the slide inside the exercise */
+let ex=-2,cur=0;
+function draw(){
+  stopTimers(); const E=EXERCISES[ex], s=E?E.slides[cur]:ex===-1?LIST:OPENING; CP.cfg=s.steps?s:null;
+  main.toggleAttribute('data-anim-solution',!!s.steps);
+  main.innerHTML=s.html?s.html():`<div id="text"><h2><span class="ul">${s.title}</span></h2><div class="ask">${T(s.ask)}</div><div class="talk new"><b>לחשוב לפני שפותרים:</b><br>${T(s.talk)}</div></div>
+    <div id="stage">${s.scene}${STEPBAR}<div class="card gate new"><div class="gf">${K(s.gate)}</div><p>קראו את השאלה ודברו עליה: איך עונים?</p><button type="button" class="gobtn">▶ הצגת הפתרון</button></div></div>`;
+  $('ttl').textContent=E?`תרגיל ${ex+1}: ${E.title}`:'נגזרות: פתרונות מונפשים לשאלות מהמבחן';
+  $('toList').hidden=!E;
+  $('dots').innerHTML=E?E.slides.map((q,i)=>`<i data-i="${i}" class="${i===cur?'on':i<cur?'done':''}">${q.dot}</i>`).join(''):'';
+  $('cnt').textContent=E?`${cur+1} / ${E.slides.length}`:'';
+  $('prev').disabled=ex===-2; $('next').hidden=ex===-1;
+  $('next').textContent=E&&cur===E.slides.length-1?'סיום, לרשימה ←':'הבא ←';
+  try{history.replaceState(null,'',E?`#${ex+1}.${cur+1}`:ex===-1?'#list':'#start');}catch(e){}
+}
+const show=(e,c=0)=>{ ex=e; cur=c; draw(); }, toList=()=>show(-1);
+/* after the last slide of an exercise, and before its first one, comes the list */
+const next=()=>{ if(ex===-2) toList(); else if(ex>=0){ if(cur<EXERCISES[ex].slides.length-1) show(ex,cur+1); else toList(); } };
+const prev=()=>{ if(ex===-1) show(-2); else if(ex>=0){ if(cur>0) show(ex,cur-1); else toList(); } };
+$('next').onclick=next; $('prev').onclick=prev; $('toList').onclick=toList;
+$('dots').onclick=e=>{const d=e.target.closest('i[data-i]');if(d) show(ex,+d.dataset.i);};
+main.onclick=e=>{
+  const b=e.target.closest('[data-sb]'); if(b){ if(!b.disabled) sbClick(b.dataset.sb); return; }
+  if(e.target.closest('[data-list]')) return toList();
+  if(e.target.closest('.gobtn')) return openGate();
+  const g=e.target.closest('[data-ex]'); if(g) return show(+g.dataset.ex);
+  const l=e.target.closest('.le:not(.now)'); if(l) l.classList.toggle('open');
+};
+document.addEventListener('keydown',e=>{
+  if(e.key===' '&&e.target.tagName==='BUTTON') return;
+  if(['ArrowLeft',' ','PageDown'].includes(e.key)){e.preventDefault();next();}
+  if(['ArrowRight','PageUp'].includes(e.key)){e.preventDefault();prev();}
+});
+/* file.html#list opens the list; file.html#1.4 opens slide 4 of exercise 1 */
+function fromHash(){ const m=location.hash.match(/^#(\d+)(?:\.(\d+))?$/), E=m&&EXERCISES[m[1]-1];
+  if(E) show(m[1]-1,Math.min(Math.max((m[2]||1)-1,0),E.slides.length-1)); else show(location.hash==='#list'?-1:-2); }
+addEventListener('hashchange',fromHash);
+const fit=()=>{const k=Math.min(innerWidth/1024,innerHeight/768);$('app').style.transform=`translate(-50%,-50%) scale(${k})`;};
+addEventListener('resize',fit);fit();
+const ANIM_KEY='math11grade-anim',box=$('animToggle');
+const setAnim=on=>{box.checked=on;document.body.classList.toggle('no-anim',!on);};
+let on=true;try{on=localStorage.getItem(ANIM_KEY)!=='off';}catch(e){} setAnim(on);
+box.onchange=()=>{setAnim(box.checked);try{localStorage.setItem(ANIM_KEY,box.checked?'on':'off');}catch(e){}box.blur();};
+fromHash();
+</script>
+</body>
+</html>
